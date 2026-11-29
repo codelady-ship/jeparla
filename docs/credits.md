@@ -109,7 +109,8 @@ yaradılıb" nişanı yoxdur (redaktə olunmuş foto, yaradılmış deyil; #119 
 |---|---|---|---|
 | `earrings-gold-6.webp` | MAYANK GEHLOT | https://unsplash.com/photos/lsxBmX8Hmwc | qızıl sırğalar, qızıl uşaq sırğaları |
 
-Şəkil yalnız öz növündə və metalında göstərilir (`FITTED_PHOTOS`, `src/lib/api/mock/fixtures.ts`). Təmiz kəsim
+Şəkil yalnız öz növündə və metalında göstərilir (`FITTED_PHOTOS`, `src/lib/api/mock/fixtures.ts`): məhsulun
+əvvəlki `.jpg` şəkillərinin qarşısına (üz qabığı kimi) əlavə olunur, onları əvəz etmir. Təmiz kəsim
 tapılmayan kateqoriyalar köhnə `.jpg` şəkillərində qalıb: nişan, toy və kişi üzükləri, zəncirlər (qızıl, gümüş),
 asqılar, qolbaqlar (qızıl, gümüş), dəstlər, broşlar, gümüş uşaq sırğaları.
 

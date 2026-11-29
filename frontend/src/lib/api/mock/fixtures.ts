@@ -297,8 +297,10 @@ const KIND_OF: Record<number, Kind> = {
 /**
  * Photos the demo admin fitted to the design through /admin/photos (background removed on the
  * device, cream background, card frame; edited, not generated), per leaf category and metal, so a
- * product only gets a photo of its own type. They replace the pool above for those products; a
- * category with no clean cut-out keeps its `.jpg` photos (docs/credits.md lists the rejected ones).
+ * product only gets a photo of its own type. They are added in front of the product's photos from
+ * the pool above (the fitted one is the cover); they never replace them, so the gallery keeps every
+ * photo. A category with no clean cut-out has only its `.jpg` photos (docs/credits.md lists the
+ * rejected ones).
  */
 const FITTED_PHOTOS: Partial<Record<number, { gold?: string[]; silver?: string[] }>> = {
   4: { gold: ["earrings-gold-6.webp"] },
@@ -307,17 +309,18 @@ const FITTED_PHOTOS: Partial<Record<number, { gold?: string[]; silver?: string[]
 
 function demoPhotos(i: number, categoryId: number, metal: MetalType, alt: LocalizedText) {
   const tone = metal === "GOLD" ? "gold" : "silver";
-  const pool =
-    FITTED_PHOTOS[categoryId]?.[tone] ?? DEMO_PHOTOS[KIND_OF[categoryId] ?? "necklace"][tone];
-  const pick = (n: number) => ({
-    url: `/demo/${pool[n % pool.length]}`,
+  const pool = DEMO_PHOTOS[KIND_OF[categoryId] ?? "necklace"][tone];
+  const photo = (file: string) => ({
+    url: `/demo/${file}`,
     alt,
     width: 800,
     height: 1000,
     aiGenerated: false,
   });
+  const pick = (n: number) => photo(pool[n % pool.length]);
   // Every third product has a second shot (when the pool has one), so both card states are covered.
-  return i % 3 === 0 && pool.length > 1 ? [pick(i), pick(i + 1)] : [pick(i)];
+  const shots = i % 3 === 0 && pool.length > 1 ? [pick(i), pick(i + 1)] : [pick(i)];
+  return [...(FITTED_PHOTOS[categoryId]?.[tone] ?? []).map(photo), ...shots];
 }
 
 const azn = (amount: string): Money => ({ amount, currency: "AZN" });
