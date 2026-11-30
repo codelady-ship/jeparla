@@ -4,15 +4,12 @@ import { PRODUCTS, STORES } from "./fixtures";
 const fitted = (url: string) => url.endsWith(".webp");
 
 describe("demo photos fitted by the admin (#327)", () => {
-  it("shows the fitted photo on every gold earrings product, in the stores that sell them", () => {
-    const earrings = PRODUCTS.filter(
-      (p) => p.metal === "GOLD" && (p.categoryId === 4 || p.categoryId === 12),
-    );
-    for (const p of earrings)
-      expect(
-        p.images.map((i) => i.url),
-        p.slug,
-      ).toEqual(["/demo/earrings-gold-6.webp"]);
+  const earrings = PRODUCTS.filter(
+    (p) => p.metal === "GOLD" && (p.categoryId === 4 || p.categoryId === 12),
+  );
+
+  it("shows the fitted photo first on every gold earrings product, in the stores that sell them", () => {
+    for (const p of earrings) expect(p.images[0]?.url, p.slug).toBe("/demo/earrings-gold-6.webp");
 
     const stores = STORES.filter((s) =>
       PRODUCTS.some((p) => p.store.id === s.id && p.images.some((i) => fitted(i.url))),
@@ -25,6 +22,16 @@ describe("demo photos fitted by the admin (#327)", () => {
       "xezer-inci",
       "semender-zerger",
     ]);
+  });
+
+  it("adds the fitted photo to the product's photos and never replaces them", () => {
+    for (const p of earrings) {
+      const rest = p.images.slice(1).map((i) => i.url);
+      expect(rest.length, p.slug).toBeGreaterThanOrEqual(1);
+      for (const url of rest) expect(url, p.slug).toMatch(/^\/demo\/earrings-gold-\d\.jpg$/);
+    }
+    // Every third product keeps its second shot as well: fitted + 2 photos.
+    expect(earrings.some((p) => p.images.length === 3)).toBe(true);
   });
 
   it("puts a fitted photo only on gold earrings, never labelled as AI", () => {
