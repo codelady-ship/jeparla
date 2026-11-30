@@ -165,9 +165,11 @@ class MetalSiblingApiTests extends MerchantApiTestBase {
         mvc.perform(json(put(link(gold)), "{\"siblingId\": " + silver + "}").with(seller.token()))
                 .andExpect(status().isOk());
 
-        // The silver product becomes gold: two gold products are no pair.
-        mvc.perform(json(put("/api/v1/merchant/products/" + silver), goldProduct(category(), fineness(Metal.GOLD),
-                "450.00")).with(seller.token()))
+        // The silver product becomes gold (its variant moves to a gold fineness): two gold products are no pair.
+        long variant = jdbc.queryForObject("SELECT id FROM product_variants WHERE product_id = ?", Long.class, silver);
+        String toGold = goldProduct(category(), fineness(Metal.GOLD), "450.00")
+                .replace("\"variants\": [{", "\"variants\": [{\"id\": " + variant + ", ");
+        mvc.perform(json(put("/api/v1/merchant/products/" + silver), toGold).with(seller.token()))
                 .andExpect(status().isOk());
         assertThat(siblingOf(gold)).isNull();
         assertThat(siblingOf(silver)).isNull();
