@@ -15,6 +15,18 @@ export type OnModelPrompt = {
   href: string | null;
 };
 
+/**
+ * After a save with a picked model (#315): whether the product's AI jobs include the on-model
+ * job. `null` jobs (the read failed) give `undefined`, so the neutral saved text is shown
+ * instead of a wrong "did not start".
+ */
+export function tryOnStart(
+  jobs: readonly { kind: string }[] | null,
+): "queued" | "not_started" | undefined {
+  if (jobs === null) return undefined;
+  return jobs.some((j) => j.kind === "VIRTUAL_TRY_ON") ? "queued" : "not_started";
+}
+
 export const aiStudioHref = (productId: number) => `/merchant/products/${productId}/ai-studio`;
 
 export function onModelPrompt({

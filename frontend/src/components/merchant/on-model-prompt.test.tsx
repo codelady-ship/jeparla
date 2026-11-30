@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { onModelPrompt } from "@/lib/merchant/on-model";
+import { onModelPrompt, tryOnStart } from "@/lib/merchant/on-model";
 import az from "../../../messages/az.json";
 import en from "../../../messages/en.json";
 import ru from "../../../messages/ru.json";
@@ -74,6 +74,22 @@ describe("onModelPrompt (#316)", () => {
         started: false,
       }),
     ).toEqual({ text: "notStarted", href: "/merchant/products/3/ai-studio" });
+  });
+
+  // Review of #337: a failed read of the jobs never tells the seller the image did not start.
+  it("reads the start of a picked model's job, and says nothing when the read failed", () => {
+    expect(tryOnStart([{ kind: "STUDIO_LOOK" }, { kind: "VIRTUAL_TRY_ON" }])).toBe("queued");
+    expect(tryOnStart([])).toBe("not_started");
+    expect(tryOnStart(null)).toBeUndefined();
+    expect(
+      onModelPrompt({
+        place: "done",
+        autoTryOn: false,
+        creating: true,
+        productId: 3,
+        started: undefined,
+      }).text,
+    ).toBe("doneManual");
   });
 
   it("has every text in az, en and ru", () => {

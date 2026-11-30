@@ -11,6 +11,7 @@ import {
   type BackendProduct,
   type ImageUpload,
 } from "./backend";
+import { tryOnStart } from "./on-model";
 
 /** Whether the on-model job of a picked model was queued (#315). */
 export type OnModelStart = "queued" | "not_started";
@@ -125,7 +126,8 @@ export async function saveProduct(
     const jobs = await call<{ kind: string }[]>("/merchant/ai/jobs", {
       query: { productId: saved.id },
     }).catch(() => null);
-    onModel = jobs?.some((j) => j.kind === "VIRTUAL_TRY_ON") ? "queued" : "not_started";
+    // A failed read says nothing about the job: no "did not start" then.
+    onModel = tryOnStart(jobs);
   }
 
   if (intent === "REVIEW" && saved.status !== "IN_REVIEW" && saved.status !== "APPROVED") {

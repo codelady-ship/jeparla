@@ -1420,7 +1420,7 @@
         }
       },
       "aiWaiting": "Awaiting approval",
-      "aiWaitingNamed": "{name}: an AI result awaits your approval, open AI Studio"
+      "aiWaitingNamed": "{name}: awaiting approval, open AI Studio"
     },
     "form": {
       "newTitle": "New product",
