@@ -45,8 +45,10 @@ export function MetalSwitch({
     if (Math.abs(dx) > 40 && dx > 0 === otherOnRight) router.push(href);
   }
 
+  // `relative` keeps the 44px hit area (touch-target ::after) on the pill; without it the area grows to the
+  // nearest positioned ancestor and taps on the price, gallery or WhatsApp open the other metal.
   const pill =
-    "touch-target inline-flex min-w-20 items-center justify-center rounded-full px-4 py-1.5 text-sm font-medium";
+    "touch-target relative inline-flex min-w-20 items-center justify-center rounded-full px-4 py-1.5 text-sm font-medium";
   return (
     <nav aria-label={label}>
       <ul

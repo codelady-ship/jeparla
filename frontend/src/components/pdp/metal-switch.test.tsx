@@ -43,6 +43,14 @@ describe("MetalSwitch", () => {
     expect(screen.queryByRole("link", { name: "Gümüş" })).toBeNull();
   });
 
+  it("keeps each hit area on its own pill", () => {
+    // touch-target draws an absolute ::after; only a positioned pill keeps it from covering the page.
+    const list = renderSwitch();
+    const pills = list.querySelectorAll(".touch-target");
+    expect(pills).toHaveLength(2);
+    for (const pill of pills) expect(pill).toHaveClass("relative");
+  });
+
   it("opens the other metal on a touch swipe towards it", () => {
     const list = renderSwitch();
     // Gold is on the left: a swipe to the right does nothing, a swipe to the left opens it.
