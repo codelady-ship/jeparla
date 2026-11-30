@@ -470,7 +470,11 @@
       "returnPolicy": "Return terms",
       "note": "This is the store's own statement; Jeparla does not check these services. Ask for the exact terms on WhatsApp."
     },
-    "metalSwitch": "This design in another metal"
+    "metalSwitch": "This design in another metal",
+    "onModel": {
+      "show": "See it on a model",
+      "back": "See the original photo"
+    }
   },
   "Stores": {
     "title": "Stores",
@@ -1302,7 +1306,10 @@
       "fix": "Fix",
       "notCounted": "Views are not counted yet",
       "byQuestion": "WhatsApp questions",
-      "byQuestionNote": "The ready question buyers picked before opening WhatsApp in the last 30 days. Nothing about the buyer is stored."
+      "byQuestionNote": "The ready question buyers picked before opening WhatsApp in the last 30 days. Nothing about the buyer is stored.",
+      "aiReviewTitle": "Awaiting approval",
+      "aiReviewText": "{count, plural, one {# AI result awaits your approval.} other {# AI results await your approval.}} Nothing is published without it.",
+      "aiReviewOpen": "Open in AI Studio"
     },
     "guide": {
       "title": "Get your store ready in 3 steps",
@@ -1416,7 +1423,9 @@
           "decimalInvalid": "enter a number, for example 3.25.",
           "quickNotDraft": "This product is no longer a draft; change it in the product form."
         }
-      }
+      },
+      "aiWaiting": "Awaiting approval",
+      "aiWaitingNamed": "{name}: awaiting approval, open AI Studio"
     },
     "form": {
       "newTitle": "New product",
@@ -1731,6 +1740,17 @@
         "removed": "Link removed.",
         "error": "Could not save. Please try again shortly."
       },
+      "onModel": {
+        "title": "Show on a model",
+        "autoNew": "When you save the product, the site starts preparing an on-model image from the first photo by itself. You will get a notification when it is ready; nothing is published without your approval.",
+        "afterSave": "After you save the product, you can make an on-model image from this photo in AI Studio.",
+        "studio": "Make an on-model image from this photo in AI Studio. Nothing is published without your approval.",
+        "doneAuto": "Preparing the on-model image has started. You will get a notification when it is ready; review and approve it in AI Studio.",
+        "doneManual": "Make an on-model image from your photo: it takes a few steps in AI Studio.",
+        "open": "Go to AI Studio",
+        "notStarted": "The on-model image did not start: today's limit or the monthly budget is used up, the model is no longer offered, or the product's audience does not fit the model. Try again in AI Studio."
+      },
+      "aiStudio": "AI Studio",
       "tryOn": {
         "legend": "Show on a model",
         "hint": "If you pick a model, saving the product makes an AI image of the first photo on that model. When it is ready, review and approve it in AI Studio; nothing is published without your approval.",
@@ -2117,6 +2137,26 @@
         "QR": "QR code",
         "LINK": "Link without a source",
         "OTHER": "Other"
+      }
+    },
+    "imageFit": {
+      "actionFor": "Fit {name} to the design",
+      "title": "Fit to design: {name}",
+      "note": "The background is removed on this device with an open model (U2-Net-p) and the item is placed on the cream background in the card frame (4:5). The item is not redrawn, so no \"AI-generated\" label is added. Check the edges before you use it.",
+      "working": "Removing the background (the 4.6 MB model loads the first time)",
+      "before": "Original",
+      "after": "Fitted to design",
+      "beforeAlt": "{name}: original photo",
+      "afterAlt": "{name}: photo fitted to the design",
+      "useFitted": "Use the fitted photo",
+      "keepOriginal": "Keep the original",
+      "restore": "Restore the original of {name}",
+      "used": "{name}: the fitted photo is used.",
+      "restored": "{name}: the original photo is back.",
+      "errors": {
+        "noItem": "No item was found in the photo. Keep the original.",
+        "model": "The background model could not be loaded. Try again a little later.",
+        "failed": "The photo could not be fitted. Keep the original."
       }
     }
   },
@@ -2743,6 +2783,25 @@
       "since": "Placed",
       "placed": "{name}: legal hold placed.",
       "released": "{name}: legal hold released."
+    },
+    "photos": {
+      "title": "Product photos",
+      "intro": "Fit product photos to the site design: the background is removed and the item is placed on the cream background in the card frame. Compare the result with the original and download one of them.",
+      "rules": {
+        "local": "Everything runs in this browser: the photo is not sent anywhere, no paid service or key.",
+        "frame": "Result: 800 x 1000 WebP (the card's 4:5 frame), cream background, soft shadow, the item about 70% of the frame.",
+        "honesty": "Background removal edits a photo, it does not generate one: the item's shape, colour and stones stay as they are, so no \"AI-generated\" label is added. Keep the original if the cut-out is bad.",
+        "licence": "Only photos you may use (the store's own photo, Unsplash or Pexels licence). Record the source in docs/credits.md."
+      },
+      "choose": "Choose photos",
+      "list": "Photos being fitted",
+      "empty": "No photos chosen yet.",
+      "pickFirst": "Pick a version first.",
+      "download": "Download {name}",
+      "remove": "Remove {name} from the list",
+      "badType": "{name}: only JPG, PNG and WebP are accepted.",
+      "tooBig": "{name}: the file is larger than {max} MB.",
+      "tooMany": "At most {max} photos at once."
     }
   },
   "MetalPrices": {

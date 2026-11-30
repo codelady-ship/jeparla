@@ -470,7 +470,11 @@
       "returnPolicy": "Qaytarma şərtləri",
       "note": "Mağazanın öz bəyanatıdır; Jeparla bu xidmətləri yoxlamır. Dəqiq şərtləri WhatsApp ilə soruşun."
     },
-    "metalSwitch": "Bu dizayn başqa metalda"
+    "metalSwitch": "Bu dizayn başqa metalda",
+    "onModel": {
+      "show": "Modeldə bax",
+      "back": "Orijinal şəklə bax"
+    }
   },
   "Stores": {
     "title": "Mağazalar",
@@ -1302,7 +1306,10 @@
       "fix": "Düzəlt",
       "notCounted": "Baxışlar hələ sayılmır",
       "byQuestion": "WhatsApp sualları",
-      "byQuestionNote": "Son 30 gündə alıcının WhatsApp-dan əvvəl seçdiyi hazır sual. Alıcı haqqında heç nə saxlanılmır."
+      "byQuestionNote": "Son 30 gündə alıcının WhatsApp-dan əvvəl seçdiyi hazır sual. Alıcı haqqında heç nə saxlanılmır.",
+      "aiReviewTitle": "Təsdiq gözləyir",
+      "aiReviewText": "{count, plural, one {# AI nəticəsi sizin təsdiqinizi gözləyir.} other {# AI nəticəsi sizin təsdiqinizi gözləyir.}} Təsdiqləməsəniz heç nə dərc olunmur.",
+      "aiReviewOpen": "AI Studio-da bax"
     },
     "guide": {
       "title": "Mağazanızı 3 addımda hazırlayın",
@@ -1416,7 +1423,9 @@
           "decimalInvalid": "rəqəmlə yazın, məsələn 3,25.",
           "quickNotDraft": "Bu məhsul artıq qaralama deyil; məhsul formasında dəyişin."
         }
-      }
+      },
+      "aiWaiting": "Təsdiq gözləyir",
+      "aiWaitingNamed": "{name}: AI nəticəsi təsdiq gözləyir, AI Studio-da baxın"
     },
     "form": {
       "newTitle": "Yeni məhsul",
@@ -1731,6 +1740,17 @@
         "removed": "Bağlantı silindi.",
         "error": "Yadda saxlamaq olmadı. Bir az sonra yenidən cəhd edin."
       },
+      "onModel": {
+        "title": "Model üzərində göstər",
+        "autoNew": "Məhsulu yadda saxlayanda sayt ilk şəkildən model üzərində şəkil özü hazırlamağa başlayır. Hazır olanda bildiriş gələcək; siz təsdiqləməsəniz heç nə dərc olunmur.",
+        "afterSave": "Məhsulu yadda saxlayandan sonra AI Studio-da bu şəkildən model üzərində şəkil hazırlaya bilərsiniz.",
+        "studio": "AI Studio-da bu şəkildən model üzərində şəkil hazırlayın. Təsdiqləməsəniz heç nə dərc olunmur.",
+        "doneAuto": "Model üzərində şəkil hazırlanmağa başladı. Hazır olanda bildiriş gələcək; AI Studio-da baxıb təsdiqləyin.",
+        "doneManual": "Şəkildən model üzərində şəkil hazırlayın: AI Studio-da bir neçə addımdır.",
+        "open": "AI Studio-ya keç",
+        "notStarted": "Model üzərində şəkil başlamadı: bugünkü limit və ya aylıq büdcə dolub, model artıq təklif olunmur, ya da məhsulun auditoriyası modelə uyğun deyil. AI Studio-da yenidən cəhd edin."
+      },
+      "aiStudio": "AI Studio",
       "tryOn": {
         "legend": "Model üzərində göstər",
         "hint": "Model seçsəniz, məhsulu yadda saxlayanda ilk şəkildən bu modelin üzərində AI şəkli hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
@@ -2117,6 +2137,26 @@
         "QR": "QR kod",
         "LINK": "Mənbəsiz link",
         "OTHER": "Digər"
+      }
+    },
+    "imageFit": {
+      "actionFor": "{name}: dizayna uyğunlaşdır",
+      "title": "Dizayna uyğunlaşdırma: {name}",
+      "note": "Fon bu cihazda açıq model (U2-Net-p) ilə silinir, əşya krem fonda kartın kadrına (4:5) qoyulur. Əşya yenidən çəkilmir, ona görə \"AI ilə yaradılıb\" nişanı qoyulmur. İşlətməzdən əvvəl kənarlarına baxın.",
+      "working": "Fon silinir (ilk dəfə 4.6 MB model yüklənir)",
+      "before": "Orijinal",
+      "after": "Dizayna uyğun",
+      "beforeAlt": "{name}: orijinal şəkil",
+      "afterAlt": "{name}: dizayna uyğunlaşdırılmış şəkil",
+      "useFitted": "Uyğunlaşdırılmışı götür",
+      "keepOriginal": "Orijinalı saxla",
+      "restore": "{name}: orijinal şəkli qaytar",
+      "used": "{name}: dizayna uyğunlaşdırılmış şəkil götürüldü.",
+      "restored": "{name}: orijinal şəkil qaytarıldı.",
+      "errors": {
+        "noItem": "Şəkildə əşya tapılmadı. Orijinalı saxlayın.",
+        "model": "Fon silmə modeli yüklənmədi. Bir az sonra yenidən cəhd edin.",
+        "failed": "Şəkil uyğunlaşdırılmadı. Orijinalı saxlayın."
       }
     }
   },
@@ -2743,6 +2783,25 @@
       "since": "Qoyulub",
       "placed": "{name}: hüquqi saxlama qoyuldu.",
       "released": "{name}: hüquqi saxlama götürüldü."
+    },
+    "photos": {
+      "title": "Məhsul şəkilləri",
+      "intro": "Məhsul şəkillərini saytın dizaynına uyğunlaşdırın: fon silinir, əşya krem fonda kartın kadrına qoyulur. Nəticəni orijinalla müqayisə edib birini endirin.",
+      "rules": {
+        "local": "Hər şey bu brauzerdə işləyir: şəkil heç yerə göndərilmir, pullu xidmət və açar yoxdur.",
+        "frame": "Nəticə: 800 x 1000 WebP (kartın 4:5 kadrı), krem fon, yumşaq kölgə, əşya kadrın təxminən 70%-i.",
+        "honesty": "Fon silmə şəkli redaktə edir, yaratmır: əşyanın forması, rəngi və daşları dəyişmir, ona görə \"AI ilə yaradılıb\" nişanı qoyulmur. Kəsim pisdirsə orijinalı saxlayın.",
+        "licence": "Yalnız icazəsi olan şəkillər (mağazanın öz şəkli, Unsplash və ya Pexels lisenziyası). Mənbəni docs/credits.md-yə yazın."
+      },
+      "choose": "Şəkilləri seçin",
+      "list": "Emal olunan şəkillər",
+      "empty": "Hələ şəkil seçilməyib.",
+      "pickFirst": "Əvvəl versiyanı seçin.",
+      "download": "Endir: {name}",
+      "remove": "{name}: siyahıdan sil",
+      "badType": "{name}: yalnız JPG, PNG və WebP qəbul olunur.",
+      "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
+      "tooMany": "Bir dəfəyə ən çox {max} şəkil."
     }
   },
   "MetalPrices": {

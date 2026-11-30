@@ -136,6 +136,9 @@ class AiStudioApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.images[0].id").value((int) ready.imageId()))
                 .andExpect(jsonPath("$.images[0].aiGenerated").value(false))
                 .andExpect(jsonPath("$.images[1].aiGenerated").value(true));
+        // A photoshoot shows the product alone: AI-generated, but not an on-model image (V68).
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_images WHERE product_id = ? AND on_model",
+                Integer.class, ready.productId())).isZero();
 
         // An AI image is never the source of another job.
         MvcResult product = mvc.perform(get("/api/v1/merchant/products/" + ready.productId())
@@ -144,6 +147,65 @@ class AiStudioApiTests extends MerchantApiTestBase {
         MvcResult refused = queue(ready, aiImageId);
         assertThat(refused.getResponse().getStatus()).isEqualTo(400);
         assertThat(body(refused)).contains("ai.source_ai_generated");
+    }
+
+    @Test
+    void anApprovedTryOnIsAnOnModelPhotoOnTheProductPage() throws Exception {
+        Ready ready = product();
+        MvcResult created = mvc.perform(json(post("/api/v1/merchant/ai/jobs"),
+                "{\"productId\": %d, \"sourceImageId\": %d, \"kind\": \"VIRTUAL_TRY_ON\"}".formatted(
+                        ready.productId(), ready.imageId())).with(ready.seller().token())).andReturn();
+        assertThat(created.getResponse().getStatus()).isEqualTo(202);
+        long jobId = id(created);
+        assertThat(worker.run()).isPositive();
+        MvcResult job = mvc.perform(get("/api/v1/merchant/ai/jobs/" + jobId).with(ready.seller().token())).andReturn();
+        long assetId = ((Number) JsonPath.read(body(job), "$.assets[0].id")).longValue();
+        mvc.perform(json(post("/api/v1/merchant/ai/jobs/" + jobId + "/approve"), "{\"assetId\": " + assetId + "}")
+                .with(ready.seller().token())).andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject("SELECT on_model FROM product_images WHERE product_id = ? AND ai_generated",
+                Boolean.class, ready.productId())).isTrue();
+        jdbc.update("UPDATE products SET status = 'APPROVED', submitted_at = now(), published_at = now() WHERE id = ?",
+                ready.productId());
+        String slug = jdbc.queryForObject("SELECT slug FROM products WHERE id = ?", String.class, ready.productId());
+        mvc.perform(get("/api/v1/products/" + slug))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.images[0].onModel").doesNotExist())
+                .andExpect(jsonPath("$.images[1].aiGenerated").value(true))
+                .andExpect(jsonPath("$.images[1].onModel").value(true));
+    }
+
+    @Test
+    void aReadyResultNotifiesTheSellerAndIsCountedUntilDecided() throws Exception {
+        Ready ready = product();
+        long jobId = queued(ready);
+        mvc.perform(get("/api/v1/merchant/dashboard").with(ready.seller().token()))
+                .andExpect(jsonPath("$.aiReviewCount").value(0));
+        worker.run();
+
+        String link = "/merchant/products/" + ready.productId() + "/ai-studio";
+        mvc.perform(get("/api/v1/notifications").with(ready.seller().token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].kind").value("AI_RESULT_READY"))
+                .andExpect(jsonPath("$.content[0].link").value(link))
+                .andExpect(jsonPath("$.content[0].body", org.hamcrest.Matchers.containsString("Muncuqlu qolbaq")));
+        mvc.perform(get("/api/v1/merchant/dashboard").with(ready.seller().token()))
+                .andExpect(jsonPath("$.aiReviewCount").value(1));
+        mvc.perform(get("/api/v1/merchant/products").with(ready.seller().token()))
+                .andExpect(jsonPath("$[0].id").value((int) ready.productId()))
+                .andExpect(jsonPath("$[0].aiReviewCount").value(1));
+
+        // Another store never sees this store's waiting result.
+        Seller other = seller(SellerKind.FASHION, true);
+        mvc.perform(get("/api/v1/merchant/dashboard").with(other.token()))
+                .andExpect(jsonPath("$.aiReviewCount").value(0));
+
+        mvc.perform(post("/api/v1/merchant/ai/jobs/" + jobId + "/reject").with(ready.seller().token()))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/merchant/dashboard").with(ready.seller().token()))
+                .andExpect(jsonPath("$.aiReviewCount").value(0));
+        mvc.perform(get("/api/v1/merchant/products").with(ready.seller().token()))
+                .andExpect(jsonPath("$[0].aiReviewCount").value(0));
     }
 
     @Test
@@ -198,7 +260,9 @@ class AiStudioApiTests extends MerchantApiTestBase {
         assertThat(over.getResponse().getHeader("Retry-After")).isNotBlank();
         mvc.perform(get("/api/v1/merchant/ai/status").with(ready.seller().token()))
                 .andExpect(jsonPath("$.configured").value(true))
-                .andExpect(jsonPath("$.usedToday").value(DAILY_LIMIT));
+                .andExpect(jsonPath("$.usedToday").value(DAILY_LIMIT))
+                // jeparla.ai.auto-try-on is off here.
+                .andExpect(jsonPath("$.autoTryOn").value(false));
         // Cancelled jobs leave the queue (other tests run the worker) but still count today.
         for (long jobId : jobs) {
             mvc.perform(delete("/api/v1/merchant/ai/jobs/" + jobId).with(ready.seller().token()))
