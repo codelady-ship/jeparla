@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Metal siblings (V70, owner decision 2026-11-25): the seller links two of the store's precious products that are
- * the same design in different metals, e.g. a gold and a silver ring. Both rows point at each other; a product has
+ * the same design in gold and in silver. Both rows point at each other; a product has
  * at most one partner, so linking a new one first unlinks the old partners of both. Each product keeps its own
  * metal, prices and photos; nothing here sends a product back to review, since nothing that is sold changes.
  */
@@ -39,7 +39,7 @@ public class MerchantMetalSiblings {
 
     /**
      * Links {@code siblingId} (or unlinks with null). 400 {@code merchant.metal_sibling} for itself, a product of
-     * another store (also when it does not exist), a bijouterie product or the same metal.
+     * another store (also when it does not exist), a bijouterie product or a pair that is not gold and silver.
      */
     @Transactional
     public MetalSiblingsDto set(long productId, Long siblingId) {
@@ -76,10 +76,23 @@ public class MerchantMetalSiblings {
         return sibling;
     }
 
-    /** Both precious with a metal, and the metals differ. */
+    /** Both precious, one in gold and the other in silver. */
     static boolean fits(Product product, Product other) {
         return product.getMaterialKind() == MaterialKind.PRECIOUS && other.getMaterialKind() == MaterialKind.PRECIOUS
-                && product.getMetal() != null && other.getMetal() != null && product.getMetal() != other.getMetal();
+                && Product.goldAndSilver(product.getMetal(), other.getMetal());
+    }
+
+    /** After a delete or a metal change: unlinks both sides once the pair no longer fits. */
+    void dropIfUnfit(Product product) {
+        Long id = product.getMetalSiblingId();
+        if (id == null) {
+            return;
+        }
+        boolean keep = !product.isDeleted()
+                && repository.findById(id).filter(other -> !other.isDeleted() && fits(product, other)).isPresent();
+        if (!keep) {
+            unlink(product);
+        }
     }
 
     private void unlink(Product product) {

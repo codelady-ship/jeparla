@@ -525,6 +525,11 @@ public class Product extends TimestampedEntity {
         return metalSiblingId;
     }
 
+    /** The only pair the owner asked for (2026-11-25): one product in gold, the other in silver. */
+    public static boolean goldAndSilver(Metal metal, Metal other) {
+        return metal == Metal.GOLD && other == Metal.SILVER || metal == Metal.SILVER && other == Metal.GOLD;
+    }
+
     /** Links (or with null unlinks) the same design in another metal; the caller keeps both sides in step. */
     public void setMetalSiblingId(Long metalSiblingId) {
         this.metalSiblingId = metalSiblingId;

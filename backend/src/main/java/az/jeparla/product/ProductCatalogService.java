@@ -26,9 +26,9 @@ import az.jeparla.product.dto.CategoryDto;
 import az.jeparla.product.dto.CompareItemDto;
 import az.jeparla.product.dto.FinenessDto;
 import az.jeparla.product.dto.ProductDto;
-import az.jeparla.store.StoreStatus;
 import az.jeparla.product.dto.ProductQuery;
 import az.jeparla.product.dto.ProductSummaryDto;
+import az.jeparla.store.StoreStatus;
 import az.jeparla.common.dto.LocalizedTextDto;
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -133,7 +133,7 @@ public class ProductCatalogService {
                 .orElseThrow(ApiException::notFound);
     }
 
-    /** The linked product in another metal (V70) when the public sees it too: listed, same store, other metal. */
+    /** The linked product in another metal (V70) when the public sees it too: listed, same store, gold and silver. */
     private Product metalSibling(Product product, CategoryTree tree) {
         Long id = product.getMetalSiblingId();
         if (id == null) {
@@ -142,7 +142,7 @@ public class ProductCatalogService {
         return products.findById(id)
                 .filter(other -> other.isPublic() && other.getStore().getStatus() == StoreStatus.APPROVED
                         && other.getStore().getId().equals(product.getStore().getId())
-                        && other.getMetal() != null && other.getMetal() != product.getMetal()
+                        && Product.goldAndSilver(product.getMetal(), other.getMetal())
                         && tree.isVisible(other.getCategory().getId()) && !other.getVariants().isEmpty())
                 .orElse(null);
     }

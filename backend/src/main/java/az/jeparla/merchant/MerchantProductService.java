@@ -82,12 +82,15 @@ public class MerchantProductService {
     private final AuditService audit;
     private final CollectionService collections;
     private final AiReviewCounts aiReviews;
+    private final MerchantMetalSiblings metalSiblings;
     private final Clock clock;
 
     public MerchantProductService(MerchantStores merchantStores, MerchantProducts merchantProducts,
             ProductRepository products, ProductVariantRepository variants, MetalPriceSnapshotRepository snapshots,
             PriceHistoryRepository history, UserRepository users, ProductRequestChecks checks, MerchantViews views,
-            AuditService audit, CollectionService collections, AiReviewCounts aiReviews, Clock clock) {
+            AuditService audit, CollectionService collections, AiReviewCounts aiReviews,
+            MerchantMetalSiblings metalSiblings, Clock clock) {
+        this.metalSiblings = metalSiblings;
         this.aiReviews = aiReviews;
         this.collections = collections;
         this.merchantStores = merchantStores;
@@ -221,6 +224,8 @@ public class MerchantProductService {
         if (product.getMaterialKind() == MaterialKind.PRECIOUS) {
             // The variants move to finenesses of the new metal below; the database checks the pair at commit.
             product.setMetal(request.metal());
+            // A gold and silver pair (V70) that is no longer one loses its link on both sides.
+            metalSiblings.dropIfUnfit(product);
         } else {
             product.setMaterial(request.material());
         }
@@ -302,6 +307,7 @@ public class MerchantProductService {
     public void delete(long productId) {
         Product product = ownedWritable(productId);
         product.softDelete(clock.instant());
+        metalSiblings.dropIfUnfit(product);
         products.flush();
         audit.record("PRODUCT_DELETED", AuditTargetType.PRODUCT, product.getId(), product.getName().az(), null, null);
     }
