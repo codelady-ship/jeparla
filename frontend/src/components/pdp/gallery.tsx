@@ -127,10 +127,11 @@ export function Gallery({
       variant="outline"
       size="sm"
       onClick={onClick}
-      className="touch-target absolute top-3 right-3 z-20 rounded-full bg-background/90 shadow-sm"
+      className="touch-target absolute top-3 right-3 z-20 max-w-[calc(100%-10rem)] rounded-full bg-background/90 shadow-sm"
     >
       <UserRound aria-hidden />
-      {text}
+      {/* Capped and truncated, so it never reaches the label at top left (AI, hallmark) in any locale. */}
+      <span className="truncate">{text}</span>
     </Button>
   );
 

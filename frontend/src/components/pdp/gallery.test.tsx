@@ -87,6 +87,15 @@ describe("Gallery", () => {
       ).toHaveFocus();
     });
 
+    // Review of #336: a long label (ru on a 390px phone) is capped and truncated, never over the AI label.
+    it("is width-capped with a truncated label, clear of the label at top left", () => {
+      render(<Gallery productId={1} images={onModel} labels={withModel} />);
+      for (const button of buttons("Modeldə bax")) {
+        expect(button).toHaveClass("right-3", "max-w-[calc(100%-10rem)]");
+        expect(within(button).getByText("Modeldə bax")).toHaveClass("truncate");
+      }
+    });
+
     // Honesty (review of #336): an AI photo that is not on a model never gets the button.
     it("is absent for AI photos without a model, and when the only photo is on a model", () => {
       const { unmount } = render(<Gallery productId={1} images={images} labels={withModel} />);
