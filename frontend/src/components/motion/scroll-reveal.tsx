@@ -7,6 +7,12 @@ import { useEffect } from "react";
 const HEADINGS = "main h2:not([data-no-reveal])";
 /** Images in deferred product cards fade in once loaded instead of popping in. */
 const IMAGES = ".card-deferred img";
+/**
+ * Cabinet pages (seller, admin, account) keep their headings as rendered (#319): their
+ * content streams in Suspense, so this effect could mark a heading the browser has not
+ * hydrated yet (a hydration warning), and a work page has no use for the entrance.
+ */
+const CABINET = /^(?:\/(?:az|en|ru))?\/(?:merchant|admin|account)(?:\/|$)/;
 
 /**
  * Page-wide scroll polish, no library: below-the-fold section headings fade up once
@@ -50,7 +56,8 @@ export function ScrollReveal() {
         reveal.observe(e.target);
       }
     });
-    for (const h of document.querySelectorAll<HTMLElement>(HEADINGS)) {
+    const headings = CABINET.test(pathname) ? [] : document.querySelectorAll<HTMLElement>(HEADINGS);
+    for (const h of headings) {
       // Already animated by a <Reveal> parent: leave it alone.
       if (!h.closest("[data-reveal]")) probe.observe(h);
     }

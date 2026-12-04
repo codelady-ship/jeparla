@@ -249,6 +249,39 @@ class AiStudioApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void aDemoPhotoIsRefusedBeforeTheQuotaAndTheBudgetCountAnything() throws Exception {
+        // #341: a demo photo is a frontend path, not a file in our bucket, so no provider can read it.
+        Ready ready = product();
+        jdbc.update("UPDATE product_images SET storage_key = 'demo/ring-gold-1.jpg#341-0' WHERE id = ?",
+                ready.imageId());
+        MvcResult refused = queue(ready, ready.imageId());
+        assertThat(refused.getResponse().getStatus()).isEqualTo(400);
+        assertThat(body(refused)).contains("ai.source_not_stored");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_jobs WHERE product_id = ?", Integer.class,
+                ready.productId())).isZero();
+        assertThat(jdbc.queryForObject("SELECT coalesce(sum(attempts), 0) FROM ai_usage WHERE store_id = ?",
+                Integer.class, ready.seller().storeId())).isZero();
+    }
+
+    @Test
+    void aQueuedJobWithADemoPhotoFailsInTheWorkerWithoutACost() throws Exception {
+        Ready ready = product();
+        long jobId = queued(ready);
+        // Queued before the check existed: the photo became a demo key afterwards.
+        jdbc.update("UPDATE product_images SET storage_key = 'demo/ring-gold-1.jpg#341-1' WHERE id = ?",
+                ready.imageId());
+        worker.run();
+        mvc.perform(get("/api/v1/merchant/ai/jobs/" + jobId).with(ready.seller().token()))
+                .andExpect(jsonPath("$.status").value("FAILED"))
+                .andExpect(jsonPath("$.errorCode").value("ai.source_not_stored"))
+                .andExpect(jsonPath("$.canRetry").value(false));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_job_attempts WHERE job_id = ?", Integer.class,
+                jobId)).isZero();
+        assertThat(jdbc.queryForObject("SELECT coalesce(sum(cost), 0) FROM ai_usage WHERE store_id = ?",
+                BigDecimal.class, ready.seller().storeId())).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    @Test
     void theDailyQuotaOfAStoreIsEnforced() throws Exception {
         Ready ready = product();
         List<Long> jobs = new java.util.ArrayList<>();

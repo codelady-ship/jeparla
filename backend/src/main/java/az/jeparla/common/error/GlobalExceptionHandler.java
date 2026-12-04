@@ -1,6 +1,7 @@
 package az.jeparla.common.error;
 
 import az.jeparla.common.dto.FieldViolation;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +32,7 @@ import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -168,6 +170,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             int status = statusCode.value();
             problem.setTitle(text("error.title." + status, "error.title.default"));
             problem.setDetail(text("error.detail." + status, "error.detail.default"));
+            // Spring Framework 7.1 no longer fills "instance" for us; keep the request path in it.
+            if (problem.getInstance() == null && request instanceof ServletWebRequest servlet) {
+                problem.setInstance(URI.create(servlet.getRequest().getRequestURI()));
+            }
         }
         return response;
     }

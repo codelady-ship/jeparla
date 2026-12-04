@@ -79,16 +79,23 @@ export default async function CategoryPage({
           faqPage(faq),
         ]}
       />
+      {/* Links above the grid do not prefetch in the viewport: on a phone the RSC fetches of
+          the parent and sub-category pages ran during the first load and delayed the LCP card
+          (#332). Navigation fetches on click, as on the product cards. */}
       <nav aria-label={t("breadcrumb")} className="mb-4 text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-1">
           <li>
-            <Link href="/categories" className="hover:text-foreground">
+            <Link href="/categories" prefetch={false} className="hover:text-foreground">
               {t("title")}
             </Link>
           </li>
           {parent && (
             <li className="before:mr-1 before:content-['/']">
-              <Link href={`/categories/${parent.slug}`} className="hover:text-foreground">
+              <Link
+                href={`/categories/${parent.slug}`}
+                prefetch={false}
+                className="hover:text-foreground"
+              >
                 {parent.name[locale]}
               </Link>
             </li>
@@ -110,6 +117,7 @@ export default async function CategoryPage({
             <li key={c.id}>
               <Link
                 href={`/categories/${c.slug}`}
+                prefetch={false}
                 className="inline-flex h-9 items-center rounded-full border bg-card px-4 text-sm hover:bg-muted pointer-coarse:h-11"
               >
                 {c.name[locale]}

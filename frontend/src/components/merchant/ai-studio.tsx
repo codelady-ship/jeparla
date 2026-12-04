@@ -10,6 +10,7 @@ import { isMessage } from "@/lib/api/problem";
 import { sendJson } from "@/lib/merchant/client";
 import { aiErrorCode, isRunning, quotaLeft } from "@/lib/merchant/ai";
 import { notices } from "@/lib/notice";
+import { AiZoomImage } from "./ai-zoom-image";
 import {
   AI_JOB_KINDS,
   kindAvailable,
@@ -22,6 +23,9 @@ import {
 export type AiSourceImage = { id: string; url: string };
 
 const POLL_MS = 10_000;
+
+/** AI-generated sample models already in the repo (docs/credits.md, hero), light to dark skin (#315). */
+const SAMPLES = ["light", "medium", "dark"] as const;
 
 const STATUS_VARIANT: Record<
   AiJob["status"],
@@ -39,8 +43,9 @@ const STATUS_VARIANT: Record<
  * AI Studio of one product (#55): choose an original photo and what to make, then
  * review the result. Nothing is published without "Approve"; an approved image
  * becomes an extra photo marked "AI ilə yaradılıb", the original stays first.
- * Without a provider the form is shown disabled with the reason, never with
- * sample results.
+ * Without a provider the form is shown disabled with the reason; the model library
+ * stays visible to look at (#315). The "Samples" section shows AI-generated model
+ * photos, always labelled as samples, never as a result of the seller's product.
  */
 export function AiStudio({
   productId,
@@ -73,6 +78,9 @@ export function AiStudio({
   const anyAvailable = kinds.some((k) => kindAvailable(status, k));
   const disabled = !kindAvailable(status, kind) || left === 0 || images.length === 0;
   const running = jobs.some((j) => isRunning(j.status));
+  // With the provider off the models are shown to look at (#315), whatever kind is picked.
+  const showModels = kind === "VIRTUAL_TRY_ON" || !status.configured;
+  const imageUrl = new Map(images.map((img) => [img.id, img.url]));
 
   // While a job is queued or running, ask again every 10 s; the worker picks jobs
   // up every 15 s and the provider may take minutes. Stops when nothing runs.
@@ -211,9 +219,10 @@ export function AiStudio({
           </div>
         </fieldset>
 
-        {kind === "VIRTUAL_TRY_ON" && (
+        {showModels && (
           <fieldset className="flex flex-col gap-3" disabled={!status.configured}>
             <legend className="mb-2 font-semibold">{t("modelLegend")}</legend>
+            {!status.configured && <p className="text-sm text-muted-foreground">{t("modelOff")}</p>}
             {models.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("modelEmpty")}</p>
             ) : (
@@ -275,6 +284,33 @@ export function AiStudio({
         )}
       </form>
 
+      <section aria-labelledby="ai-samples" className="flex flex-col gap-3">
+        <h2 id="ai-samples" className="text-xl">
+          {t("samples.title")}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t("samples.text")}</p>
+        <ul className="grid grid-cols-3 gap-3 sm:max-w-xl">
+          {SAMPLES.map((tone) => (
+            <li key={tone} className="flex flex-col gap-1">
+              <AiZoomImage
+                src={`/demo/ai-models/model-${tone}.jpg`}
+                alt={t(`samples.alt.${tone}`)}
+                label={t("samples.badge")}
+                zoomLabel={t("compare.zoom", { label: t(`samples.alt.${tone}`) })}
+                closeLabel={t("compare.close")}
+                sizes="(min-width: 640px) 12rem, 33vw"
+                unoptimized={false}
+                badge={
+                  <span className="absolute top-1 left-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
+                    {t("samples.badge")}
+                  </span>
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="ai-jobs" className="flex flex-col gap-4">
         <h2 id="ai-jobs" className="text-xl">
           {t("jobsTitle")}
@@ -299,25 +335,47 @@ export function AiStudio({
                 )}
                 {job.status === "REVIEW_REQUIRED" && (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {(() => {
+                      // Original next to the result (#316), both can be opened large.
+                      const original =
+                        job.sourceImageId === null
+                          ? undefined
+                          : imageUrl.get(String(job.sourceImageId));
+                      return original ? (
+                        <div className="flex flex-col gap-2">
+                          <AiZoomImage
+                            src={original}
+                            alt={t("compare.originalAlt")}
+                            label={t("compare.original")}
+                            zoomLabel={t("compare.zoom", { label: t("compare.original") })}
+                            closeLabel={t("compare.close")}
+                          />
+                          <span className="text-sm text-muted-foreground">
+                            {t("compare.original")}
+                          </span>
+                        </div>
+                      ) : null;
+                    })()}
                     {job.assets
                       .filter((a) => a.previewUrl)
                       .map((asset, i) => (
                         <div key={asset.id} className="flex flex-col gap-2">
-                          <span className="relative aspect-[4/5] overflow-hidden rounded-md bg-muted">
-                            <Image
-                              src={asset.previewUrl ?? ""}
-                              alt={t("resultAlt", { n: i + 1 })}
-                              fill
-                              sizes="(min-width: 640px) 25vw, 50vw"
-                              className="object-cover"
-                              unoptimized
-                            />
-                            {asset.aiGenerated && (
-                              <span className="absolute top-1 left-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
-                                {t("aiBadge")}
-                              </span>
-                            )}
-                          </span>
+                          <AiZoomImage
+                            src={asset.previewUrl ?? ""}
+                            alt={t("resultAlt", { n: i + 1 })}
+                            label={t("resultAlt", { n: i + 1 })}
+                            zoomLabel={t("compare.zoom", {
+                              label: t("resultAlt", { n: i + 1 }),
+                            })}
+                            closeLabel={t("compare.close")}
+                            badge={
+                              asset.aiGenerated ? (
+                                <span className="absolute top-1 left-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
+                                  {t("aiBadge")}
+                                </span>
+                              ) : undefined
+                            }
+                          />
                           <Button
                             type="button"
                             size="lg"
