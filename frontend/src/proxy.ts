@@ -2,6 +2,7 @@ import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server
 import createMiddleware from "next-intl/middleware";
 import { USING_MOCK } from "./lib/api/mode";
 import { detailExists, type DetailKind } from "./lib/api/exists";
+import { MERCHANT_PRODUCT_PAGE, merchantProductExists } from "./lib/api/merchant-exists";
 import { API_BASE } from "./lib/api/http";
 import {
   decodeSession,
@@ -89,6 +90,19 @@ export default async function proxy(request: NextRequest, event?: NextFetchEvent
         writeTokens(again, refreshed);
         return again;
       }
+    }
+    // A cabinet product page streams too: an unknown or someone else's product gets a real
+    // 404 here, not the 404 view with a 200 (#319).
+    const product = locale && isDocument ? rest.match(MERCHANT_PRODUCT_PAGE) : null;
+    if (
+      product &&
+      !(await merchantProductExists(product[1], {
+        mock: USING_MOCK,
+        session,
+        accessToken: request.cookies.get(ACCESS_COOKIE)?.value,
+      }))
+    ) {
+      return NextResponse.rewrite(new URL(`/${locale}/404`, request.url), { status: 404 });
     }
   }
   return intl(request);
