@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCTS, STORES } from "./fixtures";
 
-const fitted = (url: string) => url.endsWith(".webp");
+// Fitted photos sit in /demo itself; /demo/models holds the AI model pictures (#318).
+const fitted = (url: string) => /^\/demo\/[^/]+\.webp$/.test(url);
 
 describe("demo photos fitted by the admin (#327)", () => {
   const earrings = PRODUCTS.filter(

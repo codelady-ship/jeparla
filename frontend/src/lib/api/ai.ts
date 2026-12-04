@@ -1,6 +1,7 @@
 import { userFetch } from "@/lib/auth/backend";
 import type { Session } from "@/lib/auth/session";
 import type { AiJob, AiModel, AiStatus, ModelAudience } from "@/types/ai";
+import { SAMPLE_AI_MODELS } from "./mock/ai";
 import { USING_MOCK } from "./mode";
 
 /**
@@ -49,7 +50,8 @@ export function aiStudioApi(session: Session): AiStudioApi {
 
 /**
  * Admin reads of the model library (#130): GET /api/v1/admin/ai-models, every
- * model with the inactive ones. Empty with the sample data: no model is invented.
+ * model with the inactive ones. The sample data has the three AI-made women of the home
+ * page hero (#318), so the library can be tried without a backend.
  */
 export interface AdminAiModelsApi {
   list(): Promise<AiModel[]>;
@@ -58,6 +60,6 @@ export interface AdminAiModelsApi {
 export function adminAiModelsApi(session: Session): AdminAiModelsApi {
   void session;
   return USING_MOCK
-    ? { list: async () => [] }
+    ? { list: async () => SAMPLE_AI_MODELS }
     : { list: () => userFetch<AiModel[]>("/admin/ai-models") };
 }

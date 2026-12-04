@@ -2172,6 +2172,7 @@
     "colActions": "Əməliyyatlar",
     "submitted": "Göndərilib: {date}",
     "watchVideo": "Videoya baxın (yeni pəncərədə)",
+    "aiImage": "AI şəkli var: orijinalla müqayisə edin",
     "note": "Səbəb",
     "emptyFiltered": "Bu filtrə uyğun nəticə yoxdur.",
     "clearFilters": "Filtrləri sıfırla",
@@ -2644,7 +2645,7 @@
         "notReal": "Modellər AI ilə yaradılıb, real şəxs deyil; real insan şəkli yüklənmir.",
         "uploaded": "Modelin istinad şəkillərini admin yükləyir, sayt özü model yaratmır.",
         "deactivate": "Model silinmir, deaktiv edilir: yeni tapşırıqlarda görünmür, əvvəl təsdiqlənmiş şəkillər qalır.",
-        "credits": "Hər modelin mənşəyi docs/credits.md-də qeyd olunur."
+        "credits": "Hər modelin mənşəyi (alət və tarix) saytın mənbələr siyahısında qeyd olunur."
       },
       "empty": {
         "title": "Kitabxana hələ boşdur",
@@ -2697,7 +2698,7 @@
       "nameHint": "Uydurma işçi adı, satıcıya göstərilir.",
       "audienceHint": "Uşaq modeli yalnız uşaq zərgərliyi üçün istifadə olunur.",
       "originLabel": "Mənşə",
-      "originHint": "Alət və tarix, məsələn: \"Provayder X, 2026-12-01\". docs/credits.md-ə də yazılır.",
+      "originHint": "Alət və tarix, məsələn: \"Provayder X, 2026-12-01\". Saytın mənbələr siyahısına da yazılır.",
       "sortLabel": "Sıra",
       "sortHint": "Kiçik ədəd əvvəl göstərilir.",
       "photosLabel": "{name}: istinad şəkilləri",
@@ -2791,7 +2792,7 @@
         "local": "Hər şey bu brauzerdə işləyir: şəkil heç yerə göndərilmir, pullu xidmət və açar yoxdur.",
         "frame": "Nəticə: 800 x 1000 WebP (kartın 4:5 kadrı), krem fon, yumşaq kölgə, əşya kadrın təxminən 70%-i.",
         "honesty": "Fon silmə şəkli redaktə edir, yaratmır: əşyanın forması, rəngi və daşları dəyişmir, ona görə \"AI ilə yaradılıb\" nişanı qoyulmur. Kəsim pisdirsə orijinalı saxlayın.",
-        "licence": "Yalnız icazəsi olan şəkillər (mağazanın öz şəkli, Unsplash və ya Pexels lisenziyası). Mənbəni docs/credits.md-yə yazın."
+        "licence": "Yalnız icazəsi olan şəkillər (mağazanın öz şəkli, Unsplash və ya Pexels lisenziyası). Mənbəni saytın mənbələr siyahısına yazın."
       },
       "choose": "Şəkilləri seçin",
       "list": "Emal olunan şəkillər",

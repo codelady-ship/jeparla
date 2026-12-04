@@ -92,6 +92,28 @@ describe("admin API mapping", () => {
     expect(item.name).toEqual({ az: "Üzük", en: "Üzük", ru: "Üzük" });
   });
 
+  it("passes on whether any photo is AI-generated (#318)", () => {
+    const base = {
+      id: 4,
+      slug: "q",
+      name: "Sırğa",
+      names: null,
+      storeId: 1,
+      storeName: "S",
+      status: "IN_REVIEW",
+      metal: null,
+      reviewNote: null,
+      submittedAt: null,
+      publishedAt: null,
+      priceFrom: null,
+      finenessLabel: null,
+      imageUrl: null,
+    } as const;
+    expect(toModerationItem({ ...base, hasAiImage: true }).hasAiImage).toBe(true);
+    // An older API without the field: no badge.
+    expect(toModerationItem(base).hasAiImage).toBe(false);
+  });
+
   it("takes the first role and keeps a phone-only account", () => {
     const user = toAdminUser({
       id: 5,

@@ -80,8 +80,12 @@ export function AdminDialog({
   const t = useTranslations("Admin");
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
+      {/* A long form on a phone (390px) scrolls inside the dialog instead of cutting its title off (#318). */}
       {open && (
-        <DialogContent closeLabel={t("confirm.close")}>
+        <DialogContent
+          closeLabel={t("confirm.close")}
+          className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>

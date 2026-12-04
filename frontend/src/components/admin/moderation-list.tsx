@@ -1,10 +1,11 @@
 "use client";
 
-import { ExternalLink, Video } from "lucide-react";
+import { ExternalLink, Sparkles, Video } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { StatusBadge } from "@/components/merchant/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { PRODUCT_ACTIONS } from "@/lib/admin/decisions";
@@ -129,6 +130,13 @@ export function ModerationList({
                     )}
                   </p>
                   <StatusBadge status={row.status} label={ts(row.status)} />
+                  {row.hasAiImage && (
+                    // An AI photo is checked against the original: same shape, colour and stones (#318).
+                    <Badge variant="outline" className="self-start">
+                      <Sparkles aria-hidden />
+                      {t("aiImage")}
+                    </Badge>
+                  )}
                   {row.videoUrl && (
                     // The moderator watches the clip before approving the product (#117).
                     <a

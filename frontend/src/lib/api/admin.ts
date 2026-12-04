@@ -133,6 +133,7 @@ function moderationItem(p: Product): ModerationItem {
     name: p.name,
     imageUrl: p.images[0]?.url ?? null,
     videoUrl: p.video?.url ?? null,
+    hasAiImage: p.images.some((img) => img.aiGenerated),
     store: { id: p.store.id, name: p.store.name },
     metal: p.metal,
     fineness: p.variants[0]?.fineness?.label ?? "",

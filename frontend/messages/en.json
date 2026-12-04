@@ -2172,6 +2172,7 @@
     "colActions": "Actions",
     "submitted": "Submitted: {date}",
     "watchVideo": "Watch the video (new window)",
+    "aiImage": "Has an AI image: compare it with the original",
     "note": "Reason",
     "emptyFiltered": "Nothing matches these filters.",
     "clearFilters": "Clear filters",
@@ -2644,7 +2645,7 @@
         "notReal": "The models are AI-made, not real people; no photo of a real person is uploaded.",
         "uploaded": "The admin uploads each model's reference photos; the site never generates a model.",
         "deactivate": "Models are deactivated, never deleted: they leave new jobs, images approved earlier stay.",
-        "credits": "Each model's origin is recorded in docs/credits.md."
+        "credits": "Each model's origin (tool and date) is recorded in the site's list of sources."
       },
       "empty": {
         "title": "The library is empty",
@@ -2697,7 +2698,7 @@
       "nameHint": "An invented working name, shown to sellers.",
       "audienceHint": "A child model is used only for kids' jewelry.",
       "originLabel": "Origin",
-      "originHint": "Tool and date, e.g. \"Provider X, 2026-12-01\". Also recorded in docs/credits.md.",
+      "originHint": "Tool and date, e.g. \"Provider X, 2026-12-01\". Also recorded in the site's list of sources.",
       "sortLabel": "Order",
       "sortHint": "Lower numbers are shown first.",
       "photosLabel": "{name}: reference photos",
@@ -2791,7 +2792,7 @@
         "local": "Everything runs in this browser: the photo is not sent anywhere, no paid service or key.",
         "frame": "Result: 800 x 1000 WebP (the card's 4:5 frame), cream background, soft shadow, the item about 70% of the frame.",
         "honesty": "Background removal edits a photo, it does not generate one: the item's shape, colour and stones stay as they are, so no \"AI-generated\" label is added. Keep the original if the cut-out is bad.",
-        "licence": "Only photos you may use (the store's own photo, Unsplash or Pexels licence). Record the source in docs/credits.md."
+        "licence": "Only photos you may use (the store's own photo, Unsplash or Pexels licence). Record the source in the site's list of sources."
       },
       "choose": "Choose photos",
       "list": "Photos being fitted",
