@@ -2009,7 +2009,7 @@
         "original": "Orijinal şəkil dəyişmir və həmişə birinci qalır.",
         "approval": "Siz təsdiqləməyincə heç bir nəticə dərc olunmur.",
         "badge": "Təsdiqlənmiş hər AI şəkildə \"AI ilə yaradılıb\" nişanı görünür.",
-        "studioLook": "Studiya görünüşü əşyanı yenidən çəkmir, yalnız fonu təmizləyir: belə şəkil \"AI ilə yaradılıb\" nişanı olmadan dərc olunur. Orijinal şəkil də qalır."
+        "studioLook": "\"Fonu təmizlə\" əşyanı yenidən çəkmir, yalnız fonu təmizləyir: belə şəkil \"AI ilə yaradılıb\" nişanı olmadan dərc olunur. Orijinal şəkil də qalır."
       },
       "sourceLegend": "Orijinal şəkil",
       "sourceAlt": "Orijinal şəkil {n}",
@@ -2017,7 +2017,7 @@
       "kindLegend": "Nə yaradılsın",
       "kinds": {
         "AI_PHOTOSHOOT": {
-          "title": "Studiya şəkli",
+          "title": "AI studiya fotosu",
           "text": "Krem fon, yumşaq qızılı işıq, 4:5 kəsim. Əşyanın forması və rəngi dəyişmir."
         },
         "VIRTUAL_TRY_ON": {
@@ -2025,7 +2025,7 @@
           "text": "Əşya AI modelin üzərində (real şəxs deyil), taxıldığı hissəyə fokusla."
         },
         "STUDIO_LOOK": {
-          "title": "Studiya görünüşü",
+          "title": "Fonu təmizlə",
           "text": "Öz şəkliniz: fon silinir, krem fonda mərkəzə qoyulur, yumşaq kölgə, 4:5. Əşya dəyişmir, AI ilə yaradılmır."
         }
       },
@@ -2077,6 +2077,23 @@
       "modelLegend": "AI model",
       "modelEmpty": "Model kitabxanası hələ boşdur. Admin modelləri əlavə edəndə burada seçə biləcəksiniz.",
       "modelDefault": "əsas",
+      "modelOff": "AI xidməti hələ qoşulmayıb: modellərə indi yalnız baxmaq olar. Qoşulandan sonra birini seçəcəksiniz.",
+      "compare": {
+        "original": "Orijinal",
+        "originalAlt": "Orijinal şəkil",
+        "zoom": "Böyüt: {label}",
+        "close": "Bağla"
+      },
+      "samples": {
+        "title": "Nümunələr",
+        "text": "Model üzərində şəkil belə görünür. Bunlar AI ilə yaradılmış nümunələrdir (real şəxs deyil), sizin məhsulunuzun nəticəsi deyil.",
+        "badge": "AI ilə yaradılmış nümunə",
+        "alt": {
+          "light": "AI model, açıq dəri tonu, zinət əşyası ilə",
+          "medium": "AI model, orta dəri tonu, zinət əşyası ilə",
+          "dark": "AI model, tünd dəri tonu, zinət əşyası ilə"
+        }
+      },
       "modelStyle": {
         "CLASSIC": "Klassik",
         "CASUAL": "Gündəlik",
