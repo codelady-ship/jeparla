@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
 import { DemoShowcaseCard } from "@/components/admin/demo-showcase-card";
 import { StoresList } from "@/components/admin/stores-list";
+import { USING_MOCK } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STORE_FILTERS, pickStatus } from "@/lib/admin/filter";
 import { adminContext } from "@/lib/admin/server";
@@ -35,9 +36,12 @@ export default async function Page({ searchParams }: PageProps<"/[locale]/admin/
         <h1 className="text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
-      <AdminIntl>
-        <DemoShowcaseCard />
-      </AdminIntl>
+      {/* The sample data mode is a demo catalog already; the showcase is for the real API only. */}
+      {!USING_MOCK && (
+        <AdminIntl>
+          <DemoShowcaseCard />
+        </AdminIntl>
+      )}
       <Suspense
         fallback={
           <div className="flex flex-col gap-3" aria-busy="true">

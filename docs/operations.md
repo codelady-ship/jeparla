@@ -105,7 +105,7 @@ Sahibin qərarı (2026-11-23, #320 variant 2): canlı kataloqda real mağaza olm
 - **Yükləmək:** `/az/admin/stores` -> "Nümunə vitrini" bloku -> "Nümunə vitrinini yüklə" -> təsdiq.
   Backend `POST /api/v1/admin/demo-showcase` (yalnız ADMIN, audit: `DEMO_SHOWCASE_LOADED`), skript
   `backend/src/main/resources/showcase/demo-showcase.sql`. Saytda CDN keşinə görə bir neçə dəqiqəyə görünür.
-- **Necə göstərilir:** mağaza `stores.demo = true` (V72). Mağaza kartında, mağaza səhifəsində və məhsul səhifəsində
+- **Necə göstərilir:** mağaza `stores.demo = true` (V72, `V72__store_showcase_flag.sql`). Mağaza kartında, mağaza səhifəsində və məhsul səhifəsində
   "Nümunə mağaza (demo)" nişanı; WhatsApp düyməsi söndürülüb, API telefon və WhatsApp nömrəsi göndərmir,
   əlaqə klikləri sayılmır. Mağazalar yoxlanılmış deyil (yoxlama nişanı yoxdur), qiymətlər sabitdir (AMB-yə bağlı
   deyil), şəkillər `frontend/public/demo`-dakı pulsuz demo fotolardır (`docs/credits.md`). Sitemap-də yoxdur,
