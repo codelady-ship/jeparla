@@ -72,6 +72,7 @@ export const AI_ERROR_CODES = [
   "ai.no_attempts_left",
   "ai.source_image",
   "ai.source_ai_generated",
+  "ai.source_not_stored",
   "ai.quota",
   "ai.model_inactive",
   "ai.model_kind",

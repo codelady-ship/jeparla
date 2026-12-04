@@ -135,6 +135,11 @@ public class AiJobWorker {
             job.fail(ImageGenerationCodes.SOURCE_GONE, now);
             return new Claimed(job.getId(), 0, job.getStoreId(), job.getProductId(), BigDecimal.ZERO, null);
         }
+        if (ImageUrls.isDemo(source.getStorageKey())) {
+            // Queued before the check in AiStudioService.create (#341): fails without an attempt or a cost.
+            job.fail(ImageGenerationCodes.SOURCE_NOT_STORED, now);
+            return new Claimed(job.getId(), 0, job.getStoreId(), job.getProductId(), BigDecimal.ZERO, null);
+        }
         ImageGenerationProvider provider = providers.forKind(job.getKind().name());
         if (!provider.configured()) {
             // Turned off after the job was queued: it waits as FAILED (retryable) instead of running nowhere.

@@ -31,6 +31,13 @@ class ImageUrlsTests {
     }
 
     @Test
+    void onlyDemoKeysAreDemo() {
+        assertThat(ImageUrls.isDemo("demo/ring-gold-1.jpg#12-0")).isTrue();
+        assertThat(ImageUrls.isDemo("products/12/a.jpg")).isFalse();
+        assertThat(ImageUrls.isDemo(null)).isFalse();
+    }
+
+    @Test
     void demoKeysNeedNoBucketUrl() {
         assertThat(urls(null).url("demo/ring-gold-1.jpg#12-0")).isEqualTo("/demo/ring-gold-1.jpg");
         assertThat(urls("").url("demo/ring-gold-1.jpg#1-0")).isEqualTo("/demo/ring-gold-1.jpg");

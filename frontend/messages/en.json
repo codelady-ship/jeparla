@@ -2068,6 +2068,7 @@
           "no_attempts_left": "This job has no attempts left.",
           "source_image": "Choose an original photo of this product.",
           "source_ai_generated": "A new image cannot be made from an AI image. Choose the original photo.",
+          "source_not_stored": "This is a sample (demo) photo, so no AI image can be made from it. Upload your own product photo.",
           "quota": "Today's limit is used up. Please try again tomorrow.",
           "model_inactive": "This model is no longer offered. Choose another model.",
           "model_kind": "A model is chosen only for an on-model image.",
