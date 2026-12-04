@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
+import { DemoShowcaseCard } from "@/components/admin/demo-showcase-card";
 import { StoresList } from "@/components/admin/stores-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STORE_FILTERS, pickStatus } from "@/lib/admin/filter";
@@ -34,6 +35,9 @@ export default async function Page({ searchParams }: PageProps<"/[locale]/admin/
         <h1 className="text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
+      <AdminIntl>
+        <DemoShowcaseCard />
+      </AdminIntl>
       <Suspense
         fallback={
           <div className="flex flex-col gap-3" aria-busy="true">

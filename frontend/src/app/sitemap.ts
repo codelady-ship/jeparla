@@ -58,7 +58,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (USING_MOCK) return pages;
   return [
     ...pages,
-    ...stores.map((s) => entry(`/stores/${s.slug}`, 0.7)),
-    ...products.content.map((p) => entry(`/products/${p.slug}`, 0.6, p.publishedAt)),
+    // The demo showcase (#320) is invented: never listed for search engines.
+    ...stores.filter((s) => !s.demo).map((s) => entry(`/stores/${s.slug}`, 0.7)),
+    ...products.content
+      .filter((p) => !p.store.demo)
+      .map((p) => entry(`/products/${p.slug}`, 0.6, p.publishedAt)),
   ];
 }

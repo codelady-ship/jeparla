@@ -2161,6 +2161,19 @@
     }
   },
   "Admin": {
+    "demoShowcase": {
+      "title": "Sample showcase",
+      "text": "While the catalog has no real stores, load 3 sample stores with 18 products so buyers do not see an empty site. They show the “Sample store (demo)” badge, WhatsApp is off and search engines do not index them. Remove them in one step when real sellers come.",
+      "status": "{stores, plural, =0 {Not loaded} one {# sample store, {products} products} other {# sample stores, {products} products}}",
+      "load": "Load the sample showcase",
+      "remove": "Remove the sample data",
+      "loadTitle": "Load the sample showcase?",
+      "loadText": "Adds 3 sample stores and 18 products. Real stores and products are not touched. It shows on the site within a few minutes.",
+      "removeTitle": "Remove the sample data?",
+      "removeText": "Deletes every sample store with its products and photo records. Real stores and products are not touched.",
+      "loaded": "The sample showcase is loaded.",
+      "removed": "The sample data is removed."
+    },
     "title": "Admin panel",
     "demoNote": "Demo mode: sample data; decisions are checked but not saved on the server.",
     "nav": {
@@ -2603,6 +2616,8 @@
       "EMAIL_VERIFIED": "Email verified",
       "LEGAL_HOLD_PLACED": "Legal hold placed",
       "LEGAL_HOLD_RELEASED": "Legal hold released",
+      "DEMO_SHOWCASE_LOADED": "Sample showcase loaded",
+      "DEMO_SHOWCASE_REMOVED": "Sample data removed",
       "RETENTION_APPLIED": "Retention periods applied",
       "ACCOUNT_DELETED": "User deleted their account"
     },
@@ -3168,5 +3183,10 @@
     "contact": "Write to the store directly on WhatsApp",
     "quality": "Quality assured",
     "support": "Professional support"
+  },
+  "DemoStore": {
+    "badge": "Sample store (demo)",
+    "note": "This is a Jeparla sample store: not a real store, nothing is for sale and it cannot be contacted on WhatsApp.",
+    "contactOff": "WhatsApp is off (sample)"
   }
 }

@@ -34,6 +34,8 @@ export async function generateMetadata({
       title: name,
       ...(p.images[0] && { images: [{ url: p.images[0].url, alt: p.images[0].alt[locale] }] }),
     }),
+    // A product of the demo showcase (#320) is invented: not offered to search engines.
+    ...(p.store.demo && { robots: { index: false, follow: false } }),
   };
 }
 

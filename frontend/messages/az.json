@@ -2161,6 +2161,19 @@
     }
   },
   "Admin": {
+    "demoShowcase": {
+      "title": "Nümunə vitrini",
+      "text": "Kataloqda real mağaza yoxdursa, alıcı boş sayt görməsin deyə 3 nümunə mağaza və 18 məhsul yükləyin. Onlar “Nümunə mağaza (demo)” nişanı ilə göstərilir, WhatsApp bağlıdır, axtarış sistemlərinə düşmür. Real satıcılar gələndə bir düymə ilə silin.",
+      "status": "{stores, plural, =0 {Yüklənməyib} other {# nümunə mağaza, {products} məhsul}}",
+      "load": "Nümunə vitrinini yüklə",
+      "remove": "Nümunə məlumatını sil",
+      "loadTitle": "Nümunə vitrini yüklənsin?",
+      "loadText": "3 nümunə mağaza və 18 məhsul əlavə olunur. Real mağaza və məhsullara toxunulmur. Saytda bir neçə dəqiqəyə görünür.",
+      "removeTitle": "Nümunə məlumatı silinsin?",
+      "removeText": "Bütün nümunə mağazalar, onların məhsulları və şəkil qeydləri silinir. Real mağaza və məhsullara toxunulmur.",
+      "loaded": "Nümunə vitrini yükləndi.",
+      "removed": "Nümunə məlumatı silindi."
+    },
     "title": "Admin paneli",
     "demoNote": "Demo rejimi: məlumat nümunədir; qərarlar yoxlanılır, amma serverdə saxlanılmır.",
     "nav": {
@@ -2603,6 +2616,8 @@
       "EMAIL_VERIFIED": "E-poçt təsdiqləndi",
       "LEGAL_HOLD_PLACED": "Hüquqi saxlama qoyuldu",
       "LEGAL_HOLD_RELEASED": "Hüquqi saxlama götürüldü",
+      "DEMO_SHOWCASE_LOADED": "Nümunə vitrini yükləndi",
+      "DEMO_SHOWCASE_REMOVED": "Nümunə məlumatı silindi",
       "RETENTION_APPLIED": "Saxlama müddəti tətbiq olundu",
       "ACCOUNT_DELETED": "İstifadəçi hesabını sildi"
     },
@@ -3168,5 +3183,10 @@
     "contact": "Mağazaya birbaşa WhatsApp ilə yazın",
     "quality": "Zəmanətli keyfiyyət",
     "support": "Peşəkar dəstək"
+  },
+  "DemoStore": {
+    "badge": "Nümunə mağaza (demo)",
+    "note": "Bu, Jeparla-nın nümunə mağazasıdır: real mağaza deyil, məhsullar satılmır və WhatsApp ilə yazmaq olmur.",
+    "contactOff": "WhatsApp bağlıdır (nümunə)"
   }
 }

@@ -99,6 +99,11 @@ export type StoreSummary = {
   geo: { lat: Decimal; lng: Decimal } | null;
   /** Kilometres from the `near` point, 0.1 km; only in a list asked with `near`. */
   distanceKm?: Decimal;
+  /**
+   * An invented store of the demo showcase (#320): shown with a "demo" badge, never contactable
+   * (its whatsapp and phone are empty), not indexed. Absent for real stores.
+   */
+  demo?: boolean;
 };
 
 export type Store = StoreSummary & {
@@ -242,7 +247,7 @@ export type ProductSummary = {
   slug: string;
   name: LocalizedText;
   categoryId: number;
-  store: Pick<StoreSummary, "id" | "slug" | "name" | "city" | "verification">;
+  store: Pick<StoreSummary, "id" | "slug" | "name" | "city" | "verification" | "demo">;
   /** FASHION products (#128) are shown in their own section with a badge, never with a metal price block. */
   materialKind: MaterialKind;
   /** FASHION only. */
