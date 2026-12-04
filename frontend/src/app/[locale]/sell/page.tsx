@@ -59,8 +59,8 @@ export default async function SellPage() {
             Errors: m.Errors,
             Sell: m.Sell,
             Auth: m.Auth,
-            // The step 4 photo field is the product form's (#317).
-            Merchant: { form: { images: m.Merchant.form.images } },
+            // The step 4 photo field is the product form's (#317), with its photo fit labels (#327).
+            Merchant: { form: { images: m.Merchant.form.images }, imageFit: m.Merchant.imageFit },
           }}
         >
           {/* The wizard reads ?step=, so it renders on the client inside Suspense. */}
