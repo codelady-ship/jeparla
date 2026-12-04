@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { isVerified } from "@/components/product/product-card";
 import { ProductGridSkeleton } from "@/components/product/product-grid";
 import { StoreMonogram } from "@/components/stores/store-card";
+import { DemoBadge } from "@/components/stores/demo-badge";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
@@ -16,7 +17,7 @@ import { StoreProducts } from "@/components/stores/store-products";
 import { SellerIdentity } from "@/components/stores/seller-identity";
 import { hasDeclaredTerms, StoreTerms } from "@/components/stores/store-terms";
 import { StoreVisit } from "@/components/stores/store-visit";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
@@ -62,6 +63,8 @@ export async function generateMetadata({
       images: [image],
     }),
     twitter: { card: "summary_large_image", images: [image.url] },
+    // An invented demo store (#320) is never offered to search engines as a real business.
+    ...(store.demo && { robots: { index: false, follow: false } }),
   };
 }
 
@@ -72,10 +75,11 @@ export default async function StorePage({
   const { slug } = await params;
   const store = await api.getStore(slug);
   if (!store) notFound();
-  const [t, tp, tv, locale, share, facts] = await Promise.all([
+  const [t, tp, tv, td, locale, share, facts] = await Promise.all([
     getTranslations("Stores"),
     getTranslations("Product"),
     getTranslations("Verified"),
+    getTranslations("DemoStore"),
     getLocale(),
     shareLabels(),
     // The facts are extra: the store page still works when they cannot be loaded.
@@ -91,7 +95,8 @@ export default async function StorePage({
       <StoreVisit slug={store.slug} />
       <JsonLd
         data={[
-          jewelryStore(store, locale),
+          // No JewelryStore for a demo store (#320): it is not a real business.
+          ...(store.demo ? [] : [jewelryStore(store, locale)]),
           breadcrumbs([
             { name: t("title"), path: `/${locale}/stores` },
             { name: store.name, path: `/${locale}/stores/${store.slug}` },
@@ -108,6 +113,7 @@ export default async function StorePage({
               {store.city}
             </p>
             <div className="flex flex-wrap items-center gap-2 text-sm">
+              {store.demo && <DemoBadge />}
               {isVerified(store.verification) && <Badge variant="gold">{tp("verified")}</Badge>}
               {checks.length > 0 && !isVerified(store.verification) && (
                 <span className="text-muted-foreground">{t("sellerVerified")}</span>
@@ -177,25 +183,43 @@ export default async function StorePage({
               ))}
             </ul>
           </div>
-          <p className="flex items-center gap-2 text-sm">
-            <Phone aria-hidden className="size-4 shrink-0 text-gold-text" />
-            <a
-              href={`tel:${store.phone}`}
-              className="touch-target relative link-underline tabular-nums"
-            >
-              {store.phone}
-            </a>
-          </p>
-          <a
-            href={whatsappLink(store.whatsapp, t("whatsappMessage", { store: store.name }))}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-keep-clear=""
-            className={cn(buttonVariants({ variant: "gold" }), "mt-1 h-10 pointer-coarse:h-11")}
-          >
-            <MessageCircle aria-hidden />
-            {t("whatsapp")}
-          </a>
+          {store.demo ? (
+            // A demo store (#320) has no number: the button stays, switched off, with the reason.
+            <>
+              <Button
+                type="button"
+                variant="gold"
+                disabled
+                className="mt-1 h-10 pointer-coarse:h-11"
+              >
+                <MessageCircle aria-hidden />
+                {td("contactOff")}
+              </Button>
+              <p className="text-sm text-muted-foreground">{td("note")}</p>
+            </>
+          ) : (
+            <>
+              <p className="flex items-center gap-2 text-sm">
+                <Phone aria-hidden className="size-4 shrink-0 text-gold-text" />
+                <a
+                  href={`tel:${store.phone}`}
+                  className="touch-target relative link-underline tabular-nums"
+                >
+                  {store.phone}
+                </a>
+              </p>
+              <a
+                href={whatsappLink(store.whatsapp, t("whatsappMessage", { store: store.name }))}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-keep-clear=""
+                className={cn(buttonVariants({ variant: "gold" }), "mt-1 h-10 pointer-coarse:h-11")}
+              >
+                <MessageCircle aria-hidden />
+                {t("whatsapp")}
+              </a>
+            </>
+          )}
         </section>
       </header>
 

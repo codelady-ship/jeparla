@@ -32,15 +32,17 @@ public final class StoreDtos {
     public static StoreSummaryDto summary(Store store, String logoUrl, long productCount, BigDecimal distanceKm) {
         return new StoreSummaryDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, orEmpty(store.getOpeningHours()), geo(store),
-                distanceKm == null ? null : distanceKm.toPlainString());
+                distanceKm == null ? null : distanceKm.toPlainString(), store.isDemo());
     }
 
     public static StoreDto detail(Store store, String logoUrl, long productCount) {
         return new StoreDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, LocalizedTextDto.of(store.getDescription()), store.getAddress(),
-                store.getWhatsapp(), orEmpty(store.getPhone()), orEmpty(store.getOpeningHours()), geo(store),
+                // A demo store (#320) is never contactable: no number goes out, even an invented one.
+                store.isDemo() ? "" : store.getWhatsapp(), store.isDemo() ? "" : orEmpty(store.getPhone()),
+                orEmpty(store.getOpeningHours()), geo(store),
                 store.getCreatedAt().toString(), codeAcceptedOn(store), store.getServices(),
-                store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store));
+                store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store), store.isDemo());
     }
 
     /** The seller's legal identity (ET 5.3, #249), only when the seller gave the registered name. */

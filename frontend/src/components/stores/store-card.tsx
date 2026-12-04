@@ -2,6 +2,7 @@ import { MapIcon, MapPin, ShieldCheck } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { StoreOpenStatus } from "@/components/pdp/store-open-status";
 import { isVerified } from "@/components/product/product-card";
+import { DemoBadge } from "@/components/stores/demo-badge";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { mapHref } from "@/lib/geo/map-link";
@@ -61,6 +62,7 @@ export function StoreCard({ store }: { store: StoreSummary }) {
           <span className="text-muted-foreground">
             {t("productCount", { count: store.productCount })}
           </span>
+          {store.demo && <DemoBadge />}
           {isVerified(store.verification) && (
             <Badge variant="gold">
               <ShieldCheck aria-hidden />
@@ -68,7 +70,7 @@ export function StoreCard({ store }: { store: StoreSummary }) {
             </Badge>
           )}
         </div>
-        {store.openingHours && (
+        {store.openingHours && !store.demo && (
           <StoreOpenStatus
             openingHours={store.openingHours}
             labels={{

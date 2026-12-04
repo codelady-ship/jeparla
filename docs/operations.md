@@ -96,3 +96,21 @@ Faktlar (hansı məlumat saxlanılır, harada, nə qədər, provayderlər, cooki
 - Saxlama müddətləri məxfilik siyasətindədir. Bəyanatın IP-si və etiketi 7 ildən sonra avtomatik psevdonimləşdirilir
   (`DeclarationRetentionJob`, `JEPARLA_PSEUDONYM_KEY` lazımdır); sənədlər, şikayətlər və audit purge hələ əl ilədir.
 - Məhkəmə işi və ya orqan sorğusu olanda mağazaya legal hold qoyun: `POST /api/v1/admin/stores/{id}/legal-hold`.
+
+## 6. Nümunə vitrini (demo mağaza, #320)
+
+Sahibin qərarı (2026-11-23, #320 variant 2): canlı kataloqda real mağaza olmayanda alıcı boş sayt görməsin deyə
+3 nümunə mağaza və 18 məhsul. Avtomatik yüklənmir: yalnız admin özü işə salır.
+
+- **Yükləmək:** `/az/admin/stores` -> "Nümunə vitrini" bloku -> "Nümunə vitrinini yüklə" -> təsdiq.
+  Backend `POST /api/v1/admin/demo-showcase` (yalnız ADMIN, audit: `DEMO_SHOWCASE_LOADED`), skript
+  `backend/src/main/resources/showcase/demo-showcase.sql`. Saytda CDN keşinə görə bir neçə dəqiqəyə görünür.
+- **Necə göstərilir:** mağaza `stores.demo = true` (V72, `V72__store_showcase_flag.sql`). Mağaza kartında, mağaza səhifəsində və məhsul səhifəsində
+  "Nümunə mağaza (demo)" nişanı; WhatsApp düyməsi söndürülüb, API telefon və WhatsApp nömrəsi göndərmir,
+  əlaqə klikləri sayılmır. Mağazalar yoxlanılmış deyil (yoxlama nişanı yoxdur), qiymətlər sabitdir (AMB-yə bağlı
+  deyil), şəkillər `frontend/public/demo`-dakı pulsuz demo fotolardır (`docs/credits.md`). Sitemap-də yoxdur,
+  səhifələr `noindex`-dir, JewelryStore/Product JSON-LD verilmir.
+- **Silmək (real satıcılar gələndə):** həmin blokda "Nümunə məlumatını sil" -> təsdiq. Bütün nümunə mağazalar,
+  məhsulları, şəkil qeydləri və nümunə sahib hesabları bir tranzaksiyada silinir; real mağaza və məhsullara
+  toxunulmur (audit: `DEMO_SHOWCASE_REMOVED`). Təkrar silmək heç nə etmir.
+- Lokal inkişaf üçün olan `demo` Spring profili (`R__demo_seed.sql`) ayrıdır və production-da heç vaxt açılmır.

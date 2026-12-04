@@ -26,6 +26,7 @@ import { MetalPriceWidget } from "@/components/metal/metal-price-widget";
 import { ProductGrid } from "@/components/product/product-grid";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ShareButton } from "@/components/share/share-button";
+import { DemoBadge } from "@/components/stores/demo-badge";
 import { shareLabels } from "@/components/share/share-labels";
 import { SITE_URL } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
@@ -73,11 +74,12 @@ export async function ProductDetails({
   product: Product;
   store: Store | null;
 }) {
-  const [t, tp, tc, format, locale, categories, similar, share, rates, metalPrices] =
+  const [t, tp, tc, td, format, locale, categories, similar, share, rates, metalPrices] =
     await Promise.all([
       getTranslations("Pdp"),
       getTranslations("Product"),
       getTranslations("Common"),
+      getTranslations("DemoStore"),
       getFormatter(),
       getLocale(),
       api.listCategories(),
@@ -207,7 +209,8 @@ export async function ProductDetails({
     <article className="container-page py-6 sm:py-10">
       <JsonLd
         data={[
-          productLd(p, locale),
+          // No Product/Offer for the demo showcase (#320): nothing is for sale.
+          ...(p.store.demo ? [] : [productLd(p, locale)]),
           breadcrumbs([
             { name: t("catalog"), path: `/${locale}/products` },
             ...[parent, category]
@@ -305,6 +308,7 @@ export async function ProductDetails({
               >
                 {p.store.name}
               </Link>
+              {p.store.demo && <DemoBadge className="ml-2 align-middle" />}
               <h1 className="mt-1 text-3xl leading-tight sm:text-4xl">{name}</h1>
             </div>
             <ShareButton labels={share} url={url} title={name} className="shrink-0" />
@@ -343,6 +347,7 @@ export async function ProductDetails({
                 closedOn: t.raw("contact.closedOn") as string,
                 closedHint: t("contact.closedHint"),
               },
+              demo: p.store.demo ? { contactOff: td("contactOff"), note: td("note") } : null,
               metalLinkedNote: p.pricingMode === "METAL_LINKED" ? t("metalLinkedNote") : null,
               currency: rateDate
                 ? {

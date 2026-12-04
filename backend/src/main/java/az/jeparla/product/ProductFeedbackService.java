@@ -63,6 +63,10 @@ public class ProductFeedbackService {
     @Transactional
     public void contactClick(long productId, ContactQuestion question, ReferralService.Hit referral) {
         Product product = catalog.requireListed(productId);
+        if (product.getStore().isDemo()) {
+            // A demo store (#320) has no WhatsApp: a click would be invented statistics.
+            return;
+        }
         LocalDate today = LocalDate.now(clock.withZone(BAKU));
         clicks.increment(productId, today);
         if (question != null) {

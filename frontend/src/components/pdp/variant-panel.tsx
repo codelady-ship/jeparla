@@ -43,6 +43,8 @@ type Labels = {
   /** Currency switch (#53); null when no rate is available. */
   currency: { label: string; note: string } | null;
   actions: ProductActionLabels;
+  /** A product of the demo showcase (#320): WhatsApp is off, with the reason; null for real stores. */
+  demo?: { contactOff: string; note: string } | null;
 };
 
 export function VariantPanel({
@@ -151,51 +153,63 @@ export function VariantPanel({
         </span>
       </p>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold">{labels.questionLegend}</legend>
-        <div className="flex flex-wrap gap-2">
-          {v.whatsapp.map((w) => (
-            <label
-              key={w.question}
-              className={cn(
-                "inline-flex min-h-8 cursor-pointer items-center rounded-full border px-3 text-sm has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 pointer-coarse:min-h-11",
-                w.question === contact?.question &&
-                  "border-primary bg-primary text-primary-foreground",
-              )}
-            >
-              <input
-                type="radio"
-                name="contact-question"
-                value={w.question}
-                checked={w.question === contact?.question}
-                onChange={() => setQuestion(w.question)}
-                className="sr-only"
-              />
-              {w.label}
-            </label>
-          ))}
+      {labels.demo ? (
+        <div className="flex flex-col gap-2">
+          <Button type="button" variant="gold" size="lg" disabled className="h-12 w-full text-base">
+            <MessageCircle aria-hidden />
+            {labels.demo.contactOff}
+          </Button>
+          <p className="text-sm text-muted-foreground">{labels.demo.note}</p>
         </div>
-      </fieldset>
+      ) : (
+        <>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-semibold">{labels.questionLegend}</legend>
+            <div className="flex flex-wrap gap-2">
+              {v.whatsapp.map((w) => (
+                <label
+                  key={w.question}
+                  className={cn(
+                    "inline-flex min-h-8 cursor-pointer items-center rounded-full border px-3 text-sm has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 pointer-coarse:min-h-11",
+                    w.question === contact?.question &&
+                      "border-primary bg-primary text-primary-foreground",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="contact-question"
+                    value={w.question}
+                    checked={w.question === contact?.question}
+                    onChange={() => setQuestion(w.question)}
+                    className="sr-only"
+                  />
+                  {w.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      <a
-        href={contact?.href ?? "#"}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-keep-clear=""
-        onClick={() => {
-          if (contact)
-            sendContactClick({
-              productId,
-              question: contact.question,
-              ref: referralSourceFor(storeSlug),
-            });
-        }}
-        className={cn(buttonVariants({ variant: "gold", size: "lg" }), "h-12 w-full text-base")}
-      >
-        <MessageCircle aria-hidden />
-        {labels.whatsapp}
-      </a>
-      {openingHours && (
+          <a
+            href={contact?.href ?? "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-keep-clear=""
+            onClick={() => {
+              if (contact)
+                sendContactClick({
+                  productId,
+                  question: contact.question,
+                  ref: referralSourceFor(storeSlug),
+                });
+            }}
+            className={cn(buttonVariants({ variant: "gold", size: "lg" }), "h-12 w-full text-base")}
+          >
+            <MessageCircle aria-hidden />
+            {labels.whatsapp}
+          </a>
+        </>
+      )}
+      {openingHours && !labels.demo && (
         <StoreOpenStatus openingHours={openingHours} labels={labels.status} className="-mt-3" />
       )}
 
