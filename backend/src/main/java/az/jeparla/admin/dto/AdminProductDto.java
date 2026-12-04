@@ -30,10 +30,12 @@ import java.util.function.UnaryOperator;
  * @param imageUrl         URL of the first photo, or null
  * @param imageAiGenerated whether that photo is AI-generated (shown with a label), or null without a photo
  * @param videoUrl         URL of the short video (#117) the moderator watches before approving, or null
+ * @param hasAiImage       whether any photo of the product is AI-generated (#318): an approved AI photo comes after
+ *                         the original, so the first photo alone does not tell the moderator
  */
 @Schema(name = "AdminProduct", requiredProperties = {
         "id", "slug", "name", "names", "storeId", "storeName", "materialKind", "status", "expertiseStatus",
-        "variantCount"})
+        "variantCount", "hasAiImage"})
 public record AdminProductDto(long id, String slug, String name, LocalizedTextDto names, long storeId,
         String storeName, MaterialKind materialKind, @Schema(nullable = true) Metal metal,
         @Schema(nullable = true) FashionMaterial material, ProductStatus status, CheckStatus expertiseStatus,
@@ -43,7 +45,8 @@ public record AdminProductDto(long id, String slug, String name, LocalizedTextDt
         @Schema(nullable = true, example = "585 (14K)") String finenessLabel,
         @Schema(nullable = true, example = "3.250") String weightGrams, int variantCount,
         @Schema(nullable = true) String imageUrl, @Schema(nullable = true) Boolean imageAiGenerated,
-        @Schema(nullable = true, description = "URL of the short video (#117), or null") String videoUrl) {
+        @Schema(nullable = true, description = "URL of the short video (#117), or null") String videoUrl,
+        boolean hasAiImage) {
 
     /**
      * @param imageUrls turns a storage key into a browser URL ({@code ImageUrls::url})
@@ -64,6 +67,7 @@ public record AdminProductDto(long id, String slug, String name, LocalizedTextDt
                 product.getVariants().size(),
                 image == null ? null : imageUrls.apply(image.getStorageKey()),
                 image == null ? null : image.isAiGenerated(),
-                product.getVideo().map(video -> imageUrls.apply(video.storageKey())).orElse(null));
+                product.getVideo().map(video -> imageUrls.apply(video.storageKey())).orElse(null),
+                product.getImages().stream().anyMatch(ProductImage::isAiGenerated));
     }
 }

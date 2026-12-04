@@ -43,6 +43,8 @@ export type ModerationItem = {
   imageUrl: string | null;
   /** The short video (#117) to watch before approving; absent or null when none. */
   videoUrl?: string | null;
+  /** Whether any photo of the product is AI-generated (#318): the moderator checks it against the original. */
+  hasAiImage?: boolean;
   store: { id: number; name: string };
   /** The API list carries no variant data yet: null. */
   metal: MetalType | null;

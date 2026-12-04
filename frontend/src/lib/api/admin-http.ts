@@ -63,6 +63,8 @@ type BackendProduct = {
   imageUrl: string | null;
   /** The short video (#117), or null. */
   videoUrl?: string | null;
+  /** Any photo AI-generated (#318). */
+  hasAiImage?: boolean;
 };
 
 export type DocumentStatus = "PENDING" | "VERIFIED" | "REJECTED" | "CHANGES_REQUESTED";
@@ -165,6 +167,7 @@ export const toModerationItem = (p: BackendProduct): ModerationItem => ({
   name: p.names ?? { az: p.name, en: p.name, ru: p.name },
   imageUrl: p.imageUrl ?? null,
   videoUrl: p.videoUrl ?? null,
+  hasAiImage: p.hasAiImage ?? false,
   store: { id: p.storeId, name: p.storeName },
   metal: p.metal ?? null,
   fineness: p.finenessLabel ?? null,

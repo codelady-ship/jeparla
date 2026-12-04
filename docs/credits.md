@@ -181,6 +181,11 @@ Modellər pullu generasiya ilə yaradıldığı üçün xərc sahibin təsdiqi i
 | --- | --- | --- | --- | --- |
 | (hələ model yoxdur) | | | | |
 
+Nümunə data (yalnız `NEXT_PUBLIC_USE_MOCK=true`, #318): admin kitabxanası hero-dakı üç AI modelini
+göstərir (Aylin, Nərmin, Səbinə; Vheer, "Text to Image", 2026-11-08; mənbə `video/source/models/m0..2.jpg`,
+sharp ilə 600x750 WebP: `frontend/public/demo/models/model-0..2.webp`). `model-0` bir demo gümüş boyunbağı
+məhsulunda "AI ilə yaradılıb" nişanlı model üzərində şəkil kimi də görünür. Yeni generasiya edilməyib, xərc yoxdur.
+
 Başlanğıc dəsti üçün namizədlər (#315): hero-dakı üç AI model (Vheer, "Text to Image", 2026-11-08, mənbələr
 `video/source/models/m0..2.jpg`): `m0` açıq, `m1` orta, `m2` tünd dəri tonu, hamısı qadın, klassik üslub.
 Kitabxanaya hələ yüklənməyib: sahib onları `/admin/ai-models`-də istinad şəkli kimi yükləyəndə cədvələ yazılır.

@@ -110,6 +110,11 @@ class AdminListsApiTests extends MerchantApiTestBase {
         inReview(gold);
         mvc.perform(get(PRODUCTS).param("size", "100").with(AdminTestTokens.admin(adminId)))
                 .andExpect(jsonPath(goldPath + ".imageUrl").value(Matchers.contains(Matchers.endsWith(".png"))))
-                .andExpect(jsonPath(goldPath + ".imageAiGenerated").value(false));
+                .andExpect(jsonPath(goldPath + ".imageAiGenerated").value(false))
+                .andExpect(jsonPath(goldPath + ".hasAiImage").value(false));
+        // An approved AI photo comes after the original: the moderator still sees that the product has one (#318).
+        jdbc.update("UPDATE product_images SET ai_generated = TRUE WHERE product_id = ?", gold);
+        mvc.perform(get(PRODUCTS).param("size", "100").with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath(goldPath + ".hasAiImage").value(true));
     }
 }

@@ -615,6 +615,28 @@ Object.assign(PRODUCTS[VIDEO_PRODUCT_ID - 1], {
   },
 } satisfies Partial<Product>);
 
+/**
+ * One demo product has an approved on-model image (#318), so the buyer's "AI ilə yaradılıb" label
+ * and "Modeldə bax" have sample data. The picture is an AI-made model of the home page hero
+ * (docs/credits.md), labelled as AI; it comes after the original photo, as an approved result does.
+ */
+export const AI_IMAGE_PRODUCT_ID =
+  PRODUCTS.find((p) => p.metal === "SILVER" && KIND_OF[p.categoryId] === "necklace")?.id ?? 1;
+{
+  const product = PRODUCTS.find((p) => p.id === AI_IMAGE_PRODUCT_ID)!;
+  product.images = [
+    ...product.images,
+    {
+      url: "/demo/models/model-0.webp",
+      alt: product.name,
+      width: 600,
+      height: 750,
+      aiGenerated: true,
+      onModel: true,
+    },
+  ];
+}
+
 for (const s of STORES) s.productCount = PRODUCTS.filter((p) => p.store.id === s.id).length;
 
 // One demo store declares its own terms (#108, #174); the others have declared none.
