@@ -28,6 +28,14 @@ public class ImageUrls {
         this.publicUrl = properties.publicUrl();
     }
 
+    /**
+     * Whether {@code key} is a demo photo (a frontend path, {@code demo/...}) rather than a file in our public
+     * bucket. Only bucket files can be read by an AI provider or processor (#341).
+     */
+    public static boolean isDemo(String key) {
+        return key != null && key.startsWith(DEMO_PREFIX);
+    }
+
     /** URL of {@code key}, or null for a null key (e.g. a store without a logo). */
     public String url(String key) {
         if (key == null || key.isBlank()) {

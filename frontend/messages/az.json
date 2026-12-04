@@ -2068,6 +2068,7 @@
           "no_attempts_left": "Bu tapşırıq üçün cəhdlər bitib.",
           "source_image": "Bu məhsulun orijinal şəklini seçin.",
           "source_ai_generated": "AI şəklindən yeni şəkil yaratmaq olmaz. Orijinal şəkli seçin.",
+          "source_not_stored": "Bu nümunə (demo) şəklidir, ondan AI şəkli yaratmaq olmaz. Öz məhsul şəklinizi yükləyin.",
           "quota": "Bugünkü limit dolub. Sabah yenidən cəhd edin.",
           "model_inactive": "Bu model artıq təklif olunmur. Başqa model seçin.",
           "model_kind": "Model yalnız \"model üzərində\" şəkil üçün seçilir.",
