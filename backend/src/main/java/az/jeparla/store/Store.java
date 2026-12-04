@@ -127,7 +127,7 @@ public class Store extends TimestampedEntity {
     @Column(name = "legal_type", nullable = false)
     private LegalType legalType;
 
-    /** VOEN: 10 digits, or null for a bijouterie store that applied without one (#317, V66). */
+    /** VOEN: 10 digits, or null for a bijouterie store that applied without one (#317, V71). */
     @Column(name = "tax_id")
     private String taxId;
 
