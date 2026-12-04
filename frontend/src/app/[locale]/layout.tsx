@@ -53,13 +53,21 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * metadataBase is added outside the cached part (#319): a "use cache" result is serialized
+ * like props for Client Components, and a URL object cannot be ("Only plain objects can be
+ * passed to Client Components").
+ */
 export async function generateMetadata(): Promise<Metadata> {
+  return { metadataBase: new URL(SITE_URL), ...(await siteMetadata()) };
+}
+
+async function siteMetadata(): Promise<Metadata> {
   "use cache";
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
-    metadataBase: new URL(SITE_URL),
     title: { default: t("title"), template: "%s | Jeparla" },
     description: t("description"),
     alternates: alternates(locale),
