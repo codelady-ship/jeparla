@@ -50,9 +50,9 @@ export type AiJob = {
 };
 
 export const AI_JOB_KINDS = [
-  "STUDIO_LOOK",
-  "AI_PHOTOSHOOT",
   "VIRTUAL_TRY_ON",
+  "AI_PHOTOSHOOT",
+  "STUDIO_LOOK",
 ] as const satisfies readonly AiJobKind[];
 
 /** Whether a kind can take jobs: STUDIO_LOOK runs on its own processor. */
@@ -72,6 +72,7 @@ export const AI_ERROR_CODES = [
   "ai.no_attempts_left",
   "ai.source_image",
   "ai.source_ai_generated",
+  "ai.source_not_stored",
   "ai.quota",
   "ai.model_inactive",
   "ai.model_kind",

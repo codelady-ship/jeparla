@@ -2,7 +2,8 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScrollReveal } from "./scroll-reveal";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/az" }));
+let pathname = "/az";
+vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 type Entry = {
   isIntersecting: boolean;
@@ -53,6 +54,7 @@ const $ = (id: string) => document.getElementById(id)!;
 describe("ScrollReveal", () => {
   beforeEach(() => {
     observers = [];
+    pathname = "/az";
     vi.stubGlobal("IntersectionObserver", FakeObserver);
     page();
   });
@@ -91,6 +93,27 @@ describe("ScrollReveal", () => {
     expect(later.hasAttribute("data-loaded")).toBe(false);
     later.dispatchEvent(new Event("load"));
     expect(later.hasAttribute("data-loaded")).toBe(true);
+  });
+
+  it.each(["/az/merchant", "/ru/merchant/products/5/ai-studio", "/en/admin/stores", "/account"])(
+    "leaves the headings of the cabinet page %s alone (#319)",
+    (path) => {
+      pathname = path;
+      motion(false);
+      render(<ScrollReveal />);
+      const [, probe] = observers;
+      expect(probe.observed).toHaveLength(0);
+      expect(document.querySelectorAll("h2[data-reveal]")).toHaveLength(0);
+      // Card images still fade in.
+      expect($("later").hasAttribute("data-fade")).toBe(true);
+    },
+  );
+
+  it("still reveals headings on public pages whose path only starts like a cabinet", () => {
+    pathname = "/az/merchants-guide";
+    motion(false);
+    render(<ScrollReveal />);
+    expect(observers[1].observed.map((el) => el.id)).toEqual(["top", "below", "past"]);
   });
 
   it("changes nothing with reduced motion", () => {

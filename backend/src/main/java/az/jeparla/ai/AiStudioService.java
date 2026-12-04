@@ -14,6 +14,7 @@ import az.jeparla.auth.CurrentUser;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.error.RateLimitExceededException;
 import az.jeparla.common.i18n.LocalizedText;
+import az.jeparla.common.storage.ImageUrls;
 import az.jeparla.common.storage.ObjectStorage;
 import az.jeparla.merchant.Created;
 import az.jeparla.merchant.MerchantImageService;
@@ -126,6 +127,11 @@ public class AiStudioService {
         if (source.isAiGenerated()) {
             // Generating from a generated image drifts away from the real item.
             throw new ApiException(HttpStatus.BAD_REQUEST, "ai.source_ai_generated", "sourceImageId");
+        }
+        if (ImageUrls.isDemo(source.getStorageKey())) {
+            // A demo photo is not in our bucket, so no provider can read it (#341): refused before the quota
+            // and the monthly budget count anything.
+            throw new ApiException(HttpStatus.BAD_REQUEST, ImageGenerationCodes.SOURCE_NOT_STORED, "sourceImageId");
         }
         Long modelId = modelCatalog.checkForJob(request.kind(), request.modelId(), product.getAudience());
         requireAvailable(storeId, request.kind());

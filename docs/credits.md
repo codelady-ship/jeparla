@@ -186,6 +186,14 @@ göstərir (Aylin, Nərmin, Səbinə; Vheer, "Text to Image", 2026-11-08; mənb�
 sharp ilə 600x750 WebP: `frontend/public/demo/models/model-0..2.webp`). `model-0` bir demo gümüş boyunbağı
 məhsulunda "AI ilə yaradılıb" nişanlı model üzərində şəkil kimi də görünür. Yeni generasiya edilməyib, xərc yoxdur.
 
+Başlanğıc dəsti üçün namizədlər (#315): hero-dakı üç AI model (Vheer, "Text to Image", 2026-11-08, mənbələr
+`video/source/models/m0..2.jpg`): `m0` açıq, `m1` orta, `m2` tünd dəri tonu, hamısı qadın, klassik üslub.
+Kitabxanaya hələ yüklənməyib: sahib onları `/admin/ai-models`-də istinad şəkli kimi yükləyəndə cədvələ yazılır.
+
+AI Studio "Nümunələr" bölməsi (`frontend/public/demo/ai-models/model-{light,medium,dark}.jpg`, #315): eyni üç
+şəklin kiçildilmiş nüsxəsi (480 px, sharp ilə). Yeni generasiya yoxdur, xərc yoxdur. Saytda həmişə
+"AI ilə yaradılmış nümunə" yazısı ilə göstərilir və satıcının məhsulunun nəticəsi kimi təqdim olunmur.
+
 ## Loqo və ikonlar (#50)
 
 Loqo: **əl yazısı söz-nişan** (sahibin seçimi, 2026-11-22). Hərflər Great Vibes şriftindən

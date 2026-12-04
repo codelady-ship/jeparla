@@ -16,7 +16,10 @@ import { EMPTY_PRICING } from "@/lib/merchant/draft";
 import { toMerchantProduct, type BackendProduct } from "@/lib/merchant/backend";
 import { ApiError } from "./http";
 import { api as publicApi, USING_MOCK } from "./index";
-import { CATEGORIES, OCCASIONS, PRODUCT_OCCASIONS, PRODUCTS, STORES } from "./mock/fixtures";
+import { CATEGORIES, OCCASIONS, PRODUCT_OCCASIONS } from "./mock/fixtures";
+import { DEMO_STORE, demoProducts, isNewDemoSeller } from "./mock/merchant-demo";
+
+export { isNewDemoSeller };
 
 /**
  * Merchant cabinet reads (PLAN 5.5): GET /api/v1/merchant/{store,dashboard,products}.
@@ -59,43 +62,6 @@ export function emptyReferralStats(days: ReferralDays, now = new Date()): Referr
 }
 
 const STATUSES: ProductStatus[] = ["DRAFT", "IN_REVIEW", "APPROVED", "RETURNED", "INACTIVE"];
-
-/**
- * Demo sellers: merchant@... owns the approved demo store with its products;
- * merchant+new@... and accounts made in the /sell wizard (phone as id) own a new
- * store that still waits for checks and has no products.
- */
-export function isNewDemoSeller(session: Session): boolean {
-  const local = session.email.split("@")[0]?.toLowerCase() ?? "";
-  return local.startsWith("merchant+") || session.email.startsWith("+");
-}
-
-const DEMO_STORE = STORES[0];
-
-/** Private demo products next to the public ones, so every status is visible. */
-const EXTRA: { from: number; id: number; status: ProductStatus; note: string | null }[] = [
-  { from: 0, id: 9001, status: "DRAFT", note: null },
-  { from: 1, id: 9002, status: "IN_REVIEW", note: null },
-  {
-    from: 2,
-    id: 9003,
-    status: "RETURNED",
-    note: "Əyar möhürünün aydın şəkli lazımdır. / A clear photo of the hallmark is needed.",
-  },
-  { from: 3, id: 9004, status: "INACTIVE", note: null },
-];
-
-function demoProducts(): { product: Product; status: ProductStatus; note: string | null }[] {
-  const own = PRODUCTS.filter((p) => p.store.id === DEMO_STORE.id);
-  return [
-    ...EXTRA.map((e) => ({
-      product: { ...own[e.from], id: e.id, slug: `${own[e.from].slug}-${e.id}` },
-      status: e.status,
-      note: e.note,
-    })),
-    ...own.map((p) => ({ product: p, status: p.status, note: null })),
-  ];
-}
 
 /** Deterministic demo statistics (labelled "demo data" in the UI). */
 const viewsOf = (id: number) => 20 + ((id * 137) % 400);
