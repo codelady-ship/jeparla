@@ -44,7 +44,10 @@ public record StoreDto(
         @Schema(description = "The seller's legal identity (ET 5.3, #249): registered name, legal form and VOEN, "
                 + "as the seller gave them; left out when the seller has not provided the registered name",
                 nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_NULL) SellerIdentityDto seller) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) SellerIdentityDto seller,
+        @Schema(description = "An invented store of the demo showcase (#320): shown with a demo badge; its "
+                + "whatsapp and phone are empty, it cannot be contacted. Left out for real stores")
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean demo) {
 
     /** Who sells: the registered name the seller wrote, the legal form and the VOEN of the store (V3, V59). */
     @Schema(name = "SellerIdentity", requiredProperties = {"legalName", "legalType", "taxId"})

@@ -172,6 +172,13 @@ public class Store extends TimestampedEntity {
     @Column(name = "seller_kind", nullable = false)
     private SellerKind sellerKind = SellerKind.PRECIOUS;
 
+    /**
+     * An invented store of the demo showcase (#320, V72): loaded and removed only by an admin, shown with a
+     * demo badge and never contactable.
+     */
+    @Column(name = "demo", nullable = false, insertable = false, updatable = false)
+    private boolean demo;
+
     /** Idempotency-Key of the request that created the store (#39), or null. */
     @Column(name = "idempotency_key", updatable = false)
     private UUID idempotencyKey;
@@ -544,6 +551,10 @@ public class Store extends TimestampedEntity {
 
     public Instant getApprovedAt() {
         return approvedAt;
+    }
+
+    public boolean isDemo() {
+        return demo;
     }
 
     public SellerKind getSellerKind() {
