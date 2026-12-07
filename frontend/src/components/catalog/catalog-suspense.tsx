@@ -37,7 +37,9 @@ export function CatalogSuspense({
         <Suspense
           fallback={
             <>
-              <div>{preview}</div>
+              {/* Never hydrated (the streamed list replaces it first): inert, so a tap
+                  cannot land on a control that does nothing. */}
+              <div inert>{preview}</div>
               <div hidden>{skeleton}</div>
               <script dangerouslySetInnerHTML={{ __html: HIDE_PREVIEW_IF_QUERY }} />
             </>

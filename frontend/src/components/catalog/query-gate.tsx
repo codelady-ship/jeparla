@@ -8,5 +8,5 @@ import type { ReactNode } from "react";
  * the new address has no query, the skeleton otherwise (<CatalogSuspense>, #332).
  */
 export function QueryGate({ preview, skeleton }: { preview: ReactNode; skeleton: ReactNode }) {
-  return useSearchParams().size > 0 ? skeleton : preview;
+  return useSearchParams().size > 0 ? skeleton : <div inert>{preview}</div>;
 }

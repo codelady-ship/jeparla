@@ -18,7 +18,8 @@ export type CatalogProps = {
   listName?: string;
   /**
    * The unfiltered list shown in the static shell while the real one streams
-   * (<CatalogSuspense>, #332): no ItemList and no filter fields (the streamed list has both).
+   * (<CatalogSuspense>, #332): no ItemList and no filter fields (the streamed list has both),
+   * and no card morph.
    */
   preview?: boolean;
 };
@@ -117,6 +118,7 @@ export async function Catalog({
 
           <ProductGrid
             products={page.content}
+            morph={!preview}
             empty={
               <ProductGridEmpty title={t("emptyTitle")} text={t("emptyText")}>
                 <ul className="mt-2 flex flex-wrap justify-center gap-2">
