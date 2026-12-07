@@ -33,17 +33,20 @@ public record StoreFactsDto(
         @Schema(nullable = true) Documents documents) {
 
     /**
-     * A part of the listed products.
+     * A part of the listed precious products.
      *
-     * @param count   listed products with the property
-     * @param percent {@code count} of {@code activeProducts} in percent, rounded down (never overstated); null
-     *                when the store has no listed product (no share to speak of)
+     * @param count   listed precious products with the property
+     * @param total   listed precious products the share is counted over (#128: bijouterie is left out, it can
+     *                have neither property); 0 for a bijouterie-only store
+     * @param percent {@code count} of {@code total} in percent, rounded down (never overstated); null when
+     *                {@code total} is 0 (no share to speak of)
      */
-    @Schema(name = "StoreFactShare", requiredProperties = {"count", "percent"})
-    public record ShareOfProducts(long count, @Schema(nullable = true, minimum = "0", maximum = "100") Integer percent) {
+    @Schema(name = "StoreFactShare", requiredProperties = {"count", "total", "percent"})
+    public record ShareOfProducts(long count, long total,
+            @Schema(nullable = true, minimum = "0", maximum = "100") Integer percent) {
 
         public static ShareOfProducts of(long count, long total) {
-            return new ShareOfProducts(count, total == 0 ? null : (int) (count * 100 / total));
+            return new ShareOfProducts(count, total, total == 0 ? null : (int) (count * 100 / total));
         }
     }
 

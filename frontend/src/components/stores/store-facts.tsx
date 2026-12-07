@@ -11,7 +11,9 @@ type Row = { key: FactKey; icon: LucideIcon; value: string; dateTime?: string };
 /**
  * Measured trust facts of a store (#108). Every value comes from GET /stores/{slug}/facts,
  * which counts it from the database; a fact the API does not know (null) is left out rather
- * than shown as 0 %. No rating, no review count, no WhatsApp response time: none is measured.
+ * than shown as 0 %. The metal shares are counted over the precious products only (#128), so a
+ * bijouterie store has none of those rows rather than "0 %" that would make it look doubtful.
+ * No rating, no review count, no WhatsApp response time: none is measured.
  * The "how is it counted" texts follow backend/README.md ("Mağaza faktları").
  */
 export async function StoreFacts({ facts }: { facts: Facts }) {
@@ -49,7 +51,7 @@ export async function StoreFacts({ facts }: { facts: Facts }) {
     rows.push({
       key,
       icon,
-      value: t("shareValue", { percent: share.percent, count: share.count, total }),
+      value: t("shareValue", { percent: share.percent, count: share.count, total: share.total }),
     });
   }
   if (facts.documents)

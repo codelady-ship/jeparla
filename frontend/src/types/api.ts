@@ -24,6 +24,12 @@ export type PricingMode = "FIXED" | "METAL_LINKED";
  * and handmade (#128): no metal and no fineness, a material instead, FIXED prices, no certificates.
  */
 export type MaterialKind = "PRECIOUS" | "FASHION";
+
+/**
+ * What a store sells (#128): PRECIOUS (gold, silver, platinum, diamonds), FASHION (bijouterie
+ * and handmade, not precious metal) or MIXED (both). The store page tells the buyer.
+ */
+export type SellerKind = "PRECIOUS" | "FASHION" | "MIXED";
 export type FashionMaterial =
   | "BEADS"
   | "STAINLESS_STEEL"
@@ -93,6 +99,8 @@ export type StoreSummary = {
   logoUrl: string | null;
   verification: Verification;
   productCount: number;
+  /** What the store sells (#128); FASHION and MIXED are shown to the buyer on the card and page. */
+  sellerKind: SellerKind;
   /** schema.org openingHours ("Mo-Sa 10:00-20:00"); empty when the store has not filled it in. */
   openingHours: string;
   /** The store's public map point (#116); null until the seller sets it. */

@@ -26,6 +26,8 @@ type Props = {
    * one after another (one beat after the group's first item).
    */
   revealItems?: boolean;
+  /** Card images morph into the product page (see ProductCard). */
+  morph?: boolean;
 };
 
 export function ProductGrid({
@@ -34,6 +36,7 @@ export function ProductGrid({
   className,
   belowFold = false,
   revealItems = false,
+  morph = true,
 }: Props) {
   if (products.length === 0) return <>{empty}</>;
   return (
@@ -41,11 +44,11 @@ export function ProductGrid({
       {products.map((p, i) =>
         i < FIRST_ROW ? (
           <li key={p.id} className="flex" {...(revealItems ? revealStep(i + 1) : {})}>
-            <ProductCard product={p} preload={!belowFold && i < 2} />
+            <ProductCard product={p} preload={!belowFold && i < 2} morph={morph} />
           </li>
         ) : (
           <Reveal key={p.id} as="li" index={i % FIRST_ROW} className="flex card-deferred">
-            <ProductCard product={p} />
+            <ProductCard product={p} morph={morph} />
           </Reveal>
         ),
       )}

@@ -512,6 +512,16 @@
     "nearUnavailable": "Your location could not be found. Choose a city or search for a store by name.",
     "distance": "{km} km",
     "codeAccepted": "Accepted the code of conduct: {date}",
+    "kind": {
+      "FASHION": {
+        "badge": "Fashion and handmade jewelry",
+        "note": "This store sells fashion and handmade jewelry. The pieces are not gold, silver or another precious metal: each product page states its material and price."
+      },
+      "MIXED": {
+        "badge": "Fine and fashion jewelry",
+        "note": "This store sells both precious-metal jewelry and fashion jewelry. Fashion pieces carry a \"Fashion jewelry\" badge on their card."
+      }
+    },
     "facts": {
       "title": "Facts",
       "intro": "Counted automatically from Jeparla's database. There are no ratings or reviews yet, so none are shown.",

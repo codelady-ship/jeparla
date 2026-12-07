@@ -25,8 +25,13 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Trust facts (#108) and the link preview (#100) of a public store. Everything is counted from the database
  * on the request (a handful of indexed statements per store; the CDN keeps the response for 5 minutes), over
- * the same listed products as the catalog: APPROVED, not deleted, PRECIOUS, in a visible category, with a
- * live variant. Nothing is stored or typed in by hand, so a fact can never drift from the data.
+ * the same listed products as the catalog: APPROVED, not deleted, in a visible category, with a live variant.
+ * Nothing is stored or typed in by hand, so a fact can never drift from the data.
+ *
+ * <p>The expertise, metal-linked and hallmark shares are counted over the listed PRECIOUS products only: a
+ * bijouterie product (#128) can have none of them, so counting it would show an honest bijouterie store as
+ * "0 %" and a mixed store lower than it is. A store with no listed precious product has no such share (null
+ * percent), and the page leaves the row out.
  */
 @Service
 @Transactional(readOnly = true)
@@ -56,6 +61,7 @@ public class StoreFactsService {
         Store store = stores.findPublicBySlug(slug).orElseThrow(ApiException::notFound);
         Set<Long> categories = catalog.visibleCategoryIds();
         long active = 0;
+        long precious = 0;
         Instant updated = null;
         long expertise = 0;
         long metalLinked = 0;
@@ -64,7 +70,10 @@ public class StoreFactsService {
             Object[] stats = products.listedStatsOfStore(store.getId(), categories).getFirst();
             active = ((Number) stats[0]).longValue();
             updated = (Instant) stats[1];
-            if (active > 0) {
+            if (active > 0 && store.getSellerKind().sellsPrecious()) {
+                precious = products.countListedPrecious(store.getId(), categories);
+            }
+            if (precious > 0) {
                 expertise = products.countListedWithVerifiedExpertise(store.getId(), categories);
                 metalLinked = products.countListedMetalLinked(store.getId(), categories);
                 hallmark = products.countListedWithHallmarkPhoto(store.getId(), categories);
@@ -76,9 +85,9 @@ public class StoreFactsService {
                 since == null ? null : monthsSince(since),
                 active,
                 updated == null ? null : updated.toString(),
-                ShareOfProducts.of(expertise, active),
-                ShareOfProducts.of(metalLinked, active),
-                ShareOfProducts.of(hallmark, active),
+                ShareOfProducts.of(expertise, precious),
+                ShareOfProducts.of(metalLinked, precious),
+                ShareOfProducts.of(hallmark, precious),
                 documents(store));
     }
 

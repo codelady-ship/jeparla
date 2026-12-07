@@ -62,7 +62,11 @@ export type ReferralStats = {
 };
 
 /** A part of the listed products; `percent` is rounded down and null without listed products. */
-export type StoreFactShare = { count: number; percent: number | null };
+/**
+ * A share of the store's listed PRECIOUS products (#128: bijouterie can have no expertise, metal
+ * price or hallmark, so it is left out); `percent` is null when `total` is 0.
+ */
+export type StoreFactShare = { count: number; total: number; percent: number | null };
 
 /** GET /api/v1/stores/{slug}/facts (computed from the database on every request). */
 export type StoreFacts = {

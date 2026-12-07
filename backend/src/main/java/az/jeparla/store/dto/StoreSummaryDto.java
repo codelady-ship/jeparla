@@ -2,6 +2,7 @@ package az.jeparla.store.dto;
 
 import az.jeparla.verification.dto.VerificationDto;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import az.jeparla.store.SellerKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -13,7 +14,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "StoreSummary",
         requiredProperties = {"id", "slug", "name", "city", "logoUrl", "verification", "productCount",
-                "openingHours", "geo"})
+                "sellerKind", "openingHours", "geo"})
 public record StoreSummaryDto(
         long id,
         String slug,
@@ -22,6 +23,9 @@ public record StoreSummaryDto(
         @Schema(nullable = true) String logoUrl,
         VerificationDto verification,
         long productCount,
+        @Schema(description = "What the store sells (#128): PRECIOUS (gold, silver, platinum, diamonds), FASHION "
+                + "(bijouterie and handmade, not precious metal) or MIXED (both); the page tells the buyer")
+        SellerKind sellerKind,
         @Schema(description = "schema.org openingHours", example = "Mo-Sa 10:00-20:00") String openingHours,
         @Schema(nullable = true) StoreDto.GeoDto geo,
         @Schema(description = "Kilometres from the near point, 0.1 km; only with ?near=", example = "2.4")

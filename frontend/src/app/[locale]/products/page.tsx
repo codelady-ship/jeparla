@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
-import { ProductGridSkeleton } from "@/components/product/product-grid";
-import { Catalog } from "@/components/catalog/catalog";
+import { CatalogSuspense } from "@/components/catalog/catalog-suspense";
 import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
 import { alternates } from "@/i18n/alternates";
@@ -35,9 +33,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
         <ShareButton labels={share} className="shrink-0" />
       </div>
       {/* Only the results depend on the query; the heading is part of the static shell. */}
-      <Suspense fallback={<ProductGridSkeleton label={t("loading")} />}>
-        <Catalog searchParams={searchParams} />
-      </Suspense>
+      <CatalogSuspense loadingLabel={t("loading")} searchParams={searchParams} />
     </div>
   );
 }

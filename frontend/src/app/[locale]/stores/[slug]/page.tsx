@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
 import { StoreFacts } from "@/components/stores/store-facts";
+import { StoreKindBadge, StoreKindNote } from "@/components/stores/store-kind";
 import { StoreProducts } from "@/components/stores/store-products";
 import { StorePosts, StorePostsSkeleton } from "@/components/stores/store-posts";
 import { StoreTabs } from "@/components/stores/store-tabs";
@@ -114,6 +115,7 @@ export default async function StorePage({
             </p>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {isVerified(store.verification) && <Badge variant="gold">{tp("verified")}</Badge>}
+              <StoreKindBadge kind={store.sellerKind} />
               {checks.length > 0 && !isVerified(store.verification) && (
                 <span className="text-muted-foreground">{t("sellerVerified")}</span>
               )}
@@ -144,6 +146,7 @@ export default async function StorePage({
               </p>
             )}
             <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
+            <StoreKindNote kind={store.sellerKind} />
             {store.instagram && (
               <a
                 href={instagramUrl(store.instagram)}

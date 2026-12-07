@@ -512,6 +512,16 @@
     "nearUnavailable": "Məkanı təyin etmək alınmadı. Şəhəri seçin və ya mağazanı adla axtarın.",
     "distance": "{km} km",
     "codeAccepted": "Davranış kodeksini qəbul edib: {date}",
+    "kind": {
+      "FASHION": {
+        "badge": "Bijuteriya və əl işi",
+        "note": "Bu mağaza bijuteriya və əl işi zinət əşyaları satır. Məhsullar qızıl, gümüş və ya başqa qiymətli metaldan deyil: hər məhsulun materialı və qiyməti öz səhifəsində yazılıb."
+      },
+      "MIXED": {
+        "badge": "Zərgərlik və bijuteriya",
+        "note": "Bu mağaza həm qiymətli metaldan zərgərlik, həm də bijuteriya satır. Bijuteriya məhsulları kartda \"Bijuteriya\" nişanı ilə ayrıca göstərilir."
+      }
+    },
     "facts": {
       "title": "Faktlar",
       "intro": "Jeparla-nın məlumat bazasından avtomatik hesablanır. Reytinq və rəy hələ yoxdur, ona görə göstərilmir.",

@@ -40,7 +40,9 @@ class StoreCatalogApiTests {
                 .andExpect(jsonPath("$[*].productCount", everyItem(is(10))))
                 .andExpect(jsonPath("$[5].verification.seller").value("PENDING"))
                 .andExpect(jsonPath("$[5].verification.expertise").value("NONE"))
-                .andExpect(jsonPath("$[0].logoUrl").isEmpty());
+                .andExpect(jsonPath("$[0].logoUrl").isEmpty())
+                .andExpect(jsonPath("$[0].sellerKind").value("PRECIOUS"))
+                .andExpect(jsonPath("$[5].sellerKind").value("MIXED"));
         mvc.perform(get("/api/v1/stores/" + pending.getSlug())).andExpect(status().isNotFound());
     }
 
@@ -66,7 +68,10 @@ class StoreCatalogApiTests {
                 .andExpect(jsonPath("$.description.ru").value("Серебро ручной работы и минималистичный дизайн."))
                 .andExpect(jsonPath("$.geo").isEmpty())
                 .andExpect(jsonPath("$.productCount").value(10))
+                .andExpect(jsonPath("$.sellerKind").value("PRECIOUS"))
                 .andExpect(jsonPath("$.createdAt").value("2026-09-01T05:00:00Z"));
+        // What a store sells is public (#128): the page tells the buyer a store also sells bijouterie.
+        mvc.perform(get("/api/v1/stores/yeni-ulduz")).andExpect(jsonPath("$.sellerKind").value("MIXED"));
         mvc.perform(get("/api/v1/stores/no-such-store")).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("not_found"));
     }
