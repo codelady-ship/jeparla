@@ -12234,6 +12234,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12249,6 +12250,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12264,6 +12266,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12279,6 +12282,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12294,6 +12298,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12309,6 +12314,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "MIXED",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         }
@@ -12332,6 +12338,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12347,6 +12354,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12362,6 +12370,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         }
@@ -12385,6 +12394,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         },
@@ -12400,6 +12410,7 @@
             "expertise": "NONE"
           },
           "productCount": 10,
+          "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
           "geo": null
         }
@@ -12422,6 +12433,7 @@
           "expertise": "NONE"
         },
         "productCount": 10,
+        "sellerKind": "PRECIOUS",
         "description": {
           "az": "Klassik qızıl və nişan üzükləri.",
           "en": "Classic gold and engagement rings.",
@@ -13627,6 +13639,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           }
@@ -14657,6 +14670,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           },
@@ -14672,6 +14686,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           }
@@ -16130,6 +16145,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           },
@@ -16145,6 +16161,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           },
@@ -16160,6 +16177,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           },
@@ -16175,6 +16193,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           },
@@ -16190,6 +16209,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           },
@@ -16205,6 +16225,7 @@
               "expertise": "NONE"
             },
             "productCount": 10,
+            "sellerKind": "MIXED",
             "openingHours": "Mo-Sa 10:00-20:00",
             "geo": null
           }
