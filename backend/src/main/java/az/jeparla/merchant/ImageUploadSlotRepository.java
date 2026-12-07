@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /** Presigned photo uploads (#154). */
-interface ImageUploadSlotRepository extends JpaRepository<ImageUploadSlot, Long> {
+public interface ImageUploadSlotRepository extends JpaRepository<ImageUploadSlot, Long> {
 
     Optional<ImageUploadSlot> findByStorageKey(String storageKey);
 
@@ -22,6 +22,15 @@ interface ImageUploadSlotRepository extends JpaRepository<ImageUploadSlot, Long>
               and s.expiresAt > :now
             """)
     long countOpen(@Param("productId") long productId, @Param("kind") ImageUploadKind kind, @Param("now") Instant now);
+
+    /** Open uploads of a store post (#349) of {@code kind} whose URL still works. */
+    @Query("""
+            select count(s) from ImageUploadSlot s
+            where s.storeId = :storeId and s.productId is null and s.kind = :kind and s.attachedAt is null
+              and s.discardedAt is null and s.expiresAt > :now
+            """)
+    long countOpenOfStorePosts(@Param("storeId") long storeId, @Param("kind") ImageUploadKind kind,
+            @Param("now") Instant now);
 
     /** Uploads a store was given since {@code since}, attached or not. */
     long countByStoreIdAndCreatedAtAfter(long storeId, Instant since);

@@ -76,6 +76,10 @@ public class Store extends TimestampedEntity {
     @Column(name = "social")
     private String social;
 
+    /** Instagram handle without "@" (#349, V72); null when the store has none. */
+    @Column(name = "instagram")
+    private String instagram;
+
     /** schema.org openingHours, e.g. "Mo-Fr 10:00-19:00; Sa 11:00-17:00". */
     @Column(name = "opening_hours")
     private String openingHours;
@@ -350,6 +354,15 @@ public class Store extends TimestampedEntity {
 
     public void setSocial(String social) {
         this.social = social;
+    }
+
+    public String getInstagram() {
+        return instagram;
+    }
+
+    /** A bare handle (see {@link InstagramHandle#parse}) or null. */
+    public void setInstagram(String instagram) {
+        this.instagram = instagram;
     }
 
     public String getOpeningHours() {

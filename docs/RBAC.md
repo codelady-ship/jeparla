@@ -105,6 +105,16 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   `POST /stores/{slug}/visits` yalnız aqreqat sayğacı artırır (mağaza, gün, mənbə); IP və user agent saxlanılmır.
 - Testlər: `ShareApiTests` (rollar, başqa satıcının statistikası, bot və təkrar baxış, audit), `ShareUnitTests`.
 
+### Mağaza paylaşımları (#349)
+
+- `/api/v1/merchant/store/posts/**` (`MERCHANT`): mağaza URL-də yoxdur, həmişə token sahibinin mağazasıdır
+  (`MerchantPostService`). Başqa mağazanın paylaşımını silmək və ya sıralamaq 403, olmayan 404; yükləmə açarı
+  `stores/<store>/posts/...` olduğu üçün başqa mağazanın faylını dərc etmək 400 `merchant.post_media_key`.
+  `BLOCKED` mağaza yalnız oxuyur (403 `merchant.store_blocked`). Yaratma və silmə auditə yazılır
+  (`STORE_POST_ADDED`, `STORE_POST_REMOVED`).
+- İctimai tərəf: `GET /stores/{slug}/posts` yalnız `APPROVED` mağazanın paylaşımlarını göstərir.
+- Testlər: `StorePostApiTests` (sahiblik, rollar, limitlər, səhifələmə, Instagram).
+
 ### Yoxlama sənədləri (#40, #138)
 
 - `/api/v1/merchant/documents/**` (`MERCHANT`): sənədi yalnız qiymətli metal satan mağaza (`PRECIOUS`,
