@@ -104,7 +104,9 @@ test.describe("seller posts screen", () => {
       mimeType: "video/quicktime",
       buffer: Buffer.from("not a video"),
     });
-    await expect(page.getByRole("alert")).toContainText("clip.mov");
+    await expect(
+      page.getByRole("form", { name: "Yeni paylaşım" }).getByRole("alert"),
+    ).toContainText("clip.mov");
     expect(uploads).toEqual([]);
   });
 });
