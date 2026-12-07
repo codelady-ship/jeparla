@@ -3,11 +3,9 @@ import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
-import { Catalog } from "@/components/catalog/catalog";
+import { CatalogSuspense } from "@/components/catalog/catalog-suspense";
 import { CategoryFacts } from "@/components/categories/category-facts";
 import { Reveal } from "@/components/motion/reveal";
-import { ProductGridSkeleton } from "@/components/product/product-grid";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
@@ -127,13 +125,12 @@ export default async function CategoryPage({
         </ul>
       )}
 
-      <Suspense fallback={<ProductGridSkeleton label={tc("loading")} />}>
-        <Catalog
-          searchParams={searchParams}
-          action={`/categories/${category.slug}`}
-          category={category.slug}
-        />
-      </Suspense>
+      <CatalogSuspense
+        loadingLabel={tc("loading")}
+        searchParams={searchParams}
+        action={`/categories/${category.slug}`}
+        category={category.slug}
+      />
 
       <CategoryFacts category={category} />
 

@@ -40,31 +40,43 @@ type Props = {
   product: ProductSummary;
   /** Preload the image: only for cards in the first visible row (LCP). */
   preload?: boolean;
+  /**
+   * The image morphs into the product page's gallery on navigation. Off in the catalog
+   * preview (#332): the same names in the preview and the streamed list would turn
+   * React's reveal of the list into a shared-element view transition.
+   */
+  morph?: boolean;
 };
 
-export function ProductCard({ product: p, preload = false }: Props) {
+export function ProductCard({ product: p, preload = false, morph = true }: Props) {
   const t = useTranslations("Product");
   const locale = useLocale();
   const [main, second] = p.images;
   const svg = (url: string) => url.endsWith(".svg");
+  const image = (img: (typeof p.images)[number]) => (
+    <Image
+      src={img.url}
+      alt={img.alt[locale]}
+      fill
+      sizes={CARD_SIZES}
+      preload={preload}
+      fetchPriority={preload ? "high" : undefined}
+      unoptimized={svg(img.url)}
+      className="img-zoom object-cover"
+    />
+  );
 
   return (
     <article className="group relative flex w-full min-w-0 flex-col">
       <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
-        {main && (
-          <ViewTransition name={`product-${p.id}`} share="morph" default="none">
-            <Image
-              src={main.url}
-              alt={main.alt[locale]}
-              fill
-              sizes={CARD_SIZES}
-              preload={preload}
-              fetchPriority={preload ? "high" : undefined}
-              unoptimized={svg(main.url)}
-              className="img-zoom object-cover"
-            />
-          </ViewTransition>
-        )}
+        {main &&
+          (morph ? (
+            <ViewTransition name={`product-${p.id}`} share="morph" default="none">
+              {image(main)}
+            </ViewTransition>
+          ) : (
+            image(main)
+          ))}
         {second && (
           <Image
             src={second.url}

@@ -1,11 +1,21 @@
-import { allowNotFound, expect, expectNoA11yViolations, isPhone, test } from "./fixtures";
+import {
+  allowNotFound,
+  expect,
+  expectNoA11yViolations,
+  isPhone,
+  test,
+  waitForHydration,
+} from "./fixtures";
 
 test.describe("catalog filter -> product page -> WhatsApp", () => {
   test("filters by metal, opens a product and links to the store on WhatsApp", async ({ page }) => {
     await page.goto("/az/products");
     await expect(page.getByRole("heading", { level: 1, name: "Kataloq" })).toBeVisible();
-    const total = page.getByText(/^\d+ məhsul$/);
+    // Until the streamed list is revealed, <main> shows the static preview (#332) and the
+    // list waits hidden at the end of <body>: look in <main>, once React has hydrated it.
+    const total = page.getByRole("main").getByText(/^\d+ məhsul$/);
     await expect(total).toBeVisible();
+    await waitForHydration(total);
     const before = Number((await total.textContent())!.split(" ")[0]);
 
     // Phones get the same filter form in a sheet.
@@ -93,7 +103,10 @@ test.describe("catalog filter -> product page -> WhatsApp", () => {
 
   test("catalog and product page have no axe violations", async ({ page }) => {
     await page.goto("/az/products");
-    await expect(page.getByText(/^\d+ məhsul$/)).toBeVisible();
+    const total = page.getByRole("main").getByText(/^\d+ məhsul$/);
+    await expect(total).toBeVisible();
+    // The streamed list, not the static preview it replaces (#332).
+    await waitForHydration(total);
     await expectNoA11yViolations(page);
     await page.goto("/az/products/nisan-uzukleri-gold-585-1");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

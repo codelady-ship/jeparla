@@ -10,6 +10,20 @@ import { ActiveFilterChips, Pagination, SortForm } from "./catalog-toolbar";
 import { FilterFields, type FilterData } from "./filter-fields";
 import { FilterSlot, FiltersProvider, FiltersSheet } from "./filters-sheet";
 
+export type CatalogProps = {
+  searchParams: Promise<SearchParams>;
+  action?: string;
+  category?: string;
+  collection?: string;
+  listName?: string;
+  /**
+   * The unfiltered list shown in the static shell while the real one streams
+   * (<CatalogSuspense>, #332): no ItemList and no filter fields (the streamed list has both),
+   * and no card morph.
+   */
+  preview?: boolean;
+};
+
 /**
  * Filters, results and pagination. Reads the query, so it streams.
  * On /products everything is in the URL; a category page passes `category` and
@@ -22,13 +36,8 @@ export async function Catalog({
   category,
   collection,
   listName: fixedListName,
-}: {
-  searchParams: Promise<SearchParams>;
-  action?: string;
-  category?: string;
-  collection?: string;
-  listName?: string;
-}) {
+  preview = false,
+}: CatalogProps) {
   const parsed = parseFilters(await searchParams);
   // UI state (chips, links) leaves the fixed category out; the API query includes it. The
   // collection is never a URL parameter (parseFilters drops it): it is the page itself.
@@ -65,22 +74,28 @@ export async function Catalog({
     <FiltersProvider>
       <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
         {/* The products on this page of results, in order (schema.org ItemList). */}
-        <JsonLd
-          data={[
-            itemList(
-              listName,
-              page.content.map((p) => ({
-                name: p.name[locale],
-                path: `/${locale}/products/${p.slug}`,
-              })),
-            ),
-          ]}
-        />
+        {!preview && (
+          <JsonLd
+            data={[
+              itemList(
+                listName,
+                page.content.map((p) => ({
+                  name: p.name[locale],
+                  path: `/${locale}/products/${p.slug}`,
+                })),
+              ),
+            ]}
+          />
+        )}
         <aside aria-label={t("filters")} className="hidden lg:block">
-          {/* Rendered once; the mobile sheet borrows these fields while it is open. */}
-          <FilterSlot action={ACTION}>
-            <FilterFields id="f" filters={filters} data={data} hideCategory={Boolean(category)} />
-          </FilterSlot>
+          {/* Rendered once; the mobile sheet borrows these fields while it is open. The
+              preview leaves them out: they are hidden on phones, and the column keeps its
+              width on wide screens until the streamed list brings them. */}
+          {!preview && (
+            <FilterSlot action={ACTION}>
+              <FilterFields id="f" filters={filters} data={data} hideCategory={Boolean(category)} />
+            </FilterSlot>
+          )}
         </aside>
 
         <div className="flex min-w-0 flex-col gap-6">
@@ -103,6 +118,7 @@ export async function Catalog({
 
           <ProductGrid
             products={page.content}
+            morph={!preview}
             empty={
               <ProductGridEmpty title={t("emptyTitle")} text={t("emptyText")}>
                 <ul className="mt-2 flex flex-wrap justify-center gap-2">
