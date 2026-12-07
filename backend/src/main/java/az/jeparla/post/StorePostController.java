@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Posts on a public store profile (#349). Anonymous, cacheable by a CDN. */
 @RestController
-@Validated
 @RequestMapping("/api/v1/stores/{slug}/posts")
 @Tag(name = "Catalog: stores", description = "APPROVED stores only")
 public class StorePostController {
