@@ -1,4 +1,4 @@
-import { Clock, FileCheck2, MapPin, MessageCircle, Phone } from "lucide-react";
+import { AtSign, Clock, FileCheck2, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
@@ -13,6 +13,8 @@ import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
 import { StoreFacts } from "@/components/stores/store-facts";
 import { StoreProducts } from "@/components/stores/store-products";
+import { StorePosts, StorePostsSkeleton } from "@/components/stores/store-posts";
+import { StoreTabs } from "@/components/stores/store-tabs";
 import { SellerIdentity } from "@/components/stores/seller-identity";
 import { hasDeclaredTerms, StoreTerms } from "@/components/stores/store-terms";
 import { StoreVisit } from "@/components/stores/store-visit";
@@ -26,6 +28,9 @@ import { api } from "@/lib/api";
 import { slugParams } from "@/lib/api/static-params";
 import { mapHref } from "@/lib/geo/map-link";
 import { formatOpeningHours } from "@/lib/opening-hours";
+import { instagramUrl } from "@/lib/merchant/posts";
+import { pickStoreTab, POSTS_PAGE_SIZE, postsPage } from "@/lib/stores/tabs";
+import type { SearchParams } from "@/lib/catalog/filters";
 import { breadcrumbs, jewelryStore } from "@/lib/seo/json-ld";
 import { whatsappLink } from "@/lib/whatsapp";
 import { cn } from "cn";
@@ -139,6 +144,18 @@ export default async function StorePage({
               </p>
             )}
             <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
+            {store.instagram && (
+              <a
+                href={instagramUrl(store.instagram)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="touch-target relative flex items-center gap-1 self-start link-underline text-sm"
+              >
+                <AtSign aria-hidden className="size-4 text-gold-text" />
+                {t("instagram", { handle: store.instagram })}
+                <span className="sr-only"> {t("instagramNewTab")}</span>
+              </a>
+            )}
             <ShareButton labels={share} title={store.name} className="mt-2 self-start" />
           </div>
         </div>
@@ -217,14 +234,89 @@ export default async function StorePage({
         </div>
       )}
 
-      <section aria-labelledby="store-products" className="mt-10">
-        <h2 id="store-products" className="mb-6 text-2xl">
-          {t("products")}
-        </h2>
-        <Suspense fallback={<ProductGridSkeleton label={tp("loading")} />}>
-          <StoreProducts slug={store.slug} searchParams={searchParams} />
-        </Suspense>
-      </section>
+      <Suspense fallback={<SectionsSkeleton label={tp("loading")} />}>
+        <StoreSections
+          slug={store.slug}
+          storeName={store.name}
+          searchParams={searchParams}
+          loading={{ catalog: tp("loading"), posts: t("posts.loading") }}
+        />
+      </Suspense>
     </div>
   );
+}
+
+function SectionsSkeleton({ label }: { label: string }) {
+  return (
+    <div className="mt-10 flex flex-col gap-6">
+      <div className="h-12 border-b" />
+      <ProductGridSkeleton label={label} />
+    </div>
+  );
+}
+
+/**
+ * "Kataloqumuz" and "Paylaşımlarımız" (#349): the product catalog and the store's posts as
+ * tabs. Both panels are always rendered, each in its own Suspense boundary, so the catalog
+ * (the default tab, and what crawlers read at the canonical URL) streams on its own: a slow or
+ * failing posts API never delays it or takes it down. Only the search params are awaited here.
+ */
+async function StoreSections({
+  slug,
+  storeName,
+  searchParams,
+  loading,
+}: {
+  slug: string;
+  storeName: string;
+  searchParams: Promise<SearchParams>;
+  loading: { catalog: string; posts: string };
+}) {
+  const [sp, t] = await Promise.all([searchParams, getTranslations("Stores")]);
+  return (
+    <StoreTabs
+      slug={slug}
+      initial={pickStoreTab(sp)}
+      labels={{ label: t("tabs.label"), posts: t("tabs.posts"), catalog: t("tabs.catalog") }}
+      panels={{
+        catalog: (
+          <section aria-labelledby="store-products">
+            <h2 id="store-products" className="sr-only">
+              {t("tabs.catalog")}
+            </h2>
+            <Suspense fallback={<ProductGridSkeleton label={loading.catalog} />}>
+              <StoreProducts slug={slug} searchParams={searchParams} />
+            </Suspense>
+          </section>
+        ),
+        posts: (
+          <section aria-labelledby="store-posts">
+            <h2 id="store-posts" className="sr-only">
+              {t("tabs.posts")}
+            </h2>
+            <Suspense fallback={<StorePostsSkeleton label={loading.posts} />}>
+              <StorePostsPanel slug={slug} storeName={storeName} page={postsPage(sp)} />
+            </Suspense>
+          </section>
+        ),
+      }}
+    />
+  );
+}
+
+/** The posts are extra: when they cannot be loaded, the panel says so and the catalog is untouched. */
+async function StorePostsPanel({
+  slug,
+  storeName,
+  page,
+}: {
+  slug: string;
+  storeName: string;
+  page: number;
+}) {
+  const posts = await api
+    .listStorePosts(slug, { page, size: POSTS_PAGE_SIZE })
+    .then((p) => p ?? { content: [], page, size: POSTS_PAGE_SIZE, totalElements: 0, totalPages: 0 })
+    .catch(() => "error" as const);
+  return <StorePosts slug={slug} storeName={storeName} posts={posts} />;
 }

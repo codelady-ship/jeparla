@@ -118,9 +118,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 
 const get = <T>(path: string, query?: Query) => apiFetch<T>(path, { query });
 
-async function getOrNull<T>(path: string): Promise<T | null> {
+async function getOrNull<T>(path: string, query?: Query): Promise<T | null> {
   try {
-    return await get<T>(path);
+    return await get<T>(path, query);
   } catch (e) {
     if (isNotFound(e)) return null;
     throw e;
@@ -173,6 +173,7 @@ export const httpApi: JeparlaApi = {
   getStoreFacts: (slug) => getOrNull(`/stores/${enc(slug)}/facts`),
   getStorePreview: (slug) => getOrNull(`/stores/${enc(slug)}/preview`),
   listStoreProducts: (slug, f = {}) => get(`/stores/${enc(slug)}/products`, f),
+  listStorePosts: (slug, p = {}) => getOrNull(`/stores/${enc(slug)}/posts`, p),
   search: (q, type = "all", page = 0) => get("/search", { q, type, page }),
   suggest: (q) => get("/search/suggest", { q }),
   imageSearchStatus: () => get("/search/image/status"),

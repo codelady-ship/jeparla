@@ -15,6 +15,7 @@ import type {
   SearchResult,
   SearchType,
   Store,
+  StorePost,
   StoreSummary,
   Suggestions,
 } from "@/types/api";
@@ -53,6 +54,11 @@ export interface JeparlaApi {
   getStorePreview(slug: string): Promise<StorePreview | null>;
   /** GET /api/v1/stores/{slug}/products */
   listStoreProducts(slug: string, filters?: ProductFilters): Promise<Page<ProductSummary>>;
+  /** GET /api/v1/stores/{slug}/posts (#349): the store's posts, newest first; null when the store is not public. */
+  listStorePosts(
+    slug: string,
+    params?: { page?: number; size?: number },
+  ): Promise<Page<StorePost> | null>;
   /** GET /api/v1/search */
   search(q: string, type?: SearchType, page?: number): Promise<SearchResult>;
   /** GET /api/v1/search/suggest */

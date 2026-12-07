@@ -24,12 +24,12 @@ async function cached<T>(path: string, query: Query | undefined, profile: Profil
   return apiFetch<T>(path, { query });
 }
 
-async function cachedOrNull<T>(path: string): Promise<T | null> {
+async function cachedOrNull<T>(path: string, query?: Query): Promise<T | null> {
   "use cache";
   cacheLife("catalog");
   cacheTag("api", "catalog");
   try {
-    return await apiFetch<T>(path);
+    return await apiFetch<T>(path, { query });
   } catch (e) {
     if (isNotFound(e)) return null;
     throw e;
@@ -65,6 +65,7 @@ export const liveApi: JeparlaApi = {
   getStoreFacts: (slug) => cachedOrNull(`/stores/${enc(slug)}/facts`),
   getStorePreview: (slug) => cachedOrNull(`/stores/${enc(slug)}/preview`),
   listStoreProducts: (slug, f = {}) => cached(`/stores/${enc(slug)}/products`, f, "catalog"),
+  listStorePosts: (slug, p = {}) => cachedOrNull(`/stores/${enc(slug)}/posts`, p),
   search: async (q, type = "all", page = 0) =>
     apiFetch("/search", { query: { q, type, page }, headers: await visitorHeaders() }),
   suggest: async (q) =>

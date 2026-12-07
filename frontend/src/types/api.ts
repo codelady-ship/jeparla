@@ -118,6 +118,36 @@ export type Store = StoreSummary & {
   madeToOrder?: MadeToOrder | null;
   /** Who sells (#249, ET 5.3), as the seller states it; absent until the seller gives the registered name. */
   seller?: SellerIdentity;
+  /** The store's Instagram handle without "@" (#349); absent when the seller gave none. */
+  instagram?: string;
+};
+
+/** One photo or the video of a store post (#349). */
+export type StorePostMedia = {
+  id: number;
+  url: string;
+  contentType: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  /** Set for the video only. */
+  durationMs: number | null;
+  /** First frame of a video, captured in the seller's browser; null for photos or when absent. */
+  posterUrl: string | null;
+};
+
+/**
+ * A post on the store profile (#349, GET /api/v1/stores/{slug}/posts): 1 to 10 photos or
+ * exactly one video, with an optional short caption. Newest first.
+ */
+export type StorePost = {
+  id: number;
+  mediaType: "PHOTO" | "VIDEO";
+  caption: string | null;
+  /** Generated or edited with AI: shown with a visible label (CLAUDE.md, honesty). */
+  aiGenerated: boolean;
+  createdAt: string;
+  media: StorePostMedia[];
 };
 
 export type SellerIdentity = {

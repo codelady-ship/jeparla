@@ -572,7 +572,34 @@
       "taxId": "VÖEN",
       "note": "Satıcının özünün yazdığı məlumat."
     },
-    "decorNote": "Dekorativ stok görüntü: Jeparla-dakı mağaza və ya məhsul deyil."
+    "decorNote": "Dekorativ stok görüntü: Jeparla-dakı mağaza və ya məhsul deyil.",
+    "tabs": {
+      "label": "Mağaza bölmələri",
+      "posts": "Paylaşımlarımız",
+      "catalog": "Kataloqumuz"
+    },
+    "instagram": "Instagram: @{handle}",
+    "instagramNewTab": "(yeni tabda açılır)",
+    "posts": {
+      "emptyTitle": "Hələ paylaşım yoxdur",
+      "emptyText": "Mağaza video və ya şəkil paylaşanda burada görünəcək.",
+      "error": "Paylaşımlar indi yüklənmədi. Bir az sonra yenidən baxın.",
+      "loading": "Paylaşımlar yüklənir",
+      "open": "Paylaşıma bax: {caption}",
+      "openUntitled": "Paylaşıma bax ({n})",
+      "video": "Video",
+      "photos": "{count} şəkil",
+      "photoAlt": "{store} paylaşımı, şəkil {n}",
+      "videoLabel": "{store} videosu",
+      "prev": "Əvvəlki şəkil",
+      "next": "Növbəti şəkil",
+      "slide": "{n} / {total}",
+      "ai": "AI ilə yaradılıb",
+      "close": "Bağla",
+      "newer": "Daha yeni",
+      "older": "Daha köhnə",
+      "pagination": "Paylaşım səhifələri"
+    }
   },
   "About": {
     "title": "Jeparla nədir?",
@@ -1275,7 +1302,8 @@
       "notifications": "Bildirişlər",
       "unread": "{count} oxunmamış",
       "import": "Toplu əlavə",
-      "share": "Paylaş"
+      "share": "Paylaş",
+      "posts": "Paylaşımlar"
     },
     "demoNote": "Demo rejimi: statistika nümunədir və dəyişikliklər serverdə saxlanılmır. Qaralamalar bu brauzerdə qalır.",
     "status": {
@@ -1782,7 +1810,8 @@
         "address": "Ünvan",
         "social": "Sosial şəbəkə",
         "description": "Mağaza haqqında",
-        "legalName": "Qeydiyyatdakı ad"
+        "legalName": "Qeydiyyatdakı ad",
+        "instagram": "Instagram"
       },
       "hours": {
         "title": "İş saatları",
@@ -1842,7 +1871,8 @@
         "no": "Hazırlamırıq",
         "days": "Adətən neçə günə hazırlanır"
       },
-      "legalNameHint": "Vergi qeydiyyatındakı kimi: şirkətin adı və ya fərdi sahibkarın adı və soyadı. Yazsanız, mağaza səhifəsində hüquqi forma və VÖEN ilə birlikdə görünür (\"Elektron ticarət haqqında\" Qanun, 5.3). Boş qoysanız, heç biri görünmür."
+      "legalNameHint": "Vergi qeydiyyatındakı kimi: şirkətin adı və ya fərdi sahibkarın adı və soyadı. Yazsanız, mağaza səhifəsində hüquqi forma və VÖEN ilə birlikdə görünür (\"Elektron ticarət haqqında\" Qanun, 5.3). Boş qoysanız, heç biri görünmür.",
+      "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir."
     },
     "errors": {
       "imagesRequired": "Ən azı bir şəkil əlavə edin.",
@@ -1872,7 +1902,8 @@
       "returnPolicyLong": "Qaytarma şərtləri ən çox 500 simvol olar.",
       "daysInvalid": "1 ilə 365 arasında tam gün sayı yazın.",
       "legalNameShort": "Qeydiyyatdakı ad ən az 2 simvol olar.",
-      "legalNameLong": "Qeydiyyatdakı ad ən çox 200 simvol olar."
+      "legalNameLong": "Qeydiyyatdakı ad ən çox 200 simvol olar.",
+      "instagramInvalid": "@ad və ya instagram.com profil keçidi yazın."
     },
     "sampleOnly": "Bu bölmə yalnız real serverlə işləyir. Nümunə data rejimində sənəd yüklənmir və bildiriş yoxdur.",
     "documents": {
@@ -2190,6 +2221,80 @@
         "noItem": "Şəkildə əşya tapılmadı. Orijinalı saxlayın.",
         "model": "Fon silmə modeli yüklənmədi. Bir az sonra yenidən cəhd edin.",
         "failed": "Şəkil uyğunlaşdırılmadı. Orijinalı saxlayın."
+      }
+    },
+    "posts": {
+      "title": "Paylaşımlar",
+      "intro": "Mağaza səhifənizdə “Videolarımız” bölməsində görünən şəkil və videolar. Paylaşım istəyə bağlıdır.",
+      "newTitle": "Yeni paylaşım",
+      "pick": "Şəkil və ya video seçin",
+      "pickHint": "1-10 şəkil (JPEG, PNG, WebP, hər biri ən çox {photoMax} MB) və ya bir video (MP4, {min}-{max} saniyə, ən çox {videoMax} MB).",
+      "preview": "Önizləmə",
+      "photoAlt": "Şəkil {n}",
+      "videoPreview": "Video önizləməsi",
+      "removeFile": "{name} faylını çıxar",
+      "moveUp": "Yuxarı",
+      "moveDown": "Aşağı",
+      "moveUpOf": "Şəkil {n}: yuxarı",
+      "moveDownOf": "Şəkil {n}: aşağı",
+      "caption": "Qısa mətn",
+      "captionHint": "İstəyə bağlıdır. Məhsul, qiymət və ya kolleksiya haqqında bir-iki cümlə.",
+      "captionCount": "{count}/{max}",
+      "aiLabel": "Şəkil və ya video AI ilə yaradılıb və ya dəyişdirilib (alıcıya “AI” işarəsi ilə göstərilir).",
+      "publish": "Dərc et",
+      "publishing": "Dərc olunur...",
+      "uploading": "{name}: {percent}%",
+      "published": "Paylaşım dərc edildi. Mağaza səhifəsində bir neçə dəqiqəyə görünəcək.",
+      "listTitle": "Paylaşımlarım",
+      "empty": "Hələ paylaşım yoxdur.",
+      "photos": "{count, plural, one {# şəkil} other {# şəkil}}",
+      "video": "Video, {length}",
+      "aiBadge": "AI",
+      "noCaption": "Mətn yoxdur",
+      "delete": "Sil",
+      "deleteOf": "Paylaşımı sil: {date}",
+      "deleteTitle": "Paylaşım silinsin?",
+      "deleteText": "Şəkil və ya video mağaza səhifəsindən və yaddaşdan silinir. Bunu geri qaytarmaq olmur.",
+      "deleteConfirm": "Bəli, sil",
+      "cancel": "Ləğv et",
+      "deleted": "Paylaşım silindi.",
+      "orderSaved": "Şəkillərin sırası saxlanıldı.",
+      "close": "Bağla",
+      "guide": {
+        "title": "Peşəkar video qaydaları",
+        "intro": "Alıcı videonu telefonda, şaquli ekranda izləyir. Bu nümunəyə uyğun video daha çox baxış və WhatsApp yazısı gətirir.",
+        "specTitle": "Nümunə parametrlər",
+        "format": "Format",
+        "formatValue": "Şaquli 9:16",
+        "resolution": "Ölçü",
+        "resolutionValue": "1080x1920 (tövsiyə)",
+        "length": "Müddət",
+        "lengthValue": "{min}-{max} saniyə",
+        "file": "Fayl",
+        "fileValue": "MP4 (H.264), ən çox {max} MB",
+        "tipsTitle": "Çəkiliş",
+        "light": "Yaxşı işıq: pəncərə qarşısında və ya ağ işıqda çəkin.",
+        "steady": "Sabit kamera: telefonu ştativə və ya stola söykəyin.",
+        "closeUp": "Məhsulu yaxından göstərin: parıltı, əyar damğası, daşlar.",
+        "hook": "İlk 3 saniyədə diqqət çəkin: ən gözəl bucaq əvvəldə olsun.",
+        "noText": "Məhsulun üzərini yazı ilə örtməyin.",
+        "noMusic": "Müəllif hüququ ilə qorunan musiqi qoymayın.",
+        "hardLimits": "Sərt limitlər (server də yoxlayır): MP4 (H.264), {min}-{max} saniyə, ən çox {max_mb} MB; şəkillər 1-10 ədəd."
+      },
+      "errors": {
+        "badType": "{name}: bu format qəbul olunmur. Şəkil JPEG, PNG və ya WebP, video yalnız MP4 (H.264) olmalıdır.",
+        "photoTooBig": "{name}: şəkil {max} MB-dan böyükdür.",
+        "videoTooBig": "{name}: video {max} MB-dan böyükdür. Telefonda 1080p və daha aşağı keyfiyyətlə ixrac edin.",
+        "videoTooShort": "{name}: video ən azı {min} saniyə olmalıdır.",
+        "videoTooLong": "{name}: video ən çox {max} saniyə ola bilər.",
+        "empty": "Ən azı bir şəkil və ya bir video seçin.",
+        "mixed": "Bir paylaşımda ya şəkillər, ya da bir video olur, ikisi birlikdə yox.",
+        "tooManyPhotos": "Bir paylaşımda ən çox {max} şəkil olar.",
+        "twoVideos": "Bir paylaşımda yalnız bir video olar.",
+        "captionLong": "Mətn ən çox {max} simvol olar.",
+        "upload": "Fayl yaddaşa göndərilmədi. Yenidən cəhd edin.",
+        "deleteFailed": "Paylaşım silinmədi. Yenidən cəhd edin.",
+        "orderFailed": "Sıra saxlanılmadı. Yenidən cəhd edin."
       }
     }
   },
@@ -2609,6 +2714,8 @@
       "IMAGE_REMOVED": "Şəkil silindi",
       "VIDEO_ADDED": "Video əlavə edildi",
       "VIDEO_REMOVED": "Video silindi",
+      "STORE_POST_ADDED": "Paylaşım dərc edildi",
+      "STORE_POST_REMOVED": "Paylaşım silindi",
       "DOCUMENT_UPLOADED": "Sənəd yükləndi",
       "DOCUMENT_VIEWED": "Sənədə baxıldı",
       "DOCUMENT_APPROVED": "Sənəd təsdiqləndi",

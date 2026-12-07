@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { compareDecimal } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/seller/schemas";
+import { parseInstagram } from "./posts";
 import { STORE_SERVICES } from "@/types/api";
 import { FASHION_MATERIALS, PRODUCT_AUDIENCES, SELLER_KINDS } from "@/types/merchant";
 
@@ -260,6 +261,13 @@ export const profileSchema = z.object({
     .trim()
     .max(200, "socialInvalid")
     .refine((v) => v === "" || /^(@[\w.]{2,30}|https:\/\/\S+)$/.test(v), "socialInvalid"),
+  /** "@handle" or an instagram.com profile link (#349); empty clears it, absent keeps it. */
+  instagram: z
+    .string()
+    .trim()
+    .max(200, "instagramInvalid")
+    .refine((v) => parseInstagram(v) !== null, "instagramInvalid")
+    .optional(),
   description: z.string().trim().max(1000, "descriptionLong"),
   openingHours: z.string().max(200),
   /** Google Maps / Yandex Maps link or "lat, lng" (#116); the backend reads the point, empty keeps it. */
