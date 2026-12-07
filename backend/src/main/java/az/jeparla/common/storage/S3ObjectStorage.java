@@ -1,5 +1,6 @@
 package az.jeparla.common.storage;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -156,6 +157,44 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
         }
         // A server that ignores Range sends the whole object.
         return bytes.length <= maxBytes ? bytes : Arrays.copyOf(bytes, maxBytes);
+    }
+
+    @Override
+    public byte[] readStagedRange(String key, StoredObject checked, long offset, int maxBytes) {
+        if (offset < 0 || maxBytes <= 0) {
+            throw new IllegalArgumentException("offset " + offset + ", maxBytes " + maxBytes);
+        }
+        GetObjectRequest.Builder request = GetObjectRequest.builder()
+                .bucket(privateBucket)
+                .key(STAGING_PREFIX + key)
+                .range("bytes=" + offset + "-" + (offset + maxBytes - 1));
+        if (checked.etag() != null) {
+            request.ifMatch(checked.etag());
+        }
+        // Streamed, never buffered whole: a server that ignores Range sends the whole object from byte 0, so its
+        // answer is skipped to the offset and cut at maxBytes, then the rest of the transfer is aborted.
+        try (ResponseInputStream<GetObjectResponse> in = client.getObject(request.build())) {
+            boolean ranged = in.response().contentRange() != null;
+            if (!ranged) {
+                in.skipNBytes(offset);
+            }
+            byte[] bytes = in.readNBytes(maxBytes);
+            in.abort();
+            return bytes;
+        } catch (S3Exception e) {
+            if (changed(e)) {
+                throw new StagedUploadChangedException(key);
+            }
+            if (e.statusCode() == 416) {
+                // The range starts after the end of the file.
+                return new byte[0];
+            }
+            throw e;
+        } catch (EOFException e) {
+            return new byte[0];
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /**
