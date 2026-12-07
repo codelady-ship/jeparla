@@ -14,7 +14,7 @@ export function FaqList({ items, className }: { items: FaqItem[]; className?: st
     <div className={cn("flex flex-col divide-y border-y", className)}>
       {items.map((item) => (
         <details key={item.q} className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 font-semibold transition-colors hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 font-semibold transition-colors hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
             <span>{item.q}</span>
             <ChevronDown
               aria-hidden
