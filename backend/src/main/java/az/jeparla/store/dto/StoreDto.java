@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import az.jeparla.verification.dto.VerificationDto;
 import az.jeparla.store.LegalType;
 import az.jeparla.store.StoreServiceKind;
+import az.jeparla.store.SellerKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
@@ -13,7 +14,7 @@ import java.util.List;
  * Optional text the store has not filled in ({@code phone}, {@code openingHours}) is an empty string.
  */
 @Schema(name = "Store", requiredProperties = {"id", "slug", "name", "city", "logoUrl", "verification",
-        "productCount", "description", "address", "whatsapp", "phone", "openingHours", "geo", "createdAt"})
+        "productCount", "sellerKind", "description", "address", "whatsapp", "phone", "openingHours", "geo", "createdAt"})
 public record StoreDto(
         long id,
         String slug,
@@ -22,6 +23,9 @@ public record StoreDto(
         @Schema(nullable = true) String logoUrl,
         VerificationDto verification,
         long productCount,
+        @Schema(description = "What the store sells (#128): PRECIOUS (gold, silver, platinum, diamonds), FASHION "
+                + "(bijouterie and handmade, not precious metal) or MIXED (both); the page tells the buyer")
+        SellerKind sellerKind,
         LocalizedTextDto description,
         String address,
         @Schema(description = "E.164, for the wa.me link", example = "+994500000001") String whatsapp,

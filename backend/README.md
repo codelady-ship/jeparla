@@ -381,16 +381,20 @@ path yoxdur, səhv dəyər tətbiqi başlatmır).
 
 **Mağaza faktları (#108, `StoreFactsService`).** Hər sorğuda bazadan hesablanır (mağaza başına bir neçə indeksli sorğu,
 CDN 5 dəq. saxlayır); heç bir rəqəm əl ilə yazılmır, gecəlik cədvəl yoxdur ki, fakt məlumatdan geri qalmasın. "Aktiv
-məhsul" kataloqdakı kimidir: `APPROVED`, silinməyib, `PRECIOUS`, görünən kateqoriyada, canlı variantı var.
+məhsul" kataloqdakı kimidir: `APPROVED`, silinməyib, görünən kateqoriyada, canlı variantı var. Üç pay (`verifiedExpertise`,
+`metalLinkedPrice`, `hallmarkPhoto`) yalnız aktiv **`PRECIOUS`** məhsullar üzərindən hesablanır və bazası `total`-da
+qaytarılır (#128): bijuteriyanın ekspertizası, metala bağlı qiyməti və damğası ola bilməz, onu saymaq bijuteriya
+mağazasını "0 %" kimi, qarışıq mağazanı isə olduğundan aşağı göstərərdi. `FASHION` mağazada `total: 0`, `percent: null`
+olur və səhifə həmin sətirləri göstərmir.
 
 | Sahə | Necə hesablanır | Bilinməyəndə |
 | --- | --- | --- |
 | `onJeparlaSince`, `monthsOnJeparla` | adminin mağazanı ilk təsdiq etdiyi an (`stores.approved_at`); bu günə qədər tam təqvim ayı (Asia/Baku) | `null` |
 | `activeProducts` | aktiv məhsul sayı (mağaza səhifəsinin `productCount`-u ilə eyni) | həmişə var, `0` realdır |
 | `catalogUpdatedAt` | aktiv məhsulların ən son dəyişmə vaxtı (`products.updated_at`; gündəlik metal qiyməti yeniləməsi məhsula toxunmur) | aktiv məhsul yoxdursa `null` |
-| `verifiedExpertise` | ekspertizası (`ASSAY_CERTIFICATE` və ya `LAB_REPORT`) admin tərəfindən təsdiqlənmiş aktiv məhsullar: `count` və `percent` (aşağı yuvarlaqlaşdırılır, heç vaxt şişirdilmir) | aktiv məhsul yoxdursa `percent: null` |
+| `verifiedExpertise` | ekspertizası (`ASSAY_CERTIFICATE` və ya `LAB_REPORT`) admin tərəfindən təsdiqlənmiş aktiv `PRECIOUS` məhsullar: `count`, `total` (aktiv `PRECIOUS` məhsul sayı) və `percent` (aşağı yuvarlaqlaşdırılır, heç vaxt şişirdilmir) | `total` 0-dırsa `percent: null` |
 | `metalLinkedPrice` | ən az bir canlı `METAL_LINKED` variantı olan aktiv məhsullar (qiyməti AMB-nin gündəlik məzənnəsinə bağlıdır) | eyni |
-| `hallmarkPhoto` | alıcının gördüyü damğa şəkli (`product_evidence_photos.kind = HALLMARK`, #106; `REJECTED` olmayan, məhsul səhifəsindəki qayda) olan aktiv məhsullar: `count` və `percent` | aktiv məhsul yoxdursa `percent: null` |
+| `hallmarkPhoto` | alıcının gördüyü damğa şəkli (`product_evidence_photos.kind = HALLMARK`, #106; `REJECTED` olmayan, məhsul səhifəsindəki qayda) olan aktiv `PRECIOUS` məhsullar: `count`, `total`, `percent` | `total` 0-dırsa `percent: null` |
 | `documents` | `taxId`, `tradeLicense`: həmin növdən ən az bir sənədi admin təsdiqləyibsə `true` (#40, #164) | `FASHION` mağaza üçün `null` (sənəd yoxlaması yoxdur) |
 
 Göstərilmir: reytinq və rəy (hələ yoxdur, #63) və WhatsApp cavab müddəti (söhbət Jeparla-dan kənardadır, ölçmək olmur).

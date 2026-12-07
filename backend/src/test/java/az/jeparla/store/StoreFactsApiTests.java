@@ -90,6 +90,7 @@ class StoreFactsApiTests {
                 .andExpect(jsonPath("$.activeProducts").value(3))
                 .andExpect(jsonPath("$.catalogUpdatedAt").value("2026-11-05T05:30:00Z"))
                 .andExpect(jsonPath("$.verifiedExpertise.count").value(1))
+                .andExpect(jsonPath("$.verifiedExpertise.total").value(3))
                 .andExpect(jsonPath("$.verifiedExpertise.percent").value(33))
                 .andExpect(jsonPath("$.metalLinkedPrice.count").value(1))
                 .andExpect(jsonPath("$.metalLinkedPrice.percent").value(33))
@@ -157,6 +158,65 @@ class StoreFactsApiTests {
 
         mvc.perform(get("/api/v1/stores/" + store.getSlug() + "/facts"))
                 .andExpect(jsonPath("$.documents").value(Matchers.nullValue()));
+    }
+
+    @Test
+    void aBijouterieStoreIsNeverShownAsZeroPercentOfMetalFacts() throws Exception {
+        Store store = data.approvedStore(data.merchant());
+        em.flush();
+        jdbc.update("UPDATE stores SET seller_kind = 'FASHION' WHERE id = ?", store.getId());
+        em.clear();
+        store = em.find(Store.class, store.getId());
+        Category category = data.category();
+        data.publicFashionProduct(store, category, "45.00");
+        data.publicFashionProduct(store, category, "60.00");
+        em.flush();
+
+        // Bijouterie has no expertise, metal price or hallmark (#128): no share at all, not "0 %" of 2.
+        mvc.perform(get("/api/v1/stores/" + store.getSlug() + "/facts"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeProducts").value(2))
+                .andExpect(jsonPath("$.verifiedExpertise.total").value(0))
+                .andExpect(jsonPath("$.verifiedExpertise.percent").value(Matchers.nullValue()))
+                .andExpect(jsonPath("$.metalLinkedPrice.total").value(0))
+                .andExpect(jsonPath("$.metalLinkedPrice.percent").value(Matchers.nullValue()))
+                .andExpect(jsonPath("$.hallmarkPhoto.total").value(0))
+                .andExpect(jsonPath("$.hallmarkPhoto.percent").value(Matchers.nullValue()))
+                .andExpect(jsonPath("$.documents").value(Matchers.nullValue()));
+    }
+
+    @Test
+    void aMixedStoreCountsItsMetalSharesOverItsPreciousProductsOnly() throws Exception {
+        Store store = data.approvedStore(data.merchant());
+        em.flush();
+        jdbc.update("UPDATE stores SET seller_kind = 'MIXED' WHERE id = ?", store.getId());
+        em.clear();
+        store = em.find(Store.class, store.getId());
+        Category category = data.category();
+        Fineness fineness = data.fineness(Metal.GOLD);
+        Product linked = data.publicProduct(store, category, fineness, "300.00");
+        data.publicProduct(store, category, fineness, "400.00");
+        data.publicFashionProduct(store, category, "45.00");
+        em.flush();
+        jdbc.update("UPDATE product_variants SET pricing_mode = 'METAL_LINKED' WHERE product_id = ?",
+                linked.getId());
+
+        // 1 of 2 precious products, not 1 of 3: the bracelet cannot follow a metal price.
+        mvc.perform(get("/api/v1/stores/" + store.getSlug() + "/facts"))
+                .andExpect(jsonPath("$.activeProducts").value(3))
+                .andExpect(jsonPath("$.metalLinkedPrice.count").value(1))
+                .andExpect(jsonPath("$.metalLinkedPrice.total").value(2))
+                .andExpect(jsonPath("$.metalLinkedPrice.percent").value(50))
+                .andExpect(jsonPath("$.verifiedExpertise.total").value(2));
+    }
+
+    @Test
+    void theDemoMixedStoreLeavesItsBijouterieOutOfTheMetalShares() throws Exception {
+        // Demo store 6 is MIXED with 10 listed products, one of them the bijouterie bracelet (product 60).
+        mvc.perform(get("/api/v1/stores/yeni-ulduz/facts"))
+                .andExpect(jsonPath("$.activeProducts").value(10))
+                .andExpect(jsonPath("$.metalLinkedPrice.total").value(9))
+                .andExpect(jsonPath("$.hallmarkPhoto.total").value(9));
     }
 
     @Test

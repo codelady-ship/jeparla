@@ -90,6 +90,14 @@ public interface ProductRepository extends NoDeleteRepository<Product, Long>, Pr
     List<Object[]> listedStatsOfStore(@Param("storeId") long storeId,
             @Param("categoryIds") Collection<Long> categoryIds);
 
+    /**
+     * Listed PRECIOUS products of the store (#128): the base of the metal shares of the store facts, since a
+     * bijouterie product never has an expertise, a metal-linked price or a hallmark.
+     */
+    @Query("select count(p) from Product p join p.store s where " + LISTED_IN_STORE
+            + " and p.materialKind = az.jeparla.product.MaterialKind.PRECIOUS")
+    long countListedPrecious(@Param("storeId") long storeId, @Param("categoryIds") Collection<Long> categoryIds);
+
     /** Listed products of the store whose physical expertise (assay certificate or lab report) an admin verified. */
     @Query("select count(p) from Product p join p.store s where " + LISTED_IN_STORE
             + " and p.expertiseStatus = az.jeparla.verification.CheckStatus.VERIFIED")

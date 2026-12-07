@@ -1,6 +1,7 @@
 import { MapIcon, MapPin, ShieldCheck } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { StoreOpenStatus } from "@/components/pdp/store-open-status";
+import { StoreKindBadge } from "@/components/stores/store-kind";
 import { isVerified } from "@/components/product/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -67,6 +68,7 @@ export function StoreCard({ store }: { store: StoreSummary }) {
               {tp("verified")}
             </Badge>
           )}
+          <StoreKindBadge kind={store.sellerKind} />
         </div>
         {store.openingHours && (
           <StoreOpenStatus
