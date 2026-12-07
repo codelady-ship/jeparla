@@ -50,6 +50,10 @@ export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 76
 
 /** WCAG 2.1 A/AA through axe; the plan requires zero violations (Lighthouse a11y = 100). */
 export async function expectNoA11yViolations(page: Page) {
+  // Colours still easing after a theme switch would be measured half-way (#354).
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running"),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
