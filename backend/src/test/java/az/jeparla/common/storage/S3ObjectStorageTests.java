@@ -131,6 +131,43 @@ class S3ObjectStorageTests {
                 .isInstanceOf(StagedUploadChangedException.class);
     }
 
+    private void getReturns(byte[] bytes, String contentRange) {
+        when(client.getObject(any(GetObjectRequest.class))).thenAnswer(invocation -> new ResponseInputStream<>(
+                GetObjectResponse.builder().contentRange(contentRange).build(),
+                AbortableInputStream.create(new ByteArrayInputStream(bytes))));
+    }
+
+    @Test
+    void aRangedReadAsksForTheRangeOfTheCheckedObject() {
+        getReturns(new byte[] {5, 6, 7, 8}, "bytes 10-13/1000");
+        assertThat(storage.readStagedRange(KEY, CHECKED, 10, 4)).containsExactly(5, 6, 7, 8);
+        ArgumentCaptor<GetObjectRequest> get = ArgumentCaptor.forClass(GetObjectRequest.class);
+        verify(client).getObject(get.capture());
+        assertThat(get.getValue().ifMatch()).isEqualTo("\"abc\"");
+        assertThat(get.getValue().range()).isEqualTo("bytes=10-13");
+    }
+
+    @Test
+    void aRangedReadKeepsOnlyItsRangeWhenTheServerSendsTheWholeObject() {
+        byte[] whole = new byte[64];
+        for (int i = 0; i < whole.length; i++) {
+            whole[i] = (byte) i;
+        }
+        getReturns(whole, null);
+        assertThat(storage.readStagedRange(KEY, CHECKED, 10, 3)).containsExactly(10, 11, 12);
+        // Past the end of the file: nothing, not an error.
+        assertThat(storage.readStagedRange(KEY, CHECKED, 100, 3)).isEmpty();
+    }
+
+    @Test
+    void aRangedReadOfAReplacedObjectIsAChange() {
+        when(client.getObject(any(GetObjectRequest.class))).thenThrow(status(412));
+        assertThatThrownBy(() -> storage.readStagedRange(KEY, CHECKED, 0, 16))
+                .isInstanceOf(StagedUploadChangedException.class);
+        when(client.getObject(any(GetObjectRequest.class))).thenThrow(status(416));
+        assertThat(storage.readStagedRange(KEY, CHECKED, 5000, 16)).isEmpty();
+    }
+
     // ------------------------------------------------------------------ private documents (#40)
 
     private static final String DOCUMENT = "documents/7/0b8f3c52-6c36-4c0e-9a51-2f8f0c3a8d11.pdf";

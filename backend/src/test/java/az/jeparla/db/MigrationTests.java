@@ -195,6 +195,106 @@ class MigrationTests {
 
     // ------------------------------------------------------------------ constraints
 
+    // ------------------------------------------------------------------ store posts (#349, V72)
+
+    @Test
+    void storePostsKeepTheirLimitsInTheSchema() {
+        long store = store(merchant());
+        long photoPost = post(store, "PHOTO", "Yeni kolleksiya");
+        long n = SEQ.incrementAndGet();
+        media(photoPost, "stores/" + store + "/posts/p" + n + ".jpg", "image/jpeg", 2_000_000, null, null, 0);
+        // Unknown media type, a caption over 300 characters or an empty one.
+        assertThatThrownBy(() -> post(store, "REEL", null))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("store_posts_media_type");
+        assertThatThrownBy(() -> post(store, "PHOTO", "x".repeat(301)))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("store_posts_caption");
+        assertThatThrownBy(() -> post(store, "PHOTO", ""))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("store_posts_caption");
+        // Another type, an 11th photo, a photo over 15 MB, a duration on a photo.
+        assertThatThrownBy(() -> media(photoPost, "k" + n + "-gif", "image/gif", 10, null, null, 1))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("store_post_media_content_type");
+        assertThatThrownBy(() -> media(photoPost, "k" + n + "-11", "image/jpeg", 10, null, null, 10))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("store_post_media_sort_order");
+        assertThatThrownBy(() -> media(photoPost, "k" + n + "-big", "image/jpeg", 15_728_641, null, null, 1))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("store_post_media_size");
+        assertThatThrownBy(() -> media(photoPost, "k" + n + "-dur", "image/jpeg", 10, 20_000, null, 1))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("store_post_media_duration");
+
+        long videoPost = post(store, "VIDEO", null);
+        media(videoPost, "k" + n + "-ok.mp4", "video/mp4", 31_457_280, 60_500, "k" + n + "-poster.jpg", 0);
+        // A video over 30 MB, shorter than 15 s or longer than 60 s.
+        assertThatThrownBy(() -> media(videoPost, "k" + n + "-big.mp4", "video/mp4", 31_457_281, 30_000, null, 1))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("store_post_media_size");
+        assertThatThrownBy(() -> media(videoPost, "k" + n + "-short.mp4", "video/mp4", 10, 14_499, null, 1))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("store_post_media_duration");
+        assertThatThrownBy(() -> media(videoPost, "k" + n + "-long.mp4", "video/mp4", 10, 60_501, null, 1))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("store_post_media_duration");
+
+        // Deleting a post deletes its media; deleting a store would delete its posts.
+        jdbc.update("DELETE FROM store_posts WHERE id = ?", photoPost);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM store_post_media WHERE post_id = ?", Integer.class,
+                photoPost)).isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT rc.delete_rule FROM information_schema.referential_constraints rc
+                JOIN information_schema.key_column_usage k ON k.constraint_name = rc.constraint_name
+                WHERE k.table_name = 'store_posts' AND k.column_name = 'store_id'
+                """, String.class)).isEqualTo("CASCADE");
+        assertThat(jdbc.queryForList("SELECT indexname FROM pg_indexes WHERE tablename = 'store_posts'",
+                String.class)).contains("store_posts_store_created_idx");
+    }
+
+    @Test
+    void photosOfAPostSwapPlacesInOneTransaction() {
+        long post = post(store(merchant()), "PHOTO", null);
+        long n = SEQ.incrementAndGet();
+        long a = media(post, "swap-a-" + n + ".jpg", "image/jpeg", 10, null, null, 0);
+        long b = media(post, "swap-b-" + n + ".jpg", "image/jpeg", 10, null, null, 1);
+        TransactionTemplate tx = new TransactionTemplate(new DataSourceTransactionManager(jdbc.getDataSource()));
+        tx.executeWithoutResult(status -> {
+            jdbc.update("UPDATE store_post_media SET sort_order = 1 WHERE id = ?", a);
+            jdbc.update("UPDATE store_post_media SET sort_order = 0 WHERE id = ?", b);
+        });
+        assertThat(jdbc.queryForObject("SELECT sort_order FROM store_post_media WHERE id = ?", Integer.class, b))
+                .isZero();
+        // Two photos at the same place are still refused at commit.
+        assertThatThrownBy(() -> media(post, "swap-c-" + n + ".jpg", "image/jpeg", 10, null, null, 0))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("store_post_media_post_order_key");
+    }
+
+    @Test
+    void postUploadsHaveNoProductAndProductUploadsHaveOne() {
+        long store = store(merchant());
+        long n = SEQ.incrementAndGet();
+        jdbc.update("""
+                INSERT INTO image_upload_slots (storage_key, product_id, store_id, kind, created_at, expires_at)
+                VALUES (?, NULL, ?, 'POST_VIDEO', now(), now() + interval '10 minutes')
+                """, "stores/" + store + "/posts/u" + n + ".mp4", store);
+        assertThatThrownBy(() -> jdbc.update("""
+                INSERT INTO image_upload_slots (storage_key, product_id, store_id, kind, created_at, expires_at)
+                VALUES (?, NULL, ?, 'GALLERY', now(), now() + interval '10 minutes')
+                """, "u" + n + "-gallery.jpg", store))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("image_upload_slots_owner");
+    }
+
+    @Test
+    void storeInstagramIsABareHandle() {
+        long store = store(merchant());
+        jdbc.update("UPDATE stores SET instagram = 'ayzer.zergerlik_1' WHERE id = ?", store);
+        for (String bad : new String[] {"@ayzer", "https://instagram.com/ayzer", ".ayzer", "ayzer.", "a..b",
+                "x".repeat(31), ""}) {
+            assertThatThrownBy(() -> jdbc.update("UPDATE stores SET instagram = ? WHERE id = ?", bad, store))
+                    .as(bad).isInstanceOf(DataIntegrityViolationException.class)
+                    .hasMessageContaining("stores_instagram");
+        }
+    }
+
     @Test
     void negativePriceAndWeightAreRejected() {
         long product = product(store(merchant()));
@@ -448,5 +548,19 @@ class MigrationTests {
                 SELECT id, store_id, ?, ?, ?, ? FROM products WHERE id = ?
                 RETURNING id
                 """, Long.class, sku, fineness, new BigDecimal(weight), new BigDecimal(price), product);
+    }
+
+    private static long post(long store, String mediaType, String caption) {
+        return jdbc.queryForObject("INSERT INTO store_posts (store_id, media_type, caption) VALUES (?, ?, ?)"
+                + " RETURNING id", Long.class, store, mediaType, caption);
+    }
+
+    private static long media(long post, String key, String type, long size, Integer durationMs, String posterKey,
+            int sortOrder) {
+        return jdbc.queryForObject("""
+                INSERT INTO store_post_media (post_id, storage_key, content_type, size_bytes, width, height,
+                                              duration_ms, poster_key, sort_order)
+                VALUES (?, ?, ?, ?, 1080, 1920, ?, ?, ?) RETURNING id
+                """, Long.class, post, key, type, size, durationMs, posterKey, sortOrder);
     }
 }

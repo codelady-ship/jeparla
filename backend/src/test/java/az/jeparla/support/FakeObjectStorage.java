@@ -81,6 +81,13 @@ public class FakeObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public byte[] readStagedRange(String key, StoredObject checked, long offset, int maxBytes) {
+        byte[] bytes = matching(key, checked).bytes();
+        int from = (int) Math.min(offset, bytes.length);
+        return Arrays.copyOfRange(bytes, from, (int) Math.min((long) from + maxBytes, bytes.length));
+    }
+
+    @Override
     public void publishStaged(String key, StoredObject checked) {
         Runnable before = beforeNextPublish.getAndSet(null);
         if (before != null) {

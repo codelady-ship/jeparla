@@ -1,6 +1,15 @@
 "use client";
 
-import { Bell, FileCheck, FileUp, LayoutDashboard, Package, Share2, Store } from "lucide-react";
+import {
+  Bell,
+  Clapperboard,
+  FileCheck,
+  FileUp,
+  LayoutDashboard,
+  Package,
+  Share2,
+  Store,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "cn";
@@ -9,6 +18,7 @@ const ITEMS = [
   { href: "/merchant", key: "dashboard", icon: LayoutDashboard },
   { href: "/merchant/products", key: "products", icon: Package },
   { href: "/merchant/import", key: "import", icon: FileUp },
+  { href: "/merchant/posts", key: "posts", icon: Clapperboard },
   { href: "/merchant/share", key: "share", icon: Share2 },
   { href: "/merchant/profile", key: "profile", icon: Store },
   { href: "/merchant/documents", key: "documents", icon: FileCheck },

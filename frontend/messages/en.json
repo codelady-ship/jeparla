@@ -582,7 +582,34 @@
       "taxId": "VOEN (tax ID)",
       "note": "As the seller states it."
     },
-    "decorNote": "Decorative stock imagery, not a store or product on Jeparla."
+    "decorNote": "Decorative stock imagery, not a store or product on Jeparla.",
+    "tabs": {
+      "label": "Store sections",
+      "posts": "Our posts",
+      "catalog": "Our catalog"
+    },
+    "instagram": "Instagram: @{handle}",
+    "instagramNewTab": "(opens in a new tab)",
+    "posts": {
+      "emptyTitle": "No posts yet",
+      "emptyText": "Videos and photos the store posts will appear here.",
+      "error": "The posts could not be loaded right now. Please check back later.",
+      "loading": "Loading posts",
+      "open": "Open post: {caption}",
+      "openUntitled": "Open post ({n})",
+      "video": "Video",
+      "photos": "{count} photos",
+      "photoAlt": "Post by {store}, photo {n}",
+      "videoLabel": "Video by {store}",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "slide": "{n} / {total}",
+      "ai": "Made with AI",
+      "close": "Close",
+      "newer": "Newer",
+      "older": "Older",
+      "pagination": "Post pages"
+    }
   },
   "About": {
     "title": "What is Jeparla?",
@@ -1285,7 +1312,8 @@
       "notifications": "Notifications",
       "unread": "{count} unread",
       "import": "Bulk add",
-      "share": "Share"
+      "share": "Share",
+      "posts": "Posts"
     },
     "demoNote": "Demo mode: statistics are sample data and changes are not saved on the server. Drafts stay in this browser.",
     "status": {
@@ -1792,7 +1820,8 @@
         "address": "Address",
         "social": "Social media",
         "description": "About the store",
-        "legalName": "Registered name"
+        "legalName": "Registered name",
+        "instagram": "Instagram"
       },
       "hours": {
         "title": "Opening hours",
@@ -1852,7 +1881,8 @@
         "no": "We do not make to order",
         "days": "Usual days to make a piece"
       },
-      "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown."
+      "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown.",
+      "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it."
     },
     "errors": {
       "imagesRequired": "Add at least one photo.",
@@ -1882,7 +1912,8 @@
       "returnPolicyLong": "Return terms can be at most 500 characters.",
       "daysInvalid": "Enter a whole number of days from 1 to 365.",
       "legalNameShort": "The registered name needs at least 2 characters.",
-      "legalNameLong": "The registered name can be at most 200 characters."
+      "legalNameLong": "The registered name can be at most 200 characters.",
+      "instagramInvalid": "Enter @name or an instagram.com profile link."
     },
     "sampleOnly": "This section works with the real server only. In sample data mode no documents are uploaded and there are no notifications.",
     "documents": {
@@ -2200,6 +2231,80 @@
         "noItem": "No item was found in the photo. Keep the original.",
         "model": "The background model could not be loaded. Try again a little later.",
         "failed": "The photo could not be fitted. Keep the original."
+      }
+    },
+    "posts": {
+      "title": "Posts",
+      "intro": "Photos and videos shown in “Our videos” on your store page. Posting is optional.",
+      "newTitle": "New post",
+      "pick": "Choose photos or a video",
+      "pickHint": "1-10 photos (JPEG, PNG, WebP, up to {photoMax} MB each) or one video (MP4, {min}-{max} seconds, up to {videoMax} MB).",
+      "preview": "Preview",
+      "photoAlt": "Photo {n}",
+      "videoPreview": "Video preview",
+      "removeFile": "Remove {name}",
+      "moveUp": "Up",
+      "moveDown": "Down",
+      "moveUpOf": "Move photo {n} up",
+      "moveDownOf": "Move photo {n} down",
+      "caption": "Short caption",
+      "captionHint": "Optional. One or two sentences about the piece, the price or the collection.",
+      "captionCount": "{count}/{max}",
+      "aiLabel": "The photo or video was generated or edited with AI (buyers see an “AI” label).",
+      "publish": "Publish",
+      "publishing": "Publishing...",
+      "uploading": "{name}: {percent}%",
+      "published": "Post published. It appears on the store page within a few minutes.",
+      "listTitle": "My posts",
+      "empty": "No posts yet.",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "video": "Video, {length}",
+      "aiBadge": "AI",
+      "noCaption": "No caption",
+      "delete": "Delete",
+      "deleteOf": "Delete post: {date}",
+      "deleteTitle": "Delete this post?",
+      "deleteText": "The photos or the video are removed from the store page and from storage. This cannot be undone.",
+      "deleteConfirm": "Yes, delete",
+      "cancel": "Cancel",
+      "deleted": "Post deleted.",
+      "orderSaved": "Photo order saved.",
+      "close": "Close",
+      "guide": {
+        "title": "Professional video guidelines",
+        "intro": "Buyers watch on a phone, held upright. A video that follows this sample gets more views and more WhatsApp messages.",
+        "specTitle": "Sample spec",
+        "format": "Format",
+        "formatValue": "Vertical 9:16",
+        "resolution": "Resolution",
+        "resolutionValue": "1080x1920 (recommended)",
+        "length": "Length",
+        "lengthValue": "{min}-{max} seconds",
+        "file": "File",
+        "fileValue": "MP4 (H.264), up to {max} MB",
+        "tipsTitle": "Shooting",
+        "light": "Good light: film by a window or under white light.",
+        "steady": "Steady camera: use a tripod or rest the phone on a table.",
+        "closeUp": "Show the piece close up: the shine, the hallmark, the stones.",
+        "hook": "Hook in the first 3 seconds: open with the best angle.",
+        "noText": "Do not cover the piece with text.",
+        "noMusic": "Do not use copyrighted music.",
+        "hardLimits": "Hard limits (the server checks them too): MP4 (H.264), {min}-{max} seconds, up to {max_mb} MB; 1-10 photos."
+      },
+      "errors": {
+        "badType": "{name}: this format is not accepted. Photos must be JPEG, PNG or WebP, videos MP4 (H.264) only.",
+        "photoTooBig": "{name}: the photo is larger than {max} MB.",
+        "videoTooBig": "{name}: the video is larger than {max} MB. Export it from the phone at 1080p or lower.",
+        "videoTooShort": "{name}: the video must be at least {min} seconds long.",
+        "videoTooLong": "{name}: the video can be at most {max} seconds long.",
+        "empty": "Choose at least one photo or one video.",
+        "mixed": "A post has either photos or one video, not both.",
+        "tooManyPhotos": "A post can have at most {max} photos.",
+        "twoVideos": "A post can have only one video.",
+        "captionLong": "The caption can be at most {max} characters.",
+        "upload": "The file did not reach storage. Try again.",
+        "deleteFailed": "The post was not deleted. Try again.",
+        "orderFailed": "The order was not saved. Try again."
       }
     }
   },
@@ -2619,6 +2724,8 @@
       "IMAGE_REMOVED": "Image removed",
       "VIDEO_ADDED": "Video added",
       "VIDEO_REMOVED": "Video removed",
+      "STORE_POST_ADDED": "Post published",
+      "STORE_POST_REMOVED": "Post deleted",
       "DOCUMENT_UPLOADED": "Document uploaded",
       "DOCUMENT_VIEWED": "Document viewed",
       "DOCUMENT_APPROVED": "Document approved",

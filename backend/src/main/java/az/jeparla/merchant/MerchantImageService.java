@@ -77,14 +77,14 @@ public class MerchantImageService {
     private static final String FILE_NAME = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)";
     /** Longest side accepted; larger photos are refused rather than resized here. */
     public static final int MAX_SIDE = 12_000;
-    static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
+    public static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
     /** A file uploaded just before its URL expired can still be attached for this long. */
-    static final Duration ATTACH_GRACE = Duration.ofMinutes(30);
+    public static final Duration ATTACH_GRACE = Duration.ofMinutes(30);
     /** Window of the daily limit per store. */
-    static final Duration DAILY_WINDOW = Duration.ofHours(24);
+    public static final Duration DAILY_WINDOW = Duration.ofHours(24);
 
     /** Accepted types and the key extension of each. */
-    static final Map<String, String> EXTENSIONS = Map.of("image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
+    public static final Map<String, String> EXTENSIONS = Map.of("image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
 
     private final MerchantProducts productService;
     private final ImageUploadSlotRepository slots;

@@ -30,6 +30,8 @@ export type MerchantStore = {
   address: string;
   whatsapp: string;
   social: string;
+  /** The store's Instagram handle without "@" (#349); "" when none. */
+  instagram: string;
   description: string;
   /** schema.org openingHours, e.g. "Mo-Fr 10:00-19:00; Sa 11:00-17:00". */
   openingHours: string;

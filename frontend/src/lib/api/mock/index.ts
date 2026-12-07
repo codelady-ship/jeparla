@@ -294,6 +294,11 @@ export const mockApi: JeparlaApi = {
   async listStoreProducts(slug, filters = {}) {
     return listProducts({ ...filters, store: [slug] });
   },
+  // The sample data has no posts (#349): a made-up post would be a fake store voice.
+  async listStorePosts(slug, { page = 0, size = 12 } = {}) {
+    if (!STORES.some((s) => s.slug === slug)) return null;
+    return { content: [], page, size, totalElements: 0, totalPages: 0 };
+  },
   async search(q, type = "all", page = 0) {
     const stores = await this.listStores({ q });
     const categories = CATEGORIES.filter((c) => matchesQuery(categoryText(c), q));

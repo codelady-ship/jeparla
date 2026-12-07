@@ -1,5 +1,5 @@
 import type { Session } from "@/lib/auth/session";
-import type { Product, ProductStatus } from "@/types/api";
+import type { Product, ProductStatus, StorePost } from "@/types/api";
 import type {
   MerchantDashboard,
   MerchantProduct,
@@ -35,6 +35,8 @@ export interface MerchantApi {
   share(): Promise<ShareLink>;
   /** GET /api/v1/merchant/referrals?days= (#100): own store only, checked by the backend. */
   referrals(days: ReferralDays): Promise<ReferralStats>;
+  /** GET /api/v1/merchant/store/posts (#349): the store's own posts, newest first. */
+  posts(): Promise<StorePost[]>;
 }
 
 /** Baku calendar day (yyyy-MM-dd) of a moment. */
@@ -143,6 +145,7 @@ function mockMerchantApi(session: Session): MerchantApi {
           address: "",
           whatsapp: session.email.startsWith("+") ? session.email : "",
           social: "",
+          instagram: "",
           description: "",
           openingHours: "",
           sellerStatus: "PENDING",
@@ -155,6 +158,7 @@ function mockMerchantApi(session: Session): MerchantApi {
         address: DEMO_STORE.address,
         whatsapp: DEMO_STORE.whatsapp,
         social: "@ayzer.demo",
+        instagram: "",
         description: DEMO_STORE.description.az,
         openingHours: "Mo-Fr 10:00-19:00; Sa 11:00-17:00",
         sellerStatus: DEMO_STORE.verification.seller,
@@ -178,6 +182,10 @@ function mockMerchantApi(session: Session): MerchantApi {
     async referrals(days) {
       return emptyReferralStats(days);
     },
+    // The sample data keeps no files, so it has no posts either (#349).
+    async posts() {
+      return [];
+    },
     async product(id) {
       const hit = items.find((i) => i.product.id === id);
       return hit ? { id, status: hit.status, input: toInput(hit.product) } : null;
@@ -196,6 +204,7 @@ function httpMerchantApi(): MerchantApi {
     products: () => userFetch<MerchantProductRow[]>("/merchant/products"),
     share: () => userFetch<ShareLink>("/merchant/store/share"),
     referrals: (days) => userFetch<ReferralStats>("/merchant/referrals", { query: { days } }),
+    posts: () => userFetch<StorePost[]>("/merchant/store/posts"),
     async product(id) {
       try {
         const [p, categories] = await Promise.all([

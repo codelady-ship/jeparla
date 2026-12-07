@@ -1,6 +1,7 @@
 package az.jeparla.merchant.dto;
 
 import az.jeparla.auth.AzMobilePhone;
+import az.jeparla.store.InstagramHandle;
 import az.jeparla.store.SellerKind;
 import az.jeparla.store.StoreServiceKind;
 import az.jeparla.store.dto.MadeToOrderDto;
@@ -33,6 +34,10 @@ import java.util.Set;
  *
  * <p>{@code legalName} (#249, ET 5.3): the seller's registered name; when set, the store page shows it with the
  * legal form and the VOEN. Absent keeps it, empty clears it.
+ *
+ * <p>{@code instagram} (#349): {@code @handle} or a profile link on instagram.com
+ * ({@link az.jeparla.store.InstagramHandle}); anything else is 400 {@code merchant.instagram_invalid}. Absent keeps
+ * the saved handle, empty clears it.
  */
 public record StoreProfileRequest(
         @NotBlank @Size(min = 2, max = 80) String name,
@@ -51,7 +56,8 @@ public record StoreProfileRequest(
         Set<StoreServiceKind> services,
         @Size(max = 500) String returnPolicy,
         @Valid MadeToOrderDto madeToOrder,
-        @Size(max = 200) @Pattern(regexp = LEGAL_NAME) String legalName) {
+        @Size(max = 200) @Pattern(regexp = LEGAL_NAME) String legalName,
+        @Size(max = InstagramHandle.MAX_INPUT) String instagram) {
 
     /** Empty (clears it) or 2 to 200 characters that are not all spaces (V59). */
     public static final String LEGAL_NAME = "^$|^\\s*\\S.*\\S\\s*$";

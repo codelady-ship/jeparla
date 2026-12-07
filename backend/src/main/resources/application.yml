@@ -146,6 +146,11 @@ jeparla:
       # Products of one store that may have a short video (#117). A video is at most 8 MB, so 20 is at most
       # 160 MB per store; the free storage plan (10 GB, shared with the photos) is the reason for the limit.
       max-per-store: ${JEPARLA_VIDEOS_PER_STORE:20}
+    posts:
+      # Store posts (#349): posts one store may have, and of them with a video. A post video is at most 30 MB, so
+      # 10 is at most 300 MB per store, on the same free storage plan as the product photos and videos.
+      max-per-store: ${JEPARLA_POSTS_PER_STORE:60}
+      max-videos-per-store: ${JEPARLA_POST_VIDEOS_PER_STORE:10}
   ai:
     # AI Studio (#55, docs/ai-providers.md). "none": no provider, AI Studio shows "not configured" and job
     # requests answer 503. Another value must be the id of an installed provider bean, or the API does not start.

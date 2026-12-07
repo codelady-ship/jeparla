@@ -15,12 +15,13 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "image_upload_slots")
-class ImageUploadSlot extends LongIdEntity {
+public class ImageUploadSlot extends LongIdEntity {
 
     @Column(name = "storage_key", nullable = false, unique = true, updatable = false)
     private String storageKey;
 
-    @Column(name = "product_id", nullable = false, updatable = false)
+    /** NULL for an upload of a store post (#349, V72): it belongs to the store only. */
+    @Column(name = "product_id", updatable = false)
     private Long productId;
 
     @Column(name = "store_id", nullable = false, updatable = false)
@@ -60,31 +61,54 @@ class ImageUploadSlot extends LongIdEntity {
         this.kind = kind;
     }
 
-    ImageUploadKind getKind() {
+    private ImageUploadSlot(String storageKey, long storeId, ImageUploadKind kind, Instant createdAt,
+            Instant expiresAt) {
+        this.storageKey = storageKey;
+        this.storeId = storeId;
+        this.kind = kind;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+    }
+
+    /** An upload of a store post (#349): {@code kind} is {@link ImageUploadKind#POST_PHOTO} or {@code POST_VIDEO}. */
+    public static ImageUploadSlot forStorePost(String storageKey, long storeId, ImageUploadKind kind,
+            Instant createdAt, Instant expiresAt) {
+        if (!kind.isPost()) {
+            throw new IllegalArgumentException("Not a post upload kind: " + kind);
+        }
+        return new ImageUploadSlot(storageKey, storeId, kind, createdAt, expiresAt);
+    }
+
+    public ImageUploadKind getKind() {
         return kind;
     }
 
-    String getStorageKey() {
+    public String getStorageKey() {
         return storageKey;
     }
 
+    /** The product of the upload; 0 (no product has it) for an upload of a store post. */
     long getProductId() {
-        return productId;
+        return productId == null ? 0L : productId;
     }
 
-    Instant getCreatedAt() {
+    public long getStoreId() {
+        return storeId;
+    }
+
+    public Instant getCreatedAt() {
         return createdAt;
     }
 
-    Instant getExpiresAt() {
+    public Instant getExpiresAt() {
         return expiresAt;
     }
 
-    boolean isOpen() {
+    public boolean isOpen() {
         return attachedAt == null && discardedAt == null;
     }
 
-    void attached(Instant now) {
+    public void attached(Instant now) {
         this.attachedAt = now;
     }
 }

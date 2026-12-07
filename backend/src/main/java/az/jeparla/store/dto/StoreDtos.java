@@ -40,7 +40,7 @@ public final class StoreDtos {
                 verification(store), productCount, store.getSellerKind(), LocalizedTextDto.of(store.getDescription()), store.getAddress(),
                 store.getWhatsapp(), orEmpty(store.getPhone()), orEmpty(store.getOpeningHours()), geo(store),
                 store.getCreatedAt().toString(), codeAcceptedOn(store), store.getServices(),
-                store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store));
+                store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store), store.getInstagram());
     }
 
     /** The seller's legal identity (ET 5.3, #249), only when the seller gave the registered name. */

@@ -51,6 +51,11 @@ public class StorageConfig {
         }
 
         @Override
+        public byte[] readStagedRange(String key, StoredObject checked, long offset, int maxBytes) {
+            throw unavailable();
+        }
+
+        @Override
         public void publishStaged(String key, StoredObject checked) {
             throw unavailable();
         }

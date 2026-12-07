@@ -17,6 +17,7 @@ import az.jeparla.product.ProductContactClickRepository;
 import az.jeparla.product.ProductRepository;
 import az.jeparla.product.ProductStatus;
 import az.jeparla.store.GeoPoint;
+import az.jeparla.store.InstagramHandle;
 import az.jeparla.store.SellerCode;
 import az.jeparla.store.SellerKind;
 import az.jeparla.store.Store;
@@ -180,6 +181,11 @@ public class MerchantStoreService {
         }
         if (request.legalName() != null) {
             store.setLegalName(request.legalName());
+        }
+        if (request.instagram() != null) {
+            store.setInstagram(request.instagram().isBlank() ? null : InstagramHandle.parse(request.instagram())
+                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "merchant.instagram_invalid",
+                            "instagram")));
         }
         if (request.madeToOrder() != null) {
             store.declareMadeToOrder(request.madeToOrder().offered(), request.madeToOrder().days());

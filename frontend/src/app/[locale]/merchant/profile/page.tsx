@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { MerchantIntl, merchantMetadata, StatusBadge } from "@/components/merchant/merchant-shell";
 import { ProfileForm } from "@/components/merchant/profile-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { instagramField } from "@/lib/merchant/posts";
 import { merchantContext } from "@/lib/merchant/server";
 
 export const generateMetadata = () => merchantMetadata("profile");
@@ -30,6 +31,7 @@ async function Profile() {
             city: store.city,
             address: store.address,
             social: store.social,
+            instagram: instagramField(store.instagram),
             description: store.description,
             openingHours: store.openingHours,
             mapLink: "",

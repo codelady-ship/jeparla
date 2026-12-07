@@ -46,6 +46,16 @@ public interface ObjectStorage {
     byte[] readStagedStart(String key, StoredObject checked, int maxBytes);
 
     /**
+     * At most {@code maxBytes} of a staged upload from byte {@code offset} on (a ranged GET), under the same
+     * {@code If-Match} guard as {@link #readStagedStart}. Fewer bytes come back when the file ends first. Never
+     * holds more than {@code maxBytes} in memory, even when the storage ignores the range: a video check reads its
+     * box headers and its index this way instead of the whole file (#349).
+     *
+     * @throws StagedUploadChangedException when the staged object was replaced or removed
+     */
+    byte[] readStagedRange(String key, StoredObject checked, long offset, int maxBytes);
+
+    /**
      * Copies a checked staged upload to the public bucket under the same key, then deletes the staged copy
      * (best effort: a staged copy left behind is private and removed by the cleanup). The copy happens only
      * while the staged object is still the one {@code checked} describes (#158): a file PUT again with the

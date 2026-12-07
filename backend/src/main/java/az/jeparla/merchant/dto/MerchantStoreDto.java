@@ -30,6 +30,7 @@ import java.util.List;
  * @param madeToOrder     made to order as the store declares it (#108), or null when not declared
  * @param legalName       the registered name for the store page (ET 5.3, #249), empty when not provided
  * @param guideDismissed  the seller closed the cabinet's first-visit guide (#301), on any device
+ * @param instagram       the store's Instagram handle without "@" (#349), empty when none
  */
 @Schema(name = "MerchantStore")
 public record MerchantStoreDto(
@@ -59,7 +60,8 @@ public record MerchantStoreDto(
         String returnPolicy,
         @Schema(nullable = true) MadeToOrderDto madeToOrder,
         String legalName,
-        boolean guideDismissed) {
+        boolean guideDismissed,
+        String instagram) {
 
     public static MerchantStoreDto of(Store store) {
         Instant validUntil = SellerCode.validUntil(store);
@@ -71,7 +73,7 @@ public record MerchantStoreDto(
                 SellerCode.CURRENT_VERSION, acceptedAt(store), validUntil == null ? null : validUntil.toString(),
                 StoreDtos.geo(store), store.isSplitLaborMarkup(), store.getServices(),
                 nullToEmpty(store.getReturnPolicy()), MadeToOrderDto.of(store), nullToEmpty(store.getLegalName()),
-                store.getGuideDismissedAt() != null);
+                store.getGuideDismissedAt() != null, nullToEmpty(store.getInstagram()));
     }
 
     private static String acceptedAt(Store store) {

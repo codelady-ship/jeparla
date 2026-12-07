@@ -13,6 +13,7 @@ import { sendJson } from "@/lib/merchant/client";
 import { formatWeek, invalidDays, parseWeek, WEEK, type WeekHours } from "@/lib/merchant/hours";
 import { pathErrors, profileSchema, type ProfileInput } from "@/lib/merchant/schemas";
 import { notices } from "@/lib/notice";
+import { instagramField } from "@/lib/merchant/posts";
 import { CITIES } from "@/lib/seller/cities";
 import { isMessage } from "@/lib/api/problem";
 
@@ -82,7 +83,7 @@ export function ProfileForm({
       return fail(result.errors.form ? result.errors : { ...result.errors, form: "check" });
     setErrors({});
     const { geo: savedGeo, ...profile } = result.data.profile;
-    setForm({ ...profile, mapLink: "" });
+    setForm({ ...profile, mapLink: "", instagram: instagramField(profile.instagram) });
     if (savedGeo !== undefined) setGeo(savedGeo);
     notices.show(t("saved"));
   }
@@ -147,6 +148,19 @@ export function ProfileForm({
           onChange={(e) => set({ social: e.target.value })}
           error={err(errors.social)}
           hint={ts("hints.social")}
+          className="sm:col-span-2"
+        />
+        <TextField
+          id="pr-instagram"
+          label={t("fields.instagram")}
+          optional={ts("optional")}
+          placeholder="@magaza"
+          autoComplete="off"
+          maxLength={200}
+          value={form.instagram ?? ""}
+          onChange={(e) => set({ instagram: e.target.value })}
+          error={err(errors.instagram)}
+          hint={t("instagramHint")}
           className="sm:col-span-2"
         />
         <TextField
