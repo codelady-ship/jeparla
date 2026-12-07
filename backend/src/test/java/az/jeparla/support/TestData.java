@@ -7,6 +7,7 @@ import az.jeparla.auth.User;
 import az.jeparla.common.Currencies;
 import az.jeparla.common.i18n.LocalizedText;
 import az.jeparla.product.Category;
+import az.jeparla.product.FashionMaterial;
 import az.jeparla.product.Fineness;
 import az.jeparla.product.Metal;
 import az.jeparla.product.Product;
@@ -100,6 +101,20 @@ public class TestData {
     public Product publicProduct(Store store, Category category, Fineness fineness, String price) {
         Product product = product(store, category, fineness, price);
         product.approve(Instant.parse("2026-10-01T09:00:00Z"));
+        return product;
+    }
+
+    /** An APPROVED bijouterie product (#128): no metal, no fineness, a FIXED price, one image. */
+    public Product publicFashionProduct(Store store, Category category, String price) {
+        int n = next();
+        Product product = Product.fashion(store, category, "fashion-" + n,
+                LocalizedText.of("Polad qolbaq " + n, null, null), FashionMaterial.STAINLESS_STEEL,
+                Instant.parse("2026-10-01T08:00:00Z"));
+        product.addImage(new ProductImage("test/fashion-" + n + ".jpg", 800, 1000, "image/jpeg", 1024, false, 0));
+        product.addVariant(new ProductVariant("SKU-F" + n, null, new BigDecimal("12.000"), new BigDecimal(price),
+                Currencies.AZN, Instant.parse("2026-11-03T06:05:00Z")));
+        product.approve(Instant.parse("2026-10-01T09:00:00Z"));
+        em.persist(product);
         return product;
     }
 

@@ -23,6 +23,7 @@ const hasHallmarkPhoto = (p: Product) =>
 
 const share = (count: number, total: number) => ({
   count,
+  total,
   percent: total === 0 ? null : Math.floor((count * 100) / total),
 });
 
@@ -45,6 +46,9 @@ export function mockStoreFacts(
   const store = STORES.find((s) => s.slug === slug);
   if (!store) return null;
   const own = PRODUCTS.filter((p) => p.store.id === store.id);
+  // The metal shares are counted over the precious products only (#128).
+  const precious =
+    store.sellerKind === "FASHION" ? [] : own.filter((p) => p.materialKind === "PRECIOUS");
   const updated = own.map((p) => p.publishedAt).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
   return {
     onJeparlaSince: store.createdAt,
@@ -52,18 +56,21 @@ export function mockStoreFacts(
     activeProducts: own.length,
     catalogUpdatedAt: updated ?? null,
     verifiedExpertise: share(
-      own.filter((p) => p.verification.expertise === "VERIFIED").length,
-      own.length,
+      precious.filter((p) => p.verification.expertise === "VERIFIED").length,
+      precious.length,
     ),
     metalLinkedPrice: share(
-      own.filter((p) => p.variants.some((v) => v.pricingMode === "METAL_LINKED")).length,
-      own.length,
+      precious.filter((p) => p.variants.some((v) => v.pricingMode === "METAL_LINKED")).length,
+      precious.length,
     ),
-    hallmarkPhoto: share(own.filter(hasHallmarkPhoto).length, own.length),
-    documents: {
-      taxId: store.verification.documents === "VERIFIED",
-      tradeLicense: store.verification.documents === "VERIFIED",
-    },
+    hallmarkPhoto: share(precious.filter(hasHallmarkPhoto).length, precious.length),
+    documents:
+      store.sellerKind === "FASHION"
+        ? null
+        : {
+            taxId: store.verification.documents === "VERIFIED",
+            tradeLicense: store.verification.documents === "VERIFIED",
+          },
   };
 }
 

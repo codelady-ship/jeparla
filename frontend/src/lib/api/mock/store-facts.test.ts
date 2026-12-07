@@ -9,16 +9,32 @@ describe("sample store facts (#108)", () => {
       const own = PRODUCTS.filter((p) => p.store.id === store.id);
       expect(facts.activeProducts).toBe(own.length);
       expect(facts.activeProducts).toBe(store.productCount);
-      const linked = own.filter((p) => p.variants.some((v) => v.pricingMode === "METAL_LINKED"));
+      // The metal shares are over the precious products only (#128).
+      const precious = own.filter((p) => p.materialKind === "PRECIOUS");
+      const linked = precious.filter((p) =>
+        p.variants.some((v) => v.pricingMode === "METAL_LINKED"),
+      );
       expect(facts.metalLinkedPrice.count).toBe(linked.length);
-      if (own.length === 0) {
+      expect(facts.metalLinkedPrice.total).toBe(precious.length);
+      if (own.length === 0) expect(facts.catalogUpdatedAt).toBeNull();
+      if (precious.length === 0) {
         expect(facts.metalLinkedPrice.percent).toBeNull();
-        expect(facts.catalogUpdatedAt).toBeNull();
       } else {
-        expect(facts.metalLinkedPrice.percent).toBe(Math.floor((linked.length * 100) / own.length));
+        expect(facts.metalLinkedPrice.percent).toBe(
+          Math.floor((linked.length * 100) / precious.length),
+        );
       }
       expect(facts.monthsOnJeparla).toBe(2);
     }
+  });
+
+  it("leaves the bijouterie of a mixed store out of the metal shares (#128)", () => {
+    const mixed = STORES.find((s) => s.sellerKind === "MIXED")!;
+    const own = PRODUCTS.filter((p) => p.store.id === mixed.id);
+    expect(own.some((p) => p.materialKind === "FASHION")).toBe(true);
+    const facts = mockStoreFacts(mixed.slug)!;
+    expect(facts.activeProducts).toBe(own.length);
+    expect(facts.hallmarkPhoto?.total).toBe(own.length - 1);
   });
 
   it("answers null for an unknown store", () => {

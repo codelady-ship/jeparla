@@ -128,6 +128,7 @@ const store = (
   logoUrl: null,
   verification,
   productCount: 0,
+  sellerKind: "PRECIOUS",
   description,
   address: `${city}, nümunə küçəsi ${id}`,
   whatsapp: `+99450000000${id}`,
@@ -638,6 +639,10 @@ export const AI_IMAGE_PRODUCT_ID =
 }
 
 for (const s of STORES) s.productCount = PRODUCTS.filter((p) => p.store.id === s.id).length;
+
+// Store 6 sells the bijouterie product 60 next to its precious ones, so it is MIXED (#128), as
+// in the demo seed (R__demo_seed.sql).
+STORES[5].sellerKind = "MIXED";
 
 // One demo store declares its own terms (#108, #174); the others have declared none.
 Object.assign(STORES[0], {

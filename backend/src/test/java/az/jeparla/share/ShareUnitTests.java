@@ -242,10 +242,10 @@ class ShareUnitTests {
 
     @Test
     void sharesAreRoundedDownAndNullWithoutProducts() {
-        assertThat(ShareOfProducts.of(1, 3)).isEqualTo(new ShareOfProducts(1, 33));
-        assertThat(ShareOfProducts.of(199, 200)).as("never rounded up to 100").isEqualTo(new ShareOfProducts(199, 99));
-        assertThat(ShareOfProducts.of(5, 5)).isEqualTo(new ShareOfProducts(5, 100));
-        assertThat(ShareOfProducts.of(0, 7)).isEqualTo(new ShareOfProducts(0, 0));
-        assertThat(ShareOfProducts.of(0, 0)).as("no products: no share, not 0 %").isEqualTo(new ShareOfProducts(0, null));
+        assertThat(ShareOfProducts.of(1, 3)).isEqualTo(new ShareOfProducts(1, 3, 33));
+        assertThat(ShareOfProducts.of(199, 200)).as("never rounded up to 100").isEqualTo(new ShareOfProducts(199, 200, 99));
+        assertThat(ShareOfProducts.of(5, 5)).isEqualTo(new ShareOfProducts(5, 5, 100));
+        assertThat(ShareOfProducts.of(0, 7)).isEqualTo(new ShareOfProducts(0, 7, 0));
+        assertThat(ShareOfProducts.of(0, 0)).as("no products: no share, not 0 %").isEqualTo(new ShareOfProducts(0, 0, null));
     }
 }

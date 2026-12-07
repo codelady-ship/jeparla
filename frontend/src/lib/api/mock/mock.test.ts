@@ -215,6 +215,7 @@ describe("sample states for #106 and #128", () => {
     ]);
     expect((await mockApi.getStoreFacts("ayzer-zerger"))?.hallmarkPhoto).toEqual({
       count: 1,
+      total: 10,
       percent: 10,
     });
   });
