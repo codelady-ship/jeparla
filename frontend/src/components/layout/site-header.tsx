@@ -146,16 +146,15 @@ export function SiteHeader() {
             <SavedCount list="favorites" />
             <FavoritesPriceNote />
           </Link>
-          {/* The cart (#359); on the narrowest phones it is in the menu sheet instead. */}
-          <Link
-            href="/cart"
-            prefetch={false}
-            className={`${icon} relative hidden min-[22.5rem]:inline-flex`}
-          >
-            <ShoppingBag aria-hidden />
-            <span className="sr-only">{t("Nav.cart")}</span>
-            <SavedCount list="cart" />
-          </Link>
+          {/* The cart (#359); on phones it is in the menu sheet, so the icon row still fits 320px. */}
+          {/* A wrapper, not `hidden` on the link: the icon button's own inline-flex would win. */}
+          <div className="hidden sm:block">
+            <Link href="/cart" prefetch={false} className={`${icon} relative`}>
+              <ShoppingBag aria-hidden />
+              <span className="sr-only">{t("Nav.cart")}</span>
+              <SavedCount list="cart" />
+            </Link>
+          </div>
           <div className="hidden sm:block lg:hidden">
             <LocaleSwitcher />
           </div>

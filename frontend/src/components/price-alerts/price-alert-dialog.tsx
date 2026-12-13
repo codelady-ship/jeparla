@@ -2,7 +2,7 @@
 
 import { BellRing, LoaderCircle, LogIn, Trash2 } from "lucide-react";
 import { useLocale } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -64,7 +64,10 @@ export function PriceAlertDialog({
   slug,
   price,
   labels,
+  defaultOpen = false,
 }: {
+  /** Opened at once: the lazy trigger mounts the dialog only after the first press. */
+  defaultOpen?: boolean;
   productId: number;
   slug: string;
   /** The current "from" price shown in the dialog and compared with the target. */
@@ -74,14 +77,21 @@ export function PriceAlertDialog({
   const locale = useLocale();
   const inputId = useId();
   const hintId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [value, setValue] = useState("");
-  const [state, setState] = useState<State>({ kind: "loading" });
+  const [state, setState] = useState<State>(() =>
+    defaultOpen && !signedIn() ? { kind: "signin" } : { kind: "loading" },
+  );
   const current = formatPrice(price.amount, locale);
 
   async function load() {
     if (!signedIn()) return setState({ kind: "signin" });
     setState({ kind: "loading" });
+    await fetchRows();
+  }
+
+  /** The buyer's current target for this product, if any (state is set only after the answer). */
+  async function fetchRows() {
     try {
       const res = await fetch("/api/price-alerts");
       if (res.status === 401) return setState({ kind: "signin" });
@@ -95,6 +105,11 @@ export function PriceAlertDialog({
   }
 
   // Backend codes: 400 priceAlerts.amount, 404 unlisted product, 409 priceAlerts.limit.
+  useEffect(() => {
+    if (defaultOpen && signedIn()) void fetchRows();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the first press only
+  }, []);
+
   const failure = (status: number) =>
     status === 400
       ? labels.errors.invalid

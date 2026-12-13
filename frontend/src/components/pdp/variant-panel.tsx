@@ -2,10 +2,8 @@
 
 import { GitCompareArrows, Heart, MessageCircle, ShoppingBag } from "lucide-react";
 import { useState } from "react";
-import {
-  PriceAlertDialog,
-  type PriceAlertLabels,
-} from "@/components/price-alerts/price-alert-dialog";
+import { PriceAlertButton } from "@/components/price-alerts/price-alert-button";
+import type { PriceAlertLabels } from "@/components/price-alerts/price-alert-dialog";
 import { toggleCompare, type ProductActionLabels } from "@/components/product/product-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cart, toggleCart } from "@/lib/cart/cart";
@@ -259,7 +257,7 @@ export function VariantPanel({
           {compared.includes(v.id) ? labels.actions.compareRemove : labels.actions.compareAdd}
         </Button>
       </div>
-      <PriceAlertDialog
+      <PriceAlertButton
         productId={productId}
         slug={slug}
         price={priceFrom}

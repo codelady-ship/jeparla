@@ -2,7 +2,7 @@
 
 import type { Session } from "./session";
 import { setSession } from "./client";
-import { syncCart } from "@/lib/cart/cart";
+import { syncCart } from "@/lib/cart/sync";
 import { syncFavorites } from "@/lib/saved/account-sync";
 
 // Kept apart from the session hook so pages only ship this with the forms and

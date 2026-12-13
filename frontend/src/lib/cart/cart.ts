@@ -1,5 +1,4 @@
 import { signedIn } from "@/lib/saved/account";
-import { importBody, mergeAccount } from "@/lib/saved/account-sync";
 import type { SavedPrice } from "@/lib/saved-prices";
 import type { Money } from "@/types/api";
 import { cart } from "./list";
@@ -31,7 +30,7 @@ export function readCartPrices(): Record<string, SavedPrice> {
   }
 }
 
-function writeCartPrices(next: Record<string, SavedPrice>) {
+export function writeCartPrices(next: Record<string, SavedPrice>) {
   try {
     globalThis.localStorage?.setItem(CART_PRICES_KEY, JSON.stringify(next));
   } catch {
@@ -76,43 +75,4 @@ export function clearCart(): void {
   cart.clear();
   writeCartPrices({});
   for (const id of ids) pushCart(id, false);
-}
-
-/** The account rows in the shape the favourites merge understands. */
-export function mergeCart(rows: readonly AccountCartItem[], local: Record<string, SavedPrice>) {
-  return mergeAccount(
-    rows.map((r) => ({ product: r.product, savedAt: r.addedAt, savedPrice: r.savedPrice })),
-    local,
-  );
-}
-
-let running: Promise<void> | null = null;
-
-/**
- * Sends this browser's cart with the prices of the moment each item was added to the account
- * (the backend merges and keeps the first price), then takes the merged list back. Called
- * after sign-in and when a signed-in buyer opens /cart. Errors leave the browser list as is.
- */
-export function syncCart(): Promise<void> {
-  if (!signedIn()) return Promise.resolve();
-  running ??= (async () => {
-    try {
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(importBody(cart.get(), readCartPrices())),
-      });
-      if (!res.ok) return;
-      const rows = (await res.json()) as AccountCartItem[];
-      if (!Array.isArray(rows)) return;
-      const merged = mergeCart(rows, readCartPrices());
-      writeCartPrices(merged.prices);
-      cart.replace(merged.ids);
-    } catch {
-      // Offline or signed out meanwhile: try again next time.
-    } finally {
-      running = null;
-    }
-  })();
-  return running;
 }

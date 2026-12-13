@@ -1,16 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SIGNED_IN_COOKIE } from "@/lib/auth/session";
 import { priceChange } from "@/lib/saved-prices";
-import {
-  cart,
-  clearCart,
-  MAX_CART,
-  mergeCart,
-  readCartPrices,
-  removeFromCart,
-  syncCart,
-  toggleCart,
-} from "./cart";
+import { cart, clearCart, MAX_CART, readCartPrices, removeFromCart, toggleCart } from "./cart";
+import { mergeCart, syncCart } from "./sync";
 
 const AZN = (amount: string) => ({ amount, currency: "AZN" as const });
 
