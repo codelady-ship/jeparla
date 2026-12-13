@@ -39,6 +39,16 @@ test.describe("cart", () => {
     await waitForHydration(add);
     await add.click();
     await expect(page.getByRole("button", { name: "Səbətdən çıxar" })).toBeVisible();
+    // The header shows the cart with its count on every screen, phones included (#366).
+    const headerCart = page
+      .getByRole("banner")
+      .getByRole("link", { name: /^Səbətim\s*\(\s*1\s*\)$/ });
+    await expect(headerCart).toBeVisible();
+    await expect(headerCart).toHaveAttribute("href", "/az/cart");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
     await shot(page, "product-controls");
 
     await page.goto("/az/cart");

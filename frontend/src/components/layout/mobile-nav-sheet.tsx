@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
@@ -13,7 +14,8 @@ export type MobileNavProps = {
   items: { href: string; label: string }[];
   /** "For buyers" and "For sellers" link groups, shown under the main links. */
   groups: NavGroup[];
-  labels: { menu: string; close: string; home: string };
+  /** toDark / toLight name the theme switch, which sits here on phones (#366). */
+  labels: { menu: string; close: string; home: string; toDark: string; toLight: string };
 };
 
 /** The menu sheet itself; loaded on first use by <MobileNav>. */
@@ -70,8 +72,12 @@ export default function MobileNavSheet({
             ))}
           </nav>
         ))}
-        <div className="mt-auto p-4">
+        <div className="mt-auto flex items-center justify-between gap-2 p-4">
           <LocaleSwitcher side="top" />
+          {/* From 640px up the theme switch is in the header row instead. */}
+          <div className="sm:hidden">
+            <ThemeToggle labels={{ toDark: labels.toDark, toLight: labels.toLight }} />
+          </div>
         </div>
       </SheetContent>
     </Sheet>
