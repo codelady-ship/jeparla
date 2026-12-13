@@ -8,7 +8,10 @@ import az.jeparla.common.i18n.Language;
 import az.jeparla.notification.dto.NotificationDto;
 import az.jeparla.notification.dto.UnreadCountDto;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import org.springframework.context.MessageSource;
@@ -28,18 +31,35 @@ public class NotificationService {
 
     private static final int MAX_PAGE_SIZE = 50;
 
+    /**
+     * At most this many buyer emails ({@link NotificationKind#buyerNotice()}) per user in {@link #EMAIL_CAP_WINDOW}
+     * (#365): a target set again and again, or many price changes, never floods an inbox. In-app notices and push
+     * are not capped.
+     */
+    static final int DAILY_BUYER_EMAILS = 10;
+
+    static final Duration EMAIL_CAP_WINDOW = Duration.ofHours(24);
+
+    private static final List<NotificationKind> BUYER_KINDS = Arrays.stream(NotificationKind.values())
+            .filter(NotificationKind::buyerNotice).toList();
+
     private final NotificationRepository notifications;
     private final EmailOutboxRepository outbox;
     private final MessageSource messages;
     private final SupportProperties support;
+    private final UnsubscribeTokens unsubscribe;
+    private final PushChannel push;
     private final Clock clock;
 
     public NotificationService(NotificationRepository notifications, EmailOutboxRepository outbox,
-            MessageSource messages, SupportProperties support, Clock clock) {
+            MessageSource messages, SupportProperties support, UnsubscribeTokens unsubscribe, PushChannel push,
+            Clock clock) {
         this.notifications = notifications;
         this.outbox = outbox;
         this.messages = messages;
         this.support = support;
+        this.unsubscribe = unsubscribe;
+        this.push = push;
         this.clock = clock;
     }
 
@@ -60,7 +80,10 @@ public class NotificationService {
      * {@link #notify(User, NotificationKind, Function, String, String)} where the recipient may have turned emails
      * of this kind off (price notifications, #359): with {@code email} false only the in-app notification is made.
      * A kind with {@code notification.<kind>.email_footer} ends its email with that footer instead of the default
-     * one (e.g. where to turn these emails off).
+     * one. A buyer notice ({@link NotificationKind#buyerNotice()}, #365) is different: its email names the absolute
+     * URL of {@code link} in the recipient's language and ends with a one-click unsubscribe link (also sent as the
+     * {@code List-Unsubscribe} header), at most {@value #DAILY_BUYER_EMAILS} such emails go to a user a day, and it
+     * is also sent by browser push.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Notification notify(User recipient, NotificationKind kind, Function<Locale, Object[]> args, String note,
@@ -80,13 +103,48 @@ public class NotificationService {
         }
         Notification notification = notifications.save(
                 new Notification(recipient, kind, language, title, appBody, link));
+        String pageUrl = link == null || !link.startsWith("/") ? null : support.siteUrl() + "/" + language.code() + link;
         if (email && recipient.getEmail() != null && !recipient.getEmail().isBlank()) {
-            String footer = messages.getMessage(kind.messageKey() + ".email_footer", null,
-                    messages.getMessage("notification.email.footer", null, locale), locale);
-            outbox.save(new EmailOutboxMessage(notification.getId(), recipient.getId(), recipient.getEmail(), language,
-                    title, emailBody + "\n\n" + footer, clock.instant()));
+            if (kind.buyerNotice()) {
+                queueBuyerEmail(recipient, notification, locale, title, emailBody, pageUrl);
+            } else {
+                String footer = messages.getMessage(kind.messageKey() + ".email_footer", null,
+                        messages.getMessage("notification.email.footer", null, locale), locale);
+                outbox.save(new EmailOutboxMessage(notification.getId(), recipient.getId(), recipient.getEmail(),
+                        language, title, emailBody + "\n\n" + footer, clock.instant()));
+            }
+        }
+        if (kind.buyerNotice() && recipient.getId() != null) {
+            push.sendAfterCommit(recipient.getId(), title, body, pageUrl);
         }
         return notification;
+    }
+
+    /**
+     * The email of a buyer notice (#365): the page link, the one-click unsubscribe link and header, and nothing once
+     * the user got {@value #DAILY_BUYER_EMAILS} of them in the last day.
+     */
+    private void queueBuyerEmail(User recipient, Notification notification, Locale locale, String title,
+            String body, String pageUrl) {
+        Instant now = clock.instant();
+        if (recipient.getId() != null && outbox.countByUserAndKindsSince(recipient.getId(), BUYER_KINDS,
+                now.minus(EMAIL_CAP_WINDOW)) >= DAILY_BUYER_EMAILS) {
+            return;
+        }
+        Language language = recipient.getPreferredLocale();
+        String token = unsubscribe.token(recipient.getId());
+        String text = body;
+        if (pageUrl != null) {
+            text = text + "\n\n" + messages.getMessage(notification.getKind().messageKey() + ".email_link",
+                    new Object[] {pageUrl}, locale);
+        }
+        String unsubscribePage = support.siteUrl() + "/" + language.code() + "/unsubscribe#token=" + token;
+        text = text + "\n\n" + messages.getMessage("notification.buyer.email_footer",
+                new Object[] {unsubscribePage}, locale);
+        // RFC 8058 one-click: mail apps POST to this URL (the site forwards it to the API).
+        String oneClick = support.siteUrl() + "/api/email/unsubscribe?token=" + token;
+        outbox.save(new EmailOutboxMessage(notification.getId(), recipient.getId(), recipient.getEmail(), language,
+                title, text, now, oneClick));
     }
 
     /**

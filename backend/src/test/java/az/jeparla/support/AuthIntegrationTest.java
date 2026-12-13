@@ -32,9 +32,16 @@ import org.springframework.context.annotation.Import;
         "jeparla.auth.account-email.forgot-response-floor=" + AuthIntegrationTest.FORGOT_RESPONSE_FLOOR,
         // 192.0.2.0/24 stands for the Caddy network: X-Forwarded-For is believed only from there.
         "jeparla.client-ip.trusted-proxies=127.0.0.1/32,::1/128," + AuthIntegrationTest.TRUSTED_PROXIES,
+        // Browser push on (#365), with the example key pair of RFC 8291; nothing is sent without a subscription.
+        "jeparla.push.vapid-public-key=" + AuthIntegrationTest.PUSH_PUBLIC_KEY,
+        "jeparla.push.vapid-private-key=yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw",
+        "jeparla.push.subject=mailto:test@jeparla.test",
 })
 @AutoConfigureMockMvc
 public @interface AuthIntegrationTest {
+
+    String PUSH_PUBLIC_KEY =
+            "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8";
 
     int LOGIN_IP_LIMIT = 6;
     int LOGIN_ACCOUNT_IP_LIMIT = 3;

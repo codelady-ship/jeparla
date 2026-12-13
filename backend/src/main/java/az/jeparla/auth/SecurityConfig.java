@@ -84,6 +84,10 @@ public class SecurityConfig {
             // The cart and price alerts of a user (#359): private, GET included.
             AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/cart", "/api/v1/cart/**"),
             AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/price-alerts", "/api/v1/price-alerts/**"),
+            // One-click unsubscribe from buyer emails (#365): no sign-in, the signed token names the user.
+            AccessRule.of(HttpMethod.POST, Access.PUBLIC, "/api/v1/email/unsubscribe"),
+            // Browser push subscriptions of a user (#365): private.
+            AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/push", "/api/v1/push/**"),
             // The public catalog, listed path by path: a new private GET is never public by accident.
             AccessRule.of(HttpMethod.GET, Access.PUBLIC,
                     "/api/v1/products", "/api/v1/products/**", "/api/v1/variants",

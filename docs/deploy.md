@@ -151,6 +151,7 @@ nano deploy/.env                  # aşağıdakı cədvəl üzrə yoxlayın, Ctr
 | `JEPARLA_SUPPORT_EMAIL` və ya `JEPARLA_SUPPORT_URL` | dəstək ünvanınız (məs. WhatsApp linki); saytın /help səhifəsində də görünür |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | indi boş; bölmə 14 |
 | `JEPARLA_INDEXNOW_KEY` | istəyə bağlı: `openssl rand -hex 16`. Həm API (dəyişən məhsul və mağaza səhifələrini IndexNow-a göndərir), həm sayt (`/<açar>.txt`) oxuyur. Boş: söndürülüb. Addımlar: `docs/geo-check.md` |
+| `JEPARLA_PUSH_VAPID_PUBLIC_KEY`, `JEPARLA_PUSH_VAPID_PRIVATE_KEY` | istəyə bağlı, pulsuz brauzer push (#365): bir dəfə `npx web-push generate-vapid-keys` (base64url cüt). Gizli açar yalnız `.env`-də. `JEPARLA_PUSH_SUBJECT` boşdursa `https://<SITE_DOMAIN>` olur (və ya `mailto:` ünvanı yazın). Boş: push söndürülüb, kabinetdə düymə görünmür |
 | `JEPARLA_SMTP_*`, `JEPARLA_MAIL_FROM` | istəyə bağlı (domen alınandan sonra). Boşdursa məktublar outbox-da gözləyir |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | istəyə bağlı (docs/operations.md) |
 

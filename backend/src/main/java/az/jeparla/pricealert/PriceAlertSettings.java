@@ -7,8 +7,9 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * Whether a buyer's price notifications also go by email (#359, V73). No row means the default: email on. In-app
- * notifications are always on. Written only through {@link PriceAlertSettingsRepository#upsert}.
+ * Whether a buyer's price and store notices also go by email (#359, V73), and whether the buyer wants news of the
+ * stores they like at all (#365, V74). No row means the defaults: both on. In-app price notifications are always
+ * on. Written only through the upserts of {@link PriceAlertSettingsRepository}.
  */
 @Entity
 @Table(name = "price_alert_settings")
@@ -20,6 +21,9 @@ public class PriceAlertSettings {
 
     @Column(name = "email_enabled", nullable = false)
     private boolean emailEnabled;
+
+    @Column(name = "store_news_enabled", nullable = false)
+    private boolean storeNewsEnabled;
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
@@ -33,6 +37,10 @@ public class PriceAlertSettings {
 
     public boolean isEmailEnabled() {
         return emailEnabled;
+    }
+
+    public boolean isStoreNewsEnabled() {
+        return storeNewsEnabled;
     }
 
     public Instant getUpdatedAt() {

@@ -1,6 +1,7 @@
 package az.jeparla.notification;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +20,14 @@ public interface EmailOutboxRepository extends JpaRepository<EmailOutboxMessage,
     List<EmailOutboxMessage> findDue(@Param("now") Instant now, Pageable page);
 
     List<EmailOutboxMessage> findByNotificationId(Long notificationId);
+
+    /** Emails to {@code userId} of notifications of {@code kinds} queued after {@code since} (daily cap, #365). */
+    @Query("""
+            select count(m) from EmailOutboxMessage m, Notification n
+            where n.id = m.notificationId and m.userId = :userId and m.createdAt > :since and n.kind in :kinds
+            """)
+    long countByUserAndKindsSince(@Param("userId") long userId, @Param("kinds") Collection<NotificationKind> kinds,
+            @Param("since") Instant since);
 
     /**
      * One-time link emails (#131) still waiting when their link expired: given up (FAILED). Covers the time

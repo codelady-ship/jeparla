@@ -82,12 +82,17 @@ public class PriceAlertService {
 
     @Transactional(readOnly = true)
     public PriceAlertSettingsDto settings() {
-        return new PriceAlertSettingsDto(settings.findByUserId(CurrentUser.id())
-                .map(PriceAlertSettings::isEmailEnabled).orElse(true));
+        return settings.findByUserId(CurrentUser.id())
+                .map(s -> new PriceAlertSettingsDto(s.isEmailEnabled(), s.isStoreNewsEnabled()))
+                .orElse(new PriceAlertSettingsDto(true, true));
     }
 
     @Transactional
     public void updateSettings(PriceAlertSettingsDto request) {
-        settings.upsert(CurrentUser.id(), request.emailEnabled());
+        long userId = CurrentUser.id();
+        settings.upsert(userId, request.emailEnabled());
+        if (request.storeNewsEnabled() != null) {
+            settings.upsertStoreNews(userId, request.storeNewsEnabled());
+        }
     }
 }

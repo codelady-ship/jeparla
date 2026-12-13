@@ -28,7 +28,9 @@ public enum NotificationKind {
     /** The cheapest price of a product the buyer saved or put in the cart went down (#359). */
     PRICE_DROPPED(false),
     /** The cheapest price of a product reached the buyer's price target (#359). */
-    PRICE_TARGET_REACHED(false);
+    PRICE_TARGET_REACHED(false),
+    /** A store the buyer likes (a product of it in the favourites) listed a new product (#365); once a day. */
+    STORE_NEW_PRODUCT(false);
 
     private final boolean supportContact;
 
@@ -39,6 +41,14 @@ public enum NotificationKind {
     /** Prefix of the message keys, e.g. {@code notification.document_rejected}. */
     public String messageKey() {
         return "notification." + name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * A notice for a buyer about prices and stores (#359, #365): its email links to the page, ends with a one-click
+     * unsubscribe link, counts towards the daily email cap, and it is also sent by browser push.
+     */
+    public boolean buyerNotice() {
+        return this == PRICE_DROPPED || this == PRICE_TARGET_REACHED || this == STORE_NEW_PRODUCT;
     }
 
     /** Whether the body ends with the support contact (the text asks the seller to contact support). */

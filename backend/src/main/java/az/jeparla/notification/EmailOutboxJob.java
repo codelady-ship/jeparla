@@ -89,7 +89,8 @@ public class EmailOutboxJob {
             }
             String error = null;
             try {
-                sender.send(message.getToAddress(), message.getSubject(), message.getBody());
+                sender.send(message.getToAddress(), message.getSubject(), message.getBody(),
+                        message.getListUnsubscribe());
             } catch (RuntimeException e) {
                 error = e.getClass().getSimpleName() + ": " + e.getMessage();
                 log.warn("Email {} could not be sent: {}", message.getId(), e.getClass().getSimpleName());
