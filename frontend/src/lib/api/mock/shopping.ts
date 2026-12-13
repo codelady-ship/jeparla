@@ -81,7 +81,14 @@ export function putAlert(user: string, id: number, target: Money, now = new Date
 export const deleteAlert = (user: string, id: number) => void of(alerts, user).delete(id);
 
 export const alertSettings = (user: string): PriceAlertSettings =>
-  settings.get(user) ?? { emailEnabled: true };
+  settings.get(user) ?? { emailEnabled: true, storeNewsEnabled: true };
 
-export const setAlertSettings = (user: string, next: PriceAlertSettings) =>
-  void settings.set(user, next);
+/** Like the backend: a missing storeNewsEnabled keeps the current choice (#365). */
+export const setAlertSettings = (
+  user: string,
+  next: { emailEnabled: boolean; storeNewsEnabled?: boolean },
+) =>
+  void settings.set(user, {
+    emailEnabled: next.emailEnabled,
+    storeNewsEnabled: next.storeNewsEnabled ?? alertSettings(user).storeNewsEnabled,
+  });

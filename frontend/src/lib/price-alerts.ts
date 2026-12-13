@@ -15,7 +15,11 @@ export type PriceAlert = {
   notifiedAt: IsoDate | null;
 };
 
-export type PriceAlertSettings = { emailEnabled: boolean };
+/**
+ * The buyer's notice settings (#359, #365): price and store e-mails, and whether news of
+ * the stores they like (a product of it in the favourites) arrives at all.
+ */
+export type PriceAlertSettings = { emailEnabled: boolean; storeNewsEnabled: boolean };
 
 export const MAX_PRICE_ALERTS = 100;
 

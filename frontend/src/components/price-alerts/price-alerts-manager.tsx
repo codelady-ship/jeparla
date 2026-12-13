@@ -3,7 +3,7 @@
 import { BellRing, Check, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useId, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,10 +21,14 @@ import {
 
 type Load = { status: "loading" } | { status: "error" } | { status: "done"; rows: PriceAlert[] };
 
+/** Browser push (#365): its own chunk, loaded only on the account page. */
+const PushToggle = lazy(() => import("./push-toggle"));
+
 /**
  * The buyer's price targets on the account page (#359): each with the price now, whether it
- * was reached, and edit and delete; plus the e-mail on/off switch. Notifications on the site
- * always arrive; e-mail is the buyer's choice.
+ * was reached, and edit and delete; plus the notice settings (#365): e-mail on/off, news of
+ * the stores the buyer likes, and browser push. Price notifications on the site always
+ * arrive; e-mail, store news and push are the buyer's choice.
  */
 export function PriceAlertsManager() {
   const t = useTranslations("Account.priceAlerts");
@@ -32,6 +36,7 @@ export function PriceAlertsManager() {
   const [settings, setSettings] = useState<PriceAlertSettings | null>(null);
   const [attempt, setAttempt] = useState(0);
   const switchId = useId();
+  const newsId = useId();
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -43,8 +48,13 @@ export function PriceAlertsManager() {
     get<PriceAlert[]>("/api/price-alerts")
       .then((rows) => setLoad({ status: "done", rows: Array.isArray(rows) ? rows : [] }))
       .catch(() => !ctrl.signal.aborted && setLoad({ status: "error" }));
-    get<PriceAlertSettings>("/api/price-alerts/settings")
-      .then(setSettings)
+    get<Partial<PriceAlertSettings>>("/api/price-alerts/settings")
+      .then((s) =>
+        setSettings({
+          emailEnabled: s.emailEnabled !== false,
+          storeNewsEnabled: s.storeNewsEnabled !== false,
+        }),
+      )
       .catch(() => undefined);
     return () => ctrl.abort();
   }, [attempt]);
@@ -62,13 +72,13 @@ export function PriceAlertsManager() {
     );
   }, []);
 
-  async function toggleEmail(on: boolean) {
+  async function save(next: PriceAlertSettings) {
     const before = settings;
-    setSettings({ emailEnabled: on });
+    setSettings(next);
     const res = await fetch("/api/price-alerts/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ emailEnabled: on }),
+      body: JSON.stringify(next),
     }).catch(() => null);
     if (!res?.ok) setSettings(before);
   }
@@ -103,9 +113,30 @@ export function PriceAlertsManager() {
           aria-describedby={`${switchId}-hint`}
           checked={settings?.emailEnabled ?? false}
           disabled={settings === null}
-          onCheckedChange={(on) => void toggleEmail(on)}
+          onCheckedChange={(on) => settings && void save({ ...settings, emailEnabled: on })}
         />
       </div>
+      <div className="flex items-start justify-between gap-4 rounded-lg border p-4">
+        <div className="flex flex-col gap-1">
+          <label id={`${newsId}-label`} htmlFor={newsId} className="text-sm font-medium">
+            {t("storeNews")}
+          </label>
+          <p id={`${newsId}-hint`} className="text-xs text-muted-foreground">
+            {t("storeNewsHint")}
+          </p>
+        </div>
+        <Switch
+          id={newsId}
+          aria-labelledby={`${newsId}-label`}
+          aria-describedby={`${newsId}-hint`}
+          checked={settings?.storeNewsEnabled ?? false}
+          disabled={settings === null}
+          onCheckedChange={(on) => settings && void save({ ...settings, storeNewsEnabled: on })}
+        />
+      </div>
+      <Suspense fallback={null}>
+        <PushToggle />
+      </Suspense>
 
       {load.status === "loading" ? (
         <div className="flex flex-col gap-3" aria-busy="true">

@@ -202,3 +202,97 @@ describe("service worker caching", () => {
     expect(await sw.load("/icons/icon-192.png")).toBe("offline");
   });
 });
+
+describe("service worker push (#365)", () => {
+  function pushWorker(
+    tabs: {
+      url: string;
+      focus: () => Promise<void>;
+      navigate: (u: string) => Promise<void>;
+    }[] = [],
+  ) {
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const shown: { title: string; options: { body: string; data: { url: string } } }[] = [];
+    const opened: string[] = [];
+    const self = {
+      addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn),
+      location: { origin: ORIGIN },
+      registration: {
+        showNotification: async (
+          title: string,
+          options: { body: string; data: { url: string } },
+        ) => {
+          shown.push({ title, options });
+        },
+      },
+      clients: {
+        claim: async () => {},
+        matchAll: async () => tabs,
+        openWindow: async (url: string) => {
+          opened.push(url);
+        },
+      },
+      skipWaiting: async () => {},
+    };
+    new Function("self", "caches", "fetch", serviceWorkerSource({ version: "t", locales: ["az"] }))(
+      self,
+      {},
+      async () => new Response(""),
+    );
+    async function fire(type: string, event: Record<string, unknown>) {
+      const pending: Promise<unknown>[] = [];
+      listeners[type]({ ...event, waitUntil: (p: Promise<unknown>) => pending.push(p) });
+      await Promise.all(pending);
+    }
+    return { fire, shown, opened };
+  }
+
+  it("shows the notice with its title, body and link", async () => {
+    const w = pushWorker();
+    const payload = {
+      title: "Qiymət düşdü",
+      body: "100 ₼ -> 95 ₼",
+      url: `${ORIGIN}/az/products/x`,
+    };
+    await w.fire("push", { data: { json: () => payload } });
+    expect(w.shown).toEqual([
+      expect.objectContaining({
+        title: "Qiymət düşdü",
+        options: expect.objectContaining({ body: "100 ₼ -> 95 ₼", data: { url: payload.url } }),
+      }),
+    ]);
+  });
+
+  it("still shows something for an empty or broken push", async () => {
+    const w = pushWorker();
+    await w.fire("push", { data: { json: () => JSON.parse("{") } });
+    expect(w.shown[0]?.title).toBe("Jeparla");
+  });
+
+  it("opens only links of this site", async () => {
+    const w = pushWorker();
+    const close = () => {};
+    await w.fire("notificationclick", {
+      notification: { close, data: { url: `${ORIGIN}/az/stores/a` } },
+    });
+    await w.fire("notificationclick", {
+      notification: { close, data: { url: "https://evil.example/x" } },
+    });
+    expect(w.opened).toEqual([`${ORIGIN}/az/stores/a`, `${ORIGIN}/`]);
+  });
+
+  it("uses an open tab of the site instead of a new window", async () => {
+    const navigated: string[] = [];
+    const tab = {
+      url: `${ORIGIN}/az`,
+      focus: async () => {},
+      navigate: async (u: string) => void navigated.push(u),
+    };
+    const w = pushWorker([tab]);
+    await w.fire("notificationclick", {
+      notification: { close: () => {}, data: { url: `${ORIGIN}/az/products/x` } },
+    });
+    expect(navigated).toEqual([`${ORIGIN}/az/products/x`]);
+    expect(w.opened).toEqual([]);
+  });
+});

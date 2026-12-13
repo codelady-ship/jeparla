@@ -95,6 +95,13 @@ test.describe("price targets", () => {
     const section = page.locator("#price-alerts");
     await expect(section.getByText("Hədəf 1,00 ₼")).toBeVisible();
     await expect(section.getByRole("switch", { name: "E-poçtla da xəbər ver" })).toBeChecked();
+    // Store news (#365) is on by default; push is hidden without VAPID keys (sample data).
+    await expect(
+      section.getByRole("switch", { name: "Sevdiyiniz mağazaların yeni məhsulları" }),
+    ).toBeChecked();
+    await expect(section.getByRole("switch", { name: "Bu brauzerdə bildiriş göstər" })).toHaveCount(
+      0,
+    );
     await expectNoA11yViolations(page);
     await section.getByRole("button", { name: /hədəfi sil/ }).click();
     await expect(section.getByText(/Hələ qiymət hədəfi yoxdur/)).toBeVisible();
