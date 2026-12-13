@@ -34,6 +34,7 @@ export default async function MerchantLayout({ children }: { children: ReactNode
             products: t("nav.products"),
             import: t("nav.import"),
             posts: t("nav.posts"),
+            interest: t("nav.interest"),
             share: t("nav.share"),
             profile: t("nav.profile"),
             documents: t("nav.documents"),

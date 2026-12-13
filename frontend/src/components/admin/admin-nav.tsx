@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartNoAxesColumn,
   Coins,
   Flag,
   FolderTree,
@@ -27,6 +28,7 @@ const ITEMS = [
   { href: "/admin/evidence", key: "evidence", icon: Stamp },
   { href: "/admin/suspensions", key: "suspensions", icon: ShieldAlert },
   { href: "/admin/reports", key: "reports", icon: Flag },
+  { href: "/admin/interest", key: "interest", icon: ChartNoAxesColumn },
   { href: "/admin/prices", key: "prices", icon: Coins },
   { href: "/admin/catalog", key: "catalog", icon: FolderTree },
   { href: "/admin/ai-models", key: "aiModels", icon: UserRound },

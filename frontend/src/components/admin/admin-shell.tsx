@@ -19,7 +19,8 @@ export type AdminPage =
   | "aiModels"
   | "suspensions"
   | "evidence"
-  | "photos";
+  | "photos"
+  | "interest";
 
 /** Private area: titled per page, never indexed. */
 export async function adminMetadata(page: AdminPage): Promise<Metadata> {

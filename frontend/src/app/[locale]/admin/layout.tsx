@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             evidence: t("evidence.title"),
             suspensions: t("suspensions.title"),
             reports: t("reports.title"),
+            interest: t("interest.title"),
             prices: t("prices.title"),
             catalog: t("catalog.title"),
             aiModels: t("aiModels.title"),
