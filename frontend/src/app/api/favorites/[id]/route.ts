@@ -1,3 +1,4 @@
+import { USING_MOCK } from "@/lib/api";
 import { forwardJson } from "@/lib/api/forward";
 
 /**
@@ -12,6 +13,8 @@ async function forward(
   const id = Number((await ctx.params).id);
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: "not_found" }, { status: 404 });
+  // The sample data keeps favourites in the browser only.
+  if (USING_MOCK) return new Response(null, { status: 204 });
   return forwardJson(request, `/favorites/${id}`, {
     method,
     body: method === "PUT" ? null : undefined,
