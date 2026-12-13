@@ -53,6 +53,18 @@ public class NotificationService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Notification notify(User recipient, NotificationKind kind, Function<Locale, Object[]> args, String note,
             String link) {
+        return notify(recipient, kind, args, note, link, true);
+    }
+
+    /**
+     * {@link #notify(User, NotificationKind, Function, String, String)} where the recipient may have turned emails
+     * of this kind off (price notifications, #359): with {@code email} false only the in-app notification is made.
+     * A kind with {@code notification.<kind>.email_footer} ends its email with that footer instead of the default
+     * one (e.g. where to turn these emails off).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Notification notify(User recipient, NotificationKind kind, Function<Locale, Object[]> args, String note,
+            String link, boolean email) {
         Language language = recipient.getPreferredLocale();
         Locale locale = Locale.forLanguageTag(language.code());
         String title = messages.getMessage(kind.messageKey() + ".title", null, locale);
@@ -68,8 +80,9 @@ public class NotificationService {
         }
         Notification notification = notifications.save(
                 new Notification(recipient, kind, language, title, appBody, link));
-        if (recipient.getEmail() != null && !recipient.getEmail().isBlank()) {
-            String footer = messages.getMessage("notification.email.footer", null, locale);
+        if (email && recipient.getEmail() != null && !recipient.getEmail().isBlank()) {
+            String footer = messages.getMessage(kind.messageKey() + ".email_footer", null,
+                    messages.getMessage("notification.email.footer", null, locale), locale);
             outbox.save(new EmailOutboxMessage(notification.getId(), recipient.getId(), recipient.getEmail(), language,
                     title, emailBody + "\n\n" + footer, clock.instant()));
         }

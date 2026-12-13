@@ -81,6 +81,9 @@ public class SecurityConfig {
             // A user's own notifications (#138) and saved products (#41): private, GET included.
             AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/notifications", "/api/v1/notifications/**"),
             AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/favorites", "/api/v1/favorites/**"),
+            // The cart and price alerts of a user (#359): private, GET included.
+            AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/cart", "/api/v1/cart/**"),
+            AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/price-alerts", "/api/v1/price-alerts/**"),
             // The public catalog, listed path by path: a new private GET is never public by accident.
             AccessRule.of(HttpMethod.GET, Access.PUBLIC,
                     "/api/v1/products", "/api/v1/products/**", "/api/v1/variants",
