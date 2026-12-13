@@ -21,11 +21,3 @@ regexes = ['''^[A-Z][A-Z0-9_]*=\s*$''']
 [[allowlists]]
 description = "Empty Gemini key line in e082314 (#314)"
 commits = ["e082314455313c2f2bdaae557c711fcce289f73e"]
-
-# #365: the push tests use the published example key pair of RFC 8291 section 5 (a public test vector, not a
-# secret) to check the encryption byte for byte. Only that exact value, only in backend tests, is allowed.
-[[allowlists]]
-description = "RFC 8291 example private key in push tests (#365)"
-condition = "AND"
-paths = ['''^backend/src/test/''']
-regexes = ['''yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw''']

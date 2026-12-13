@@ -1,10 +1,14 @@
-import { expect, expectNoA11yViolations, test } from "./fixtures";
+import { expect, expectNoA11yViolations, REAL_API, test } from "./fixtures";
 
 /** One-click unsubscribe from price and store e-mails (#365), with the sample data. */
 const TOKEN = `42.${"A".repeat(43)}`;
 
 test.describe("unsubscribe from e-mails", () => {
   test("the e-mail link turns the e-mails off and hides the token", async ({ page }) => {
+    test.skip(
+      REAL_API,
+      "a valid token is signed with the server secret; the sample data accepts any",
+    );
     await page.goto(`/az/unsubscribe#token=${TOKEN}`);
     await expect(page.getByRole("heading", { level: 1, name: "Emaillərdən imtina" })).toBeVisible();
     await expect(page.getByText("Qiymət və mağaza emailləri söndürüldü")).toBeVisible();
