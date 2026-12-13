@@ -6,9 +6,14 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { DeleteAccount } from "@/components/auth/delete-account";
 import { IntlProvider } from "@/components/i18n/intl-provider";
+import { ReadAllButton } from "@/components/merchant/read-all-button";
+import { NotificationItems } from "@/components/notifications/notification-items";
+import { PriceAlertsManager } from "@/components/price-alerts/price-alerts-manager";
 import { Skeleton } from "@/components/ui/skeleton";
 import { alternates } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
+import { USING_MOCK } from "@/lib/api";
+import { notifications } from "@/lib/api/account";
 import { readSession } from "@/lib/auth/server";
 
 /** Private: nothing to index. */
@@ -40,9 +45,53 @@ async function Details({ locale }: { locale: (typeof routing.locales)[number] })
         <dt className="text-muted-foreground">{t("contact")}</dt>
         <dd className="font-medium break-words">{session.email}</dd>
       </dl>
+      <IntlProvider
+        locale={locale}
+        messages={{ Account: m.Account, PriceAlerts: { errors: m.PriceAlerts.errors } }}
+      >
+        <PriceAlertsManager />
+      </IntlProvider>
+      <section aria-labelledby="notifications-title" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 id="notifications-title" className="text-2xl">
+            {t("notifications.title")}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t("notifications.intro")}</p>
+        </div>
+        <Suspense fallback={<Skeleton className="h-32 w-full rounded-lg" />}>
+          <Notifications />
+        </Suspense>
+      </section>
       <IntlProvider locale={locale} messages={{ Account: m.Account }}>
         <DeleteAccount />
       </IntlProvider>
+    </div>
+  );
+}
+
+/**
+ * The signed-in user's notifications (#138), price drops and reached targets among them
+ * (#359). The texts come from the backend; the sample data has none.
+ */
+async function Notifications() {
+  const t = await getTranslations("Account.notifications");
+  if (USING_MOCK)
+    return (
+      <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+        {t("sampleOnly")}
+      </p>
+    );
+  const page = await notifications().catch(() => null);
+  if (!page || page.content.length === 0)
+    return (
+      <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+        {t("empty")}
+      </p>
+    );
+  return (
+    <div className="flex flex-col gap-4">
+      {page.content.some((n) => !n.readAt) && <ReadAllButton label={t("readAll")} />}
+      <NotificationItems items={page.content} labels={{ unread: t("unread"), open: t("open") }} />
     </div>
   );
 }

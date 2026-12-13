@@ -1,6 +1,7 @@
 import Big from "big.js";
 import { gramPrice, percentChange } from "@/lib/pricing";
-import type { MetalType, Product, ProductStatus } from "@/types/api";
+import type { MetalType, Page, Product, ProductStatus } from "@/types/api";
+import type { AdminInterestRow, InterestDays } from "@/types/interest";
 import type {
   AdminCategory,
   AdminCollection,
@@ -16,6 +17,7 @@ import type {
   VerificationRequest,
 } from "@/types/admin";
 import { httpAdminApi } from "./admin-http";
+import { byInterest, demoInterest } from "./mock/interest";
 import { USING_MOCK } from "./index";
 import {
   CATEGORIES,
@@ -51,7 +53,16 @@ export interface AdminApi {
   report(id: number): Promise<ProductReport | null>;
   audit(): Promise<AuditEntry[]>;
   metalPrices(): Promise<AdminMetalPrice[]>;
+  /** GET /api/v1/admin/interest?days=&storeId=&page=&size= (#359): counts, never buyer names. */
+  interest(query: AdminInterestQuery): Promise<Page<AdminInterestRow>>;
 }
+
+export type AdminInterestQuery = {
+  days: InterestDays;
+  storeId: number | null;
+  page: number;
+  size: number;
+};
 
 // ------------------------------------------------------------------ demo data
 // Invented names and numbers, like the rest of the mock (labelled demo in the UI).
@@ -493,6 +504,24 @@ const mockAdminApi: AdminApi = {
   },
   async metalPrices() {
     return METAL_PRICES;
+  },
+  async interest({ days, storeId, page, size }) {
+    const rows = byInterest(
+      PRODUCTS.filter((p) => storeId === null || p.store.id === storeId).map((p) => ({
+        ...demoInterest(
+          { id: p.id, slug: p.slug, name: p.name, imageUrl: p.images[0]?.url ?? null },
+          days,
+        ),
+        store: { id: p.store.id, name: p.store.name, slug: p.store.slug },
+      })),
+    );
+    return {
+      content: rows.slice(page * size, page * size + size),
+      page,
+      size,
+      totalElements: rows.length,
+      totalPages: Math.ceil(rows.length / size),
+    };
   },
 };
 

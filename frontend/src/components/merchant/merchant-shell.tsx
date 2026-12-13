@@ -19,6 +19,7 @@ type PageKey =
   | "import"
   | "share"
   | "posts"
+  | "interest"
   | "aiStudio";
 
 /** Cabinet pages are private: noindex, and robots.txt already disallows /merchant. */
@@ -44,11 +45,13 @@ export async function merchantMetadata(page: PageKey): Promise<Metadata> {
                   ? t("share.title")
                   : page === "posts"
                     ? t("posts.title")
-                    : page === "notifications"
-                      ? t("notifications.title")
-                      : page === "products"
-                        ? t("products.title")
-                        : t("dashboard.title");
+                    : page === "interest"
+                      ? t("interest.title")
+                      : page === "notifications"
+                        ? t("notifications.title")
+                        : page === "products"
+                          ? t("products.title")
+                          : t("dashboard.title");
   return { title: `${title} · ${t("title")}`, robots: { index: false, follow: false } };
 }
 

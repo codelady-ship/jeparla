@@ -1,9 +1,10 @@
 "use client";
 
+import { cart } from "@/lib/cart/list";
 import { compare, favorites } from "@/lib/saved-list";
 import { useSavedIds } from "@/lib/use-saved";
 
-const LISTS = { favorites, compare } as const;
+const LISTS = { favorites, compare, cart } as const;
 
 /** Small counter badge for a header icon; the number is also read out after the label. */
 export function SavedCount({ list }: { list: keyof typeof LISTS }) {

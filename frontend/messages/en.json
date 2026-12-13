@@ -87,7 +87,8 @@
     "logout": "Sign out",
     "myAccount": "My account",
     "buyers": "For buyers",
-    "sellers": "For sellers"
+    "sellers": "For sellers",
+    "cart": "My cart"
   },
   "Account": {
     "title": "My account",
@@ -113,6 +114,36 @@
       "rateLimited": "Too many attempts. Try again a little later.",
       "network": "Network error. Try again.",
       "server": "The account was not deleted. Try again."
+    },
+    "priceAlerts": {
+      "title": "My price targets",
+      "intro": "We tell you when the price reaches your target or goes lower.",
+      "empty": "No price targets yet. Press \"Tell me when the price drops\" on a product page.",
+      "target": "Target {price}",
+      "now": "Now {price}",
+      "reached": "Target reached",
+      "notifiedOn": "Notified: {date}",
+      "waiting": "Waiting",
+      "editItem": "{name}: change target",
+      "deleteItem": "{name}: delete target",
+      "email": "Also tell me by email",
+      "emailHint": "When off, notifications show on the site only.",
+      "loadError": "Could not load your targets.",
+      "retry": "Try again",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Change",
+      "delete": "Delete",
+      "settingsTitle": "Notification settings"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Notifications about price drops and reached targets.",
+      "empty": "No notifications yet.",
+      "sampleOnly": "Notifications work with the real server and are not shown with sample data.",
+      "unread": "New",
+      "open": "Open",
+      "readAll": "Mark all as read"
     }
   },
   "Footer": {
@@ -188,7 +219,12 @@
       "RESIN": "Resin",
       "NATURAL_STONE": "Natural stone",
       "OTHER": "Other material"
-    }
+    },
+    "cartAdd": "Add to cart",
+    "cartRemove": "Remove from cart",
+    "cartFull": "The cart holds up to 100 items. Remove one to add another.",
+    "cartOpen": "View cart",
+    "cartAdded": "Added to the cart."
   },
   "Catalog": {
     "title": "Catalog",
@@ -964,6 +1000,35 @@
       "note": "The comparison is with the price when you added the product to favourites."
     }
   },
+  "Cart": {
+    "title": "My cart",
+    "description": "The pieces you want to buy, grouped by store.",
+    "intro": "The pieces you want to buy, grouped by store. Send the list to each store on WhatsApp with one button.",
+    "honestyTitle": "The cart is only a list",
+    "honesty": "There is no payment or order on Jeparla: nothing is reserved and prices are not held. Prices can change; the store confirms the final price and availability.",
+    "emptyTitle": "Your cart is empty",
+    "emptyText": "Press \"Add to cart\" on a product page and it will show up here.",
+    "count": "{count, plural, one {# item} other {# items}}, {stores, plural, one {# store} other {# stores}}",
+    "storeCount": "{count, plural, one {# item} other {# items}}",
+    "now": "Now {price}",
+    "added": "When added {price}",
+    "down": "{difference} cheaper",
+    "up": "{difference} more expensive",
+    "send": "Send on WhatsApp",
+    "sendLabel": "Send the list to {store} on WhatsApp",
+    "sendNote": "The message opens ready to send; you can edit it first.",
+    "noWhatsapp": "This store has no WhatsApp number yet. See the store page.",
+    "storePage": "Store page",
+    "removeItem": "Remove {name} from the cart",
+    "clearAll": "Clear cart",
+    "deviceNote": "The cart is kept in this browser. When you are signed in it is also kept in your account and shows on your other devices.",
+    "message": {
+      "intro": "Hello, {store}! I am interested in these pieces on Jeparla:",
+      "line": "{name}, {price}\n{url}",
+      "more": "and {count, plural, one {# more item} other {# more items}}",
+      "outro": "Could you confirm the price and availability?"
+    }
+  },
   "Auth": {
     "login": {
       "title": "Sign in",
@@ -1313,7 +1378,8 @@
       "unread": "{count} unread",
       "import": "Bulk add",
       "share": "Share",
-      "posts": "Posts"
+      "posts": "Posts",
+      "interest": "Interest"
     },
     "demoNote": "Demo mode: statistics are sample data and changes are not saved on the server. Drafts stay in this browser.",
     "status": {
@@ -2306,6 +2372,25 @@
         "deleteFailed": "The post was not deleted. Try again.",
         "orderFailed": "The order was not saved. Try again."
       }
+    },
+    "interest": {
+      "title": "Interest in your products",
+      "intro": "How often buyers added your products to favorites and to the cart, wrote to you on WhatsApp and set a price target. Only counts are shown.",
+      "window": "Period",
+      "days": "{days} days",
+      "since": "Last {days} days",
+      "favorites": "To favorites",
+      "cartAdds": "To cart",
+      "contactClicks": "WhatsApp clicks",
+      "priceAlerts": "Price targets",
+      "product": "Product",
+      "store": "Store",
+      "lastActivity": "Last activity",
+      "table": "Interest by product",
+      "empty": "No interest recorded in this period yet. It shows here when buyers add a product to favorites or to the cart.",
+      "privacy": "Buyer names, phone numbers and emails are not shown: only counts.",
+      "demoData": "Sample data",
+      "none": "None"
     }
   },
   "Admin": {
@@ -2953,6 +3038,31 @@
       "badType": "{name}: only JPG, PNG and WebP are accepted.",
       "tooBig": "{name}: the file is larger than {max} MB.",
       "tooMany": "At most {max} photos at once."
+    },
+    "interest": {
+      "title": "Interest",
+      "intro": "Which products in which stores were added to favorites and to the cart, WhatsApp clicks and price targets. Counts only, no buyer names.",
+      "window": "Period",
+      "days": "{days} days",
+      "since": "Last {days} days",
+      "favorites": "To favorites",
+      "cartAdds": "To cart",
+      "contactClicks": "WhatsApp clicks",
+      "priceAlerts": "Price targets",
+      "product": "Product",
+      "store": "Store",
+      "lastActivity": "Last activity",
+      "table": "Interest by product",
+      "empty": "No interest recorded in this period yet. It shows here when buyers add a product to favorites or to the cart.",
+      "privacy": "Buyer names, phone numbers and emails are not shown: only counts.",
+      "demoData": "Sample data",
+      "none": "None",
+      "allStores": "All stores",
+      "apply": "Show",
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {total}",
+      "pagination": "Pages"
     }
   },
   "MetalPrices": {
@@ -3319,5 +3429,32 @@
     "contact": "Write to the store directly on WhatsApp",
     "quality": "Quality assured",
     "support": "Professional support"
+  },
+  "PriceAlerts": {
+    "open": "Tell me when the price drops",
+    "edit": "Price target: {price}",
+    "title": "We will tell you when the price drops",
+    "text": "Enter the price you want. When the price reaches it or goes lower we send a notification on the site, and by email if you like. At most one notification per product a day.",
+    "current": "Current price: {price}",
+    "amount": "Your price, AZN",
+    "amountHint": "For example 120 or 120.50",
+    "save": "Save",
+    "delete": "Delete target",
+    "saved": "Target saved: we will tell you when the price is {price} or lower.",
+    "deleted": "Price target deleted.",
+    "loading": "Loading",
+    "manage": "All my price targets",
+    "signInTitle": "Sign in to set a price target",
+    "signInText": "The target is kept in your account so the notification can reach you. Sign in or create a free buyer account.",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "errors": {
+      "invalid": "Enter the amount in numbers, for example 120 or 120.50.",
+      "notBelow": "The target must be below the current price.",
+      "limit": "You can keep up to 100 price targets. Delete old ones on the \"My account\" page.",
+      "unavailable": "Could not save right now. Please try again in a moment.",
+      "signedOut": "Your session has ended. Please sign in again.",
+      "unlisted": "This product is no longer listed."
+    }
   }
 }

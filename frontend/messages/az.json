@@ -87,7 +87,8 @@
     "logout": "Çıxış",
     "myAccount": "Hesabım",
     "buyers": "Alıcılar üçün",
-    "sellers": "Satıcılar üçün"
+    "sellers": "Satıcılar üçün",
+    "cart": "Səbətim"
   },
   "Account": {
     "title": "Hesabım",
@@ -113,6 +114,36 @@
       "rateLimited": "Çox cəhd oldu. Bir az sonra yenidən yoxlayın.",
       "network": "Şəbəkə xətası. Yenidən cəhd edin.",
       "server": "Hesab silinmədi. Yenidən cəhd edin."
+    },
+    "priceAlerts": {
+      "title": "Qiymət hədəflərim",
+      "intro": "Qiymət hədəfə çatanda və ya aşağı düşəndə xəbər veririk.",
+      "empty": "Hələ qiymət hədəfi yoxdur. Məhsul səhifəsində \"Qiymət düşəndə xəbər ver\" düyməsinə basın.",
+      "target": "Hədəf {price}",
+      "now": "İndi {price}",
+      "reached": "Hədəfə çatıb",
+      "notifiedOn": "Xəbər verildi: {date}",
+      "waiting": "Gözləyir",
+      "editItem": "{name}: hədəfi dəyiş",
+      "deleteItem": "{name}: hədəfi sil",
+      "email": "E-poçtla da xəbər ver",
+      "emailHint": "Söndürsəniz, bildirişlər yalnız saytda görünəcək.",
+      "loadError": "Hədəfləri yükləmək alınmadı.",
+      "retry": "Yenidən yoxla",
+      "save": "Yadda saxla",
+      "cancel": "Ləğv et",
+      "edit": "Dəyiş",
+      "delete": "Sil",
+      "settingsTitle": "Bildiriş ayarları"
+    },
+    "notifications": {
+      "title": "Bildirişlər",
+      "intro": "Qiymət düşəndə və hədəfə çatanda gələn bildirişlər.",
+      "empty": "Hələ bildiriş yoxdur.",
+      "sampleOnly": "Bildirişlər real serverlə işləyir, nümunə datada göstərilmir.",
+      "unread": "Yeni",
+      "open": "Ətraflı bax",
+      "readAll": "Hamısını oxunmuş et"
     }
   },
   "Footer": {
@@ -188,7 +219,12 @@
       "RESIN": "Qatran",
       "NATURAL_STONE": "Təbii daş",
       "OTHER": "Digər material"
-    }
+    },
+    "cartAdd": "Səbətə əlavə et",
+    "cartRemove": "Səbətdən çıxar",
+    "cartFull": "Səbətdə ən çox 100 məhsul ola bilər. Yenisini əlavə etmək üçün birini çıxarın.",
+    "cartOpen": "Səbətə bax",
+    "cartAdded": "Səbətə əlavə olundu."
   },
   "Catalog": {
     "title": "Kataloq",
@@ -964,6 +1000,35 @@
       "note": "Müqayisə məhsulu seçilmişlərə əlavə etdiyiniz andakı qiymətlədir."
     }
   },
+  "Cart": {
+    "title": "Səbətim",
+    "description": "Almaq istədiyiniz məhsullar mağazalar üzrə bir yerdə.",
+    "intro": "Almaq istədiyiniz məhsullar mağazalara görə qruplaşdırılıb. Siyahını hər mağazaya bir düymə ilə WhatsApp-da göndərin.",
+    "honestyTitle": "Səbət yalnız siyahıdır",
+    "honesty": "Jeparla-da ödəniş və sifariş yoxdur: məhsul və qiymət rezerv olunmur. Qiymətlər dəyişə bilər, son qiyməti və mövcudluğu mağaza təsdiqləyir.",
+    "emptyTitle": "Səbət boşdur",
+    "emptyText": "Məhsul səhifəsində \"Səbətə əlavə et\" düyməsinə basın, burada görünəcək.",
+    "count": "{count} məhsul, {stores} mağaza",
+    "storeCount": "{count} məhsul",
+    "now": "İndi {price}",
+    "added": "Əlavə edəndə {price}",
+    "down": "{difference} ucuzlaşıb",
+    "up": "{difference} bahalaşıb",
+    "send": "WhatsApp-da göndər",
+    "sendLabel": "{store} mağazasına siyahını WhatsApp-da göndər",
+    "sendNote": "Mesaj hazır mətnlə açılır, göndərməzdən əvvəl dəyişə bilərsiniz.",
+    "noWhatsapp": "Bu mağazanın WhatsApp nömrəsi hələ yoxdur. Mağaza səhifəsinə baxın.",
+    "storePage": "Mağaza səhifəsi",
+    "removeItem": "{name} səbətdən çıxar",
+    "clearAll": "Səbəti təmizlə",
+    "deviceNote": "Səbət bu brauzerdə saxlanılır. Hesaba daxil olduqda hesabınızda da saxlanılır və digər cihazlarda görünür.",
+    "message": {
+      "intro": "Salam, {store}! Jeparla-da bu məhsullarla maraqlanıram:",
+      "line": "{name}, {price}\n{url}",
+      "more": "və daha {count} məhsul",
+      "outro": "Qiyməti və mövcudluğu təsdiqləyə bilərsinizmi?"
+    }
+  },
   "Auth": {
     "login": {
       "title": "Daxil ol",
@@ -1313,7 +1378,8 @@
       "unread": "{count} oxunmamış",
       "import": "Toplu əlavə",
       "share": "Paylaş",
-      "posts": "Paylaşımlar"
+      "posts": "Paylaşımlar",
+      "interest": "Maraq"
     },
     "demoNote": "Demo rejimi: statistika nümunədir və dəyişikliklər serverdə saxlanılmır. Qaralamalar bu brauzerdə qalır.",
     "status": {
@@ -2306,6 +2372,25 @@
         "deleteFailed": "Paylaşım silinmədi. Yenidən cəhd edin.",
         "orderFailed": "Sıra saxlanılmadı. Yenidən cəhd edin."
       }
+    },
+    "interest": {
+      "title": "Məhsullara maraq",
+      "intro": "Alıcıların məhsullarınızı neçə dəfə seçilmişlərə və səbətə əlavə etdiyi, WhatsApp-da yazdığı və qiymət hədəfi qoyduğu. Yalnız saylar göstərilir.",
+      "window": "Dövr",
+      "days": "{days} gün",
+      "since": "Son {days} gün",
+      "favorites": "Seçilmişlərə",
+      "cartAdds": "Səbətə",
+      "contactClicks": "WhatsApp klikləri",
+      "priceAlerts": "Qiymət hədəfləri",
+      "product": "Məhsul",
+      "store": "Mağaza",
+      "lastActivity": "Son fəaliyyət",
+      "table": "Məhsullar üzrə maraq",
+      "empty": "Bu dövrdə hələ maraq qeydə alınmayıb. Alıcılar məhsulu seçilmişlərə və ya səbətə əlavə edəndə burada görünəcək.",
+      "privacy": "Alıcıların adı, telefonu və e-poçtu göstərilmir: yalnız saylar.",
+      "demoData": "Nümunə data",
+      "none": "Yoxdur"
     }
   },
   "Admin": {
@@ -2953,6 +3038,31 @@
       "badType": "{name}: yalnız JPG, PNG və WebP qəbul olunur.",
       "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
       "tooMany": "Bir dəfəyə ən çox {max} şəkil."
+    },
+    "interest": {
+      "title": "Maraq",
+      "intro": "Mağazalar üzrə hansı məhsulların seçilmişlərə və səbətə əlavə olunduğu, WhatsApp klikləri və qiymət hədəfləri. Yalnız saylar, alıcı adı yoxdur.",
+      "window": "Dövr",
+      "days": "{days} gün",
+      "since": "Son {days} gün",
+      "favorites": "Seçilmişlərə",
+      "cartAdds": "Səbətə",
+      "contactClicks": "WhatsApp klikləri",
+      "priceAlerts": "Qiymət hədəfləri",
+      "product": "Məhsul",
+      "store": "Mağaza",
+      "lastActivity": "Son fəaliyyət",
+      "table": "Məhsullar üzrə maraq",
+      "empty": "Bu dövrdə hələ maraq qeydə alınmayıb. Alıcılar məhsulu seçilmişlərə və ya səbətə əlavə edəndə burada görünəcək.",
+      "privacy": "Alıcıların adı, telefonu və e-poçtu göstərilmir: yalnız saylar.",
+      "demoData": "Nümunə data",
+      "none": "Yoxdur",
+      "allStores": "Bütün mağazalar",
+      "apply": "Göstər",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "page": "Səhifə {page} / {total}",
+      "pagination": "Səhifələr"
     }
   },
   "MetalPrices": {
@@ -3319,5 +3429,32 @@
     "contact": "Mağazaya birbaşa WhatsApp ilə yazın",
     "quality": "Zəmanətli keyfiyyət",
     "support": "Peşəkar dəstək"
+  },
+  "PriceAlerts": {
+    "open": "Qiymət düşəndə xəbər ver",
+    "edit": "Qiymət hədəfi: {price}",
+    "title": "Qiymət düşəndə xəbər verək",
+    "text": "İstədiyiniz qiyməti yazın. Qiymət ona çatanda və ya aşağı düşəndə saytda bildiriş göndərəcəyik, istəsəniz e-poçtla da. Bir məhsul üçün gündə ən çox bir bildiriş.",
+    "current": "İndiki qiymət: {price}",
+    "amount": "İstədiyiniz qiymət, ₼",
+    "amountHint": "Məsələn 120 və ya 120,50",
+    "save": "Yadda saxla",
+    "delete": "Hədəfi sil",
+    "saved": "Hədəf yadda saxlandı: qiymət {price} və ya aşağı olanda xəbər verəcəyik.",
+    "deleted": "Qiymət hədəfi silindi.",
+    "loading": "Yüklənir",
+    "manage": "Bütün qiymət hədəflərim",
+    "signInTitle": "Qiymət hədəfi üçün daxil olun",
+    "signInText": "Hədəf hesabınızda saxlanılır ki, bildiriş sizə çatsın. Daxil olun və ya pulsuz alıcı hesabı yaradın.",
+    "signIn": "Daxil ol",
+    "register": "Hesab yarat",
+    "errors": {
+      "invalid": "Məbləği rəqəmlə yazın, məsələn 120 və ya 120,50.",
+      "notBelow": "Hədəf indiki qiymətdən aşağı olmalıdır.",
+      "limit": "Ən çox 100 qiymət hədəfi saxlamaq olar. Köhnələrini \"Hesabım\" səhifəsində silin.",
+      "unavailable": "Hazırda yadda saxlamaq alınmadı. Bir az sonra yenidən yoxlayın.",
+      "signedOut": "Sessiya bitib. Yenidən daxil olun.",
+      "unlisted": "Bu məhsul artıq satışda deyil."
+    }
   }
 }
