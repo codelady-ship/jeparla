@@ -86,7 +86,9 @@ export function PriceAlertsManager() {
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
       </div>
 
-      <div className="flex items-start justify-between gap-4 rounded-lg border p-4">
+      {/* Price e-mails point here: "in your account, in the notification settings". */}
+      <h3 className="text-lg font-semibold">{t("settingsTitle")}</h3>
+      <div className="-mt-2 flex items-start justify-between gap-4 rounded-lg border p-4">
         <div className="flex flex-col gap-1">
           <label id={`${switchId}-label`} htmlFor={switchId} className="text-sm font-medium">
             {t("email")}
@@ -165,7 +167,17 @@ function AlertRow({
   const image = p.images[0];
 
   const failure = (status: number) =>
-    te(status === 409 ? "limit" : status === 401 ? "signedOut" : "unavailable");
+    te(
+      status === 400
+        ? "invalid"
+        : status === 404
+          ? "unlisted"
+          : status === 409
+            ? "limit"
+            : status === 401
+              ? "signedOut"
+              : "unavailable",
+    );
 
   async function save() {
     const parsed = parseTarget(value, p.priceFrom);

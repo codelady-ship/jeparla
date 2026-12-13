@@ -1,7 +1,8 @@
 import { Heart, ImageOff, MessageCircle, ShoppingBag, Target } from "lucide-react";
 import Image from "next/image";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import {
   INTEREST_DAYS,
   INTEREST_KEYS,
@@ -84,7 +85,11 @@ export async function InterestTable({
   ns: Ns;
   rows: (InterestProduct & { store?: { id: number; name: string; slug: string } })[];
 }) {
-  const [t, format] = await Promise.all([getTranslations(ns), getFormatter()]);
+  const [t, format, locale] = await Promise.all([
+    getTranslations(ns),
+    getFormatter(),
+    getLocale() as Promise<Locale>,
+  ]);
   const showStore = rows.some((r) => r.store);
   const when = (iso: string | null) =>
     iso
@@ -143,7 +148,7 @@ export async function InterestTable({
                     prefetch={false}
                     className="line-clamp-2 link-underline"
                   >
-                    {r.name}
+                    {r.name[locale] || r.name.az}
                   </Link>
                 </div>
               </th>

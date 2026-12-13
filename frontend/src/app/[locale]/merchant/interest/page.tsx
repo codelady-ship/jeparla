@@ -9,8 +9,11 @@ import { merchantMetadata } from "@/components/merchant/merchant-shell";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { USING_MOCK } from "@/lib/api";
+import { ApiError } from "@/lib/api/http";
 import { merchantContext } from "@/lib/merchant/server";
 import { parseInterestDays } from "@/types/interest";
+
+const ZERO = { favorites: 0, cartAdds: 0, contactClicks: 0, priceAlerts: 0 };
 
 export const generateMetadata = () => merchantMetadata("interest");
 
@@ -19,7 +22,14 @@ type SP = PageProps<"/[locale]/merchant/interest">["searchParams"];
 async function Interest({ searchParams }: { searchParams: SP }) {
   const days = parseInterestDays((await searchParams).days);
   const { api } = await merchantContext();
-  const [t, data] = await Promise.all([getTranslations("Merchant.interest"), api.interest(days)]);
+  const [t, data] = await Promise.all([
+    getTranslations("Merchant.interest"),
+    // No store yet (404 merchant.no_store): nothing to count, the empty state says so.
+    api.interest(days).catch((e: unknown) => {
+      if (e instanceof ApiError && e.status === 404) return { days, totals: ZERO, products: [] };
+      throw e;
+    }),
+  ]);
   const active = data.products.filter(
     (p) => p.favorites + p.cartAdds + p.contactClicks + p.priceAlerts > 0,
   );

@@ -133,7 +133,8 @@
       "save": "Yadda saxla",
       "cancel": "Ləğv et",
       "edit": "Dəyiş",
-      "delete": "Sil"
+      "delete": "Sil",
+      "settingsTitle": "Bildiriş ayarları"
     },
     "notifications": {
       "title": "Bildirişlər",
@@ -3452,7 +3453,8 @@
       "notBelow": "Hədəf indiki qiymətdən aşağı olmalıdır.",
       "limit": "Ən çox 100 qiymət hədəfi saxlamaq olar. Köhnələrini \"Hesabım\" səhifəsində silin.",
       "unavailable": "Hazırda yadda saxlamaq alınmadı. Bir az sonra yenidən yoxlayın.",
-      "signedOut": "Sessiya bitib. Yenidən daxil olun."
+      "signedOut": "Sessiya bitib. Yenidən daxil olun.",
+      "unlisted": "Bu məhsul artıq satışda deyil."
     }
   }
 }

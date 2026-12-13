@@ -398,6 +398,7 @@ export async function ProductDetails({
                   limit: ta("errors.limit"),
                   unavailable: ta("errors.unavailable"),
                   signedOut: ta("errors.signedOut"),
+                  unlisted: ta("errors.unlisted"),
                 },
               },
             }}

@@ -509,7 +509,7 @@ const mockAdminApi: AdminApi = {
     const rows = byInterest(
       PRODUCTS.filter((p) => storeId === null || p.store.id === storeId).map((p) => ({
         ...demoInterest(
-          { id: p.id, slug: p.slug, name: p.name.az, imageUrl: p.images[0]?.url ?? null },
+          { id: p.id, slug: p.slug, name: p.name, imageUrl: p.images[0]?.url ?? null },
           days,
         ),
         store: { id: p.store.id, name: p.store.name, slug: p.store.slug },

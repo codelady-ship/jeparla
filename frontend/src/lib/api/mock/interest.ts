@@ -1,3 +1,4 @@
+import type { LocalizedText } from "@/types/api";
 import type { InterestCounts, InterestProduct } from "@/types/interest";
 
 /**
@@ -6,7 +7,7 @@ import type { InterestCounts, InterestProduct } from "@/types/interest";
  * numbers come from the backend.
  */
 export function demoInterest(
-  p: { id: number; slug: string; name: string; imageUrl: string | null },
+  p: { id: number; slug: string; name: LocalizedText; imageUrl: string | null },
   days: number,
   now = new Date(),
 ): InterestProduct {

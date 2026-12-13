@@ -133,7 +133,8 @@
       "save": "Save",
       "cancel": "Cancel",
       "edit": "Change",
-      "delete": "Delete"
+      "delete": "Delete",
+      "settingsTitle": "Notification settings"
     },
     "notifications": {
       "title": "Notifications",
@@ -3452,7 +3453,8 @@
       "notBelow": "The target must be below the current price.",
       "limit": "You can keep up to 100 price targets. Delete old ones on the \"My account\" page.",
       "unavailable": "Could not save right now. Please try again in a moment.",
-      "signedOut": "Your session has ended. Please sign in again."
+      "signedOut": "Your session has ended. Please sign in again.",
+      "unlisted": "This product is no longer listed."
     }
   }
 }

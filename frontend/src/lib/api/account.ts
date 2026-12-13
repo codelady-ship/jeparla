@@ -8,9 +8,14 @@ import { USING_MOCK } from "./mode";
  * pages say that the section needs the real server instead of showing invented items.
  */
 
+/** Price notifications (#359); their link is /products/{slug}. Other kinds come from #138. */
+export const PRICE_NOTIFICATION_KINDS = ["PRICE_DROPPED", "PRICE_TARGET_REACHED"] as const;
+export type PriceNotificationKind = (typeof PRICE_NOTIFICATION_KINDS)[number];
+
 export type Notification = {
   id: number;
-  kind: string;
+  /** A price kind or one of the verification and moderation kinds. */
+  kind: PriceNotificationKind | (string & {});
   language: string;
   title: string;
   body: string;

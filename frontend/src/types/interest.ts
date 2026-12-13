@@ -1,10 +1,13 @@
-import type { IsoDate } from "./api";
+import type { IsoDate, LocalizedText } from "./api";
 
 /** Periods of the interest panels (#359), in days. */
 export const INTEREST_DAYS = [7, 30, 90] as const;
 export type InterestDays = (typeof INTEREST_DAYS)[number];
 
-/** Counts only: no buyer is named (#359, privacy). */
+/**
+ * Counts only: no buyer is named (#359, privacy). lastActivityAt of a WhatsApp click is a day
+ * (start of the day in Baku), so the panels show dates, never times.
+ */
 export type InterestCounts = {
   favorites: number;
   cartAdds: number;
@@ -17,7 +20,8 @@ export const INTEREST_KEYS = ["favorites", "cartAdds", "contactClicks", "priceAl
 export type InterestProduct = InterestCounts & {
   productId: number;
   slug: string;
-  name: string;
+  /** In every site language, like ProductSummary.name. */
+  name: LocalizedText;
   imageUrl: string | null;
   lastActivityAt: IsoDate | null;
 };

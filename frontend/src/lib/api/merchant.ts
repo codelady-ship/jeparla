@@ -197,7 +197,7 @@ function mockMerchantApi(session: Session): MerchantApi {
           .filter((i) => i.status === "APPROVED")
           .map(({ product: p }) =>
             demoInterest(
-              { id: p.id, slug: p.slug, name: p.name.az, imageUrl: p.images[0]?.url ?? null },
+              { id: p.id, slug: p.slug, name: p.name, imageUrl: p.images[0]?.url ?? null },
               days,
             ),
           ),

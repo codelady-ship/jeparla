@@ -41,7 +41,10 @@ export type PriceAlertLabels = {
   signIn: string;
   register: string;
   close: string;
-  errors: Record<"invalid" | "notBelow" | "limit" | "unavailable" | "signedOut", string>;
+  errors: Record<
+    "invalid" | "notBelow" | "limit" | "unavailable" | "signedOut" | "unlisted",
+    string
+  >;
 };
 
 type State =
@@ -91,12 +94,17 @@ export function PriceAlertDialog({
     }
   }
 
+  // Backend codes: 400 priceAlerts.amount, 404 unlisted product, 409 priceAlerts.limit.
   const failure = (status: number) =>
-    status === 409
-      ? labels.errors.limit
-      : status === 401
-        ? labels.errors.signedOut
-        : labels.errors.unavailable;
+    status === 400
+      ? labels.errors.invalid
+      : status === 404
+        ? labels.errors.unlisted
+        : status === 409
+          ? labels.errors.limit
+          : status === 401
+            ? labels.errors.signedOut
+            : labels.errors.unavailable;
 
   async function save(existing: string | null) {
     const parsed = parseTarget(value, price);
