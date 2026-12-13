@@ -76,6 +76,7 @@ class PriceDropServiceTests {
         User user = new User("u" + id + "@jeparla.test", null, "hash", "Alıcı");
         ReflectionTestUtils.setField(user, "id", id);
         user.setStatus(status);
+        user.setEmailVerified(true);
         return user;
     }
 
@@ -189,6 +190,33 @@ class PriceDropServiceTests {
                 anyString(), eq(false));
         verify(store, never()).saveNotice(eq(2L), anyLong(), any(), any(), any());
         assertThat(bodyArgs(NotificationKind.PRICE_DROPPED, Locale.forLanguageTag("ru"))[2]).isEqualTo("80.50 ₼");
+    }
+
+    @Test
+    void anUnconfirmedAddressGetsNoPriceEmailOnlyTheInAppNotice() {
+        when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
+                drop(101, "100.00", "90.00", NOW.minus(Duration.ofHours(1)))));
+        listed("90.00");
+        when(store.watchers(PRODUCT)).thenReturn(List.of(new Watcher(1L, new BigDecimal("100.00"), "AZN")));
+        User unconfirmed = user(1L, UserStatus.ACTIVE);
+        unconfirmed.setEmailVerified(false);
+        when(users.findAllById(any())).thenReturn(List.of(unconfirmed));
+
+        assertThat(service.dropBatch(NOW).notified()).isOne();
+        verify(notifications).notify(any(User.class), eq(NotificationKind.PRICE_DROPPED), any(), isNull(),
+                anyString(), eq(false));
+
+        PriceDropServiceTests other = new PriceDropServiceTests();
+        other.defaults();
+        PendingAlert alert = new PendingAlert(5L, 1L, PRODUCT, new BigDecimal("120.00"), "AZN");
+        when(other.store.pendingAlerts(0L, PriceDropService.BATCH)).thenReturn(List.of(alert));
+        other.listed("90.00");
+        when(other.users.findAllById(any())).thenReturn(List.of(unconfirmed));
+        when(other.store.markNotified(alert, NOW)).thenReturn(true);
+
+        assertThat(other.service.targetBatch(0L, NOW).notified()).isOne();
+        verify(other.notifications).notify(any(User.class), eq(NotificationKind.PRICE_TARGET_REACHED), any(),
+                isNull(), anyString(), eq(false));
     }
 
     @Test

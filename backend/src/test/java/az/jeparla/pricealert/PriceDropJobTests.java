@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * The price-drop job on PostgreSQL (#359): a restart sends nothing twice (watermark), one drop notice a day per buyer
- * and product, a reached target once, no email when the buyer turned it off.
+ * and product, a reached target once, no email when the buyer turned it off or the address is not confirmed.
  */
 @AuthIntegrationTest
 class PriceDropJobTests extends MerchantApiTestBase {
@@ -61,8 +61,12 @@ class PriceDropJobTests extends MerchantApiTestBase {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         long saver = newBuyer();
         long carter = newBuyer();
+        long unconfirmed = newBuyer();
+        jdbc.update("UPDATE users SET email_verified = (id <> ?) WHERE id IN (?, ?, ?)", unconfirmed, saver, carter,
+                unconfirmed);
         long product = listedProduct("100.00");
         mvc.perform(put("/api/v1/favorites/" + product).with(buyer(saver))).andExpect(status().isNoContent());
+        mvc.perform(put("/api/v1/cart/" + product).with(buyer(unconfirmed))).andExpect(status().isNoContent());
         mvc.perform(put("/api/v1/cart/" + product).with(buyer(carter))).andExpect(status().isNoContent());
         mvc.perform(json(put("/api/v1/price-alerts/settings"), "{\"emailEnabled\": false}").with(buyer(carter)))
                 .andExpect(status().isNoContent());
@@ -80,6 +84,9 @@ class PriceDropJobTests extends MerchantApiTestBase {
         assertThat(emails(saver)).isOne();
         // Email turned off: in-app only.
         assertThat(emails(carter)).isZero();
+        // Address not confirmed: in-app only, a stranger's inbox never gets these.
+        assertThat(notifications(unconfirmed, "PRICE_DROPPED")).isOne();
+        assertThat(emails(unconfirmed)).isZero();
         assertThat(jdbc.queryForObject("SELECT last_id FROM job_watermarks WHERE name = 'price-drops'", Long.class))
                 .isGreaterThanOrEqualTo(first);
 

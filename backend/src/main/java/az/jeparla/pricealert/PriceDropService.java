@@ -42,7 +42,8 @@ import org.springframework.stereotype.Service;
  *       notified once and marked; setting the target again makes it wait again.</li>
  * </ul>
  *
- * In-app always; email unless the buyer turned price emails off. Hidden products and blocked accounts get nothing.
+ * In-app always; email only to a confirmed address and unless the buyer turned price emails off. Hidden products
+ * and blocked accounts get nothing.
  */
 @Service
 public class PriceDropService {
@@ -156,7 +157,7 @@ public class PriceDropService {
             String nowPrice = money(current, currency);
             notifications.notify(user, NotificationKind.PRICE_DROPPED,
                     locale -> new Object[] {name(product.name(), locale), was, nowPrice}, null, link(product),
-                    !noEmail.contains(user.getId()));
+                    wantsEmail(user, noEmail));
             store.saveNotice(user.getId(), product.id(), current, currency, now);
             notified++;
         }
@@ -216,7 +217,7 @@ public class PriceDropService {
                 String price = money(new BigDecimal(product.priceFrom().amount()), product.priceFrom().currency());
                 notifications.notify(user, NotificationKind.PRICE_TARGET_REACHED,
                         locale -> new Object[] {name(product.name(), locale), target, price}, null, link(product),
-                        !noEmail.contains(user.getId()));
+                        wantsEmail(user, noEmail));
                 notified++;
             }
         }
@@ -226,6 +227,15 @@ public class PriceDropService {
     private Map<Long, ProductSummaryDto> listed(Set<Long> productIds) {
         return catalog.byIds(new ArrayList<>(productIds)).stream()
                 .collect(Collectors.toMap(ProductSummaryDto::id, Function.identity()));
+    }
+
+    /**
+     * Price emails go only to a confirmed address the buyer did not turn off. The buyer sets the targets and so
+     * decides how many of these emails are sent; to an unconfirmed address (anyone can sign up with someone else's)
+     * that would let a stranger fill that inbox. In-app notifications are made either way.
+     */
+    static boolean wantsEmail(User user, Set<Long> emailDisabled) {
+        return user.isEmailVerified() && !emailDisabled.contains(user.getId());
     }
 
     private Set<Long> emailDisabled(Set<Long> userIds) {
