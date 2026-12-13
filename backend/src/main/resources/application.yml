@@ -245,6 +245,11 @@ jeparla:
     username: ${JEPARLA_SMTP_USERNAME:}
     password: ${JEPARLA_SMTP_PASSWORD:}
     from: ${JEPARLA_MAIL_FROM:}
+  # Price-drop and price-target notifications (#359): hourly, under a ShedLock lock, with a watermark over
+  # price_history, so a restart sends nothing twice. JEPARLA_PRICE_DROPS_CRON=- turns the schedule off.
+  price-drops:
+    cron: ${JEPARLA_PRICE_DROPS_CRON:0 25 * * * *}
+    zone: Asia/Baku
   metal-prices:
     # Daily CBAR bulletin (#43): bank metals XAU/XAG/XPT/XPD in AZN per troy ounce. On weekends and
     # holidays CBAR answers with the last bulletin (its own date), which is already stored.
