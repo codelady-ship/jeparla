@@ -9,6 +9,7 @@ import java.util.OptionalLong;
 import java.util.regex.Pattern;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -27,6 +28,7 @@ public class UnsubscribeTokens {
 
     private final byte[] key;
 
+    @Autowired
     public UnsubscribeTokens(AuthProperties auth) {
         this(auth.jwtSecret());
     }
