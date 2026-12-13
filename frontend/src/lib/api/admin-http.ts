@@ -21,6 +21,8 @@ import type {
   UserStatus,
   VerificationRequest,
 } from "@/types/admin";
+import type { AdminInterestRow } from "@/types/interest";
+import type { Page as ApiPage } from "@/types/api";
 import type { AdminApi } from "./admin";
 import { ApiError, isNotFound } from "./http";
 
@@ -337,6 +339,10 @@ export const httpAdminApi: AdminApi = {
     const r = await orNull(userFetch<BackendReport>(`/admin/reports/${id}`));
     return r && toReport(r);
   },
+  interest: ({ days, storeId, page, size }) =>
+    userFetch<ApiPage<AdminInterestRow>>("/admin/interest", {
+      query: { days, page, size, ...(storeId === null ? {} : { storeId }) },
+    }),
   async audit() {
     return (await list<BackendAudit>("/admin/audit")).content.map(toAuditEntry);
   },

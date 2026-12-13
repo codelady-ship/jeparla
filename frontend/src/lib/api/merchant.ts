@@ -7,6 +7,7 @@ import type {
   MerchantStore,
   ProductInput,
 } from "@/types/merchant";
+import type { InterestDays, MerchantInterest } from "@/types/interest";
 import type { ReferralDays, ReferralStats, ShareLink } from "@/types/share";
 import { SITE_URL } from "@/i18n/alternates";
 import { DEMO_SHARE_CODE } from "@/lib/share-link";
@@ -17,6 +18,7 @@ import { toMerchantProduct, type BackendProduct } from "@/lib/merchant/backend";
 import { ApiError } from "./http";
 import { api as publicApi, USING_MOCK } from "./index";
 import { CATEGORIES, OCCASIONS, PRODUCT_OCCASIONS } from "./mock/fixtures";
+import { byInterest, demoInterest, sumInterest } from "./mock/interest";
 import { DEMO_STORE, demoProducts, isNewDemoSeller } from "./mock/merchant-demo";
 
 export { isNewDemoSeller };
@@ -37,6 +39,8 @@ export interface MerchantApi {
   referrals(days: ReferralDays): Promise<ReferralStats>;
   /** GET /api/v1/merchant/store/posts (#349): the store's own posts, newest first. */
   posts(): Promise<StorePost[]>;
+  /** GET /api/v1/merchant/store/interest?days= (#359): own store only, counts without names. */
+  interest(days: InterestDays): Promise<MerchantInterest>;
 }
 
 /** Baku calendar day (yyyy-MM-dd) of a moment. */
@@ -186,6 +190,20 @@ function mockMerchantApi(session: Session): MerchantApi {
     async posts() {
       return [];
     },
+    // Sample numbers for the demo store (labelled in the UI); a new seller has none yet.
+    async interest(days) {
+      const products = byInterest(
+        items
+          .filter((i) => i.status === "APPROVED")
+          .map(({ product: p }) =>
+            demoInterest(
+              { id: p.id, slug: p.slug, name: p.name.az, imageUrl: p.images[0]?.url ?? null },
+              days,
+            ),
+          ),
+      );
+      return { days, totals: sumInterest(products), products };
+    },
     async product(id) {
       const hit = items.find((i) => i.product.id === id);
       return hit ? { id, status: hit.status, input: toInput(hit.product) } : null;
@@ -205,6 +223,8 @@ function httpMerchantApi(): MerchantApi {
     share: () => userFetch<ShareLink>("/merchant/store/share"),
     referrals: (days) => userFetch<ReferralStats>("/merchant/referrals", { query: { days } }),
     posts: () => userFetch<StorePost[]>("/merchant/store/posts"),
+    interest: (days) =>
+      userFetch<MerchantInterest>("/merchant/store/interest", { query: { days } }),
     async product(id) {
       try {
         const [p, categories] = await Promise.all([

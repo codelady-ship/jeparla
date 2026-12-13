@@ -1,13 +1,11 @@
-import type { ProductSummary } from "@/types/api";
-
 /** Products of one store, in the order the buyer added them. */
-export type CartGroup<P extends Pick<ProductSummary, "store">> = {
+export type CartGroup<P extends { store: { id: number } }> = {
   store: P["store"];
   items: P[];
 };
 
 /** Groups cart products by store; stores come in the order their first product appears. */
-export function groupByStore<P extends Pick<ProductSummary, "store">>(
+export function groupByStore<P extends { store: { id: number } }>(
   products: readonly P[],
 ): CartGroup<P>[] {
   const groups = new Map<number, CartGroup<P>>();

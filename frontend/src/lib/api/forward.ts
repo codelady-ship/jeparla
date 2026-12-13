@@ -45,3 +45,21 @@ export async function forwardJson(
     return problemResponse(e);
   }
 }
+
+/**
+ * GET of one backend endpoint as the signed-in user, answered with its JSON. The sample data
+ * has no backend: the caller answers from its own mock before calling this.
+ */
+export async function forwardGet(request: Request, path: string, query?: Query) {
+  if (USING_MOCK) return Response.json({ errors: { form: "unavailable" } }, { status: 503 });
+  try {
+    const data = await userFetch(path, {
+      query,
+      canRefresh: true,
+      locale: requestLocale(request),
+    });
+    return Response.json(data, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (e) {
+    return problemResponse(e);
+  }
+}
