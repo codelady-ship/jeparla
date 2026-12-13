@@ -36,7 +36,13 @@ export function SiteHeader() {
         <MobileNav
           items={[...items, { href: "/cart", label: t("Nav.cart") }]}
           groups={groups}
-          labels={{ menu: t("Nav.menu"), close: t("Common.close"), home: t("Nav.home") }}
+          labels={{
+            menu: t("Nav.menu"),
+            close: t("Common.close"),
+            home: t("Nav.home"),
+            toDark: t("Common.themeToDark"),
+            toLight: t("Common.themeToLight"),
+          }}
         />
         <Link
           href="/"
@@ -146,21 +152,22 @@ export function SiteHeader() {
             <SavedCount list="favorites" />
             <FavoritesPriceNote />
           </Link>
-          {/* The cart (#359); on phones it is in the menu sheet, so the icon row still fits 320px. */}
-          {/* A wrapper, not `hidden` on the link: the icon button's own inline-flex would win. */}
-          <div className="hidden sm:block">
-            <Link href="/cart" prefetch={false} className={`${icon} relative`}>
-              <ShoppingBag aria-hidden />
-              <span className="sr-only">{t("Nav.cart")}</span>
-              <SavedCount list="cart" />
-            </Link>
-          </div>
+          {/* The cart with its count (#359, #366), on every screen. */}
+          <Link href="/cart" prefetch={false} className={`${icon} relative`}>
+            <ShoppingBag aria-hidden />
+            <span className="sr-only">{t("Nav.cart")}</span>
+            <SavedCount list="cart" />
+          </Link>
           <div className="hidden sm:block lg:hidden">
             <LocaleSwitcher />
           </div>
-          <ThemeToggle
-            labels={{ toDark: t("Common.themeToDark"), toLight: t("Common.themeToLight") }}
-          />
+          {/* Phones: the theme switch is in the menu sheet, so the cart fits a 320px row (#366).
+              A wrapper, not `hidden` on the button: the icon button's own inline-flex would win. */}
+          <div className="hidden sm:block">
+            <ThemeToggle
+              labels={{ toDark: t("Common.themeToDark"), toLight: t("Common.themeToLight") }}
+            />
+          </div>
           <AccountMenu
             labels={{
               login: t("Nav.login"),

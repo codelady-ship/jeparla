@@ -1,4 +1,19 @@
+import type { Page } from "@playwright/test";
 import { expect, expectNoA11yViolations, isPhone, test, waitForHydration } from "./fixtures";
+
+/** The theme switch: in the header row, or in the menu sheet on phones (#366). */
+async function themeToggle(page: Page) {
+  if ((page.viewportSize()?.width ?? 1440) >= 640)
+    return page.getByRole("banner").getByRole("button", { name: /rejiminə keç/ });
+  const menu = page.getByRole("button", { name: "Menyu" });
+  await waitForHydration(menu);
+  await menu.click();
+  return page.getByRole("dialog").getByRole("button", { name: /rejiminə keç/ });
+}
+
+async function closeMenu(page: Page) {
+  if ((page.viewportSize()?.width ?? 1440) < 640) await page.keyboard.press("Escape");
+}
 
 test.describe("language and theme", () => {
   test("switches the language and keeps the page", async ({ page }) => {
@@ -22,12 +37,14 @@ test.describe("language and theme", () => {
 
   test("switches to the dark theme and remembers it", async ({ page }) => {
     await page.goto("/az");
-    await page.getByRole("banner").getByRole("button", { name: "Gecə rejiminə keç" }).click();
+    const first = await themeToggle(page);
+    await expect(first).toHaveAccessibleName("Gecə rejiminə keç");
+    await first.click();
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     // A double click returns to light, not into a broken state.
-    const toggle = page.getByRole("banner").getByRole("button", { name: /rejiminə keç/ });
+    const toggle = await themeToggle(page);
     await toggle.dblclick();
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     await toggle.click();
@@ -38,8 +55,11 @@ test.describe("language and theme", () => {
     await page.goto("/az");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectNoA11yViolations(page);
-    await page.getByRole("banner").getByRole("button", { name: "Gecə rejiminə keç" }).click();
+    const toggle = await themeToggle(page);
+    await expect(toggle).toHaveAccessibleName("Gecə rejiminə keç");
+    await toggle.click();
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await closeMenu(page);
     await expectNoA11yViolations(page);
   });
 });
