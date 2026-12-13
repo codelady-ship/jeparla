@@ -24,7 +24,11 @@ public enum NotificationKind {
     /** A buyer complaint about the seller's product or store was upheld by an admin (#40). */
     REPORT_RESOLVED(true),
     /** An AI Studio result (e.g. the on-model image made after the first photo, #121) waits for approval (#316). */
-    AI_RESULT_READY(false);
+    AI_RESULT_READY(false),
+    /** The cheapest price of a product the buyer saved or put in the cart went down (#359). */
+    PRICE_DROPPED(false),
+    /** The cheapest price of a product reached the buyer's price target (#359). */
+    PRICE_TARGET_REACHED(false);
 
     private final boolean supportContact;
 

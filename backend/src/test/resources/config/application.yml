@@ -24,6 +24,9 @@ jeparla:
   # RetentionJobTests and RetentionDatabaseTests run the retention themselves.
   retention:
     cron: "-"
+  # PriceDropJobTests run the price-drop job themselves.
+  price-drops:
+    cron: "-"
   metal-prices:
     cron: "-"
     source-url: http://127.0.0.1:9/currencies/{date}.xml
