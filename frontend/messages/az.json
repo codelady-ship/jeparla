@@ -129,7 +129,11 @@
       "email": "E-poçtla da xəbər ver",
       "emailHint": "Söndürsəniz, bildirişlər yalnız saytda görünəcək.",
       "loadError": "Hədəfləri yükləmək alınmadı.",
-      "retry": "Yenidən yoxla"
+      "retry": "Yenidən yoxla",
+      "save": "Yadda saxla",
+      "cancel": "Ləğv et",
+      "edit": "Dəyiş",
+      "delete": "Sil"
     },
     "notifications": {
       "title": "Bildirişlər",
@@ -137,7 +141,7 @@
       "empty": "Hələ bildiriş yoxdur.",
       "sampleOnly": "Bildirişlər real serverlə işləyir, nümunə datada göstərilmir.",
       "unread": "Yeni",
-      "open": "Məhsula bax",
+      "open": "Ətraflı bax",
       "readAll": "Hamısını oxunmuş et"
     }
   },

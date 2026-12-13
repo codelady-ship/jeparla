@@ -129,7 +129,11 @@
       "email": "Also tell me by email",
       "emailHint": "When off, notifications show on the site only.",
       "loadError": "Could not load your targets.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Change",
+      "delete": "Delete"
     },
     "notifications": {
       "title": "Notifications",
@@ -137,7 +141,7 @@
       "empty": "No notifications yet.",
       "sampleOnly": "Notifications work with the real server and are not shown with sample data.",
       "unread": "New",
-      "open": "View product",
+      "open": "Open",
       "readAll": "Mark all as read"
     }
   },
