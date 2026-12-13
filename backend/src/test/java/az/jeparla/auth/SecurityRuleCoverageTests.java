@@ -110,6 +110,7 @@ class SecurityRuleCoverageTests {
             } else if (path.startsWith("/api/v1/merchant")) {
                 assertThat(access).as(endpoint).isEqualTo(Access.MERCHANT);
             } else if (path.startsWith("/api/v1/notifications") || path.startsWith("/api/v1/favorites")
+                    || path.startsWith("/api/v1/cart") || path.startsWith("/api/v1/price-alerts")
                     || path.equals("/api/v1/auth/me")) {
                 assertThat(access).as(endpoint).isEqualTo(Access.AUTHENTICATED);
             }
@@ -130,6 +131,8 @@ class SecurityRuleCoverageTests {
         assertThat(accessOf("GET", "/api/v1/stores/ayzer-zerger/products")).isEqualTo(Access.PUBLIC);
         assertThat(accessOf("GET", "/api/v1/search/suggest")).isEqualTo(Access.PUBLIC);
         assertThat(accessOf("GET", "/api/v1/favorites")).isEqualTo(Access.AUTHENTICATED);
+        assertThat(accessOf("GET", "/api/v1/cart")).isEqualTo(Access.AUTHENTICATED);
+        assertThat(accessOf("GET", "/api/v1/price-alerts/settings")).isEqualTo(Access.AUTHENTICATED);
         assertThat(accessOf("GET", "/actuator/env")).isEqualTo(Access.NOBODY);
     }
 }
