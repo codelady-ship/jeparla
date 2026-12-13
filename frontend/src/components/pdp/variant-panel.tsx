@@ -1,10 +1,16 @@
 "use client";
 
-import { GitCompareArrows, Heart, MessageCircle } from "lucide-react";
+import { GitCompareArrows, Heart, MessageCircle, ShoppingBag } from "lucide-react";
 import { useState } from "react";
+import {
+  PriceAlertDialog,
+  type PriceAlertLabels,
+} from "@/components/price-alerts/price-alert-dialog";
 import { toggleCompare, type ProductActionLabels } from "@/components/product/product-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { cart, toggleCart } from "@/lib/cart/cart";
 import { sendContactClick } from "@/lib/contact-click";
+import { notices } from "@/lib/notice";
 import { referralSourceFor } from "@/lib/referral";
 import { compare, favorites } from "@/lib/saved-list";
 import { toggleFavorite } from "@/lib/saved-prices";
@@ -43,10 +49,14 @@ type Labels = {
   /** Currency switch (#53); null when no rate is available. */
   currency: { label: string; note: string } | null;
   actions: ProductActionLabels;
+  /** The cart (#359): a list to send to the store, nothing is paid or reserved. */
+  cart: { add: string; remove: string; full: string; open: string; added: string };
+  priceAlert: PriceAlertLabels;
 };
 
 export function VariantPanel({
   productId,
+  slug,
   storeSlug,
   priceFrom,
   openingHours,
@@ -54,6 +64,8 @@ export function VariantPanel({
   labels,
 }: {
   productId: number;
+  /** Product slug, for the sign-in return link of the price target. */
+  slug: string;
   /** Store of the product: a WhatsApp click counts for the shared-link source of that store (#100). */
   storeSlug: string;
   /** The product "from" price, remembered when it is added to favourites (#112). */
@@ -68,6 +80,7 @@ export function VariantPanel({
   const v = variants.find((x) => x.id === id) ?? variants[0];
   const isFavorite = useSavedIds(favorites).includes(productId);
   const compared = useSavedIds(compare);
+  const inCart = useSavedIds(cart).includes(productId);
   // AZN is the price; USD/EUR is an extra approximate line, remembered per browser.
   const [currency, choose] = useDisplayCurrency();
   if (!v) return null;
@@ -199,6 +212,24 @@ export function VariantPanel({
         <StoreOpenStatus openingHours={openingHours} labels={labels.status} className="-mt-3" />
       )}
 
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="h-11 w-full"
+        aria-pressed={inCart}
+        onClick={() => {
+          const result = toggleCart(productId, priceFrom);
+          if (result === "full")
+            notices.show(labels.cart.full, { href: "/cart", label: labels.cart.open });
+          else if (result)
+            notices.show(labels.cart.added, { href: "/cart", label: labels.cart.open });
+        }}
+      >
+        <ShoppingBag aria-hidden className={cn("press-icon", inCart && "text-gold-text")} />
+        {inCart ? labels.cart.remove : labels.cart.add}
+      </Button>
+
       <div className="grid grid-cols-2 gap-2">
         <Button
           type="button"
@@ -228,6 +259,12 @@ export function VariantPanel({
           {compared.includes(v.id) ? labels.actions.compareRemove : labels.actions.compareAdd}
         </Button>
       </div>
+      <PriceAlertDialog
+        productId={productId}
+        slug={slug}
+        price={priceFrom}
+        labels={labels.priceAlert}
+      />
     </div>
   );
 }

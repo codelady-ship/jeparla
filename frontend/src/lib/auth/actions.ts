@@ -2,6 +2,7 @@
 
 import type { Session } from "./session";
 import { setSession } from "./client";
+import { syncCart } from "@/lib/cart/cart";
 import { syncFavorites } from "@/lib/saved/account-sync";
 
 // Kept apart from the session hook so pages only ship this with the forms and
@@ -31,8 +32,11 @@ export async function postAuth(path: string, body: unknown): Promise<AuthResult>
   };
   if (res.ok && data.session) {
     setSession(data.session);
-    // A buyer's favourites and their saved prices move into the account (#112).
-    if (data.session.role === "USER") void syncFavorites();
+    // A buyer's favourites and cart, with their saved prices, move into the account (#112, #359).
+    if (data.session.role === "USER") {
+      void syncFavorites();
+      void syncCart();
+    }
     return {
       ok: true,
       session: data.session,

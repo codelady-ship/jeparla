@@ -1,8 +1,10 @@
 import { signedIn } from "@/lib/saved/account";
 import { importBody, mergeAccount } from "@/lib/saved/account-sync";
-import { createSavedList } from "@/lib/saved-list";
 import type { SavedPrice } from "@/lib/saved-prices";
 import type { Money } from "@/types/api";
+import { cart } from "./list";
+
+export { cart, MAX_CART } from "./list";
 
 /**
  * The cart (#359): a "want to buy" list, separate from favourites. Nothing is paid, ordered or
@@ -10,9 +12,6 @@ import type { Money } from "@/types/api";
  * this browser; for a signed-in buyer the account keeps it too (backend /api/v1/cart) and the
  * browser list is merged into it after sign-in, like favourites (#112).
  */
-export const MAX_CART = 100;
-export const cart = createSavedList("jeparla-cart", MAX_CART);
-
 export const CART_PRICES_KEY = "jeparla-cart-prices";
 
 /** One row of GET /api/v1/cart and POST /api/v1/cart/import. */

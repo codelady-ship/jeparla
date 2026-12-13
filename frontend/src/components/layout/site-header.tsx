@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Heart, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FavoritesPriceNote } from "@/components/saved/favorites-price-note";
 import { SavedCount } from "@/components/saved/saved-count";
@@ -34,7 +34,7 @@ export function SiteHeader() {
       </a>
       <div className="container-page flex h-16 items-center gap-1 min-[22.5rem]:gap-2">
         <MobileNav
-          items={items}
+          items={[...items, { href: "/cart", label: t("Nav.cart") }]}
           groups={groups}
           labels={{ menu: t("Nav.menu"), close: t("Common.close"), home: t("Nav.home") }}
         />
@@ -145,6 +145,16 @@ export function SiteHeader() {
             <span className="sr-only">{t("Nav.favorites")}</span>
             <SavedCount list="favorites" />
             <FavoritesPriceNote />
+          </Link>
+          {/* The cart (#359); on the narrowest phones it is in the menu sheet instead. */}
+          <Link
+            href="/cart"
+            prefetch={false}
+            className={`${icon} relative hidden min-[22.5rem]:inline-flex`}
+          >
+            <ShoppingBag aria-hidden />
+            <span className="sr-only">{t("Nav.cart")}</span>
+            <SavedCount list="cart" />
           </Link>
           <div className="hidden sm:block lg:hidden">
             <LocaleSwitcher />

@@ -73,7 +73,7 @@ export async function ProductDetails({
   product: Product;
   store: Store | null;
 }) {
-  const [t, tp, tc, format, locale, categories, similar, share, rates, metalPrices] =
+  const [t, tp, tc, format, locale, categories, similar, share, rates, metalPrices, ta] =
     await Promise.all([
       getTranslations("Pdp"),
       getTranslations("Product"),
@@ -87,6 +87,7 @@ export async function ProductDetails({
       api.latestExchangeRates().catch(() => []),
       // The price breakdown (#104) works without them: a FIXED price then shows the total only.
       api.latestMetalPrices().catch(() => []),
+      getTranslations("PriceAlerts"),
     ]);
   const rateDate = rates[0]?.date;
   const name = p.name[locale];
@@ -326,6 +327,7 @@ export async function ProductDetails({
 
           <VariantPanel
             productId={p.id}
+            slug={p.slug}
             storeSlug={p.store.slug}
             priceFrom={p.priceFrom}
             openingHours={store?.openingHours ?? null}
@@ -364,6 +366,39 @@ export async function ProductDetails({
                 compareRemove: tp("compareRemove"),
                 compareFull: tp("compareFull"),
                 compareOpen: tp("compareOpen"),
+              },
+              cart: {
+                add: tp("cartAdd"),
+                remove: tp("cartRemove"),
+                full: tp("cartFull"),
+                open: tp("cartOpen"),
+                added: tp("cartAdded"),
+              },
+              priceAlert: {
+                open: ta("open"),
+                title: ta("title"),
+                text: ta("text"),
+                current: ta.raw("current") as string,
+                amount: ta("amount"),
+                amountHint: ta("amountHint"),
+                save: ta("save"),
+                delete: ta("delete"),
+                saved: ta.raw("saved") as string,
+                deleted: ta("deleted"),
+                loading: ta("loading"),
+                manage: ta("manage"),
+                signInTitle: ta("signInTitle"),
+                signInText: ta("signInText"),
+                signIn: ta("signIn"),
+                register: ta("register"),
+                close: tc("close"),
+                errors: {
+                  invalid: ta("errors.invalid"),
+                  notBelow: ta("errors.notBelow"),
+                  limit: ta("errors.limit"),
+                  unavailable: ta("errors.unavailable"),
+                  signedOut: ta("errors.signedOut"),
+                },
               },
             }}
           />
