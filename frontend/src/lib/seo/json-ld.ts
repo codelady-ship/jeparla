@@ -13,6 +13,21 @@ type Thing = Record<string, unknown>;
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const SITE_ID = `${SITE_URL}/#website`;
 
+/**
+ * Who built and runs Jeparla (#371, the owner's decision of 2026-12-14). Her public profiles only,
+ * so search engines tie the brand to her portfolio and her portfolio back to Jeparla.
+ */
+export const FOUNDER = {
+  name: "Antiqa Jalilova",
+  alternateName: ["Antiqa Cəlilova", "Entiqə Cəlilova"],
+  url: "https://antiqa-portfolio.vercel.app",
+  sameAs: [
+    "https://antiqa-portfolio.vercel.app",
+    "https://github.com/codelady-ship",
+    "https://www.instagram.com/codelady.abroad/",
+  ],
+} as const;
+
 const AVAILABILITY: Record<Product["stockStatus"], string> = {
   IN_STOCK: "https://schema.org/InStock",
   MADE_TO_ORDER: "https://schema.org/PreOrder",
@@ -86,6 +101,14 @@ export function organization(description: string): Thing {
     logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png`, width: 512, height: 512 },
     description,
     areaServed: { "@type": "Country", name: "Azerbaijan" },
+    founder: {
+      "@type": "Person",
+      "@id": `${FOUNDER.url}/#person`,
+      name: FOUNDER.name,
+      alternateName: [...FOUNDER.alternateName],
+      url: FOUNDER.url,
+      sameAs: [...FOUNDER.sameAs],
+    },
   };
 }
 
