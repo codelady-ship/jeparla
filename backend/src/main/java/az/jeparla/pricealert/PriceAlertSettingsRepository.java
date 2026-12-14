@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-/** Email choice of price notifications (#359). */
+/** Email choice of price and store notices (#359, #365) and the choice of store news (#365). */
 public interface PriceAlertSettingsRepository extends Repository<PriceAlertSettings, Long> {
 
     Optional<PriceAlertSettings> findByUserId(Long userId);
@@ -23,4 +23,11 @@ public interface PriceAlertSettingsRepository extends Repository<PriceAlertSetti
             ON CONFLICT (user_id) DO UPDATE SET email_enabled = EXCLUDED.email_enabled, updated_at = now()
             """, nativeQuery = true)
     int upsert(@Param("userId") long userId, @Param("emailEnabled") boolean emailEnabled);
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO price_alert_settings (user_id, store_news_enabled) VALUES (:userId, :enabled)
+            ON CONFLICT (user_id) DO UPDATE SET store_news_enabled = EXCLUDED.store_news_enabled, updated_at = now()
+            """, nativeQuery = true)
+    int upsertStoreNews(@Param("userId") long userId, @Param("enabled") boolean enabled);
 }

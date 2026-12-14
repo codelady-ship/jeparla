@@ -1,3 +1,8 @@
 # False positives, one gitleaks fingerprint per line.
 # Javadoc sentence in OnnxDinoEncoder ("L2-normalised. {@code tokens}") matched generic-api-key; no secret.
 5129321c2fc8ea66c086749cab14cff92271d1bf:backend/src/main/java/az/jeparla/search/embedding/OnnxDinoEncoder.java:generic-api-key:65
+# #365: published RFC 8291 section 5 example values (private key, auth secret) used as push test vectors; no secret.
+e679986b0bdef6049a85da747dbff7292fbbceeb:backend/src/test/java/az/jeparla/pricealert/BuyerNoticesApiTests.java:generic-api-key:36
+e679986b0bdef6049a85da747dbff7292fbbceeb:backend/src/test/java/az/jeparla/push/PushServiceTests.java:generic-api-key:17
+e679986b0bdef6049a85da747dbff7292fbbceeb:backend/src/test/java/az/jeparla/push/WebPushCryptoTests.java:generic-api-key:24
+e679986b0bdef6049a85da747dbff7292fbbceeb:backend/src/test/java/az/jeparla/support/AuthIntegrationTest.java:generic-api-key:37

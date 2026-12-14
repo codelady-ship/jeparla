@@ -222,6 +222,13 @@ jeparla:
     # Public origin of the frontend (no path) for the links in emails, e.g. https://jeparla.az. Also the base of
     # a store's share link <site-url>/s/<code> and its QR code (#100).
     site-url: ${JEPARLA_PUBLIC_SITE_URL:http://localhost:3000}
+  push:
+    # Browser push of buyer notices (#365): VAPID key pair, base64url (npx web-push generate-vapid-keys). Both
+    # empty: push is off and the account page hides the switch. The private key is a secret: env only.
+    vapid-public-key: ${JEPARLA_PUSH_VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${JEPARLA_PUSH_VAPID_PRIVATE_KEY:}
+    # Contact for the push services: mailto: address or https URL; by default the public site URL.
+    subject: ${JEPARLA_PUSH_SUBJECT:${JEPARLA_PUBLIC_SITE_URL:}}
   indexnow:
     # IndexNow (#62): changed product and store pages are announced to Bing, Yandex and the other IndexNow engines.
     # The key (8-128 letters, digits, dashes) comes only from the environment; the site serves it at

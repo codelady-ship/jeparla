@@ -64,13 +64,14 @@ public class PriceAlertController {
     }
 
     @GetMapping("/settings")
-    @Operation(summary = "Whether price notifications also go by email (default true; in-app always on)")
+    @Operation(summary = "Whether price and store notices also go by email, and whether store news is on "
+            + "(both default true; in-app price notifications always on)")
     public PriceAlertSettingsDto settings() {
         return alerts.settings();
     }
 
     @PutMapping("/settings")
-    @Operation(summary = "Turn price emails on or off")
+    @Operation(summary = "Turn price and store emails on or off, and store news (optional, null keeps it)")
     @ApiResponse(responseCode = "204", description = "Saved")
     public ResponseEntity<Void> updateSettings(@Valid @RequestBody PriceAlertSettingsDto request) {
         alerts.updateSettings(request);

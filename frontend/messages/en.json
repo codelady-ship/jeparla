@@ -127,7 +127,13 @@
       "editItem": "{name}: change target",
       "deleteItem": "{name}: delete target",
       "email": "Also tell me by email",
-      "emailHint": "When off, notifications show on the site only.",
+      "emailHint": "Covers price and store notifications. When off, they show on the site only.",
+      "storeNews": "New products from stores you like",
+      "storeNewsHint": "We tell you when a store with a product in your favourites adds a new one, at most once a day per store.",
+      "push": "Show notifications in this browser",
+      "pushHint": "Price and store notifications also pop up on screen. The browser asks for permission only when you turn this on.",
+      "pushBlocked": "Notifications are blocked in the settings of this browser. Allow them there and try again.",
+      "pushError": "That did not work. Try again a little later.",
       "loadError": "Could not load your targets.",
       "retry": "Try again",
       "save": "Save",
@@ -138,7 +144,7 @@
     },
     "notifications": {
       "title": "Notifications",
-      "intro": "Notifications about price drops and reached targets.",
+      "intro": "Notifications about price drops, reached targets and new products from stores you like.",
       "empty": "No notifications yet.",
       "sampleOnly": "Notifications work with the real server and are not shown with sample data.",
       "unread": "New",
@@ -3456,5 +3462,16 @@
       "signedOut": "Your session has ended. Please sign in again.",
       "unlisted": "This product is no longer listed."
     }
+  },
+  "Unsubscribe": {
+    "title": "Unsubscribe from emails",
+    "description": "Turn off price and store emails with one click.",
+    "working": "Turning off...",
+    "done": "Price and store emails are off. Notifications still show in your account.",
+    "invalid": "This unsubscribe link does not work. You can change notification settings in your account.",
+    "error": "That did not work. Try again a little later.",
+    "retry": "Try again",
+    "settings": "Go to notification settings",
+    "home": "Back to the home page"
   }
 }

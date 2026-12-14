@@ -73,6 +73,10 @@ public class EmailOutboxMessage extends LongIdEntity {
     @Column(name = "sent_at")
     private Instant sentAt;
 
+    /** One-click unsubscribe URL of a buyer email (#365), sent as the List-Unsubscribe header; else null. */
+    @Column(name = "list_unsubscribe", updatable = false)
+    private String listUnsubscribe;
+
     /** Set when the body holds a one-time link (#131): the body is redacted once sent or after this time. */
     @Column(name = "expires_at", updatable = false)
     private Instant expiresAt;
@@ -90,6 +94,13 @@ public class EmailOutboxMessage extends LongIdEntity {
         this.body = body;
         this.createdAt = now;
         this.nextAttemptAt = now;
+    }
+
+    /** A buyer email (#365) with its one-click unsubscribe URL. */
+    EmailOutboxMessage(Long notificationId, Long userId, String toAddress, Language language, String subject,
+            String body, Instant now, String listUnsubscribe) {
+        this(notificationId, userId, toAddress, language, subject, body, now);
+        this.listUnsubscribe = listUnsubscribe;
     }
 
     /** An email with a one-time link that stops working at {@code expiresAt}; no in-app notification. */
@@ -167,6 +178,10 @@ public class EmailOutboxMessage extends LongIdEntity {
 
     public Instant getNextAttemptAt() {
         return nextAttemptAt;
+    }
+
+    public String getListUnsubscribe() {
+        return listUnsubscribe;
     }
 
     public Instant getExpiresAt() {

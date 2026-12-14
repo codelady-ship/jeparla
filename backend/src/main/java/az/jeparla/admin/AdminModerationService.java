@@ -15,6 +15,7 @@ import az.jeparla.notification.NotificationKind;
 import az.jeparla.notification.NotificationService;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.Product;
+import az.jeparla.product.ProductFirstPublished;
 import az.jeparla.product.ProductRepository;
 import az.jeparla.product.ProductStatus;
 import az.jeparla.store.Store;
@@ -27,6 +28,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -63,10 +65,11 @@ public class AdminModerationService {
     private final NotificationService notifications;
     private final ImageUrls imageUrls;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public AdminModerationService(StoreRepository stores, ProductRepository products,
             SellerDeclarationRepository declarations, AuditLogRepository auditLogs, AuditService audit,
-            NotificationService notifications, ImageUrls imageUrls, Clock clock) {
+            NotificationService notifications, ImageUrls imageUrls, Clock clock, ApplicationEventPublisher events) {
         this.stores = stores;
         this.products = products;
         this.declarations = declarations;
@@ -75,6 +78,7 @@ public class AdminModerationService {
         this.notifications = notifications;
         this.imageUrls = imageUrls;
         this.clock = clock;
+        this.events = events;
     }
 
     // ------------------------------------------------------------------ stores
@@ -195,7 +199,11 @@ public class AdminModerationService {
                     // #138: its certificate did not pass; a new one has to be uploaded and reviewed first.
                     throw new ApiException(HttpStatus.CONFLICT, "admin.expertise_rejected");
                 }
+                boolean first = product.getPublishedAt() == null;
                 product.approve(now);
+                if (first) {
+                    events.publishEvent(new ProductFirstPublished(product.getId(), store.getId()));
+                }
                 kind = NotificationKind.PRODUCT_APPROVED;
             }
             case RETURN -> {

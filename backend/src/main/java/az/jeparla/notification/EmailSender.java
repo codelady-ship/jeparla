@@ -16,4 +16,14 @@ public interface EmailSender {
      * @throws RuntimeException when the provider refuses it; the message is retried later
      */
     void send(String to, String subject, String body);
+
+    /**
+     * Sends a plain-text email with a one-click unsubscribe URL (#365, RFC 8058) as the {@code List-Unsubscribe}
+     * and {@code List-Unsubscribe-Post} headers. A provider without headers sends it without them.
+     *
+     * @param listUnsubscribe absolute https URL, or null for none
+     */
+    default void send(String to, String subject, String body, String listUnsubscribe) {
+        send(to, subject, body);
+    }
 }

@@ -127,7 +127,13 @@
       "editItem": "{name}: hədəfi dəyiş",
       "deleteItem": "{name}: hədəfi sil",
       "email": "E-poçtla da xəbər ver",
-      "emailHint": "Söndürsəniz, bildirişlər yalnız saytda görünəcək.",
+      "emailHint": "Qiymət və mağaza bildirişlərinə aiddir. Söndürsəniz, onlar yalnız saytda görünəcək.",
+      "storeNews": "Sevdiyiniz mağazaların yeni məhsulları",
+      "storeNewsHint": "Seçilmişlərinizdə məhsulu olan mağaza yeni məhsul əlavə edəndə xəbər veririk, hər mağaza üzrə gündə ən çox bir dəfə.",
+      "push": "Bu brauzerdə bildiriş göstər",
+      "pushHint": "Qiymət və mağaza bildirişləri ekranda da görünür. Brauzer icazəni yalnız siz açanda soruşur.",
+      "pushBlocked": "Bildirişlər bu brauzerin ayarlarında bloklanıb. Orada icazə verib yenidən cəhd edin.",
+      "pushError": "Alınmadı. Bir az sonra yenidən cəhd edin.",
       "loadError": "Hədəfləri yükləmək alınmadı.",
       "retry": "Yenidən yoxla",
       "save": "Yadda saxla",
@@ -138,7 +144,7 @@
     },
     "notifications": {
       "title": "Bildirişlər",
-      "intro": "Qiymət düşəndə və hədəfə çatanda gələn bildirişlər.",
+      "intro": "Qiymət düşəndə, hədəfə çatanda və sevdiyiniz mağaza yeni məhsul əlavə edəndə gələn bildirişlər.",
       "empty": "Hələ bildiriş yoxdur.",
       "sampleOnly": "Bildirişlər real serverlə işləyir, nümunə datada göstərilmir.",
       "unread": "Yeni",
@@ -3456,5 +3462,16 @@
       "signedOut": "Sessiya bitib. Yenidən daxil olun.",
       "unlisted": "Bu məhsul artıq satışda deyil."
     }
+  },
+  "Unsubscribe": {
+    "title": "Emaillərdən imtina",
+    "description": "Qiymət və mağaza emaillərini bir kliklə söndürün.",
+    "working": "Söndürülür...",
+    "done": "Qiymət və mağaza emailləri söndürüldü. Bildirişlər kabinetinizdə görünməyə davam edəcək.",
+    "invalid": "Bu imtina linki işləmir. Bildiriş ayarlarını kabinetinizdə dəyişə bilərsiniz.",
+    "error": "Alınmadı. Bir az sonra yenidən cəhd edin.",
+    "retry": "Yenidən cəhd et",
+    "settings": "Bildiriş ayarlarına keç",
+    "home": "Ana səhifəyə qayıt"
   }
 }

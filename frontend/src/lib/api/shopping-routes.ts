@@ -32,7 +32,10 @@ export const importSchema = z.object({
 
 export const targetSchema = z.object({ amount, currency: z.literal("AZN") });
 
-export const settingsSchema = z.object({ emailEnabled: z.boolean() });
+export const settingsSchema = z.object({
+  emailEnabled: z.boolean(),
+  storeNewsEnabled: z.boolean().optional(),
+});
 
 /** The parsed body, or the 400 answer. */
 export async function readBody<T extends z.ZodType>(

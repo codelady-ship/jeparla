@@ -1,14 +1,15 @@
-import { ArrowRight, Bell, Target, TrendingDown } from "lucide-react";
+import { ArrowRight, Bell, Store, Target, TrendingDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SITE_URL } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import type { Notification, PriceNotificationKind } from "@/lib/api/account";
 import { notificationHref } from "@/lib/price-alerts";
 
-/** Price notifications (#359) get their own mark; every other kind keeps the bell. */
+/** Price notifications (#359) and store news (#365) get their own mark; the rest keep the bell. */
 const ICONS: Partial<Record<PriceNotificationKind | (string & {}), typeof Bell>> = {
   PRICE_DROPPED: TrendingDown,
   PRICE_TARGET_REACHED: Target,
+  STORE_NEW_PRODUCT: Store,
 };
 
 const when = (iso: string) => {
