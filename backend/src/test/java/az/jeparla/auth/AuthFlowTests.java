@@ -333,8 +333,8 @@ class AuthFlowTests {
         String other = refreshCookie(client.register("Leyla", uniqueEmail(), PASSWORD));
         String here = "https://fcm.googleapis.com/fcm/send/logout-here-" + userId;
         String phone = "https://fcm.googleapis.com/fcm/send/logout-phone-" + userId;
-        pushStore.upsert(userId, here, "p256dh", "auth");
-        pushStore.upsert(userId, phone, "p256dh", "auth");
+        pushStore.upsert(userId, here, "p".repeat(87), "a".repeat(22));
+        pushStore.upsert(userId, phone, "p".repeat(87), "a".repeat(22));
 
         // Another account's logout naming this browser removes nothing of Aysel's.
         assertThat(client.logout(other, here).getStatus()).isEqualTo(204);
