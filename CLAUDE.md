@@ -91,4 +91,7 @@ mağazasının resurslarını dəyişir (hər sorğuda sahiblik yoxlanılır).
   Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`).
 - Issue-lar Azərbaycan dilində, PR-lar ingiliscə; PR issue-nu bağlayır (`Closes #N`).
 - PR yalnız CI yaşıl olanda merge olunur. Açıq S1/S2 bug ilə deploy yoxdur.
+- **Hər merge-dən sonra (sahibin qəti qərarı, 2026-12-14):** əvvəl `fullstack-reviewer` merge olunan PR-ı
+  yoxlayır və issue açır, sonra `security-fixer` təhlükəli kodu tapır və düzəliş PR-ı açır (merge və deploy etmir).
+  Açıq S1/S2 təhlükəsizlik issue-su deploy-u bloklayır. Agentlər `.claude/agents/`-dədir (lokal, gitignore).
 - Epic label-ləri: `epic:foundation`, `epic:catalog`, `epic:search` və s.
