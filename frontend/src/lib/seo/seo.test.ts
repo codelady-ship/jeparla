@@ -135,6 +135,16 @@ describe("JSON-LD", () => {
     expect(site.potentialAction.target.urlTemplate).toContain("/az/search?q={search_term_string}");
   });
 
+  it("names the founder with her public profiles only", () => {
+    const org = organization("x") as {
+      founder: { "@type": string; name: string; url: string; sameAs: string[] };
+    };
+    expect(org.founder["@type"]).toBe("Person");
+    expect(org.founder.name).toBe("Antiqa Jalilova");
+    expect(org.founder.url).toBe("https://antiqa-portfolio.vercel.app");
+    expect(org.founder.sameAs.every((u) => u.startsWith("https://"))).toBe(true);
+  });
+
   it("escapes < so data cannot close the script tag", () => {
     expect(serializeJsonLd([{ name: "</script><x>" }])).not.toContain("</script>");
   });
