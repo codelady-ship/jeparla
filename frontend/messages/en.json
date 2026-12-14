@@ -131,7 +131,7 @@
       "storeNews": "New products from stores you like",
       "storeNewsHint": "We tell you when a store with a product in your favourites adds a new one, at most once a day per store.",
       "push": "Show notifications in this browser",
-      "pushHint": "Price and store notifications also pop up on screen. The browser asks for permission only when you turn this on.",
+      "pushHint": "Price and store notifications also pop up on screen. The browser asks for permission only when you turn this on. After you sign out, this browser gets no notifications.",
       "pushBlocked": "Notifications are blocked in the settings of this browser. Allow them there and try again.",
       "pushError": "That did not work. Try again a little later.",
       "loadError": "Could not load your targets.",
