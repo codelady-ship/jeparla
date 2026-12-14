@@ -131,7 +131,7 @@
       "storeNews": "Sevdiyiniz mağazaların yeni məhsulları",
       "storeNewsHint": "Seçilmişlərinizdə məhsulu olan mağaza yeni məhsul əlavə edəndə xəbər veririk, hər mağaza üzrə gündə ən çox bir dəfə.",
       "push": "Bu brauzerdə bildiriş göstər",
-      "pushHint": "Qiymət və mağaza bildirişləri ekranda da görünür. Brauzer icazəni yalnız siz açanda soruşur.",
+      "pushHint": "Qiymət və mağaza bildirişləri ekranda da görünür. Brauzer icazəni yalnız siz açanda soruşur. Hesabdan çıxandan sonra bu brauzerə bildiriş gəlmir.",
       "pushBlocked": "Bildirişlər bu brauzerin ayarlarında bloklanıb. Orada icazə verib yenidən cəhd edin.",
       "pushError": "Alınmadı. Bir az sonra yenidən cəhd edin.",
       "loadError": "Hədəfləri yükləmək alınmadı.",

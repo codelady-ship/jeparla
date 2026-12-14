@@ -4,12 +4,26 @@ import type { Session } from "./session";
 import { setSession } from "./client";
 import { syncCart } from "@/lib/cart/sync";
 import { syncFavorites } from "@/lib/saved/account-sync";
+import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-session";
 
 // Kept apart from the session hook so pages only ship this with the forms and
 // the signed-in menu, not in every header.
 
+/**
+ * Signs out. This browser's push subscription goes too (#374): the server removes the
+ * account's row for it and the browser drops the subscription, so nobody else using this
+ * browser sees the account's notices.
+ */
 export async function signOut() {
-  await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+  const push = await currentPushSubscription();
+  await fetch("/api/auth/logout", {
+    method: "POST",
+    ...(push && {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pushEndpoint: push.endpoint }),
+    }),
+  }).catch(() => undefined);
+  await push?.unsubscribe().catch(() => false);
   setSession(null);
 }
 
@@ -32,6 +46,8 @@ export async function postAuth(path: string, body: unknown): Promise<AuthResult>
   };
   if (res.ok && data.session) {
     setSession(data.session);
+    // Push left in this browser by another account stops here (#374).
+    void releaseForeignPush();
     // A buyer's favourites and cart, with their saved prices, move into the account (#112, #359).
     if (data.session.role === "USER") {
       void syncFavorites();

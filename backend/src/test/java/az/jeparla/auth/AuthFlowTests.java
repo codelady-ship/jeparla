@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import az.jeparla.push.PushStore;
 import az.jeparla.support.AuthIntegrationTest;
 import az.jeparla.support.AuthTestClient;
 import az.jeparla.support.TestData;
@@ -37,6 +38,12 @@ class AuthFlowTests {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private PushStore pushStore;
+
+    @Autowired
+    private RefreshTokenService refreshTokens;
 
     private AuthTestClient client;
 
@@ -316,6 +323,31 @@ class AuthFlowTests {
         // Logging out twice, or without a cookie, is fine.
         assertThat(client.logout(token).getStatus()).isEqualTo(204);
         assertThat(client.logout(null).getStatus()).isEqualTo(204);
+    }
+
+    @Test
+    void logoutEndsThePushSubscriptionOfThisBrowserAndSigningOutEverywhereEndsAll() throws Exception {
+        String email = uniqueEmail();
+        String token = refreshCookie(client.register("Aysel", email, PASSWORD));
+        long userId = jdbc.queryForObject("SELECT id FROM users WHERE email = ?", Long.class, email);
+        String other = refreshCookie(client.register("Leyla", uniqueEmail(), PASSWORD));
+        String here = "https://fcm.googleapis.com/fcm/send/logout-here-" + userId;
+        String phone = "https://fcm.googleapis.com/fcm/send/logout-phone-" + userId;
+        pushStore.upsert(userId, here, "p".repeat(87), "a".repeat(22));
+        pushStore.upsert(userId, phone, "p".repeat(87), "a".repeat(22));
+
+        // Another account's logout naming this browser removes nothing of Aysel's.
+        assertThat(client.logout(other, here).getStatus()).isEqualTo(204);
+        assertThat(pushStore.forUser(userId)).hasSize(2);
+
+        assertThat(client.logout(token, here).getStatus()).isEqualTo(204);
+        assertThat(client.refresh(token).getStatus()).isEqualTo(401);
+        // Nothing is pushed to this browser any more; her other browser still gets her notices.
+        assertThat(pushStore.forUser(userId)).extracting(PushStore.Subscription::endpoint).containsExactly(phone);
+
+        // Password reset and a blocked account end every session, and every subscription with them.
+        refreshTokens.revokeAllOf(userId);
+        assertThat(pushStore.forUser(userId)).isEmpty();
     }
 
     @Test

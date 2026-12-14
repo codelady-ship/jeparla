@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * Absolute session lifetime (#134) without a database: rotation keeps a session alive only until its family
@@ -32,10 +35,11 @@ class RefreshTokenFamilyTests {
     private final MutableClock clock = new MutableClock(LOGIN);
     private final RefreshTokenRepository tokens = mock(RefreshTokenRepository.class);
     private final Map<String, RefreshToken> stored = new HashMap<>();
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final RefreshTokenService service = new RefreshTokenService(tokens,
             new AuthProperties("0123456789abcdef0123456789abcdef", Duration.ofMinutes(15), Duration.ofDays(30),
                     Duration.ofDays(90), true),
-            clock);
+            clock, events);
     private final User user = new User("aysel@example.az", null, "{bcrypt}x", "Aysel");
 
     RefreshTokenFamilyTests() {
@@ -46,6 +50,9 @@ class RefreshTokenFamilyTests {
         });
         when(tokens.findByTokenHashForUpdate(anyString()))
                 .thenAnswer(call -> Optional.ofNullable(stored.get(call.<String>getArgument(0))));
+        when(tokens.findByTokenHash(anyString()))
+                .thenAnswer(call -> Optional.ofNullable(stored.get(call.<String>getArgument(0))));
+        ReflectionTestUtils.setField(user, "id", 7L);
     }
 
     private RefreshToken row(IssuedRefreshToken issued) {
@@ -88,5 +95,30 @@ class RefreshTokenFamilyTests {
     void aTokenCannotOutliveItsFamily() {
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new RefreshToken(user,
                 UUID.randomUUID(), "0".repeat(64), LOGIN.plus(Duration.ofDays(91)), LOGIN.plus(Duration.ofDays(90))));
+    }
+
+    // ------------------------------------------------------------------ push subscriptions end with the session (#374)
+
+    @Test
+    void logoutWithThisBrowsersPushEndpointEndsItsSubscription() {
+        IssuedRefreshToken token = service.startFamily(user);
+        service.revokeFamilyOf(token.value(), "https://fcm.googleapis.com/fcm/send/abc");
+        verify(events).publishEvent(new SessionsEnded(7L, "https://fcm.googleapis.com/fcm/send/abc"));
+    }
+
+    @Test
+    void logoutWithoutAnEndpointOrWithAnUnknownTokenEndsNoSubscription() {
+        IssuedRefreshToken token = service.startFamily(user);
+        service.revokeFamilyOf(token.value(), null);
+        service.revokeFamilyOf(token.value(), " ");
+        service.revokeFamilyOf("unknown", "https://fcm.googleapis.com/fcm/send/abc");
+        service.revokeFamilyOf(null, "https://fcm.googleapis.com/fcm/send/abc");
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void signingOutEverywhereEndsEverySubscription() {
+        service.revokeAllOf(7L);
+        verify(events).publishEvent(SessionsEnded.everywhere(7L));
     }
 }
