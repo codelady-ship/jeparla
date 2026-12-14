@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
@@ -348,6 +349,23 @@ class AuthFlowTests {
         // Password reset and a blocked account end every session, and every subscription with them.
         refreshTokens.revokeAllOf(userId);
         assertThat(pushStore.forUser(userId)).isEmpty();
+    }
+
+    @Test
+    void anInvalidLogoutBodyStillEndsTheSession() throws Exception {
+        String[][] bodies = {
+                {MediaType.APPLICATION_JSON_VALUE, "{\"pushEndpoint\": \"https://push.example/" + "x".repeat(1100) + "\"}"},
+                {MediaType.APPLICATION_JSON_VALUE, "{not json"},
+                {MediaType.APPLICATION_JSON_VALUE, "{\"pushEndpoint\": 42}"},
+                {MediaType.TEXT_PLAIN_VALUE, "pushEndpoint=https://push.example/a"},
+        };
+        for (String[] body : bodies) {
+            String token = refreshCookie(client.register("Aysel", uniqueEmail(), PASSWORD));
+            MockHttpServletResponse response = client.logoutWithBody(token, MediaType.parseMediaType(body[0]), body[1]);
+            assertThat(response.getStatus()).as(body[1]).isEqualTo(204);
+            assertThat(response.getHeader(HttpHeaders.SET_COOKIE)).as(body[1]).contains("Max-Age=0");
+            assertThat(client.refresh(token).getStatus()).as(body[1]).isEqualTo(401);
+        }
     }
 
     @Test

@@ -203,7 +203,7 @@ qiymət (`product.priceFrom`) və saxlananda olan qiymət (`savedPrice`, V17-də
   `Max-Age`-i də), sonra refresh `401 auth.refresh_invalid` verir, ailə ləğv olunur, istifadəçi yenidən daxil olur.
   Müddəti bitmiş sətirləri gündəlik iş silir; istifadə olunmuş və ləğv edilmiş tokenlər o vaxta qədər qalır
   (təkrar istifadəni tanımaq üçün).
-- **Logout:** `POST /logout` ailəni ləğv edir və cookie-ni silir; həmişə 204. Body-də `pushEndpoint` gəlirsə, token sahibinin həmin brauzer üzrə push abunəliyi də silinir; şifrə sıfırlananda və ya hesab bloklananda (bütün sessiyalar bitəndə) istifadəçinin bütün push abunəlikləri silinir (#374).
+- **Logout:** `POST /logout` ailəni ləğv edir və cookie-ni silir; həmişə 204 (yanlış, çox uzun və ya JSON olmayan body nəzərə alınmır, çıxışı dayandırmır). Body-də `pushEndpoint` gəlirsə, token sahibinin həmin brauzer üzrə push abunəliyi də silinir (sessiya ləğvi commit olunandan sonra, ayrıca tranzaksiyada: alınmasa çıxışı geri qaytarmır); şifrə sıfırlananda və ya hesab bloklananda (bütün sessiyalar bitəndə) istifadəçinin bütün push abunəlikləri silinir (#374).
 - **İmza açarı:** yalnız `JEPARLA_JWT_SECRET` mühit dəyişənindən, ən azı 32 bayt; yoxdursa və ya
   qısadırsa tətbiq başlamır.
 

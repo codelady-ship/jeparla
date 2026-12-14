@@ -90,6 +90,16 @@ public final class AuthTestClient {
         return mockMvc.perform(request).andReturn().getResponse();
     }
 
+    /** Logout with any body, as a direct API call may send it. */
+    public MockHttpServletResponse logoutWithBody(String refreshToken, MediaType type, String body) throws Exception {
+        MockHttpServletRequestBuilder request = post("/api/v1/auth/logout").with(from(ip))
+                .contentType(type).content(body);
+        if (refreshToken != null) {
+            request.cookie(new Cookie(AuthController.REFRESH_COOKIE, refreshToken));
+        }
+        return mockMvc.perform(request).andReturn().getResponse();
+    }
+
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String json) throws Exception {
         return mockMvc.perform(request.with(from(ip)).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andReturn().getResponse();
