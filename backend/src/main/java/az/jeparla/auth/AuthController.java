@@ -11,6 +11,8 @@ import az.jeparla.common.error.ApiException;
 import az.jeparla.common.net.IpAddresses;
 import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Clock;
@@ -19,6 +21,7 @@ import java.util.Locale;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -126,12 +129,16 @@ public class AuthController {
 
     /**
      * Ends the session: revokes the refresh token family and clears the cookie. An optional body names this
-     * browser's push endpoint, whose subscription of the user is removed too (#374). Always 204.
+     * browser's push endpoint, whose subscription of the user is removed too (#374). Always 204: the body is read
+     * as text and a malformed, oversized or otherwise invalid one is ignored ({@link LogoutRequest#pushEndpointOf}),
+     * so it can never keep the session alive.
      */
     @PostMapping("/logout")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(required = false, content = @Content(
+            mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = LogoutRequest.class)))
     public ResponseEntity<Void> logout(@CookieValue(name = REFRESH_COOKIE, required = false) String refreshToken,
-            @Valid @RequestBody(required = false) LogoutRequest request) {
-        auth.logout(refreshToken, request == null ? null : request.pushEndpoint());
+            @RequestBody(required = false) String body) {
+        auth.logout(refreshToken, LogoutRequest.pushEndpointOf(body));
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, clearCookie().toString()).build();
     }
 
