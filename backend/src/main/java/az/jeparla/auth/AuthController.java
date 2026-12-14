@@ -3,6 +3,7 @@ package az.jeparla.auth;
 import az.jeparla.auth.AuthService.Session;
 import az.jeparla.auth.dto.AuthResponse;
 import az.jeparla.auth.dto.LoginRequest;
+import az.jeparla.auth.dto.LogoutRequest;
 import az.jeparla.auth.dto.MerchantRegisterRequest;
 import az.jeparla.auth.dto.RegisterRequest;
 import az.jeparla.auth.dto.UserResponse;
@@ -123,10 +124,14 @@ public class AuthController {
         }
     }
 
-    /** Ends the session: revokes the refresh token family and clears the cookie. Always 204. */
+    /**
+     * Ends the session: revokes the refresh token family and clears the cookie. An optional body names this
+     * browser's push endpoint, whose subscription of the user is removed too (#374). Always 204.
+     */
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@CookieValue(name = REFRESH_COOKIE, required = false) String refreshToken) {
-        auth.logout(refreshToken);
+    public ResponseEntity<Void> logout(@CookieValue(name = REFRESH_COOKIE, required = false) String refreshToken,
+            @Valid @RequestBody(required = false) LogoutRequest request) {
+        auth.logout(refreshToken, request == null ? null : request.pushEndpoint());
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, clearCookie().toString()).build();
     }
 

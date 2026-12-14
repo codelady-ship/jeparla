@@ -121,10 +121,13 @@ public class AuthService {
         return session(user, rotation.next());
     }
 
-    /** Revokes the session (refresh token family). Access tokens expire on their own (15 min). */
+    /**
+     * Revokes the session (refresh token family) and, with {@code pushEndpoint}, this browser's push subscription of
+     * the user (#374). Access tokens expire on their own (15 min).
+     */
     @Transactional
-    public void logout(String rawRefreshToken) {
-        refreshTokens.revokeFamilyOf(rawRefreshToken);
+    public void logout(String rawRefreshToken, String pushEndpoint) {
+        refreshTokens.revokeFamilyOf(rawRefreshToken, pushEndpoint);
     }
 
     @Transactional(readOnly = true)

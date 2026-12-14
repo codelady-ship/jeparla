@@ -74,9 +74,18 @@ public final class AuthTestClient {
     }
 
     public MockHttpServletResponse logout(String refreshToken) throws Exception {
+        return logout(refreshToken, null);
+    }
+
+    /** Logout as the frontend sends it from a browser with a push subscription (#374). */
+    public MockHttpServletResponse logout(String refreshToken, String pushEndpoint) throws Exception {
         MockHttpServletRequestBuilder request = post("/api/v1/auth/logout").with(from(ip));
         if (refreshToken != null) {
             request.cookie(new Cookie(AuthController.REFRESH_COOKIE, refreshToken));
+        }
+        if (pushEndpoint != null) {
+            request.contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"pushEndpoint\": \"" + pushEndpoint + "\"}");
         }
         return mockMvc.perform(request).andReturn().getResponse();
     }

@@ -35,6 +35,11 @@ public class PushStore {
         return jdbc.update("DELETE FROM push_subscriptions WHERE user_id = ? AND endpoint = ?", userId, endpoint);
     }
 
+    /** Removes every subscription of the user (all sessions ended, #374). */
+    public int deleteAllOf(long userId) {
+        return jdbc.update("DELETE FROM push_subscriptions WHERE user_id = ?", userId);
+    }
+
     /** Removes a subscription the push service says is gone (404, 410). */
     public void deleteById(long id) {
         jdbc.update("DELETE FROM push_subscriptions WHERE id = ?", id);

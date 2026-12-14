@@ -13,6 +13,7 @@ import java.util.HexFormat;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -32,12 +33,15 @@ public class RefreshTokenService {
     private final RefreshTokenRepository tokens;
     private final AuthProperties properties;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
-    public RefreshTokenService(RefreshTokenRepository tokens, AuthProperties properties, Clock clock) {
+    public RefreshTokenService(RefreshTokenRepository tokens, AuthProperties properties, Clock clock,
+            ApplicationEventPublisher events) {
         this.tokens = tokens;
         this.properties = properties;
         this.clock = clock;
+        this.events = events;
     }
 
     /** First token of a new family (login, register); the family ends {@code refresh-family-ttl} from now. */
@@ -87,20 +91,32 @@ public class RefreshTokenService {
         return new Rotation(token.getUser(), next);
     }
 
-    /** Logout: revokes the family of the presented token. Unknown tokens are ignored. */
+    /**
+     * Logout: revokes the family of the presented token. Unknown tokens are ignored. With {@code pushEndpoint}, the
+     * token owner's push subscription of that browser goes too ({@link SessionsEnded}, #374).
+     */
     @Transactional
-    public void revokeFamilyOf(String rawToken) {
+    public void revokeFamilyOf(String rawToken, String pushEndpoint) {
         if (rawToken == null || rawToken.isBlank()) {
             return;
         }
-        tokens.findByTokenHash(hash(rawToken))
-                .ifPresent(token -> tokens.revokeFamily(token.getFamilyId(), clock.instant()));
+        tokens.findByTokenHash(hash(rawToken)).ifPresent(token -> {
+            tokens.revokeFamily(token.getFamilyId(), clock.instant());
+            if (pushEndpoint != null && !pushEndpoint.isBlank()) {
+                events.publishEvent(new SessionsEnded(token.getUser().getId(), pushEndpoint));
+            }
+        });
     }
 
-    /** Signs a user out everywhere (account blocked by an admin, #40). */
+    /**
+     * Signs a user out everywhere (account blocked by an admin #40, password reset). Every push subscription of the
+     * user goes too ({@link SessionsEnded}, #374).
+     */
     @Transactional
     public int revokeAllOf(long userId) {
-        return tokens.revokeAllOfUser(userId, clock.instant());
+        int revoked = tokens.revokeAllOfUser(userId, clock.instant());
+        events.publishEvent(SessionsEnded.everywhere(userId));
+        return revoked;
     }
 
     /**
