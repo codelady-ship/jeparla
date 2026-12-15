@@ -12,6 +12,7 @@ import az.jeparla.common.storage.ObjectStorage;
 import az.jeparla.common.storage.ObjectStorage.PresignedDownload;
 import az.jeparla.notification.NotificationKind;
 import az.jeparla.notification.NotificationService;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductStatus;
 import az.jeparla.store.Store;
@@ -54,11 +55,13 @@ public class AdminDocumentService {
     private final MessageSource messages;
     private final DocumentProperties properties;
     private final StoreSuspensionService suspensions;
+    private final CatalogLocks locks;
     private final Clock clock;
 
     public AdminDocumentService(VerificationDocumentRepository documents, UserRepository users,
             VerificationChecks checks, ObjectStorage storage, NotificationService notifications, AuditService audit,
-            MessageSource messages, DocumentProperties properties, StoreSuspensionService suspensions, Clock clock) {
+            MessageSource messages, DocumentProperties properties, StoreSuspensionService suspensions, CatalogLocks locks,
+            Clock clock) {
         this.documents = documents;
         this.users = users;
         this.checks = checks;
@@ -68,6 +71,7 @@ public class AdminDocumentService {
         this.messages = messages;
         this.properties = properties;
         this.suspensions = suspensions;
+        this.locks = locks;
         this.clock = clock;
     }
 
@@ -105,6 +109,12 @@ public class AdminDocumentService {
         VerificationDocument document = find(id);
         Store store = document.getStore();
         requireNotOwnStore(store);
+        // Another admin may be deciding the same document, or the seller editing the product (#389).
+        locks.lockReview(store, document);
+        Product product = document.getProduct();
+        if (product != null) {
+            locks.lock(product);
+        }
         if (document.getStatus() != DocumentStatus.PENDING) {
             throw new ApiException(HttpStatus.CONFLICT, "verification.already_reviewed");
         }
@@ -128,7 +138,6 @@ public class AdminDocumentService {
         User admin = users.findById(CurrentUser.id()).orElseThrow(ApiException::notFound);
         Instant now = clock.instant();
         document.review(decision, request.reason(), note, admin, now);
-        Product product = document.getProduct();
         if (product != null) {
             checks.refresh(product);
         } else {

@@ -324,7 +324,7 @@ public class MerchantImageService {
     /** Removes the hallmark or label photo and, after the commit, its file: 404 when the product has none. */
     @Transactional
     public void removeEvidence(long productId, EvidenceKind kind) {
-        Product product = productService.ownedWritable(productId);
+        Product product = productService.ownedLocked(productId);
         ProductEvidencePhoto photo = product.evidencePhoto(kind).orElseThrow(ApiException::notFound);
         String key = photo.getStorageKey();
         long photoId = photo.getId();
@@ -428,7 +428,7 @@ public class MerchantImageService {
      */
     @Transactional
     public void remove(long productId, long imageId) {
-        Product product = productService.ownedWritable(productId);
+        Product product = productService.ownedLocked(productId);
         ProductImage image = product.getImages().stream().filter(i -> i.getId() == imageId).findFirst()
                 .orElseThrow(ApiException::notFound);
         boolean listed = product.getStatus() == ProductStatus.APPROVED || product.getStatus() == ProductStatus.IN_REVIEW;
@@ -459,7 +459,7 @@ public class MerchantImageService {
      */
     @Transactional
     public MerchantProductDto reorder(long productId, ImageOrderRequest request) {
-        Product product = productService.ownedWritable(productId);
+        Product product = productService.ownedLocked(productId);
         List<Long> ids = request.imageIds();
         List<Long> current = product.getImages().stream().map(ProductImage::getId).toList();
         if (ids.size() != current.size() || !new HashSet<>(ids).equals(new HashSet<>(current))) {

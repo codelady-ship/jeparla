@@ -36,9 +36,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.LongFunction;
 import java.util.stream.Collectors;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -393,20 +395,7 @@ public class MerchantBulkService {
 
     /** Changes the status of each product on its own; the result says per product what happened. */
     public List<BulkStatusResultDto> changeStatus(List<Long> ids, ProductStatus target) {
-        List<BulkStatusResultDto> results = new ArrayList<>();
-        for (Long id : ids.stream().distinct().toList()) {
-            try {
-                MerchantProductDto product = eachRow.execute(status -> products.changeStatus(id, target));
-                results.add(new BulkStatusResultDto(id, true, product.status(), null, null));
-            } catch (ApiException e) {
-                results.add(new BulkStatusResultDto(id, false, null, e.code(), text(e.code(), e.args())));
-            } catch (AccessDeniedException e) {
-                // Another seller's product: the same 403 as one by one, without stopping the others.
-                results.add(new BulkStatusResultDto(id, false, null, "auth.forbidden",
-                        text("auth.forbidden", null)));
-            }
-        }
-        return results;
+        return each(ids, id -> products.changeStatus(id, target).status());
     }
 
     // ------------------------------------------------------------------ bulk pricing
@@ -429,19 +418,39 @@ public class MerchantBulkService {
         if (mode == PricingMode.FIXED && laborPerGram != null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.bulk_labor_fixed", "laborPerGram");
         }
+        return each(ids, id -> repriced(id, mode, laborPerGram));
+    }
+
+    /**
+     * Runs {@code change} for each product in its own transaction and reports what happened. When the store is busy
+     * the rest is not tried: each would wait for the same lock (#388).
+     */
+    private List<BulkStatusResultDto> each(List<Long> ids, LongFunction<ProductStatus> change) {
         List<BulkStatusResultDto> results = new ArrayList<>();
+        boolean busy = false;
         for (Long id : ids.stream().distinct().toList()) {
+            if (busy) {
+                results.add(refused(id, "busy", null));
+                continue;
+            }
             try {
-                ProductStatus status = eachRow.execute(tx -> repriced(id, mode, laborPerGram));
+                ProductStatus status = eachRow.execute(tx -> change.apply(id));
                 results.add(new BulkStatusResultDto(id, true, status, null, null));
             } catch (ApiException e) {
-                results.add(new BulkStatusResultDto(id, false, null, e.code(), text(e.code(), e.args())));
+                results.add(refused(id, e.code(), e.args()));
             } catch (AccessDeniedException e) {
-                results.add(new BulkStatusResultDto(id, false, null, "auth.forbidden",
-                        text("auth.forbidden", null)));
+                // Another seller's product: the same 403 as one by one, without stopping the others.
+                results.add(refused(id, "auth.forbidden", null));
+            } catch (PessimisticLockingFailureException e) {
+                busy = true;
+                results.add(refused(id, "busy", null));
             }
         }
         return results;
+    }
+
+    private BulkStatusResultDto refused(long id, String code, Object[] args) {
+        return new BulkStatusResultDto(id, false, null, code, text(code, args));
     }
 
     private ProductStatus repriced(long id, PricingMode mode, BigDecimal laborPerGram) {
