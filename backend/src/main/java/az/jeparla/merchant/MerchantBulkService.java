@@ -445,7 +445,7 @@ public class MerchantBulkService {
     }
 
     private ProductStatus repriced(long id, PricingMode mode, BigDecimal laborPerGram) {
-        MerchantProductDto product = products.get(id);
+        MerchantProductDto product = products.getForChange(id);
         int changed = 0;
         for (MerchantVariantDto v : product.variants()) {
             PricingMode target = mode != null ? mode : v.pricingMode();

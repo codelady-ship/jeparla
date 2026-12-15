@@ -3,6 +3,8 @@ package az.jeparla.pricealert;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Optional;
 import net.javacrumbs.shedlock.core.ClockProvider;
 import net.javacrumbs.shedlock.core.LockConfiguration;
@@ -19,6 +21,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * ({@link PriceDropService}). Runs from cron ({@code jeparla.price-drops.cron}, hourly) under the ShedLock lock
  * {@value #LOCK_NAME}, so it runs on one instance at a time. Each batch is one transaction with its watermark
  * ({@code job_watermarks}), so a restart or a failed batch never sends a notice twice.
+ *
+ * <p>Quiet hours (#381): between {@link #QUIET_FROM} and {@link #QUIET_UNTIL} in Baku a run does nothing. The
+ * changes of the night (a campaign starts its day at 00:05) wait for the first run of the morning.
  */
 @Service
 public class PriceDropJob {
@@ -26,6 +31,10 @@ public class PriceDropJob {
     public static final String LOCK_NAME = "price-drops";
     private static final Duration LOCK_AT_MOST_FOR = Duration.ofMinutes(30);
     private static final int MAX_BATCHES = 40;
+
+    static final ZoneId ZONE = ZoneId.of("Asia/Baku");
+    static final LocalTime QUIET_FROM = LocalTime.of(22, 0);
+    static final LocalTime QUIET_UNTIL = LocalTime.of(9, 0);
 
     private static final Logger log = LoggerFactory.getLogger(PriceDropJob.class);
 
@@ -60,7 +69,7 @@ public class PriceDropJob {
         LockConfiguration lock = new LockConfiguration(ClockProvider.now(), LOCK_NAME, LOCK_AT_MOST_FOR,
                 Duration.ZERO);
         try {
-            TaskResult<Result> result = locks.executeWithLock(() -> run(clock.instant()), lock);
+            TaskResult<Result> result = locks.executeWithLock(() -> runUnlessQuiet(clock.instant()), lock);
             return result.wasExecuted() ? Optional.ofNullable(result.getResult()) : Optional.empty();
         } catch (RuntimeException | Error e) {
             throw e;
@@ -69,7 +78,17 @@ public class PriceDropJob {
         }
     }
 
-    /** One run at {@code now}, without the lock (tests). */
+    static boolean isQuiet(Instant now) {
+        LocalTime time = LocalTime.ofInstant(now, ZONE);
+        return !time.isBefore(QUIET_FROM) || time.isBefore(QUIET_UNTIL);
+    }
+
+    /** {@link #run}, or nothing in the quiet hours. */
+    Result runUnlessQuiet(Instant now) {
+        return isQuiet(now) ? new Result(0, 0, 0) : run(now);
+    }
+
+    /** One run at {@code now}, without the lock and the quiet hours (tests). */
     Result run(Instant now) {
         int targetNotices = 0;
         long afterId = 0;

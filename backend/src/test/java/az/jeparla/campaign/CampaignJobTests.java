@@ -111,6 +111,20 @@ class CampaignJobTests {
     }
 
     @Test
+    void anAdminDecisionIsNotHeldUpAndADeferredOneIsCaughtUpWithinTheHour() {
+        long variant = db.metalLinkedVariant(Metal.GOLD, 585, "3.250", "100.00", "15", "25", "0", "10", null, null);
+        job.run();
+        BigDecimal before = db.price(variant);
+        assertThat(metalJob.repriceLocked(Trigger.ADMIN)).as("the lock is free right after the run").isPresent();
+
+        // The admin's quote is stored, but its repricing was deferred: the next hourly run applies it.
+        db.quote(Metal.GOLD, "2026-11-06", "7200.0000", QuoteSource.ADMIN);
+        job.run();
+        assertThat(db.price(variant)).isGreaterThan(before);
+        assertThat(reasons(variant)).containsExactly("METAL_PRICE", "METAL_PRICE");
+    }
+
+    @Test
     void theFloorOfAFixedPriceFollowsGoldToo() {
         long variant = db.fixedVariant(Metal.GOLD, 585, "1000.00");
         // Half of the seller's price is metal at the first quote.

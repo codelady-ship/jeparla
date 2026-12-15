@@ -10,6 +10,7 @@ import az.jeparla.store.Store;
 import az.jeparla.support.AuthIntegrationTest;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +59,8 @@ class PriceDropJobTests extends MerchantApiTestBase {
 
     @Test
     void aDropIsToldOnceADayAndARestartSendsNothingTwice() throws Exception {
-        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        // Noon in Baku: the hours below stay on the day they are meant for, whenever the test runs.
+        Instant now = LocalDate.now(PriceDropJob.ZONE).atTime(12, 0).atZone(PriceDropJob.ZONE).toInstant();
         long saver = newBuyer();
         long carter = newBuyer();
         long unconfirmed = newBuyer();
@@ -106,6 +108,20 @@ class PriceDropJobTests extends MerchantApiTestBase {
         assertThat(jdbc.queryForObject("""
                 SELECT body FROM notifications WHERE user_id = ? AND kind = 'PRICE_DROPPED' ORDER BY id DESC LIMIT 1
                 """, String.class, saver)).contains("90 ₼").contains("80 ₼");
+    }
+
+    @Test
+    void aCampaignDayThatStartsAtNightIsToldInTheMorning() throws Exception {
+        long saver = newBuyer();
+        long product = listedProduct("100.00");
+        mvc.perform(put("/api/v1/favorites/" + product).with(buyer(saver))).andExpect(status().isNoContent());
+        Instant midnight = LocalDate.now(PriceDropJob.ZONE).atStartOfDay(PriceDropJob.ZONE).toInstant();
+        watermarkBefore(lowerPrice(product, "100.00", "90.00", midnight.plus(Duration.ofMinutes(5))));
+
+        job.runUnlessQuiet(midnight.plus(Duration.ofMinutes(25)));
+        assertThat(notifications(saver, "PRICE_DROPPED")).isZero();
+        job.runUnlessQuiet(midnight.plus(Duration.ofMinutes(9 * 60 + 25)));
+        assertThat(notifications(saver, "PRICE_DROPPED")).isOne();
     }
 
     @Test
