@@ -4,6 +4,7 @@ import static az.jeparla.merchant.ProductRequestChecks.invalid;
 
 import az.jeparla.admin.AuditService;
 import az.jeparla.admin.AuditTargetType;
+import az.jeparla.clip.PhotoClips;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.error.RateLimitExceededException;
 import az.jeparla.common.i18n.LocalizedText;
@@ -95,12 +96,14 @@ public class MerchantImageService {
     private final Clock clock;
     private final ApplicationEventPublisher events;
     private final ProductDraftRepository drafts;
+    private final PhotoClips clips;
 
     public MerchantImageService(MerchantProducts productService, ImageUploadSlotRepository slots,
             ObjectStorage storage, MerchantViews views, AuditService audit, MerchantImageProperties properties,
-            Clock clock, ApplicationEventPublisher events, ProductDraftRepository drafts) {
+            Clock clock, ApplicationEventPublisher events, ProductDraftRepository drafts, PhotoClips clips) {
         this.events = events;
         this.drafts = drafts;
+        this.clips = clips;
         this.productService = productService;
         this.slots = slots;
         this.storage = storage;
@@ -439,6 +442,7 @@ public class MerchantImageService {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.last_original");
         }
         String key = image.getStorageKey();
+        Optional<String> clipKey = clips.keyForRemoval(imageId);
         product.removeImage(image);
         productService.flush();
         audit.record("IMAGE_REMOVED", AuditTargetType.PRODUCT, product.getId(), product.getName().az(), null,
@@ -448,6 +452,7 @@ public class MerchantImageService {
                 @Override
                 public void afterCommit() {
                     discard(key);
+                    clipKey.ifPresent(MerchantImageService.this::discard);
                 }
             });
         }

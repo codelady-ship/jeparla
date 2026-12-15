@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
+  Clapperboard,
   ImagePlus,
   Loader2,
   TriangleAlert,
@@ -230,6 +231,9 @@ export function ImageUpload({
         )}
       </div>
 
+      {images.some((img) => img.clip) && (
+        <p className="text-sm text-muted-foreground">{t("clip.note")}</p>
+      )}
       {images.length > 0 && (
         <ol aria-label={t("list")} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {images.map((img, i) => {
@@ -251,6 +255,24 @@ export function ImageUpload({
                     </span>
                   )}
                 </div>
+                {img.clip && (
+                  <p className="flex min-h-5 items-center gap-1.5 text-xs text-muted-foreground">
+                    <Clapperboard aria-hidden className="size-3.5 shrink-0 text-gold-text" />
+                    {img.clip.url ? (
+                      <a
+                        href={img.clip.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={t("clip.watchFor", { name })}
+                        className="underline underline-offset-2"
+                      >
+                        {t("clip.watch")}
+                      </a>
+                    ) : (
+                      t(img.clip.status === "FAILED" ? "clip.failed" : "clip.making")
+                    )}
+                  </p>
+                )}
                 <div className="flex items-center justify-between gap-1">
                   <button
                     type="button"
