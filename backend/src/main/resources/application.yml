@@ -257,6 +257,9 @@ jeparla:
   price-drops:
     cron: ${JEPARLA_PRICE_DROPS_CRON:0 25 * * * *}
     zone: Asia/Baku
+  # Campaign prices of the day (#360), hourly; the first run is just after midnight in Baku.
+  campaigns:
+    cron: ${JEPARLA_CAMPAIGNS_CRON:0 5 * * * *}
   metal-prices:
     # Daily CBAR bulletin (#43): bank metals XAU/XAG/XPT/XPD in AZN per troy ounce. On weekends and
     # holidays CBAR answers with the last bulletin (its own date), which is already stored.

@@ -1,9 +1,11 @@
 package az.jeparla.product;
 
 import az.jeparla.common.persistence.NoDeleteRepository;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -53,6 +55,16 @@ public interface ProductVariantRepository extends NoDeleteRepository<ProductVari
     /** One repricing batch: the variants with their fineness (the quote is compared by id only). */
     @Query("select v from ProductVariant v join fetch v.fineness where v.id in :ids order by v.id")
     List<ProductVariant> findWithFinenessByIdIn(@Param("ids") Collection<Long> ids);
+
+    /** One campaign batch (#360), locked until the transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from ProductVariant v where v.id in :ids and v.deletedAt is null order by v.id")
+    List<ProductVariant> findLiveByIdInForUpdate(@Param("ids") Collection<Long> ids);
+
+    /** The live variants of a campaign's products (#360), locked until the transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from ProductVariant v where v.product.id in :productIds and v.deletedAt is null order by v.id")
+    List<ProductVariant> findLiveByProductIdInForUpdate(@Param("productIds") Collection<Long> productIds);
 
     /**
      * Admin catalog settings: {@code [finenessId, count]} of products (not deleted, any status) with a live variant

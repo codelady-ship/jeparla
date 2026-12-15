@@ -11,8 +11,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * A variant in the merchant cabinet. {@code price} is the current price: the seller's for FIXED, computed
- * from the metal price in use for METAL_LINKED ({@code metalQuoteId} names that quote).
+ * A variant in the merchant cabinet. {@code price} is the seller's own price: typed for FIXED, computed from the
+ * metal price in use for METAL_LINKED ({@code metalQuoteId} names that quote). {@code campaignPrice} is what buyers
+ * pay while a campaign applies (#360), null otherwise; the edit form never sends it back as the price.
  */
 @Schema(name = "MerchantVariant")
 public record MerchantVariantDto(
@@ -24,6 +25,7 @@ public record MerchantVariantDto(
         @Schema(nullable = true, example = "3.250") String weightGrams,
         @Schema(nullable = true) String size,
         MoneyDto price,
+        @Schema(nullable = true) MoneyDto campaignPrice,
         PricingMode pricingMode,
         @Schema(nullable = true) PricingRuleDto rule,
         @Schema(nullable = true) Long metalQuoteId,
@@ -38,7 +40,9 @@ public record MerchantVariantDto(
                 fineness == null ? null : fineness.getMetal(),
                 fineness == null ? null : fineness.getValue(),
                 Decimal.of(variant.getWeightGrams()), variant.getSize(),
-                MoneyDto.of(variant.getPrice(), variant.getCurrency()), variant.getPricingMode(),
+                MoneyDto.of(variant.getSellerPrice(), variant.getCurrency()),
+                variant.getCampaign() == null ? null : MoneyDto.of(variant.getPrice(), variant.getCurrency()),
+                variant.getPricingMode(),
                 linked ? PricingRuleDto.of(variant) : null,
                 linked && variant.getMetalSnapshot() != null ? variant.getMetalSnapshot().getId() : null,
                 variant.getStockStatus(), variant.getPriceUpdatedAt());
