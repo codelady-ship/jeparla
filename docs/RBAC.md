@@ -324,6 +324,8 @@ Redis-də deyil (#151).
 | `document-upload-account` | 20 / saat | hər sənəd presign sorğusu | user id: `POST /merchant/documents/uploads` (#40). Bundan əlavə mağaza üzrə 10 açıq yükləmə (409 `verification.upload_limit`) və 24 saatda 50 presign (429) |
 | `account-delete-account` | 5 / saat | hər hesab silmə cəhdi (şifrə yoxlanılır) | user id: `DELETE /auth/me` (#249) |
 | `ai-job-account` | 30 / saat | hər AI Studio tapşırığı və təkrar cəhd | user id: `POST /merchant/ai/jobs`, `POST /merchant/ai/jobs/{id}/retry` (#55). Bundan əlavə mağaza üzrə gündə `JEPARLA_AI_DAILY_JOBS_PER_STORE` tapşırıq (429, `Retry-After` Bakı vaxtı ilə gecə yarısına qədər) və bütün mağazalar üçün aylıq sərt xərc limiti (503 `ai.cost_limit`) |
+| `campaign-preview-account` | 30 / dəq. | hər kampaniya önizləməsi | user id: `POST /merchant/campaigns/preview` (#360). Bundan əlavə bir önizləmədə ən çox 10 000 qiymət (variant x gün; 400 `merchant.campaign_preview_size`) |
+| `campaign-change-account` | 30 / saat | hər kampaniya yaratma, dayandırma və davam etdirmə | user id: `POST /merchant/campaigns`, `/{id}/pause`, `/{id}/resume` (#360), sayğac ortaqdır |
 
 Limit aşılanda: `429`, `Retry-After` (saniyə), `code: rate_limited`, mətn 3 dildə. Dəyərlər
 `jeparla.rate-limit.policies.<id>.limit|window` ilə dəyişir. IPv6 müştəri /64 şəbəkəsi ilə sayılır

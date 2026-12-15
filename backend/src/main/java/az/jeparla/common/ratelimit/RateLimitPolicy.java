@@ -108,6 +108,15 @@ public enum RateLimitPolicy {
      */
     AI_JOB_ACCOUNT("ai-job-account", 30, Duration.ofHours(1)),
     /**
+     * Campaign previews of one seller account (#360): each prices every variant on every day of the campaign.
+     */
+    CAMPAIGN_PREVIEW_ACCOUNT("campaign-preview-account", 30, Duration.ofMinutes(1)),
+    /**
+     * Campaigns created, paused or resumed by one seller account (#360): each may reprice up to 1000 variants under
+     * the store's row lock and writes a price history row, which is kept, for every one.
+     */
+    CAMPAIGN_CHANGE_ACCOUNT("campaign-change-account", 30, Duration.ofHours(1)),
+    /**
      * Self-service account deletions tried by one signed-in account (#249): each checks the password, so this
      * stops a left-open session from being used to guess it.
      */
