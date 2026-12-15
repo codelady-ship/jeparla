@@ -193,9 +193,13 @@ services:
       # runs until JEPARLA_AI_MONTHLY_COST_LIMIT (USD per month, all stores) is above 0. The key lives only in .env.
       JEPARLA_AI_IMAGE_PROVIDER: ${JEPARLA_AI_IMAGE_PROVIDER:-none}
       JEPARLA_GEMINI_API_KEY: ${JEPARLA_GEMINI_API_KEY:-}
-      JEPARLA_GEMINI_MODEL: ${JEPARLA_GEMINI_MODEL:-gemini-2.5-flash-image}
-      JEPARLA_GEMINI_COST_PER_IMAGE: ${JEPARLA_GEMINI_COST_PER_IMAGE:-0.039}
+      JEPARLA_GEMINI_MODEL: ${JEPARLA_GEMINI_MODEL:-gemini-3.1-flash-lite-image}
+      JEPARLA_GEMINI_COST_PER_IMAGE: ${JEPARLA_GEMINI_COST_PER_IMAGE:-0.036}
       JEPARLA_AI_MONTHLY_COST_LIMIT: ${JEPARLA_AI_MONTHLY_COST_LIMIT:-0}
+      # Jobs and retries per store and day.
+      JEPARLA_AI_DAILY_JOBS_PER_STORE: ${JEPARLA_AI_DAILY_JOBS_PER_STORE:-10}
+      # The three starter models of an empty AI model library (#315).
+      JEPARLA_AI_STARTER_MODELS: ${JEPARLA_AI_STARTER_MODELS:-true}
       JEPARLA_AI_AUTO_TRY_ON: ${JEPARLA_AI_AUTO_TRY_ON:-false}
       # Local, free image models on this VM's CPU (docs/ai-providers.md, docs/image-search.md). Off by default:
       # nothing is downloaded. With a model on, give the API more memory and a smaller heap share (ONNX Runtime

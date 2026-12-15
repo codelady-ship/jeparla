@@ -1879,6 +1879,7 @@
       "tryOn": {
         "legend": "Model üzərində göstər",
         "hint": "Model seçsəniz, məhsulu yadda saxlayanda ilk şəkildən bu modelin üzərində AI şəkli hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
+        "hintAuto": "Məhsulu yadda saxlayanda ilk şəkildən seçilmiş modelin üzərində AI şəkli avtomatik hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
         "none": "Modelsiz"
       }
     },

@@ -1,5 +1,6 @@
 package az.jeparla.ai;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -13,6 +14,7 @@ import az.jeparla.support.AuthIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MvcResult;
@@ -56,6 +58,39 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.images.length()").value(1))
                 .andExpect(jsonPath("$.poses[0]").value("HAND"));
+    }
+
+    @Autowired
+    private AiModelStarterLibrary starters;
+
+    @Test
+    void anEmptyLibraryGetsTheStarterModelsOnceAndTheAdminsChangesStay() throws Exception {
+        jdbc.update("DELETE FROM ai_models");
+        assertThat(starters.fillIfEmpty()).isTrue();
+        JwtRequestPostProcessor admin = admin();
+        Seller seller = seller(SellerKind.FASHION, false);
+        MvcResult offered = mvc.perform(get("/api/v1/merchant/ai/models").with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", Matchers.contains("Aylin", "Nərmin", "Səbinə")))
+                .andExpect(jsonPath("$[*].audience", Matchers.everyItem(Matchers.is("WOMEN"))))
+                .andExpect(jsonPath("$[0].isDefault").value(true))
+                .andExpect(jsonPath("$[1].isDefault").value(false))
+                .andExpect(jsonPath("$[0].images.length()").value(1))
+                .andReturn();
+        for (String key : jdbc.queryForList("SELECT storage_key FROM ai_model_images", String.class)) {
+            assertThat(storage.contains(key)).isTrue();
+            assertThat(storage.isPrivate(key)).isFalse();
+        }
+        int first = JsonPath.read(body(offered), "$[0].id");
+
+        // The admin renames and deactivates one: the next start restores nothing.
+        mvc.perform(json(put("/api/v1/admin/ai-models/" + first), modelJson("Yeni ad", "WOMEN", false)).with(admin))
+                .andExpect(status().isOk());
+        assertThat(starters.fillIfEmpty()).isFalse();
+        mvc.perform(get("/api/v1/merchant/ai/models").with(seller.token()))
+                .andExpect(jsonPath("$[*].name", Matchers.contains("Nərmin", "Səbinə")));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_models", Integer.class)).isEqualTo(3);
+        jdbc.update("DELETE FROM ai_models");
     }
 
     @Test
