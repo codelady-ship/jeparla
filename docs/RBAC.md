@@ -107,6 +107,14 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   `POST /stores/{slug}/visits` yalnız aqreqat sayğacı artırır (mağaza, gün, mənbə); IP və user agent saxlanılmır.
 - Testlər: `ShareApiTests` (rollar, başqa satıcının statistikası, bot və təkrar baxış, audit), `ShareUnitTests`.
 
+### Kampaniyalar (#360)
+
+- `/api/v1/merchant/campaigns/**` (`MERCHANT`): mağaza token sahibininkidir (`MerchantCampaignService`).
+  Kampaniyaya qoşulan hər məhsul `ProductAccess.requireOwner` ilə yoxlanılır; başqa mağazanın məhsulu və ya
+  kampaniyası 403, olmayan 404. `BLOCKED` mağaza yalnız oxuyur (403 `merchant.store_blocked`). Yaratma,
+  dayandırma və davam etdirmə auditə yazılır (`CAMPAIGN_CREATED`, `CAMPAIGN_PAUSED`, `CAMPAIGN_RESUMED`).
+- Testlər: `CampaignApiTests` (rollar, sahiblik), `CampaignJobTests` (minimum qiymət).
+
 ### Mağaza paylaşımları (#349)
 
 - `/api/v1/merchant/store/posts/**` (`MERCHANT`): mağaza URL-də yoxdur, həmişə token sahibinin mağazasıdır

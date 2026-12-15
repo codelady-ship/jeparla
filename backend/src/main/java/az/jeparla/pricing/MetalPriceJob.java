@@ -1,5 +1,6 @@
 package az.jeparla.pricing;
 
+import az.jeparla.campaign.CampaignRefresher;
 import az.jeparla.pricing.MetalQuoteService.Outcome;
 import az.jeparla.pricing.MetalQuoteService.StoredQuote;
 import az.jeparla.pricing.cbar.CbarBulletin;
@@ -27,7 +28,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * The daily metal price job (#43, #44): fetch the CBAR bulletin, store its quotes (sanity check),
- * reprice the METAL_LINKED variants of every metal from its quote in use.
+ * reprice the METAL_LINKED variants of every metal from its quote in use, then refresh the campaign prices (#360):
+ * the floor of a campaign follows the metal, for FIXED variants too.
  *
  * <ul>
  *   <li>Runs from cron ({@code jeparla.metal-prices.cron}, Asia/Baku), from
@@ -75,6 +77,7 @@ public class MetalPriceJob {
     private final CbarClient cbar;
     private final MetalQuoteService quotes;
     private final RepricingService repricing;
+    private final CampaignRefresher campaigns;
     private final LockingTaskExecutor locks;
     private final MetalPriceProperties properties;
     private final Clock clock;
@@ -82,12 +85,14 @@ public class MetalPriceJob {
     private final ExchangeRateService exchangeRates;
 
     public MetalPriceJob(CbarClient cbar, MetalQuoteService quotes, RepricingService repricing,
+            CampaignRefresher campaigns,
             LockingTaskExecutor locks, MetalPriceProperties properties, Clock clock,
             ObjectProvider<MeterRegistry> meters, ExchangeRateService exchangeRates) {
         this.exchangeRates = exchangeRates;
         this.cbar = cbar;
         this.quotes = quotes;
         this.repricing = repricing;
+        this.campaigns = campaigns;
         this.locks = locks;
         this.properties = properties;
         this.clock = clock;
@@ -172,6 +177,13 @@ public class MetalPriceJob {
             }
             repriced.put(metal, result);
             total = total.plus(result);
+        }
+        try {
+            CampaignRefresher.Result refreshed = campaigns.refreshAll();
+            log.info("Metal price job: campaign prices changed={} unchanged={} failed={}", refreshed.changed(),
+                    refreshed.unchanged(), refreshed.failed());
+        } catch (RuntimeException e) {
+            log.error("Metal price job: campaign prices not refreshed; the campaign job tries again", e);
         }
         meters.counter("jeparla.metal_prices.repriced", "result", "updated").increment(total.updated());
         meters.counter("jeparla.metal_prices.repriced", "result", "unchanged").increment(total.unchanged());

@@ -3,6 +3,7 @@ package az.jeparla.pricing;
 import static az.jeparla.common.persistence.Decimals.money;
 
 import az.jeparla.auth.User;
+import az.jeparla.campaign.Campaign;
 import az.jeparla.common.persistence.CreatedEntity;
 import az.jeparla.product.ProductVariant;
 import jakarta.persistence.Column;
@@ -55,6 +56,11 @@ public class PriceHistory extends CreatedEntity {
     @JoinColumn(name = "changed_by")
     private User changedBy;
 
+    /** Required for CAMPAIGN rows (CHECK): the campaign that started, moved or ended. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "campaign_id")
+    private Campaign campaign;
+
     protected PriceHistory() {
     }
 
@@ -67,6 +73,14 @@ public class PriceHistory extends CreatedEntity {
         this.reason = reason;
         this.metalSnapshot = metalSnapshot;
         this.changedBy = changedBy;
+    }
+
+    /** The variant's price as {@code campaign} left it. */
+    public static PriceHistory ofCampaign(ProductVariant variant, BigDecimal previousPrice, Campaign campaign) {
+        PriceHistory row = new PriceHistory(variant, variant.getPrice(), previousPrice, variant.getCurrency(),
+                PriceChangeReason.CAMPAIGN, null, null);
+        row.campaign = campaign;
+        return row;
     }
 
     public ProductVariant getVariant() {
@@ -91,6 +105,10 @@ public class PriceHistory extends CreatedEntity {
 
     public MetalPriceSnapshot getMetalSnapshot() {
         return metalSnapshot;
+    }
+
+    public Campaign getCampaign() {
+        return campaign;
     }
 
     public User getChangedBy() {

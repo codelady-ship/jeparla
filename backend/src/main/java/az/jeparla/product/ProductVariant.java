@@ -4,6 +4,7 @@ import static az.jeparla.common.persistence.Decimals.money;
 import static az.jeparla.common.persistence.Decimals.percent;
 import static az.jeparla.common.persistence.Decimals.weight;
 
+import az.jeparla.campaign.Campaign;
 import az.jeparla.common.Currencies;
 import az.jeparla.common.persistence.Decimals;
 import az.jeparla.common.persistence.TimestampedEntity;
@@ -75,6 +76,7 @@ public class ProductVariant extends TimestampedEntity {
     @Column(name = "size")
     private String size;
 
+    /** What the buyer pays: the seller's price, or the campaign price while a campaign applies (#360). */
     @Column(name = "price", nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
@@ -117,6 +119,15 @@ public class ProductVariant extends TimestampedEntity {
     @JoinColumn(name = "metal_snapshot_id")
     private MetalPriceSnapshot metalSnapshot;
 
+    /** The seller's own price while a campaign applies; null otherwise. */
+    @Column(name = "base_price", precision = 12, scale = 2)
+    private BigDecimal basePrice;
+
+    /** The campaign {@link #price} comes from; null together with {@link #basePrice} (CHECK). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "campaign_id")
+    private Campaign campaign;
+
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
@@ -150,7 +161,10 @@ public class ProductVariant extends TimestampedEntity {
         }
     }
 
-    /** FIXED price typed by the seller. Clears the METAL_LINKED inputs (zero, as the schema says). */
+    /**
+     * FIXED price typed by the seller. Clears the METAL_LINKED inputs (zero, as the schema says) and the campaign:
+     * the caller applies a running one to the new price ({@link #applyCampaignPrice}).
+     */
     public void setFixedPrice(BigDecimal price, Instant now) {
         this.pricingMode = PricingMode.FIXED;
         this.laborPerGram = Decimals.ZERO_MONEY;
@@ -160,7 +174,7 @@ public class ProductVariant extends TimestampedEntity {
         this.minPrice = null;
         this.maxPrice = null;
         this.metalSnapshot = null;
-        this.price = money(price);
+        setSellerPrice(price);
         this.priceUpdatedAt = now;
     }
 
@@ -179,11 +193,40 @@ public class ProductVariant extends TimestampedEntity {
         this.maxPrice = money(maxPrice);
     }
 
-    /** A METAL_LINKED price computed from {@code snapshot}. */
+    /** A METAL_LINKED price computed from {@code snapshot}; clears the campaign as {@link #setFixedPrice} does. */
     public void applyMetalPrice(BigDecimal price, MetalPriceSnapshot snapshot, Instant now) {
-        this.price = money(price);
+        setSellerPrice(price);
         this.metalSnapshot = snapshot;
         this.priceUpdatedAt = now;
+    }
+
+    private void setSellerPrice(BigDecimal price) {
+        this.price = money(price);
+        this.basePrice = null;
+        this.campaign = null;
+    }
+
+    /** The campaign price (#360), at most the seller's price, which stays in {@link #getSellerPrice}. */
+    public void applyCampaignPrice(Campaign campaign, BigDecimal price, Instant now) {
+        BigDecimal seller = getSellerPrice();
+        if (price.compareTo(seller) > 0) {
+            throw new IllegalArgumentException("campaign price " + price + " is above the seller's " + seller);
+        }
+        if (price.compareTo(this.price) != 0) {
+            this.priceUpdatedAt = now;
+        }
+        this.basePrice = seller;
+        this.campaign = Objects.requireNonNull(campaign);
+        this.price = money(price);
+    }
+
+    /** Back to the seller's price; nothing without a campaign. */
+    public void endCampaign(Instant now) {
+        BigDecimal seller = getSellerPrice();
+        if (seller.compareTo(price) != 0) {
+            this.priceUpdatedAt = now;
+        }
+        setSellerPrice(seller);
     }
 
     public boolean isDeleted() {
@@ -249,6 +292,16 @@ public class ProductVariant extends TimestampedEntity {
 
     public BigDecimal getPrice() {
         return price;
+    }
+
+    /** The seller's own price, without a campaign. */
+    public BigDecimal getSellerPrice() {
+        return basePrice == null ? price : basePrice;
+    }
+
+    /** The campaign the price comes from, or null. */
+    public Campaign getCampaign() {
+        return campaign;
     }
 
     public Currency getCurrency() {

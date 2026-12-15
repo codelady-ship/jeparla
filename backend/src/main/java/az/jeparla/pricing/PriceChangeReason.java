@@ -1,8 +1,9 @@
 package az.jeparla.pricing;
 
-/** Why a variant price changed: edited by the seller, repriced from a new quote, or set by an admin. */
+/** Why a variant price changed: the seller's edit, a new metal quote, an admin, or a campaign (#360). */
 public enum PriceChangeReason {
     MERCHANT,
     METAL_PRICE,
-    ADMIN
+    ADMIN,
+    CAMPAIGN
 }

@@ -6,6 +6,7 @@ import az.jeparla.admin.AuditService;
 import az.jeparla.admin.AuditTargetType;
 import az.jeparla.auth.CurrentUser;
 import az.jeparla.auth.UserRepository;
+import az.jeparla.campaign.CampaignPrices;
 import az.jeparla.collection.CollectionService;
 import az.jeparla.common.Currencies;
 import az.jeparla.common.error.ApiException;
@@ -62,7 +63,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       product back to review and makes a hidden one a DRAFT; price, stock, size and SKU do not.</li>
  *   <li><b>Prices:</b> a METAL_LINKED variant is priced at once with {@link PricingEngine} from the quote in
  *       use, the same arithmetic and quote as the daily job (#44), so the job skips it until the next
- *       quote. Every price a variant gets is written to {@code price_history} (reason MERCHANT).</li>
+ *       quote. Every price a variant gets is written to {@code price_history} (reason MERCHANT). The seller edits
+ *       their own price; a running campaign (#360) is put on top of it again.</li>
  *   <li><b>Kinds (#128):</b> see {@link ProductRequestChecks}.</li>
  * </ul>
  */
@@ -83,13 +85,15 @@ public class MerchantProductService {
     private final CollectionService collections;
     private final AiReviewCounts aiReviews;
     private final MerchantMetalSiblings metalSiblings;
+    private final CampaignPrices campaigns;
     private final Clock clock;
 
     public MerchantProductService(MerchantStores merchantStores, MerchantProducts merchantProducts,
             ProductRepository products, ProductVariantRepository variants, MetalPriceSnapshotRepository snapshots,
             PriceHistoryRepository history, UserRepository users, ProductRequestChecks checks, MerchantViews views,
             AuditService audit, CollectionService collections, AiReviewCounts aiReviews,
-            MerchantMetalSiblings metalSiblings, Clock clock) {
+            MerchantMetalSiblings metalSiblings, CampaignPrices campaigns, Clock clock) {
+        this.campaigns = campaigns;
         this.metalSiblings = metalSiblings;
         this.aiReviews = aiReviews;
         this.collections = collections;
@@ -416,6 +420,7 @@ public class MerchantProductService {
                     rule.minPrice(), rule.maxPrice());
             variant.applyMetalPrice(price.amount(), price.quote(), now);
         }
+        campaigns.apply(variant, campaigns.running(product.getId(), now), now);
         product.addVariant(variant);
         variants.save(variant);
         recordPrice(variant, null, price.quote());
@@ -436,7 +441,8 @@ public class MerchantProductService {
         // Computed before anything changes: a missing quote or a too large price leaves the variant as it was.
         Price price = price(request, fineness, field);
         if (request.mode() == PricingMode.FIXED) {
-            if (variant.getPricingMode() != PricingMode.FIXED || previous.compareTo(price.amount()) != 0) {
+            if (variant.getPricingMode() != PricingMode.FIXED
+                    || variant.getSellerPrice().compareTo(price.amount()) != 0) {
                 variant.setFixedPrice(price.amount(), now);
             }
             variant.setFineness(fineness);
@@ -450,6 +456,7 @@ public class MerchantProductService {
         variant.setWeightGrams(request.weightGrams());
         variant.setSize(blankToNull(request.size()));
         variant.setStockStatus(request.stockStatus());
+        campaigns.apply(variant, campaigns.running(product.getId(), now), now);
         if (previous.compareTo(variant.getPrice()) != 0) {
             recordPrice(variant, previous, price.quote());
         }
