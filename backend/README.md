@@ -99,6 +99,7 @@ Sirlər yalnız mühitdən gəlir, repoda heç bir açar yoxdur.
 | `JEPARLA_METAL_PRICES_CRON` | `0 15 10,13,17 * * *` | Gündəlik metal qiyməti job-unun cron-u (`Asia/Baku`); `-` söndürür |
 | `JEPARLA_PRICE_DROPS_CRON` | `0 25 * * * *` | Qiymət düşməsi və qiymət hədəfi bildirişləri job-unun cron-u (`Asia/Baku`, saatda bir); `-` söndürür. 22:00-09:00 arası heç nə göndərilmir, gecənin dəyişiklikləri səhəri gözləyir (#381) |
 | `JEPARLA_CAMPAIGNS_CRON` | `0 5 * * * *` | Kampaniya qiymətləri job-unun cron-u (`Asia/Baku`, saatda bir, #360): əvvəl istifadədə olan metal qiymətini, sonra günün kampaniya qiymətini tətbiq edir; `-` söndürür |
+| `JEPARLA_STORE_PLANS_CRON` | `0 10 9-20 * * *` | Mağaza planının bitməsi haqqında admin bildirişləri job-unun cron-u (`Asia/Baku`, gündüz saatda bir, #397); `-` söndürür |
 | `JEPARLA_IMAGE_SEARCH_PROVIDER` | `none` | Şəkillə axtarışın embedding modeli (#163). `none`: header-də "hələ qoşulmayıb", `POST /api/v1/search/image` `503 search.image_not_configured`. Başqa dəyər quraşdırılmış provayderin id-si olmalıdır: `docs/image-search.md`. `local`: VM-in CPU-sunda DINOv2 small (Apache-2.0, 88 MB, ilk işə düşəndə endirilir) |
 | `JEPARLA_IMAGE_SEARCH_THREADS` | `2` | `local` provayderin bir şəkil üçün CPU thread sayı |
 | `JEPARLA_TRUSTED_PROXIES` | `127.0.0.1/32,::1/128` | `X-Forwarded-For`-una inanılan reverse proxy-lər (CIDR, vergüllə). Boş: heç kimə inanılmır. Səhv yazılış tətbiqi başlatmır. Aşağıda: "Reverse proxy" |
