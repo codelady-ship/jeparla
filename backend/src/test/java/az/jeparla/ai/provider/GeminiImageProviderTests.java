@@ -36,7 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 class GeminiImageProviderTests {
 
     private static final String KEY = "test-gemini-key-not-real";
-    private static final String GENERATE = "/v1beta/models/gemini-2.5-flash-image:generateContent";
+    private static final String GENERATE = "/v1beta/models/gemini-3.1-flash-lite-image:generateContent";
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private HttpServer server;
@@ -115,7 +115,7 @@ class GeminiImageProviderTests {
     }
 
     private GeminiProperties properties(String key, Duration timeout, int maxInputBytes) {
-        return new GeminiProperties(key, "gemini-2.5-flash-image", base + "/v1beta/", new BigDecimal("0.039"),
+        return new GeminiProperties(key, "gemini-3.1-flash-lite-image", base + "/v1beta/", new BigDecimal("0.036"),
                 timeout, Duration.ofSeconds(5), maxInputBytes, 3);
     }
 
@@ -170,8 +170,8 @@ class GeminiImageProviderTests {
 
     @Test
     void theEstimateIsThePricePerImageTimesTheOutputs() {
-        assertThat(provider().estimatedCost(request(1, List.of()))).isEqualByComparingTo("0.039");
-        assertThat(provider().estimatedCost(request(3, List.of()))).isEqualByComparingTo("0.117");
+        assertThat(provider().estimatedCost(request(1, List.of()))).isEqualByComparingTo("0.036");
+        assertThat(provider().estimatedCost(request(3, List.of()))).isEqualByComparingTo("0.108");
     }
 
     @Test
@@ -198,7 +198,8 @@ class GeminiImageProviderTests {
         JsonNode parts = body.path("contents").get(0).path("parts");
         assertThat(parts).hasSize(3);
         assertThat(parts.get(0).path("text").asString()).startsWith("Photograph of the item.")
-                .contains("The next 1 image(s) are reference photos");
+                .contains("The next 1 image(s) are reference photos")
+                .contains("wears only the item from the first image");
         assertThat(parts.get(1).path("inline_data").path("mime_type").asString()).isEqualTo("image/png");
         assertThat(Base64.getDecoder().decode(parts.get(1).path("inline_data").path("data").asString()))
                 .isEqualTo(product);
@@ -207,6 +208,21 @@ class GeminiImageProviderTests {
         assertThat(body.path("generationConfig").path("responseModalities").get(0).asString()).isEqualTo("IMAGE");
         assertThat(body.path("generationConfig").path("imageConfig").path("aspectRatio").asString()).isEqualTo("4:5");
         assertThat(lastBody.get()).doesNotContain(KEY);
+    }
+
+    /** Gemini 3 image models may send interim images as thoughts before the final one. */
+    @Test
+    void anInterimThoughtImageIsNotTheResult() throws IOException {
+        String interim = Base64.getEncoder().encodeToString(png(8, 10));
+        answer.set(new Answer(200, "{\"candidates\":[{\"content\":{\"parts\":[{\"thought\":true,\"text\":\"Draft\"},"
+                + "{\"thought\":true,\"inlineData\":{\"mimeType\":\"image/png\",\"data\":\"" + interim + "\"}},"
+                + "{\"inlineData\":{\"mimeType\":\"image/png\",\"data\":\"" + Base64.getEncoder().encodeToString(generated)
+                + "\"}}]},\"finishReason\":\"STOP\"}]}", 0));
+        assertThat(provider().generate(request(1, List.of())).images().getFirst().bytes()).isEqualTo(generated);
+
+        answer.set(new Answer(200, "{\"candidates\":[{\"content\":{\"parts\":[{\"thought\":true,\"inlineData\":{"
+                + "\"mimeType\":\"image/png\",\"data\":\"" + interim + "\"}}]},\"finishReason\":\"NO_IMAGE\"}]}", 0));
+        assertCode(() -> provider().generate(request(1, List.of())), ImageGenerationException.PROVIDER_ERROR);
     }
 
     @Test
