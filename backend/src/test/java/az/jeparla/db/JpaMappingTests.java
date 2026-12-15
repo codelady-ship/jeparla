@@ -64,7 +64,7 @@ class JpaMappingTests {
         Set<String> mapped = new HashSet<>();
         metamodel.forEachEntityDescriptor(entity -> mapped.add(((AbstractEntityPersister) entity).getTableName()));
         metamodel.forEachCollectionDescriptor(collection -> {
-            if (collection.isManyToMany()) {
+            if (!collection.isOneToMany()) { // join tables and element collections (campaign_products)
                 mapped.add(((AbstractCollectionPersister) collection).getTableName());
             }
         });
@@ -75,7 +75,7 @@ class JpaMappingTests {
                   AND table_name NOT IN ('flyway_schema_history', 'shedlock')
                 """, String.class);
         // shedlock (V12) is the job lock table of ShedLock, used through JDBC only (no entity).
-        assertThat(tables).hasSize(54); // +store_news_notices, push_subscriptions (V74)
+        assertThat(tables).hasSize(56); // +campaigns, campaign_products (V75)
         assertThat(tables).containsAll(JDBC_ONLY);
         assertThat(mapped).containsExactlyInAnyOrderElementsOf(
                 tables.stream().filter(table -> !JDBC_ONLY.contains(table)).toList());
