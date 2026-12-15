@@ -12,8 +12,9 @@ describe("AI Studio (#55)", () => {
     await expect(api.status()).resolves.toEqual(NOT_CONFIGURED);
     expect(NOT_CONFIGURED.configured).toBe(false);
     await expect(api.jobs(1)).resolves.toEqual([]);
-    // The model library (#130) is empty until the admin uploads models: no sample models.
-    await expect(api.models({ productId: 1, audience: "WOMEN" })).resolves.toEqual([]);
+    // The starter library (#315) is there to look at; a child model is not part of it.
+    await expect(api.models({ audience: "WOMEN" })).resolves.toHaveLength(3);
+    await expect(api.models({ audience: "KIDS" })).resolves.toEqual([]);
   });
 
   it("validates job requests and actions", () => {
