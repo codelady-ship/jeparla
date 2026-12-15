@@ -1,8 +1,11 @@
 package az.jeparla.campaign;
 
+import az.jeparla.auth.CurrentUser;
 import az.jeparla.campaign.dto.CampaignDto;
 import az.jeparla.campaign.dto.CampaignPreviewDto;
 import az.jeparla.campaign.dto.CampaignRequest;
+import az.jeparla.common.ratelimit.RateLimitPolicy;
+import az.jeparla.common.ratelimit.RateLimitService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class MerchantCampaignController {
 
     private final MerchantCampaignService campaigns;
+    private final RateLimitService rateLimits;
 
-    public MerchantCampaignController(MerchantCampaignService campaigns) {
+    public MerchantCampaignController(MerchantCampaignService campaigns, RateLimitService rateLimits) {
         this.campaigns = campaigns;
+        this.rateLimits = rateLimits;
     }
 
     @GetMapping
@@ -44,8 +49,10 @@ public class MerchantCampaignController {
 
     @PostMapping("/preview")
     @Operation(summary = "The price of every variant on every day of the campaign; saves nothing",
-            description = "The same checks of the request as creating it.")
+            description = "The same checks of the request as creating it. 400 merchant.campaign_preview_size for more "
+                    + "than 10000 prices (variants x days), 429 over the campaign-preview-account rate limit.")
     public CampaignPreviewDto preview(@Valid @RequestBody CampaignRequest request) {
+        rateLimits.check(RateLimitPolicy.CAMPAIGN_PREVIEW_ACCOUNT, "user:" + CurrentUser.id());
         return campaigns.preview(request);
     }
 
@@ -55,8 +62,9 @@ public class MerchantCampaignController {
             description = "403 for another store's product. 400 merchant.campaign_dates, campaign_discount, "
                     + "campaign_floor, campaign_floor_metal (a metal floor for a bijouterie product); 409 "
                     + "merchant.campaign_overlap (a product is in another campaign on these days), campaign_limit, "
-                    + "no_metal_price.")
+                    + "no_metal_price; 429 over the campaign-change-account rate limit (create, pause and resume).")
     public CampaignDto create(@Valid @RequestBody CampaignRequest request) {
+        checkChangeLimit();
         return campaigns.create(request);
     }
 
@@ -64,6 +72,7 @@ public class MerchantCampaignController {
     @Operation(summary = "Stop a campaign; the seller's own prices come back at once",
             description = "409 merchant.campaign_ended after its last day.")
     public CampaignDto pause(@PathVariable long id) {
+        checkChangeLimit();
         return campaigns.pause(id);
     }
 
@@ -72,6 +81,12 @@ public class MerchantCampaignController {
             description = "The days it was stopped count: a daily decrease goes on from today's step. 409 "
                     + "merchant.campaign_ended, campaign_overlap.")
     public CampaignDto resume(@PathVariable long id) {
+        checkChangeLimit();
         return campaigns.resume(id);
+    }
+
+    /** Before the service, so a refused request takes no database connection and waits for no lock. */
+    private void checkChangeLimit() {
+        rateLimits.check(RateLimitPolicy.CAMPAIGN_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
     }
 }

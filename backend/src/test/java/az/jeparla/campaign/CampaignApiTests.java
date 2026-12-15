@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.merchant.MerchantApiTestBase;
 import az.jeparla.product.Metal;
 import az.jeparla.store.SellerKind;
@@ -147,5 +148,33 @@ class CampaignApiTests extends MerchantApiTestBase {
         mvc.perform(post(CAMPAIGNS + "/" + id + "/pause").with(owner.token()))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("merchant.store_blocked"));
         assertThat(price(product)).isEqualByComparingTo("765.00");
+    }
+
+    @Test
+    void previewsAndChangesOfOneAccountAreLimited() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        Seller other = seller(SellerKind.PRECIOUS, true);
+        // Create, pause and resume share one counter, and a refused request counts too.
+        String[] changes = {CAMPAIGNS + "/999999999/pause", CAMPAIGNS + "/999999999/resume"};
+        for (int i = 0; i < RateLimitPolicy.CAMPAIGN_CHANGE_ACCOUNT.defaultLimit(); i++) {
+            mvc.perform(post(changes[i % 2]).with(seller.token())).andExpect(status().isNotFound());
+        }
+        for (String change : changes) {
+            mvc.perform(post(change).with(seller.token())).andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.code").value("rate_limited"));
+        }
+        mvc.perform(json(post(CAMPAIGNS), tenPercent(999999999)).with(seller.token()))
+                .andExpect(status().isTooManyRequests());
+
+        // Previews have their own counter.
+        for (int i = 0; i < RateLimitPolicy.CAMPAIGN_PREVIEW_ACCOUNT.defaultLimit(); i++) {
+            mvc.perform(json(post(CAMPAIGNS + "/preview"), tenPercent(999999999)).with(seller.token()))
+                    .andExpect(status().isNotFound());
+        }
+        mvc.perform(json(post(CAMPAIGNS + "/preview"), tenPercent(999999999)).with(seller.token()))
+                .andExpect(status().isTooManyRequests());
+
+        // Another seller is not affected.
+        mvc.perform(post(changes[0]).with(other.token())).andExpect(status().isNotFound());
     }
 }

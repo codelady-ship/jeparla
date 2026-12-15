@@ -48,6 +48,8 @@ public class MerchantCampaignService {
     static final int MAX_DAYS = 90;
     static final int MAX_DAYS_AHEAD = 365;
     static final int MAX_OPEN = 50;
+    /** Prices (variants x days) of one preview: the whole answer is in memory until the client has read it. */
+    static final int MAX_PREVIEW_PRICES = 10_000;
     private static final BigDecimal MAX_PERCENT = BigDecimal.valueOf(90);
     /** No campaign has this id. */
     private static final long NEW = 0;
@@ -91,7 +93,12 @@ public class MerchantCampaignService {
         requireWritable(ownStore());
         Map<Metal, BigDecimal> gramPrices = new EnumMap<>(Metal.class);
         List<CampaignPreviewDto.Variant> rows = new ArrayList<>();
-        for (Product product : check(request)) {
+        List<Product> chosen = check(request);
+        long days = ChronoUnit.DAYS.between(request.startsOn(), request.endsOn()) + 1;
+        if (chosen.stream().mapToLong(product -> product.getVariants().size()).sum() * days > MAX_PREVIEW_PRICES) {
+            throw invalid("merchant.campaign_preview_size", "productIds");
+        }
+        for (Product product : chosen) {
             for (ProductVariant variant : product.getVariants()) {
                 Fineness fineness = variant.getFineness();
                 BigDecimal gram = fineness == null ? null
