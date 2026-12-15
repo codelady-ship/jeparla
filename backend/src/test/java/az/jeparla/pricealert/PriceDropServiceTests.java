@@ -175,6 +175,36 @@ class PriceDropServiceTests {
     }
 
     @Test
+    void theDayCountsNotTwentyFourHours() {
+        when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
+                drop(101, "95.00", "90.00", NOW.minus(Duration.ofHours(1)))));
+        listed("90.00");
+        when(store.watchers(PRODUCT)).thenReturn(List.of(
+                new Watcher(1L, new BigDecimal("100.00"), "AZN"),
+                new Watcher(2L, new BigDecimal("100.00"), "AZN")));
+        // NOW is 14:00 in Baku: midnight there is 14 hours ago.
+        Instant midnight = NOW.minus(Duration.ofHours(14));
+        when(store.notices(PRODUCT)).thenReturn(Map.of(
+                1L, new Notice(new BigDecimal("95.00"), "AZN", midnight.minusMillis(1)),
+                2L, new Notice(new BigDecimal("95.00"), "AZN", midnight)));
+        when(users.findAllById(any())).thenReturn(List.of(user(1L, UserStatus.ACTIVE)));
+
+        assertThat(service.dropBatch(NOW).notified()).isOne();
+        verify(users).findAllById(Set.of(1L));
+        verify(store).targetReachedSince(PRODUCT, midnight);
+    }
+
+    @Test
+    void theNightIsQuietInBaku() {
+        // Baku is UTC+4.
+        assertThat(PriceDropJob.isQuiet(Instant.parse("2026-12-13T17:59:59Z"))).isFalse();
+        assertThat(PriceDropJob.isQuiet(Instant.parse("2026-12-13T18:00:00Z"))).isTrue();
+        assertThat(PriceDropJob.isQuiet(Instant.parse("2026-12-13T20:25:00Z"))).isTrue();
+        assertThat(PriceDropJob.isQuiet(Instant.parse("2026-12-14T04:59:59Z"))).isTrue();
+        assertThat(PriceDropJob.isQuiet(Instant.parse("2026-12-14T05:00:00Z"))).isFalse();
+    }
+
+    @Test
     void emailOnlyWhenTheBuyerWantsItAndBlockedAccountsGetNothing() {
         when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
                 drop(101, "100.00", "80.50", NOW.minus(Duration.ofHours(1)))));

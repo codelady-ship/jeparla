@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -36,7 +37,7 @@ import org.springframework.stereotype.Service;
  *       who saved it or have it in the cart are told when today's cheapest listed price is below the lowest price
  *       they are known to have seen: the price saved with their row or the price of their last notice. Without
  *       either, the previous price of the variant that is now the cheapest stands in, when it dropped in this
- *       batch. At most one such notice per buyer and product in {@link #DEDUPE}, and none right after the buyer's
+ *       batch. At most one such notice per buyer and product on a day in Baku, and none on the day the buyer's
  *       target on it was reached.</li>
  *   <li><b>Target reached</b>: every waiting target at or above today's cheapest listed price (same currency) is
  *       notified once and marked; setting the target again makes it wait again.</li>
@@ -47,9 +48,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class PriceDropService {
-
-    /** At most one price-drop notice per buyer and product in this time. */
-    static final Duration DEDUPE = Duration.ofHours(24);
 
     /**
      * History rows younger than this wait for the next run: ids are taken when a row is written, not when its
@@ -126,11 +124,13 @@ public class PriceDropService {
         String currency = product.priceFrom().currency();
         BigDecimal fallback = previousByVariant.get(product.defaultVariantId());
         Map<Long, Notice> notices = store.notices(product.id());
-        Set<Long> targetReached = store.targetReachedSince(product.id(), now.minus(DEDUPE));
+        // By the day, not 24 hours: a run a moment earlier than yesterday's must not skip today's notice (#381).
+        Instant today = LocalDate.ofInstant(now, PriceDropJob.ZONE).atStartOfDay(PriceDropJob.ZONE).toInstant();
+        Set<Long> targetReached = store.targetReachedSince(product.id(), today);
         Map<Long, BigDecimal> toNotify = new LinkedHashMap<>();
         for (Watcher watcher : store.watchers(product.id())) {
             Notice notice = notices.get(watcher.userId());
-            if (notice != null && notice.notifiedAt().isAfter(now.minus(DEDUPE))) {
+            if (notice != null && !notice.notifiedAt().isBefore(today)) {
                 continue;
             }
             BigDecimal seen = lowestSeen(watcher, notice, currency, fallback);

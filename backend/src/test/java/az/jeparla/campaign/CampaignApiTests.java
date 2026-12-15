@@ -15,7 +15,10 @@ import az.jeparla.support.AuthIntegrationTest;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** The merchant campaign API (#360): prices change at once, the seller's price is kept, only the own store. */
 @AuthIntegrationTest
@@ -86,6 +89,87 @@ class CampaignApiTests extends MerchantApiTestBase {
                         "CAMPAIGN 900.00", "CAMPAIGN 810.00");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action LIKE 'CAMPAIGN_%' AND target_id = ?",
                 Long.class, String.valueOf(seller.storeId()))).isEqualTo(3);
+    }
+
+    /** Waits until {@code expected} sessions wait for a lock. */
+    private void awaitWaiting(long expected) throws InterruptedException {
+        for (int i = 0; i < 200; i++) {
+            Long waiting = jdbc.queryForObject(
+                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Long.class);
+            if (waiting != null && waiting >= expected) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("no " + expected + " sessions wait for a lock");
+    }
+
+    private CompletableFuture<Integer> send(MockHttpServletRequestBuilder request) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return mvc.perform(request).andReturn().getResponse().getStatus();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    @Test
+    void aPriceThatChangesWhileTheCampaignIsCreatedIsNotLost() throws Exception {
+        ensureQuote(Metal.GOLD);
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long product = createProduct(seller, goldProduct(category(), fineness(Metal.GOLD), "1000.00"));
+
+        CompletableFuture<Integer> created = tx.execute(status -> {
+            jdbc.update("UPDATE product_variants SET price = 1200 WHERE product_id = ?", product);
+            CompletableFuture<Integer> request = send(json(post(CAMPAIGNS),
+                    campaign(product, "METAL_PERCENT", "1", today(), today().plusDays(5))).with(seller.token()));
+            try {
+                awaitWaiting(1);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            return request;
+        });
+
+        assertThat(created.get(30, TimeUnit.SECONDS)).isEqualTo(201);
+        assertThat(jdbc.queryForObject("SELECT base_price FROM product_variants WHERE product_id = ?",
+                BigDecimal.class, product)).isEqualByComparingTo("1200.00");
+        assertThat(price(product)).isEqualByComparingTo("1080.00");
+    }
+
+    @Test
+    void anEditDuringAPauseDoesNotBringTheCampaignBack() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long fineness = fineness(Metal.GOLD);
+        long product = createProduct(seller, goldProduct(category(), fineness, "850.00"));
+        long variant = jdbc.queryForObject("SELECT id FROM product_variants WHERE product_id = ?", Long.class, product);
+        long id = id(mvc.perform(json(post(CAMPAIGNS), tenPercent(product)).with(seller.token()))
+                .andExpect(status().isCreated()).andReturn());
+
+        record Both(CompletableFuture<Integer> pause, CompletableFuture<Integer> edit) {
+        }
+        Both both = tx.execute(status -> {
+            jdbc.queryForList("SELECT id FROM product_variants WHERE id = ? FOR UPDATE", variant);
+            try {
+                CompletableFuture<Integer> pause = send(post(CAMPAIGNS + "/" + id + "/pause").with(seller.token()));
+                awaitWaiting(1);
+                CompletableFuture<Integer> edit = send(json(put(PRODUCTS + "/" + product + "/variants/" + variant), """
+                        {"finenessId": %d, "weightGrams": "3.25", "size": "17", "pricingMode": "FIXED",
+                         "price": "900.00", "stockStatus": "IN_STOCK"}
+                        """.formatted(fineness)).with(seller.token()));
+                awaitWaiting(2);
+                return new Both(pause, edit);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+
+        assertThat(both.pause().get(30, TimeUnit.SECONDS)).isEqualTo(200);
+        assertThat(both.edit().get(30, TimeUnit.SECONDS)).isEqualTo(200);
+        assertThat(price(product)).isEqualByComparingTo("900.00");
+        assertThat(jdbc.queryForObject("SELECT campaign_id FROM product_variants WHERE id = ?", Long.class, variant))
+                .isNull();
     }
 
     @Test

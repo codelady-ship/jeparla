@@ -128,6 +128,8 @@ public class MerchantCampaignService {
     @Transactional
     public CampaignDto create(CampaignRequest request) {
         Store store = lockedStore();
+        // Before check() loads them: a price change that commits meanwhile must not be overwritten (#379).
+        refresher.lockProducts(store.getId(), request.productIds());
         check(request);
         if (campaigns.countByStoreIdAndEndsOnGreaterThanEqual(store.getId(), today()) >= MAX_OPEN) {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.campaign_limit").withArgs(MAX_OPEN);
@@ -136,7 +138,7 @@ public class MerchantCampaignService {
         requireFree(productIds, NEW, request.startsOn(), request.endsOn());
         Campaign campaign = campaigns.saveAndFlush(
                 new Campaign(store, request.name().strip(), request.terms(), productIds));
-        refresher.refreshProducts(productIds);
+        refresher.refreshProducts(store.getId(), productIds);
         record("CAMPAIGN_CREATED", campaign);
         return CampaignDto.of(campaign, today());
     }
@@ -169,7 +171,7 @@ public class MerchantCampaignService {
 
     private void refreshAndRecord(Campaign campaign, String action) {
         campaigns.saveAndFlush(campaign);
-        refresher.refreshProducts(campaign.getProductIds());
+        refresher.refreshProducts(campaign.getStore().getId(), campaign.getProductIds());
         record(action, campaign);
     }
 

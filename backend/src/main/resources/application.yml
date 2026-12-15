@@ -254,6 +254,7 @@ jeparla:
     from: ${JEPARLA_MAIL_FROM:}
   # Price-drop and price-target notifications (#359): hourly, under a ShedLock lock, with a watermark over
   # price_history, so a restart sends nothing twice. JEPARLA_PRICE_DROPS_CRON=- turns the schedule off.
+  # Runs between 22:00 and 09:00 (Baku) send nothing; the night's changes wait for the morning (#381).
   price-drops:
     cron: ${JEPARLA_PRICE_DROPS_CRON:0 25 * * * *}
     zone: Asia/Baku

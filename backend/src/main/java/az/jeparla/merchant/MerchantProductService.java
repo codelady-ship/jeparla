@@ -125,6 +125,12 @@ public class MerchantProductService {
         return views.product(owned(productId));
     }
 
+    /** {@link #get} at the start of a transaction that then changes variants: locked, so the prices stay true. */
+    @Transactional
+    public MerchantProductDto getForChange(long productId) {
+        return views.product(ownedLocked(productId));
+    }
+
     // ------------------------------------------------------------------ products
 
     /**
@@ -195,7 +201,7 @@ public class MerchantProductService {
      */
     @Transactional
     public MerchantProductDto update(long productId, ProductRequest request) {
-        Product product = ownedWritable(productId);
+        Product product = ownedLocked(productId);
         if (request.materialKind() != product.getMaterialKind()) {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.material_kind_locked", "materialKind");
         }
@@ -320,7 +326,7 @@ public class MerchantProductService {
 
     @Transactional
     public MerchantVariantDto addVariant(long productId, VariantRequest request) {
-        Product product = ownedWritable(productId);
+        Product product = ownedLocked(productId);
         if (request.id() != null) {
             throw invalid("merchant.variant_unknown", "id");
         }
@@ -339,7 +345,7 @@ public class MerchantProductService {
 
     @Transactional
     public MerchantVariantDto updateVariant(long productId, long variantId, VariantRequest request) {
-        Product product = ownedWritable(productId);
+        Product product = ownedLocked(productId);
         ProductVariant variant = liveVariant(product, variantId);
         Fineness fineness = checks.variant(product.getMaterialKind(), product.getMetal(), request, "");
         Instant now = clock.instant();
@@ -354,7 +360,7 @@ public class MerchantProductService {
     /** Removes a variant (its row stays for the price history). A listed product keeps at least one. */
     @Transactional
     public void removeVariant(long productId, long variantId) {
-        Product product = ownedWritable(productId);
+        Product product = ownedLocked(productId);
         ProductVariant variant = liveVariant(product, variantId);
         boolean listed = product.getStatus() == ProductStatus.APPROVED || product.getStatus() == ProductStatus.IN_REVIEW;
         if (listed && product.getVariants().size() == 1) {
@@ -374,6 +380,17 @@ public class MerchantProductService {
 
     private Product ownedWritable(long productId) {
         return merchantProducts.ownedWritable(productId);
+    }
+
+    /**
+     * {@link #ownedWritable} for a change of variants (#379): the store first, then its variants, the same order as
+     * the campaigns, before the variants are read. So neither a campaign nor a price job works on old prices.
+     */
+    private Product ownedLocked(long productId) {
+        Product product = ownedWritable(productId);
+        merchantProducts.lockStore(product);
+        variants.findLiveByProductIdInForUpdate(product.getStore().getId(), List.of(productId));
+        return product;
     }
 
     private void afterChange(Product product, boolean content, Instant now) {

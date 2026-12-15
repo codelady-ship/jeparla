@@ -3,6 +3,7 @@ package az.jeparla.pricing;
 import az.jeparla.campaign.Campaign;
 import az.jeparla.campaign.CampaignPrices;
 import az.jeparla.product.Metal;
+import az.jeparla.product.PricingMode;
 import az.jeparla.product.ProductVariant;
 import az.jeparla.product.ProductVariantRepository;
 import java.math.BigDecimal;
@@ -29,6 +30,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       price); an unchanged one only moves the variant to the new quote and its "price updated" time.</li>
  *   <li>A variant in a campaign (#360) gets the new seller's price and the campaign price on top of it, in one
  *       history row.</li>
+ *   <li>The variants are locked before they are read, so an edit of the seller is never overwritten (#379); one the
+ *       seller meanwhile made FIXED or of another metal is skipped.</li>
  *   <li>Batches of {@code batch-size} variants per transaction. A variant whose price cannot be computed
  *       is counted as failed and keeps its last price; if a batch fails in the database, its variants
  *       are retried one per transaction, so one bad row never blocks the others.</li>
@@ -104,7 +107,7 @@ public class RepricingService {
                 MetalPriceSnapshot snapshot = snapshots.getReferenceById(snapshotId);
                 Instant now = clock.instant();
                 Result result = Result.EMPTY;
-                for (ProductVariant variant : variants.findWithFinenessByIdIn(batch)) {
+                for (ProductVariant variant : variants.findLiveByIdInForUpdate(batch)) {
                     result = result.plus(count(repriceOne(variant, snapshot, now)));
                 }
                 return result;
@@ -124,7 +127,7 @@ public class RepricingService {
         try {
             return Objects.requireNonNull(transactions.execute(status -> {
                 MetalPriceSnapshot snapshot = snapshots.getReferenceById(snapshotId);
-                return variants.findWithFinenessByIdIn(List.of(variantId)).stream()
+                return variants.findLiveByIdInForUpdate(List.of(variantId)).stream()
                         .map(variant -> count(repriceOne(variant, snapshot, clock.instant())))
                         .reduce(Result.EMPTY, Result::plus);
             }));
@@ -135,6 +138,10 @@ public class RepricingService {
     }
 
     private VariantOutcome repriceOne(ProductVariant variant, MetalPriceSnapshot snapshot, Instant now) {
+        if (variant.getPricingMode() != PricingMode.METAL_LINKED
+                || variant.getFineness().getMetal() != snapshot.getMetal()) {
+            return VariantOutcome.SKIPPED;
+        }
         MetalPriceSnapshot current = variant.getMetalSnapshot();
         if (current != null && Objects.equals(current.getId(), snapshot.getId())) {
             return VariantOutcome.SKIPPED;

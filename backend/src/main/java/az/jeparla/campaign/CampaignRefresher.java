@@ -85,9 +85,17 @@ public class CampaignRefresher {
         }
     }
 
-    /** The variants of these products, in the caller's transaction. */
-    public Result refreshProducts(Collection<Long> productIds) {
-        return refresh(variants.findLiveByProductIdInForUpdate(productIds));
+    /**
+     * Locks the variants of the store's products until the caller's transaction ends. Call it before anything loads
+     * them, so what is read afterwards is what the last price change left (#379).
+     */
+    public void lockProducts(Long storeId, Collection<Long> productIds) {
+        variants.findLiveByProductIdInForUpdate(storeId, productIds);
+    }
+
+    /** The variants of the store's products, in the caller's transaction; see {@link #lockProducts}. */
+    public Result refreshProducts(Long storeId, Collection<Long> productIds) {
+        return refresh(variants.findLiveByProductIdInForUpdate(storeId, productIds));
     }
 
     private Result refresh(List<ProductVariant> locked) {
