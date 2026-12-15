@@ -117,6 +117,17 @@ public enum RateLimitPolicy {
      */
     CAMPAIGN_CHANGE_ACCOUNT("campaign-change-account", 30, Duration.ofHours(1)),
     /**
+     * Changes of existing products by one seller account (#388): fields, status, variants, photos, video and metal
+     * pair share the counter. Each waits for the store's row lock with a pool connection. Saving the product form
+     * makes about 25 of them at most, so a seller who works fast never gets here.
+     */
+    PRODUCT_CHANGE_ACCOUNT("product-change-account", 120, Duration.ofMinutes(1)),
+    /**
+     * Bulk status and bulk price changes of one seller account (#388), up to 100 products each: 6000 products an
+     * hour, while a script cannot grow the price history, which is kept, without limit.
+     */
+    PRODUCT_BULK_ACCOUNT("product-bulk-account", 60, Duration.ofHours(1)),
+    /**
      * Self-service account deletions tried by one signed-in account (#249): each checks the password, so this
      * stops a left-open session from being used to guess it.
      */
