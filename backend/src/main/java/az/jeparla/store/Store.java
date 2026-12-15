@@ -26,14 +26,19 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
  * A jewelry store (PLAN 5.6). Owned by one merchant; the owner never changes through the API.
  * Ownership checks (#34, #39) compare {@code owner.id} with the signed-in user.
+ *
+ * <p>An update writes only the changed columns (#390): a seller's profile change must not write back the status an
+ * admin changed meanwhile.
  */
 @Entity
+@DynamicUpdate
 @EntityListeners(CatalogChangeListener.class)
 @Table(name = "stores")
 public class Store extends TimestampedEntity {

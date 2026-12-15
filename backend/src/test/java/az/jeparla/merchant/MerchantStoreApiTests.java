@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import az.jeparla.store.SellerKind;
 import az.jeparla.support.AuthIntegrationTest;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
@@ -162,6 +164,48 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         mvc.perform(json(put("/api/v1/merchant/store"), profileJson("Y", SellerKind.MIXED)).with(seller.token()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", Matchers.contains("name")));
+    }
+
+    @Test
+    void aProfileChangeSentDuringABlockDoesNotUndoIt() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+
+        // The block is written but not committed: the profile request still reads an APPROVED store, then waits.
+        CompletableFuture<Integer> update = tx.execute(status -> {
+            jdbc.update("UPDATE stores SET status = 'BLOCKED', status_note = 'test' WHERE id = ?", seller.storeId());
+            CompletableFuture<Integer> request = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return mvc.perform(json(put("/api/v1/merchant/store"), profileJson("Yeni Ad", SellerKind.PRECIOUS))
+                            .with(seller.token())).andReturn().getResponse().getStatus();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            awaitOneWaiting();
+            return request;
+        });
+
+        assertThat(update.get(30, TimeUnit.SECONDS)).isEqualTo(200);
+        assertThat(jdbc.queryForMap("SELECT name, status, status_note FROM stores WHERE id = ?", seller.storeId()))
+                .containsEntry("name", "Yeni Ad").containsEntry("status", "BLOCKED")
+                .containsEntry("status_note", "test");
+    }
+
+    /** Waits until a database session waits for a lock. */
+    private void awaitOneWaiting() {
+        for (int i = 0; i < 200; i++) {
+            Long waiting = jdbc.queryForObject(
+                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Long.class);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("no session waits for a lock");
     }
 
     @Test
