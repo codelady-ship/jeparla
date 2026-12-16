@@ -127,7 +127,7 @@
       "editItem": "{name}: hədəfi dəyiş",
       "deleteItem": "{name}: hədəfi sil",
       "email": "E-poçtla da xəbər ver",
-      "emailHint": "Qiymət və mağaza bildirişlərinə aiddir. Söndürsəniz, onlar yalnız saytda görünəcək.",
+      "emailHint": "Qiymət, stok və mağaza bildirişlərinə aiddir. Söndürsəniz, onlar yalnız saytda görünəcək.",
       "storeNews": "Sevdiyiniz mağazaların yeni məhsulları",
       "storeNewsHint": "Seçilmişlərinizdə məhsulu olan mağaza yeni məhsul əlavə edəndə xəbər veririk, hər mağaza üzrə gündə ən çox bir dəfə.",
       "push": "Bu brauzerdə bildiriş göstər",
@@ -1378,6 +1378,7 @@
       "label": "Kabinet bölmələri",
       "dashboard": "Panel",
       "products": "Məhsullar",
+      "pricing": "Qiymət və endirim",
       "profile": "Mağaza profili",
       "documents": "Sənədlər",
       "notifications": "Bildirişlər",
@@ -1736,7 +1737,8 @@
           "note": "Qiymət hər iş günü yenidən hesablanır, alıcı onu son yenilənmə tarixi ilə görür."
         },
         "computed": "Hesablanmış qiymət",
-        "pending": "Məlumat tam deyil"
+        "pending": "Məlumat tam deyil",
+        "daily": "Gündəlik endirim və qiymət hədləri"
       },
       "audience": {
         "UNISEX": "Hamı üçün",
@@ -2397,6 +2399,173 @@
       "privacy": "Alıcıların adı, telefonu və e-poçtu göstərilmir: yalnız saylar.",
       "demoData": "Nümunə data",
       "none": "Yoxdur"
+    },
+    "smartPricing": {
+      "title": "Qiymət və endirim",
+      "intro": "Qiymətləriniz bazarla birgə dəyişsin. Faizi, ən aşağı və ən yuxarı qiyməti, gündəlik endirimi özünüz seçirsiniz.",
+      "how": {
+        "title": "Necə işləyir",
+        "market": "Metala bağlı qiymət hər gün qızılın və ya gümüşün bazar qiymətindən hesablanır. Üstünə işçilik, daş və seçdiyiniz faiz gəlir.",
+        "limits": "Ən aşağı və ən yuxarı qiymət hədd kimidir: bazar nə qədər dəyişsə də, qiymət bu həddən çıxmır.",
+        "discount": "Gündəlik endirim qiyməti seçdiyiniz günlərdə azaldır və ən aşağı qiymətdə dayanır.",
+        "fashion": "Bijuteriyada metalın çəkisi hesablanmır, ona görə qiymət sabit qalır. Endirim orada da işləyir.",
+        "example": {
+          "title": "Bugünkü qiymətlə nümunə",
+          "piece": "{weight} çəkidə məmulat, {metal}, əyar {fineness}",
+          "gram": "1 qram təmiz metal",
+          "metalValue": "Məmulatdakı metalın dəyəri",
+          "markup": "Sizin faiziniz, {percent}%",
+          "price": "Satış qiyməti",
+          "source": "Metal qiyməti AMB-nin məzənnəsi ilə, {date}. Nümunədə işçilik və daş yoxdur.",
+          "none": "Bu gün üçün metal qiyməti hələ yoxdur. Gələndə burada nümunə görünəcək."
+        }
+      },
+      "products": {
+        "title": "Məhsulları seçin",
+        "search": "Məhsul axtarın",
+        "all": "{count, plural, one {Görünən # məhsulu seç} other {Görünən # məhsulu seç}}",
+        "selected": "{count} seçilib",
+        "clear": "Seçimi sil",
+        "none": "Uyğun məhsul yoxdur.",
+        "fashion": "Bijuteriya"
+      },
+      "rule": {
+        "title": "Faiz və qiymət hədləri",
+        "intro": "Seçdiyiniz məhsullara eyni qayda yazılır. Boş saxladığınız sahə dəyişmir.",
+        "fields": {
+          "markup": "Üstünə gələn faiz, %",
+          "minBelow": "Ən aşağı qiymət, −%",
+          "maxAbove": "Ən yuxarı qiymət, +%"
+        },
+        "hints": {
+          "markup": "Metal, işçilik və daşın cəminə əlavə olunur.",
+          "minBelow": "Bugünkü yeni qiymətdən ən çox neçə faiz aşağı düşə bilər.",
+          "maxAbove": "Bugünkü yeni qiymətdən ən çox neçə faiz yuxarı qalxa bilər."
+        },
+        "linkFixed": "Sabit qiymətli məhsulları da metala bağla",
+        "linkFixedHint": "Onların indiki qiyməti bazar qiymətindən hesablanan yeni qiymətlə əvəz olunur.",
+        "preview": "Yeni qiymətləri göstər",
+        "apply": "{count, plural, one {# məhsulda yadda saxla} other {# məhsulda yadda saxla}}",
+        "done": "{total} məhsuldan {done} yadda saxlanıldı",
+        "plan": {
+          "title": "Yeni qiymətlər",
+          "skipped": "{count, plural, one {# məhsul dəyişməyəcək} other {# məhsul dəyişməyəcək}}",
+          "note": "Hələ heç nə yadda saxlanmayıb. Sonrakı günlərdə qiymət metal qiyməti ilə birgə dəyişəcək.",
+          "weight": "{weight}, əyar {fineness}",
+          "size": "ölçü {size}",
+          "now": "İndi",
+          "new": "Yeni",
+          "metal": "Metal",
+          "labor": "İşçilik",
+          "stone": "Daş",
+          "markup": "Faiz, {percent}%",
+          "min": "Ən aşağı {price}",
+          "max": "Ən yuxarı {price}",
+          "clamped": {
+            "MIN": "Hesablanan qiymət həddən aşağıdır, ona görə ən aşağı qiymət götürülür.",
+            "MAX": "Hesablanan qiymət həddən yuxarıdır, ona görə ən yuxarı qiymət götürülür."
+          },
+          "wasFixed": "İndi sabit qiymətdir, metala bağlanacaq.",
+          "basis": "1 qram təmiz metal {price}, {date}"
+        }
+      },
+      "discount": {
+        "title": "Gündəlik endirim",
+        "intro": "Seçdiyiniz məhsullar müəyyən günlərdə ucuzlaşır. Ən aşağı qiyməti siz qoyursunuz, endirim bitəndə əvvəlki qiymət qayıdır.",
+        "defaultName": "Endirim {date}",
+        "kind": "Endirim necə işləsin?",
+        "kinds": {
+          "DAILY_DECREASE": {
+            "title": "Hər gün bir az da",
+            "text": "Endirim hər gün artır və ən aşağı qiymətdə dayanır."
+          },
+          "SPECIAL": {
+            "title": "Hər gün eyni",
+            "text": "Bütün günlərdə eyni endirim olur."
+          }
+        },
+        "type": "Endirim növü",
+        "types": {
+          "PERCENT": "Faizlə",
+          "AMOUNT": "Manatla"
+        },
+        "value": {
+          "DAILY": "Hər gün nə qədər, {unit}",
+          "SPECIAL": "Nə qədər, {unit}"
+        },
+        "floor": "Ən aşağı qiymət",
+        "floors": {
+          "METAL_PERCENT": {
+            "title": "Metalın dəyərindən asılı",
+            "text": "Qiymət metalın bugünkü dəyəri üstəgəl seçdiyiniz faizdən aşağı düşmür."
+          },
+          "FIXED": {
+            "title": "Dəqiq məbləğ",
+            "text": "Seçilən bütün məhsullar üçün eyni məbləğ."
+          }
+        },
+        "fashionFloor": "Seçimdə bijuteriya var. Orada metalın dəyəri olmadığı üçün ən aşağı qiymət məbləğlə yazılır və seçilən bütün məhsullara aiddir.",
+        "floorValue": {
+          "METAL_PERCENT": "Metalın üstünə ən azı, %",
+          "FIXED": "Ən aşağı qiymət, ₼"
+        },
+        "startsOn": "Başlanğıc",
+        "endsOn": "Son gün",
+        "endsOnHint": "Ən çox 90 gün.",
+        "name": "Ad",
+        "nameHint": "Yalnız siz görürsünüz.",
+        "preview": "Günlərin qiymətini göstər",
+        "start": "Endirimi başlat",
+        "schedule": "Endirimi planlaşdır",
+        "started": "Endirim başladı",
+        "planned": "Endirim planlaşdırıldı",
+        "plan": {
+          "title": "Günlər üzrə qiymət",
+          "note": "Plan bugünkü metal qiyməti ilə hesablanıb. Metala bağlı məhsulda sonrakı günlərin qiyməti bazarla birgə dəyişə bilər.",
+          "size": "ölçü {size}",
+          "own": "Öz qiyməti {price}",
+          "first": "İlk gün {price}",
+          "last": "Son gün {price}",
+          "floor": "Ən aşağı {price}",
+          "noFloor": "Ən aşağı qiymət hələ məlum deyil",
+          "caption": "{name}: günlər üzrə qiymət",
+          "day": "Gün",
+          "price": "Qiymət",
+          "atFloor": "ən aşağı qiymət"
+        }
+      },
+      "campaigns": {
+        "title": "Endirimləriniz",
+        "empty": "Hələ endirim yoxdur.",
+        "ended": "Bitmiş endirimlər ({count})",
+        "status": {
+          "RUNNING": "Davam edir",
+          "SCHEDULED": "Planlaşdırılıb",
+          "PAUSED": "Dayandırılıb",
+          "ENDED": "Bitib"
+        },
+        "terms": {
+          "daily": "Hər gün daha {amount} endirim.",
+          "same": "Hər gün {amount} endirim."
+        },
+        "floorMetal": "Ən aşağı qiymət: metalın dəyəri + {percent}%.",
+        "floorFixed": "Ən aşağı qiymət: {price}.",
+        "products": "{count, plural, one {# məhsul} other {# məhsul}}",
+        "pause": "Dayandır",
+        "pauseNamed": "{name}: dayandır",
+        "paused": "{name} dayandırıldı",
+        "resume": "Davam etdir",
+        "resumeNamed": "{name}: davam etdir",
+        "resumed": "{name} davam edir"
+      },
+      "errors": {
+        "numberInvalid": "Ədəd yazın, məsələn 12,5.",
+        "required": "Bu sahəni doldurun.",
+        "endBeforeStart": "Son gün başlanğıcdan əvvəl ola bilməz.",
+        "noProducts": "Yuxarıda ən azı bir məhsul seçin.",
+        "tooManyProducts": "Bir dəfəyə ən çox 100 məhsul seçin.",
+        "ruleEmpty": "Ən azı bir sahəni doldurun."
+      }
     }
   },
   "Admin": {
@@ -2846,7 +3015,10 @@
       "LEGAL_HOLD_PLACED": "Hüquqi saxlama qoyuldu",
       "LEGAL_HOLD_RELEASED": "Hüquqi saxlama götürüldü",
       "RETENTION_APPLIED": "Saxlama müddəti tətbiq olundu",
-      "ACCOUNT_DELETED": "İstifadəçi hesabını sildi"
+      "ACCOUNT_DELETED": "İstifadəçi hesabını sildi",
+      "CAMPAIGN_CREATED": "Endirim yaradıldı",
+      "CAMPAIGN_PAUSED": "Endirim dayandırıldı",
+      "CAMPAIGN_RESUMED": "Endirim davam etdirildi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",

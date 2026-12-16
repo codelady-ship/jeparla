@@ -29,6 +29,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -48,6 +49,7 @@ public class MerchantCampaignService {
     static final int MAX_DAYS = 90;
     static final int MAX_DAYS_AHEAD = 365;
     static final int MAX_OPEN = 50;
+    static final int MAX_LISTED = 200;
     /** Prices (variants x days) of one preview: the whole answer is in memory until the client has read it. */
     static final int MAX_PREVIEW_PRICES = 10_000;
     private static final BigDecimal MAX_PERCENT = BigDecimal.valueOf(90);
@@ -79,7 +81,7 @@ public class MerchantCampaignService {
     @Transactional(readOnly = true)
     public List<CampaignDto> list() {
         LocalDate today = today();
-        return campaigns.findTop200ByStoreIdOrderByIdDesc(ownStore().getId()).stream()
+        return campaigns.findForList(ownStore().getId(), today, Limit.of(MAX_LISTED)).stream()
                 .map(campaign -> CampaignDto.of(campaign, today)).toList();
     }
 
@@ -95,8 +97,10 @@ public class MerchantCampaignService {
         List<CampaignPreviewDto.Variant> rows = new ArrayList<>();
         List<Product> chosen = check(request);
         long days = ChronoUnit.DAYS.between(request.startsOn(), request.endsOn()) + 1;
-        if (chosen.stream().mapToLong(product -> product.getVariants().size()).sum() * days > MAX_PREVIEW_PRICES) {
-            throw invalid("merchant.campaign_preview_size", "productIds");
+        long sizes = chosen.stream().mapToLong(product -> product.getVariants().size()).sum();
+        if (sizes * days > MAX_PREVIEW_PRICES) {
+            throw invalid("merchant.campaign_preview_size", "productIds").withArgs(MAX_PREVIEW_PRICES, sizes, days,
+                    MAX_PREVIEW_PRICES / days);
         }
         for (Product product : chosen) {
             for (ProductVariant variant : product.getVariants()) {
@@ -131,9 +135,7 @@ public class MerchantCampaignService {
         // Before check() loads them: a price change that commits meanwhile must not be overwritten (#379).
         refresher.lockProducts(store.getId(), request.productIds());
         check(request);
-        if (campaigns.countByStoreIdAndEndsOnGreaterThanEqual(store.getId(), today()) >= MAX_OPEN) {
-            throw new ApiException(HttpStatus.CONFLICT, "merchant.campaign_limit").withArgs(MAX_OPEN);
-        }
+        requireRoom(store);
         List<Long> productIds = request.productIds().stream().distinct().toList();
         requireFree(productIds, NEW, request.startsOn(), request.endsOn());
         Campaign campaign = campaigns.saveAndFlush(
@@ -158,6 +160,7 @@ public class MerchantCampaignService {
         Campaign campaign = ownedOpen(id);
         if (campaign.getPausedAt() != null) {
             LocalDate today = today();
+            requireRoom(campaign.getStore());
             // Only the days that are left count: another campaign may have had the product in between.
             LocalDate from = campaign.getStartsOn().isBefore(today) ? today : campaign.getStartsOn();
             requireFree(campaign.getProductIds(), id, from, campaign.getEndsOn());
@@ -184,8 +187,10 @@ public class MerchantCampaignService {
     /** Checks the request and returns its products, all of them the seller's own. */
     private List<Product> check(CampaignRequest request) {
         LocalDate today = today();
-        if (request.startsOn().isBefore(today) || request.startsOn().isAfter(today.plusDays(MAX_DAYS_AHEAD))
-                || request.endsOn().isBefore(request.startsOn())
+        if (request.startsOn().isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
+            throw invalid("merchant.campaign_start_late", "startsOn").withArgs(MAX_DAYS_AHEAD);
+        }
+        if (request.startsOn().isBefore(today) || request.endsOn().isBefore(request.startsOn())
                 || ChronoUnit.DAYS.between(request.startsOn(), request.endsOn()) >= MAX_DAYS) {
             throw invalid("merchant.campaign_dates", "endsOn").withArgs(MAX_DAYS);
         }
@@ -211,10 +216,17 @@ public class MerchantCampaignService {
                     .map(ProductVariant::getFineness).filter(Objects::nonNull).distinct()
                     .anyMatch(fineness -> prices.gramPrice(fineness) == null);
             if (noQuote) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.no_metal_price", "floorType");
+                throw new ApiException(HttpStatus.CONFLICT, "merchant.campaign_no_metal_price", "floorType");
             }
         }
         return chosen;
+    }
+
+    /** A stopped campaign takes no place (#383); it needs one again to go on. */
+    private void requireRoom(Store store) {
+        if (campaigns.countByStoreIdAndPausedAtIsNullAndEndsOnGreaterThanEqual(store.getId(), today()) >= MAX_OPEN) {
+            throw new ApiException(HttpStatus.CONFLICT, "merchant.campaign_limit").withArgs(MAX_OPEN);
+        }
     }
 
     private void requireFree(Collection<Long> productIds, long campaignId, LocalDate from, LocalDate to) {

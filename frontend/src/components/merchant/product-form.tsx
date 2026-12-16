@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { DocUpload } from "@/components/sell/doc-upload";
@@ -662,6 +670,19 @@ export function ProductForm({
                 onMode={(pricingMode) => set({ pricingMode })}
                 onPricing={(patch) => set({ pricing: { ...p.pricing, ...patch } })}
               />
+            )}
+
+            {/* A new tab: unsaved changes of this form stay. */}
+            {productId !== undefined && (
+              <Link
+                href={`/merchant/pricing?product=${productId}`}
+                target="_blank"
+                prefetch={false}
+                className="flex min-h-11 items-center gap-1 self-start link-underline text-sm"
+              >
+                {t("pricing.daily")}
+                <ExternalLink aria-hidden className="size-4" />
+              </Link>
             )}
 
             <ol className="flex flex-col gap-4">

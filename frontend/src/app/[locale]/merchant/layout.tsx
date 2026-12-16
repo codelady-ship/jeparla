@@ -32,6 +32,7 @@ export default async function MerchantLayout({ children }: { children: ReactNode
           labels={{
             dashboard: t("nav.dashboard"),
             products: t("nav.products"),
+            pricing: t("nav.pricing"),
             import: t("nav.import"),
             posts: t("nav.posts"),
             interest: t("nav.interest"),
