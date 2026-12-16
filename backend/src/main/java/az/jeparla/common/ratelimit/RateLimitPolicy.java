@@ -116,6 +116,10 @@ public enum RateLimitPolicy {
      * the store's row lock and writes a price history row, which is kept, for every one.
      */
     CAMPAIGN_CHANGE_ACCOUNT("campaign-change-account", 30, Duration.ofHours(1)),
+    /** Promo codes asked for or confirmed by one customer account (#399): each tries a phone number or a store. */
+    PROMO_CUSTOMER_ACCOUNT("promo-customer-account", 10, Duration.ofHours(1)),
+    /** Promo codes entered by one seller account (#399): stops guessing codes. */
+    PROMO_ENTER_ACCOUNT("promo-enter-account", 60, Duration.ofHours(1)),
     /**
      * Self-service account deletions tried by one signed-in account (#249): each checks the password, so this
      * stops a left-open session from being used to guess it.

@@ -1385,7 +1385,8 @@
       "import": "Bulk add",
       "share": "Share",
       "posts": "Posts",
-      "interest": "Interest"
+      "interest": "Interest",
+      "promo": "Promo codes"
     },
     "demoNote": "Demo mode: statistics are sample data and changes are not saved on the server. Drafts stay in this browser.",
     "status": {
@@ -3069,6 +3070,10 @@
       "next": "Next",
       "page": "Page {page} of {total}",
       "pagination": "Pages"
+    },
+    "promo": {
+      "title": "Promo codes",
+      "intro": "Which customer bought in which store, and the 3-month report per store."
     }
   },
   "MetalPrices": {
@@ -3473,5 +3478,104 @@
     "retry": "Try again",
     "settings": "Go to notification settings",
     "home": "Back to the home page"
+  },
+  "Promo": {
+    "mine": {
+      "title": "Promo code",
+      "intro": "Get one promo code for your first purchase through Jeparla. It works once, in one store, for one product. The store gives the discount.",
+      "name": "First and last name",
+      "phone": "Mobile number",
+      "privacy": "Only the Jeparla team sees your name and number. The store sees only the code.",
+      "get": "Get a promo code",
+      "yourCode": "Your promo code",
+      "usedIn": "{percent}% discount, store:",
+      "customerConfirmedAt": {
+        "yes": "You confirmed the purchase.",
+        "no": "Waiting for your confirmation."
+      },
+      "storeConfirmedAt": {
+        "yes": "The store entered the code.",
+        "no": "The store has not entered the code yet."
+      },
+      "noStores": "No store takes promo codes right now.",
+      "store": "Which store did you buy from?",
+      "choose": "Choose a store",
+      "storeOption": "{name} ({percent}%)",
+      "rule": "Show the code to the store before you pay. Confirm here after you have bought the product.",
+      "used": "I used it",
+      "confirmTitle": "Did you buy from {name}?",
+      "confirmText": "Confirm only when you buy the product, otherwise the code will stop working. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Yes, I bought it"
+    },
+    "store": {
+      "title": "Promo codes",
+      "intro": "When a Jeparla customer shows a promo code, give the discount and enter the code here. This shows how many customers came from Jeparla.",
+      "noStore": "Apply with your store first to use promo codes.",
+      "settings": "Your discount",
+      "settingsHint": "You set the percentage and your store pays for it. While this is on, your store is listed among the stores that take promo codes.",
+      "enabled": "I accept promo codes",
+      "percent": "Discount, %",
+      "save": "Save",
+      "saved": "Saved.",
+      "enterTitle": "Customer's code",
+      "enterHint": "Enter the code before you give the discount. Each code works only once.",
+      "code": "Promo code",
+      "influencer": "Influencer code (if any)",
+      "enter": "Enter code",
+      "entered": "{code} accepted. You can give the discount.",
+      "uses": "Entered codes",
+      "noUses": "No codes entered yet.",
+      "viaInfluencer": "Influencer: {code}",
+      "useLine": "{percent}% discount, {date}",
+      "customerYes": "The customer confirmed",
+      "customerNo": "Waiting for the customer"
+    },
+    "admin": {
+      "report": "Last 3 months",
+      "reportHint": "A customer counts only when both the store and the buyer confirmed. One-sided confirmations are shown separately.",
+      "period": "{from} - {to}",
+      "noStores": "No store takes promo codes yet.",
+      "store": "Store",
+      "confirmed": "Confirmed customers",
+      "storeOnly": "Store only",
+      "customerOnly": "Customer only",
+      "viaInfluencer": "Via influencer",
+      "uses": "Sales",
+      "noUses": "No promo code sales yet.",
+      "customer": "Customer",
+      "code": "Code",
+      "discount": "Discount",
+      "influencer": "Influencer",
+      "storeConfirmed": "Store confirmed",
+      "customerConfirmed": "Customer confirmed",
+      "notYet": "Not yet",
+      "deleted": "Account deleted",
+      "none": "None",
+      "percentValue": "{percent}%",
+      "pagination": "Pages",
+      "prev": "Previous",
+      "next": "Next",
+      "influencers": "Influencer codes",
+      "influencersHint": "An influencer's code does not replace the customer's code: the store enters both for a sale.",
+      "influencerName": "Influencer's name",
+      "addInfluencer": "Create code",
+      "noInfluencers": "No influencer codes yet.",
+      "influencerSales": "Confirmed sales: {count}",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "turnOffNamed": "Turn off the code of {name}",
+      "turnOnNamed": "Turn on the code of {name}"
+    },
+    "note": {
+      "text": "This store gives {percent}% off your first purchase with a Jeparla promo code.",
+      "link": "Get a promo code"
+    },
+    "errors": {
+      "unavailable": "This did not work right now. Try again a little later.",
+      "sessionExpired": "Your session has ended. Sign in again.",
+      "rateLimited": "Too many attempts. Try again a little later.",
+      "server": "Something went wrong. Try again."
+    }
   }
 }

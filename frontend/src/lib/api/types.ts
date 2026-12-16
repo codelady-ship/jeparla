@@ -1,3 +1,4 @@
+import type { PromoStore } from "@/types/promo";
 import type {
   Category,
   CompareItem,
@@ -39,6 +40,8 @@ export interface JeparlaApi {
   listCategories(): Promise<Category[]>;
   /** GET /api/v1/collections (#115): shown occasion collections in the admin order. */
   listCollections(): Promise<OccasionCollection[]>;
+  /** GET /api/v1/promo-stores (#399): stores that take the Jeparla promo code. */
+  listPromoStores(): Promise<PromoStore[]>;
   /** GET /api/v1/finenesses */
   listFinenesses(): Promise<Fineness[]>;
   /**

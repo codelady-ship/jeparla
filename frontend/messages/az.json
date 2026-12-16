@@ -1385,7 +1385,8 @@
       "import": "Toplu əlavə",
       "share": "Paylaş",
       "posts": "Paylaşımlar",
-      "interest": "Maraq"
+      "interest": "Maraq",
+      "promo": "Promo kodlar"
     },
     "demoNote": "Demo rejimi: statistika nümunədir və dəyişikliklər serverdə saxlanılmır. Qaralamalar bu brauzerdə qalır.",
     "status": {
@@ -3069,6 +3070,10 @@
       "next": "Növbəti",
       "page": "Səhifə {page} / {total}",
       "pagination": "Səhifələr"
+    },
+    "promo": {
+      "title": "Promo kodlar",
+      "intro": "Hansı müştərinin hansı mağazadan aldığı və mağazalar üzrə 3 aylıq hesabat."
     }
   },
   "MetalPrices": {
@@ -3473,5 +3478,104 @@
     "retry": "Yenidən cəhd et",
     "settings": "Bildiriş ayarlarına keç",
     "home": "Ana səhifəyə qayıt"
+  },
+  "Promo": {
+    "mine": {
+      "title": "Promo kod",
+      "intro": "Jeparla-dan ilk alışınız üçün bir promo kod alın. Kod bir dəfə, bir mağazada, bir məhsul üçün keçir. Endirimi mağaza verir.",
+      "name": "Ad və soyad",
+      "phone": "Mobil nömrə",
+      "privacy": "Ad və nömrənizi yalnız Jeparla komandası görür. Mağaza yalnız kodu görür.",
+      "get": "Promo kod al",
+      "yourCode": "Promo kodunuz",
+      "usedIn": "{percent}% endirim, mağaza:",
+      "customerConfirmedAt": {
+        "yes": "Siz alışı təsdiqləmisiniz.",
+        "no": "Sizin təsdiqiniz gözlənilir."
+      },
+      "storeConfirmedAt": {
+        "yes": "Mağaza kodu daxil edib.",
+        "no": "Mağaza kodu hələ daxil etməyib."
+      },
+      "noStores": "Hazırda promo kod qəbul edən mağaza yoxdur.",
+      "store": "Hansı mağazadan aldınız?",
+      "choose": "Mağaza seçin",
+      "storeOption": "{name} ({percent}%)",
+      "rule": "Ödənişdən əvvəl kodu mağazaya göstərin. Məhsulu alandan sonra burada təsdiqləyin.",
+      "used": "İstifadə etdim",
+      "confirmTitle": "{name} mağazasından aldınız?",
+      "confirmText": "Yalnız məhsulu alanda təsdiqləyin, əks halda kod qüvvədən düşəcək. Təsdiqi geri götürmək olmur.",
+      "cancel": "Ləğv et",
+      "confirm": "Bəli, aldım"
+    },
+    "store": {
+      "title": "Promo kodlar",
+      "intro": "Jeparla müştərisi promo kodunu göstərəndə ona endirim edin və kodu burada daxil edin. Beləliklə Jeparla-dan neçə müştəri gəldiyi görünür.",
+      "noStore": "Promo kodlar üçün əvvəlcə mağaza müraciəti göndərin.",
+      "settings": "Endiriminiz",
+      "settingsHint": "Endirimin faizini özünüz təyin edirsiniz və onu mağaza ödəyir. Aktiv olanda mağazanız promo kod qəbul edən mağazalar arasında görünür.",
+      "enabled": "Promo kod qəbul edirəm",
+      "percent": "Endirim, %",
+      "save": "Yadda saxla",
+      "saved": "Yadda saxlanıldı.",
+      "enterTitle": "Müştərinin kodu",
+      "enterHint": "Kodu endirim etməzdən əvvəl daxil edin. Hər kod yalnız bir dəfə keçir.",
+      "code": "Promo kod",
+      "influencer": "İnfluenser kodu (varsa)",
+      "enter": "Kodu daxil et",
+      "entered": "{code} qəbul olundu. Endirimi edə bilərsiniz.",
+      "uses": "Daxil edilmiş kodlar",
+      "noUses": "Hələ kod daxil edilməyib.",
+      "viaInfluencer": "İnfluenser: {code}",
+      "useLine": "{percent}% endirim, {date}",
+      "customerYes": "Müştəri təsdiqləyib",
+      "customerNo": "Müştərinin təsdiqi gözlənilir"
+    },
+    "admin": {
+      "report": "Son 3 ay üzrə hesabat",
+      "reportHint": "Müştəri yalnız həm mağaza, həm də alıcı təsdiqləyəndə sayılır. Birtərəfli təsdiqlər ayrıca göstərilir.",
+      "period": "{from} - {to}",
+      "noStores": "Hələ promo kod qəbul edən mağaza yoxdur.",
+      "store": "Mağaza",
+      "confirmed": "Təsdiqlənmiş müştəri",
+      "storeOnly": "Yalnız mağaza",
+      "customerOnly": "Yalnız müştəri",
+      "viaInfluencer": "İnfluenserlə gələn",
+      "uses": "Satışlar",
+      "noUses": "Hələ promo kodla satış yoxdur.",
+      "customer": "Müştəri",
+      "code": "Kod",
+      "discount": "Endirim",
+      "influencer": "İnfluenser",
+      "storeConfirmed": "Mağaza təsdiqi",
+      "customerConfirmed": "Müştəri təsdiqi",
+      "notYet": "Hələ yoxdur",
+      "deleted": "Hesab silinib",
+      "none": "Yoxdur",
+      "percentValue": "{percent}%",
+      "pagination": "Səhifələr",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "influencers": "İnfluenser kodları",
+      "influencersHint": "İnfluenserin kodu müştərinin kodunu əvəz etmir: mağaza satışda hər ikisini daxil edir.",
+      "influencerName": "İnfluenserin adı",
+      "addInfluencer": "Kod yarat",
+      "noInfluencers": "Hələ influenser kodu yoxdur.",
+      "influencerSales": "{count} təsdiqlənmiş satış",
+      "turnOff": "Dayandır",
+      "turnOn": "Aktiv et",
+      "turnOffNamed": "{name} kodunu dayandır",
+      "turnOnNamed": "{name} kodunu aktiv et"
+    },
+    "note": {
+      "text": "Bu mağaza Jeparla promo kodu ilə ilk alışa {percent}% endirim edir.",
+      "link": "Promo kod al"
+    },
+    "errors": {
+      "unavailable": "Hazırda alınmadı. Bir az sonra yenidən yoxlayın.",
+      "sessionExpired": "Sessiya bitib. Yenidən daxil olun.",
+      "rateLimited": "Çox cəhd oldu. Bir az sonra yenidən yoxlayın.",
+      "server": "Xəta baş verdi. Yenidən yoxlayın."
+    }
   }
 }
