@@ -12252,7 +12252,17 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "jewelerServices": {
+            "buys": [],
+            "repairs": [
+              "SILVER"
+            ],
+            "repairContact": {
+              "name": null,
+              "phone": "+994500000002"
+            }
+          }
         },
         {
           "id": 3,
@@ -12300,7 +12310,20 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "jewelerServices": {
+            "buys": [
+              "GOLD"
+            ],
+            "repairs": [
+              "GOLD",
+              "DIAMOND"
+            ],
+            "repairContact": {
+              "name": "Nümunə Usta",
+              "phone": "+994500000011"
+            }
+          }
         },
         {
           "id": 6,
@@ -12356,7 +12379,17 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "jewelerServices": {
+            "buys": [],
+            "repairs": [
+              "SILVER"
+            ],
+            "repairContact": {
+              "name": null,
+              "phone": "+994500000002"
+            }
+          }
         },
         {
           "id": 5,
@@ -12372,7 +12405,20 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "jewelerServices": {
+            "buys": [
+              "GOLD"
+            ],
+            "repairs": [
+              "GOLD",
+              "DIAMOND"
+            ],
+            "repairContact": {
+              "name": "Nümunə Usta",
+              "phone": "+994500000011"
+            }
+          }
         }
       ]
     },
@@ -12412,9 +12458,129 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "jewelerServices": {
+            "buys": [
+              "GOLD"
+            ],
+            "repairs": [
+              "GOLD",
+              "DIAMOND"
+            ],
+            "repairContact": {
+              "name": "Nümunə Usta",
+              "phone": "+994500000011"
+            }
+          }
         }
       ]
+    },
+    {
+      "name": "stores that repair jewelry",
+      "request": "/api/v1/stores?service=REPAIR",
+      "status": 200,
+      "compare": "values",
+      "mock": [
+        {
+          "id": 2,
+          "slug": "lale-atelye",
+          "name": "Lalə Atelye",
+          "city": "Bakı",
+          "logoUrl": null,
+          "verification": {
+            "seller": "VERIFIED",
+            "documents": "VERIFIED",
+            "expertise": "NONE"
+          },
+          "productCount": 10,
+          "sellerKind": "PRECIOUS",
+          "openingHours": "Mo-Sa 10:00-20:00",
+          "geo": null,
+          "jewelerServices": {
+            "buys": [],
+            "repairs": [
+              "SILVER"
+            ],
+            "repairContact": {
+              "name": null,
+              "phone": "+994500000002"
+            }
+          }
+        },
+        {
+          "id": 5,
+          "slug": "semender-zerger",
+          "name": "Səməndər Zərgər",
+          "city": "Bakı",
+          "logoUrl": null,
+          "verification": {
+            "seller": "VERIFIED",
+            "documents": "PENDING",
+            "expertise": "NONE"
+          },
+          "productCount": 10,
+          "sellerKind": "PRECIOUS",
+          "openingHours": "Mo-Sa 10:00-20:00",
+          "geo": null,
+          "jewelerServices": {
+            "buys": [
+              "GOLD"
+            ],
+            "repairs": [
+              "GOLD",
+              "DIAMOND"
+            ],
+            "repairContact": {
+              "name": "Nümunə Usta",
+              "phone": "+994500000011"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "store page of a store that buys and repairs",
+      "request": "/api/v1/stores/semender-zerger",
+      "status": 200,
+      "compare": "values",
+      "mock": {
+        "id": 5,
+        "slug": "semender-zerger",
+        "name": "Səməndər Zərgər",
+        "city": "Bakı",
+        "logoUrl": null,
+        "verification": {
+          "seller": "VERIFIED",
+          "documents": "PENDING",
+          "expertise": "NONE"
+        },
+        "productCount": 10,
+        "sellerKind": "PRECIOUS",
+        "description": {
+          "az": "Brilyantlı dəstlər.",
+          "en": "Diamond sets.",
+          "ru": "Комплекты с бриллиантами."
+        },
+        "address": "Bakı, nümunə küçəsi 5",
+        "whatsapp": "+994500000005",
+        "phone": "+994500000005",
+        "openingHours": "Mo-Sa 10:00-20:00",
+        "geo": null,
+        "createdAt": "2026-09-01T09:00:00+04:00",
+        "jewelerServices": {
+          "buys": [
+            "GOLD"
+          ],
+          "repairs": [
+            "GOLD",
+            "DIAMOND"
+          ],
+          "repairContact": {
+            "name": "Nümunə Usta",
+            "phone": "+994500000011"
+          }
+        }
+      }
     },
     {
       "name": "store page",
@@ -14688,7 +14854,20 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "jewelerServices": {
+              "buys": [
+                "GOLD"
+              ],
+              "repairs": [
+                "GOLD",
+                "DIAMOND"
+              ],
+              "repairContact": {
+                "name": "Nümunə Usta",
+                "phone": "+994500000011"
+              }
+            }
           }
         ],
         "categories": []
@@ -16163,7 +16342,17 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "jewelerServices": {
+              "buys": [],
+              "repairs": [
+                "SILVER"
+              ],
+              "repairContact": {
+                "name": null,
+                "phone": "+994500000002"
+              }
+            }
           },
           {
             "id": 3,
@@ -16211,7 +16400,20 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "jewelerServices": {
+              "buys": [
+                "GOLD"
+              ],
+              "repairs": [
+                "GOLD",
+                "DIAMOND"
+              ],
+              "repairContact": {
+                "name": "Nümunə Usta",
+                "phone": "+994500000011"
+              }
+            }
           },
           {
             "id": 6,

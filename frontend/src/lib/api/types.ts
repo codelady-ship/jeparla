@@ -5,6 +5,7 @@ import type {
   Fineness,
   ImageSearchResult,
   ImageSearchStatus,
+  JewelerServiceFilter,
   MetalPrice,
   MetalType,
   OccasionCollection,
@@ -45,7 +46,13 @@ export interface JeparlaApi {
    * GET /api/v1/stores. With `near` ("lat,lng"), stores with a location come first,
    * nearest first, with `distanceKm`; the rest follow in the usual order.
    */
-  listStores(params?: { q?: string; city?: string; near?: string }): Promise<StoreSummary[]>;
+  listStores(params?: {
+    q?: string;
+    city?: string;
+    near?: string;
+    /** Stores that say they repair jewelry or buy gold, silver or diamonds (#401). */
+    service?: JewelerServiceFilter;
+  }): Promise<StoreSummary[]>;
   /** GET /api/v1/stores/{slug} */
   getStore(slug: string): Promise<Store | null>;
   /** GET /api/v1/stores/{slug}/facts (#108): measured trust facts; null when the store is not public. */

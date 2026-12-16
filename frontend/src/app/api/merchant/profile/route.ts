@@ -20,6 +20,10 @@ export async function PUT(request: Request) {
   if (invalidDays(parseWeek(profile.openingHours)).length > 0)
     return Response.json({ errors: { openingHours: "hoursInvalid" } }, { status: 400 });
   const whatsapp = normalizePhone(profile.whatsapp) ?? profile.whatsapp;
+  if (profile.jewelerServices) {
+    const { contactPhone } = profile.jewelerServices;
+    profile.jewelerServices.contactPhone = normalizePhone(contactPhone) ?? "";
+  }
   if (USING_MOCK) return Response.json({ profile: { ...profile, whatsapp } });
   try {
     const locale = requestLocale(request);

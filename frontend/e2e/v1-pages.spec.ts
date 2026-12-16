@@ -43,6 +43,11 @@ test.describe("v1 pages: axe and 390px", () => {
     "/ru/products/toy-uzukleri-silver-925-2",
     "/az/stores",
     "/az/stores/ayzer-zerger",
+    "/ru/stores/semender-zerger",
+    "/az/stores?service=buy",
+    "/az/repair",
+    "/ru/repair",
+    "/en/repair?q=nothing",
     "/az/products?kind=FASHION",
     "/az/products?hallmarkPhoto=true",
   ]) {

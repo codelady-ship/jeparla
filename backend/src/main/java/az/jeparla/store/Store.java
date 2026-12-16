@@ -118,6 +118,33 @@ public class Store extends TimestampedEntity {
     @Column(name = "made_to_order_days")
     private Integer madeToOrderDays;
 
+    /** What the store says it buys from people and repairs (V81); its own statement, not a Jeparla guarantee. */
+    @Column(name = "buys_gold", nullable = false)
+    private boolean buysGold;
+
+    @Column(name = "buys_silver", nullable = false)
+    private boolean buysSilver;
+
+    @Column(name = "buys_diamond", nullable = false)
+    private boolean buysDiamond;
+
+    @Column(name = "repairs_gold", nullable = false)
+    private boolean repairsGold;
+
+    @Column(name = "repairs_silver", nullable = false)
+    private boolean repairsSilver;
+
+    @Column(name = "repairs_diamond", nullable = false)
+    private boolean repairsDiamond;
+
+    /** Public name of the person who repairs; null when not given. */
+    @Column(name = "repair_contact_name")
+    private String repairContactName;
+
+    /** Public number for repairs, E.164; null: the store's WhatsApp number is shown. */
+    @Column(name = "repair_contact_phone")
+    private String repairContactPhone;
+
     /** Product page price breakdown (#104, V45): labor and markup as two lines instead of one. */
     @Column(name = "split_labor_markup", nullable = false)
     private boolean splitLaborMarkup;
@@ -426,6 +453,58 @@ public class Store extends TimestampedEntity {
     public void declareMadeToOrder(Boolean offered, Integer days) {
         this.madeToOrder = offered;
         this.madeToOrderDays = Boolean.TRUE.equals(offered) ? days : null;
+    }
+
+    /** What the store buys from people, in a fixed order (V81). */
+    public List<ServiceMaterial> getBuys() {
+        return materials(buysGold, buysSilver, buysDiamond);
+    }
+
+    /** Whose jewelry the store repairs, in a fixed order (V81). */
+    public List<ServiceMaterial> getRepairs() {
+        return materials(repairsGold, repairsSilver, repairsDiamond);
+    }
+
+    private static List<ServiceMaterial> materials(boolean gold, boolean silver, boolean diamond) {
+        List<ServiceMaterial> materials = new ArrayList<>();
+        if (gold) {
+            materials.add(ServiceMaterial.GOLD);
+        }
+        if (silver) {
+            materials.add(ServiceMaterial.SILVER);
+        }
+        if (diamond) {
+            materials.add(ServiceMaterial.DIAMOND);
+        }
+        return materials;
+    }
+
+    public String getRepairContactName() {
+        return repairContactName;
+    }
+
+    public String getRepairContactPhone() {
+        return repairContactPhone;
+    }
+
+    /**
+     * What the store buys and repairs (V81). The contact, a person's name and number, is kept only while the store
+     * repairs something.
+     *
+     * @param contactPhone E.164 or null
+     */
+    public void declareJewelerServices(Collection<ServiceMaterial> buys, Collection<ServiceMaterial> repairs,
+            String contactName, String contactPhone) {
+        this.buysGold = buys.contains(ServiceMaterial.GOLD);
+        this.buysSilver = buys.contains(ServiceMaterial.SILVER);
+        this.buysDiamond = buys.contains(ServiceMaterial.DIAMOND);
+        this.repairsGold = repairs.contains(ServiceMaterial.GOLD);
+        this.repairsSilver = repairs.contains(ServiceMaterial.SILVER);
+        this.repairsDiamond = repairs.contains(ServiceMaterial.DIAMOND);
+        boolean offersRepair = !getRepairs().isEmpty();
+        this.repairContactName = !offersRepair || contactName == null || contactName.isBlank() ? null
+                : contactName.strip();
+        this.repairContactPhone = offersRepair ? contactPhone : null;
     }
 
     public void setReturnPolicy(String returnPolicy) {

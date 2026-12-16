@@ -651,6 +651,63 @@
       "newer": "Newer",
       "older": "Older",
       "pagination": "Post pages"
+    },
+    "service": {
+      "label": "Service",
+      "any": "All stores",
+      "repair": "Jewelry repair",
+      "buy": "Buys gold, silver, diamonds",
+      "none": {
+        "repair": "No store offers repairs yet",
+        "buy": "No store buys gold, silver or diamonds yet"
+      },
+      "noneText": "Stores add this service to their profile themselves. As soon as one does, it appears here.",
+      "sellerLink": "Have a store? Add the service to your profile"
+    },
+    "jeweler": {
+      "repairs": "Repairs {items} jewelry",
+      "buys": "Buys {items}",
+      "repairsMaterial": {
+        "GOLD": "gold",
+        "SILVER": "silver",
+        "DIAMOND": "diamond"
+      },
+      "buysMaterial": {
+        "GOLD": "gold",
+        "SILVER": "silver",
+        "DIAMOND": "diamonds"
+      },
+      "contact": "Repair contact:",
+      "contactNamed": "Repair contact, {name}:",
+      "call": "Call",
+      "callOf": "Call about a repair: {store}",
+      "whatsapp": "WhatsApp",
+      "whatsappOf": "WhatsApp about a repair: {store}",
+      "message": "Hello! I found {store} on Jeparla. I have a question about a jewelry repair.",
+      "note": "Stated by the store itself. Ask the store about the price and terms."
+    },
+    "repairPage": {
+      "crumb": "Jewelry repair",
+      "title": "Find a jeweler: stores that repair jewelry",
+      "description": "Stores that repair gold, silver and diamond jewelry, with the jeweler's number. Call or write on WhatsApp to ask your question.",
+      "intro": "Stores that say they do repairs, with a number to contact. Call or write on WhatsApp and ask your question directly.",
+      "link": "Looking for a jeweler? Stores that repair jewelry",
+      "showAll": "All stores that repair jewelry",
+      "faqTitle": "Questions and answers",
+      "faq": {
+        "contact": {
+          "q": "How do I contact the jeweler?",
+          "a": "Call the number on the store's card or use the WhatsApp button. If the store gave no separate number for repairs, its own WhatsApp number is shown. You talk to the store directly; the conversation does not go through Jeparla."
+        },
+        "price": {
+          "q": "How much does a repair cost?",
+          "a": "The store tells you the price and the time; Jeparla does not set them. Before you hand over a piece, agree on the price, the time and the weight of the piece in writing."
+        },
+        "checked": {
+          "q": "Does Jeparla check the repair service?",
+          "a": "No. The store states the service itself. A store's verified badge is about the seller and the documents, not about the quality of repairs."
+        }
+      }
     }
   },
   "About": {
@@ -1954,7 +2011,27 @@
         "days": "Usual days to make a piece"
       },
       "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown.",
-      "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it."
+      "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it.",
+      "jeweler": {
+        "title": "Buying and repairs",
+        "hint": "Choose only the services you really offer. They appear on your store page and in the store list as your own statement.",
+        "repairs": {
+          "title": "We repair",
+          "GOLD": "Gold jewelry",
+          "SILVER": "Silver jewelry",
+          "DIAMOND": "Diamond jewelry"
+        },
+        "buys": {
+          "title": "We buy from customers",
+          "GOLD": "Gold",
+          "SILVER": "Silver",
+          "DIAMOND": "Diamonds"
+        },
+        "public": "Please note: the name and number you enter will be public on the site, on a page shown in advertising. Enter another person's name and number only with their consent.",
+        "contactName": "Repair jeweler's name",
+        "contactPhone": "Number for repairs",
+        "contactPhoneHint": "A mobile number with WhatsApp. Left empty, the store's WhatsApp number is shown."
+      }
     },
     "errors": {
       "imagesRequired": "Add at least one photo.",
@@ -1985,7 +2062,9 @@
       "daysInvalid": "Enter a whole number of days from 1 to 365.",
       "legalNameShort": "The registered name needs at least 2 characters.",
       "legalNameLong": "The registered name can be at most 200 characters.",
-      "instagramInvalid": "Enter @name or an instagram.com profile link."
+      "instagramInvalid": "Enter @name or an instagram.com profile link.",
+      "contactNameShort": "The name needs at least 2 characters.",
+      "contactNameLong": "The name can be at most 80 characters."
     },
     "sampleOnly": "This section works with the real server only. In sample data mode no documents are uploaded and there are no notifications.",
     "documents": {
