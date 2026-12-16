@@ -70,6 +70,10 @@
       "qolbaqlar": "Qolbaqlar",
       "asqilar": "Asqılar",
       "destler": "Dəstlər"
+    },
+    "stats": {
+      "stores": "mağaza",
+      "customers": "qeydiyyatdan keçmiş müştəri"
     }
   },
   "Nav": {
@@ -316,7 +320,11 @@
       "UNISEX": "Uniseks"
     },
     "audienceNote": "Qadın və kişi seçimində uniseks məhsullar da göstərilir.",
-    "hallmarkOnly": "Damğa şəkli olan"
+    "hallmarkOnly": "Damğa şəkli olan",
+    "mostWanted": {
+      "title": "Ən çox maraq görən məhsullar",
+      "text": "Son 30 gündə ən çox seçilmişlərə və səbətə əlavə olunan, WhatsApp ilə soruşulan məhsullar."
+    }
   },
   "Pdp": {
     "breadcrumb": "Naviqasiya yolu",
@@ -651,6 +659,11 @@
       "newer": "Daha yeni",
       "older": "Daha köhnə",
       "pagination": "Paylaşım səhifələri"
+    },
+    "logos": {
+      "title": "Jeparla-dakı mağazalar",
+      "pause": "Hərəkəti dayandır",
+      "play": "Hərəkəti davam etdir"
     }
   },
   "About": {

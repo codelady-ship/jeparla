@@ -250,6 +250,13 @@ export const mockApi: JeparlaApi = {
   async listCollections() {
     return OCCASIONS;
   },
+  // The sample data has no real visitors: nothing is invented (#402).
+  async listMostWanted() {
+    return [];
+  },
+  async getSiteStats() {
+    return { stores: null, customers: null };
+  },
   async listFinenesses() {
     return FINENESSES;
   },

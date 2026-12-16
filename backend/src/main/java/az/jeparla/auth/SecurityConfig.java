@@ -96,6 +96,8 @@ public class SecurityConfig {
                     "/api/v1/exchange-rates/**",
                     // Occasion collections (#115).
                     "/api/v1/collections",
+                    // Real totals of the site (#402).
+                    "/api/v1/site-stats",
                     // A store's share link /s/{code} (#100).
                     "/api/v1/share/{code}"),
             // Guests may report a product or a store and are counted when they open WhatsApp (#37, #40) or

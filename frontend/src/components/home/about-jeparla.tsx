@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { SiteStats } from "@/components/home/site-stats";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { faqPage, organization, website } from "@/lib/seo/json-ld";
@@ -30,6 +31,7 @@ export async function AboutJeparla() {
           </h2>
           <p className="leading-relaxed">{t("lead")}</p>
           <p className="mt-4 leading-relaxed text-muted-foreground">{t("how")}</p>
+          <SiteStats />
         </Reveal>
         <Reveal from="right" index={1} data-drift="right">
           <h2 className="mb-4 text-2xl sm:text-3xl">{t("faqTitle")}</h2>

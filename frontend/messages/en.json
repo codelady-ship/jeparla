@@ -70,6 +70,10 @@
       "qolbaqlar": "Bracelets",
       "asqilar": "Pendants",
       "destler": "Sets"
+    },
+    "stats": {
+      "stores": "stores",
+      "customers": "registered customers"
     }
   },
   "Nav": {
@@ -316,7 +320,11 @@
       "UNISEX": "Unisex"
     },
     "audienceNote": "Women's and men's lists also show unisex pieces.",
-    "hallmarkOnly": "With a hallmark photo"
+    "hallmarkOnly": "With a hallmark photo",
+    "mostWanted": {
+      "title": "Products people want most",
+      "text": "Saved, added to the cart and asked about on WhatsApp most in the last 30 days."
+    }
   },
   "Pdp": {
     "breadcrumb": "Breadcrumb",
@@ -651,6 +659,11 @@
       "newer": "Newer",
       "older": "Older",
       "pagination": "Post pages"
+    },
+    "logos": {
+      "title": "Stores on Jeparla",
+      "pause": "Pause the movement",
+      "play": "Resume the movement"
     }
   },
   "About": {

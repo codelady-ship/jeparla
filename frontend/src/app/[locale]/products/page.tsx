@@ -3,6 +3,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { CatalogSuspense } from "@/components/catalog/catalog-suspense";
+import { MostWanted } from "@/components/catalog/most-wanted";
 import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
 import { alternates } from "@/i18n/alternates";
@@ -34,6 +35,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
       </div>
       {/* Only the results depend on the query; the heading is part of the static shell. */}
       <CatalogSuspense loadingLabel={t("loading")} searchParams={searchParams} />
+      <MostWanted />
     </div>
   );
 }
