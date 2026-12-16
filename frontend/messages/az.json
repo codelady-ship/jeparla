@@ -1641,6 +1641,7 @@
         "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
         "tooMany": "Ən çox {max} şəkil əlavə etmək olar.",
         "failed": "{name}: şəkli oxumaq alınmadı.",
+        "replace": "Başqa şəkil seç",
         "processing": "Şəkillər hazırlanır",
         "added": "{count, plural, one {# şəkil əlavə olundu} other {# şəkil əlavə olundu}}",
         "guide": {

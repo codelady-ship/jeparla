@@ -33,3 +33,6 @@ export function move<T>(list: readonly T[], from: number, to: number): T[] {
   next.splice(to, 0, item);
   return next;
 }
+
+/** Id prefix of a photo our "fit to design" tool processed; the API does not judge its sharpness (#398). */
+export const FITTED_PREFIX = "fit-";

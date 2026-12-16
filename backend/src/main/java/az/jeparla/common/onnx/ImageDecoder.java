@@ -7,7 +7,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Iterator;
+import java.util.Locale;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
@@ -25,6 +27,12 @@ public final class ImageDecoder {
         // In the Spring Boot jar the WebP reader is in a nested jar: register it explicitly.
         ImageIO.scanForPlugins();
     }
+
+    /**
+     * Pixel limit of {@link #decodeReduced} for a format whose decoder holds the whole picture whatever size is asked
+     * for: WebP and progressive JPEG. Enough for a 12-megapixel phone photo.
+     */
+    static final long MAX_WHOLE_PIXELS = 16_000_000L;
 
     private ImageDecoder() {
     }
@@ -50,6 +58,58 @@ public final class ImageDecoder {
             }
         }
         return orient(toRgb(raw), exifOrientation(bytes));
+    }
+
+    /**
+     * A small copy of the photo for measuring it: the longest side is at most {@code 2 * maxSide}, as opaque RGB and
+     * without the EXIF turn. Rows and columns are skipped while reading, so a 12000 x 12000 baseline JPEG or PNG needs
+     * memory for the small copy only. A larger WebP or progressive JPEG than {@link #MAX_WHOLE_PIXELS} is refused: its
+     * decoder keeps all of it in memory.
+     */
+    public static BufferedImage decodeReduced(byte[] bytes, int maxSide) throws IOException {
+        try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) {
+                throw new IOException("Unsupported image format");
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(in, true, true);
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                String format = reader.getFormatName().toLowerCase(Locale.ROOT);
+                boolean rowByRow = format.equals("png") || (format.startsWith("jp") && !isProgressive(bytes));
+                if (width <= 0 || height <= 0 || (!rowByRow && (long) width * height > MAX_WHOLE_PIXELS)) {
+                    throw new IOException("Image is too large to measure: " + width + "x" + height);
+                }
+                int step = Math.max(1, Math.ceilDiv(Math.max(width, height), 2 * maxSide));
+                ImageReadParam param = reader.getDefaultReadParam();
+                param.setSourceSubsampling(step, step, 0, 0);
+                return toRgb(reader.read(0, param));
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    /** Whether the first frame of a JPEG is progressive (SOF2, or the rarer SOF6, SOF10 and SOF14). */
+    static boolean isProgressive(byte[] b) {
+        int pos = 2;
+        while (pos + 4 <= b.length && (b[pos] & 0xFF) == 0xFF) {
+            int marker = b[pos + 1] & 0xFF;
+            if (marker == 0xFF) {
+                pos++;
+                continue;
+            }
+            if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC) {
+                return (marker & 3) == 2;
+            }
+            if (marker == 0xDA) {
+                return false;
+            }
+            pos += 2 + (((b[pos + 2] & 0xFF) << 8) | (b[pos + 3] & 0xFF));
+        }
+        return false;
     }
 
     /** Copy as opaque RGB; transparent pixels become white. */

@@ -35,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -45,16 +46,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Product photos (#39, #154, PLAN 5.13). The file goes from the browser through a presigned PUT into the
  * private staging area ({@link ObjectStorage}); the API never streams it. Before a file is attached the API
  * checks the staged object itself: it was issued for this product and is not too old, it exists, its size
  * is within the limit, and its first bytes are a JPEG, PNG or WebP of the type its key names (magic numbers,
- * not the client's {@code Content-Type}). Only then is it copied to the public bucket. A file that fails the
+ * not the client's {@code Content-Type}). A gallery photo is also measured: {@link PhotoQuality}. Only then is it copied to the public bucket. A file that fails the
  * check is deleted; a file that is never attached is never public and is deleted by
  * {@link ImageUploadCleanupJob}.
  *
@@ -95,10 +98,15 @@ public class MerchantImageService {
     private final Clock clock;
     private final ApplicationEventPublisher events;
     private final ProductDraftRepository drafts;
+    private final PhotoQuality quality;
+    private final TransactionTemplate tx;
 
     public MerchantImageService(MerchantProducts productService, ImageUploadSlotRepository slots,
             ObjectStorage storage, MerchantViews views, AuditService audit, MerchantImageProperties properties,
-            Clock clock, ApplicationEventPublisher events, ProductDraftRepository drafts) {
+            Clock clock, ApplicationEventPublisher events, ProductDraftRepository drafts, PhotoQuality quality,
+            PlatformTransactionManager transactions) {
+        this.quality = quality;
+        this.tx = new TransactionTemplate(transactions);
         this.events = events;
         this.drafts = drafts;
         this.productService = productService;
@@ -181,10 +189,54 @@ public class MerchantImageService {
 
     /**
      * Attaches an uploaded file. Attaching the same key again returns the image it already is (a double
-     * submit); a new photo on an APPROVED product sends it back to review.
+     * submit); a new photo on an APPROVED product sends it back to review. A photo the seller took is first measured
+     * (#398): 400 {@code merchant.image_too_small} or {@code merchant.image_blurry}. An AI photo or one our own tool
+     * processed is not.
+     *
+     * <p>Not {@code @Transactional}: the file is read and decoded with no lock and no database connection held.
      */
-    @Transactional
     public Created<MerchantImageDto> attach(long productId, ImageAttachRequest request) {
+        if (request.isAiGenerated() || request.isProcessed()) {
+            return tx.execute(status -> attachLocked(productId, request, false, null));
+        }
+        StoredObject measured = measureStaged(productId, request.key().strip());
+        return tx.execute(status -> attachLocked(productId, request, true, measured));
+    }
+
+    /**
+     * Reads and measures the staged photo behind {@code key} and returns the object it measured. Null when there is
+     * nothing to measure (already attached, not uploaded, wrong size): {@link #attachLocked} then answers as before.
+     * A refused photo is deleted and its upload no longer takes one of the product's places.
+     */
+    private StoredObject measureStaged(long productId, String key) {
+        boolean waiting = Boolean.TRUE.equals(tx.execute(status -> {
+            Product product = productService.ownedWritable(productId);
+            return product.getImages().size() < MAX_IMAGES && keyPattern(product).matcher(key).matches()
+                    && openSlot(product, key, ImageUploadKind.GALLERY, clock.instant()).isPresent();
+        }));
+        StoredObject stored = waiting ? storage.headStaged(key).orElse(null) : null;
+        if (stored == null || stored.sizeBytes() <= 0 || stored.sizeBytes() > MAX_BYTES) {
+            return null;
+        }
+        PhotoQuality.Verdict verdict;
+        try {
+            verdict = quality.check(() -> storage.readStagedStart(key, stored, (int) stored.sizeBytes()));
+        } catch (StagedUploadChangedException e) {
+            // Attached by a double submit meanwhile (200), or PUT again (400): the locked part tells them apart.
+            return null;
+        }
+        if (verdict != PhotoQuality.Verdict.OK) {
+            discardStaged(key);
+            tx.executeWithoutResult(status -> slots.findByStorageKey(key).filter(ImageUploadSlot::isOpen)
+                    .ifPresent(slot -> slot.discarded(clock.instant())));
+            throw invalid(verdict.code(), "key");
+        }
+        return stored;
+    }
+
+    /** The rows and the copy to the public bucket, in one transaction under the store lock. */
+    private Created<MerchantImageDto> attachLocked(long productId, ImageAttachRequest request, boolean measure,
+            StoredObject measured) {
         Product product = productService.ownedWritable(productId);
         // A double submit waits here and then finds the image the first request attached.
         productService.lockStore(product);
@@ -202,6 +254,10 @@ public class MerchantImageService {
         }
         Instant now = clock.instant();
         Checked checked = checkStaged(product, key, ImageUploadKind.GALLERY, now);
+        if (measure && (measured == null || !Objects.equals(measured.etag(), checked.stored().etag()))) {
+            // Uploaded or PUT again after the measurement: only the photo that was measured is attached.
+            throw changedAfterCheck(key);
+        }
         int sortOrder = product.getImages().stream().mapToInt(ProductImage::getSortOrder).max().orElse(-1) + 1;
         ProductImage image = new ProductImage(key, checked.width(), checked.height(), checked.contentType(),
                 checked.stored().sizeBytes(), request.isAiGenerated(), sortOrder);
@@ -229,15 +285,35 @@ public class MerchantImageService {
      * The draft photo was checked when the draft was made (size, magic bytes, dimensions) and sits in the private
      * bucket; it is copied to the public bucket only after the rows are written, and the draft and its private file
      * go after the commit. Another store's draft is 403, a missing one 404 (also when it was already used).
+     *
+     * <p>The photo is measured first like in {@link #attach}, with no lock or connection held; a refused one stays a
+     * draft, so the seller still sees it.
      */
-    @Transactional
     public Created<MerchantImageDto> attachDraft(long productId, long draftId, String altAz, Long tryOnModelId) {
-        Product product = productService.ownedWritable(productId);
-        productService.lockStore(product);
+        String draftKey = tx.execute(status ->
+                ownDraft(productService.ownedWritable(productId), draftId).getImageKey());
+        // The API wrote this private file itself and never writes it again: no ETag to compare.
+        PhotoQuality.Verdict verdict = quality.check(
+                () -> storage.readPrivate(draftKey, (int) MAX_BYTES).orElse(new byte[0]));
+        if (verdict != PhotoQuality.Verdict.OK) {
+            throw invalid(verdict.code(), "draftId");
+        }
+        return tx.execute(status -> attachDraftLocked(productId, draftId, altAz, tryOnModelId));
+    }
+
+    private ProductDraft ownDraft(Product product, long draftId) {
         ProductDraft draft = drafts.findById(draftId).orElseThrow(ApiException::notFound);
         if (!draft.getStoreId().equals(product.getStore().getId())) {
             throw new AccessDeniedException("Another store's draft");
         }
+        return draft;
+    }
+
+    private Created<MerchantImageDto> attachDraftLocked(long productId, long draftId, String altAz,
+            Long tryOnModelId) {
+        Product product = productService.ownedWritable(productId);
+        productService.lockStore(product);
+        ProductDraft draft = ownDraft(product, draftId);
         if (product.getImages().size() >= MAX_IMAGES) {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.image_limit");
         }
@@ -355,9 +431,7 @@ public class MerchantImageService {
      * the dimension limit. A file that fails is deleted.
      */
     private Checked checkStaged(Product product, String key, ImageUploadKind kind, Instant now) {
-        ImageUploadSlot slot = slots.findByStorageKey(key)
-                .filter(s -> s.getProductId() == product.getId() && s.getKind() == kind && s.isOpen()
-                        && now.isBefore(s.getExpiresAt().plus(ATTACH_GRACE)))
+        ImageUploadSlot slot = openSlot(product, key, kind, now)
                 .orElseThrow(() -> invalid("merchant.image_missing", "key"));
         StoredObject stored = storage.headStaged(key).orElseThrow(() -> invalid("merchant.image_missing", "key"));
         if (stored.sizeBytes() <= 0 || stored.sizeBytes() > MAX_BYTES) {
@@ -381,6 +455,12 @@ public class MerchantImageService {
             throw invalid("merchant.image_dimensions", "key");
         }
         return new Checked(slot, stored, expected, info.get().width(), info.get().height());
+    }
+
+    /** The upload of {@code kind} for this product behind {@code key}, when it can still be attached. */
+    private Optional<ImageUploadSlot> openSlot(Product product, String key, ImageUploadKind kind, Instant now) {
+        return slots.findByStorageKey(key).filter(s -> s.getProductId() == product.getId() && s.getKind() == kind
+                && s.isOpen() && now.isBefore(s.getExpiresAt().plus(ATTACH_GRACE)));
     }
 
     /** Copies the checked object to the public bucket; call after the rows are written and flushed. */

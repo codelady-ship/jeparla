@@ -14,6 +14,7 @@ import {
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type DragEvent } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +22,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { downscale, IMAGE_MAX_BYTES, IMAGE_TYPES, move } from "@/lib/merchant/images";
+import {
+  downscale,
+  FITTED_PREFIX,
+  IMAGE_MAX_BYTES,
+  IMAGE_TYPES,
+  move,
+} from "@/lib/merchant/images";
 import { checkPhoto } from "@/lib/merchant/photo-quality";
 import { MAX_IMAGES } from "@/lib/merchant/schemas";
 import type { ProductImageInput } from "@/types/merchant";
@@ -42,6 +49,7 @@ export function ImageUpload({
   invalid,
   describedBy,
   maxCount = MAX_IMAGES,
+  refused = {},
 }: {
   images: ProductImageInput[];
   onChange: (images: ProductImageInput[]) => void;
@@ -49,6 +57,8 @@ export function ImageUpload({
   describedBy?: string;
   /** Fewer photos where they wait in a browser draft (the /sell wizard, #317). */
   maxCount?: number;
+  /** Photos the API refused as blurry or too small (#398): its text by photo id. */
+  refused?: Record<string, string>;
 }) {
   const t = useTranslations("Merchant.form.images");
   const id = useId();
@@ -100,7 +110,7 @@ export function ImageUpload({
     const url = await toDataUrl(fitting.fit.blob);
     const before = images.find((x) => x.id === fitting.id);
     if (!before) return closeFit();
-    const fitted = { ...before, id: `fit-${Date.now().toString(36)}`, url };
+    const fitted = { ...before, id: `${FITTED_PREFIX}${Date.now().toString(36)}`, url };
     setOriginals((o) => ({ ...o, [fitted.id]: before }));
     onChange(images.map((x) => (x.id === before.id ? fitted : x)));
     setStatus(tf("used", { name: fitting.name }));
@@ -115,24 +125,26 @@ export function ImageUpload({
     setStatus(tf("restored", { name }));
   }
 
-  async function add(files: FileList | null) {
+  /** Adds the picked photos, or puts the first one in the place of `replaceId`. */
+  async function add(files: FileList | null, replaceId?: string) {
     if (!files?.length) return;
     const next = [...images];
     const errs: string[] = [];
     const warn: string[] = [];
     setBusy(true);
     let added = 0;
-    for (const f of Array.from(files)) {
+    const at = replaceId ? next.findIndex((x) => x.id === replaceId) : -1;
+    for (const f of Array.from(files).slice(0, at < 0 ? undefined : 1)) {
       if (!(IMAGE_TYPES as readonly string[]).includes(f.type)) {
         errs.push(t("badType", { name: f.name }));
       } else if (f.size > IMAGE_MAX_BYTES) {
         errs.push(t("tooBig", { name: f.name, max }));
-      } else if (next.length >= maxCount) {
+      } else if (at < 0 && next.length >= maxCount) {
         errs.push(t("tooMany", { max: maxCount }));
         break;
       } else {
         try {
-          next.push({
+          next.splice(at < 0 ? next.length : at, at < 0 ? 0 : 1, {
             id: `${Date.now().toString(36)}-${next.length}`,
             url: await downscale(f),
             name: f.name.slice(0, 200),
@@ -301,6 +313,29 @@ export function ImageUpload({
                     <X aria-hidden className="size-4" />
                   </button>
                 </div>
+                {refused[img.id] && (
+                  <div className="flex flex-col gap-2 text-sm">
+                    <p role="alert" tabIndex={-1} className="text-destructive outline-none">
+                      {refused[img.id]}
+                    </p>
+                    <label
+                      className={cn(
+                        buttonVariants({ variant: "outline" }),
+                        "h-auto min-h-11 cursor-pointer whitespace-normal has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
+                      )}
+                    >
+                      <ImagePlus aria-hidden className="size-4 shrink-0" />
+                      {t("replace")}
+                      <input
+                        type="file"
+                        accept={IMAGE_TYPES.join(",")}
+                        className="sr-only"
+                        disabled={busy}
+                        onChange={(e) => void add(e.target.files, img.id)}
+                      />
+                    </label>
+                  </div>
+                )}
               </li>
             );
           })}
