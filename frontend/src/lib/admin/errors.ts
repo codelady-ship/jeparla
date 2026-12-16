@@ -25,6 +25,7 @@ export const ADMIN_ERRORS = [
   "ownsStore",
   "resetNotAllowed",
   "fourEyes",
+  "planEnd",
 ] as const;
 
 export type AdminError = (typeof ADMIN_ERRORS)[number];

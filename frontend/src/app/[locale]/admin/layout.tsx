@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { UnreadCount } from "@/components/notifications/unread-count";
 import { USING_MOCK } from "@/lib/api";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -26,6 +27,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             photos: t("photos.title"),
             users: t("users.title"),
             audit: t("audit.title"),
+            notifications: t("notifications.title"),
+          }}
+          badges={{
+            notifications: (
+              <Suspense fallback={null}>
+                <UnreadCount />
+              </Suspense>
+            ),
           }}
         />
       </div>

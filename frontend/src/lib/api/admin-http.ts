@@ -21,6 +21,7 @@ import type {
   UserStatus,
   VerificationRequest,
 } from "@/types/admin";
+import type { PlanPeriod } from "@/lib/store-plan";
 import type { AdminInterestRow } from "@/types/interest";
 import type { Page as ApiPage } from "@/types/api";
 import type { AdminApi } from "./admin";
@@ -46,7 +47,7 @@ type BackendStore = {
   address?: string;
   geo?: { lat: string; lng: string } | null;
   legalHoldAt?: string | null;
-};
+} & PlanPeriod;
 
 type BackendProduct = {
   id: number;
@@ -137,6 +138,31 @@ const orNull = async <T>(read: Promise<T>): Promise<T | null> => {
   }
 };
 
+/** Applications first, then the live stores, then the others. */
+const STORE_STATUSES: StoreStatus[] = ["PENDING", "APPROVED", "BLOCKED", "REJECTED"];
+/** Up to this many pages of one status (1000 stores). */
+const MAX_PAGES = 10;
+
+/**
+ * Every store: the API lists one status at a time (PENDING without a parameter), and the panel
+ * filters in the browser, so a store missing here would be missing from every filter (#397).
+ */
+async function allStores(): Promise<BackendStore[]> {
+  const perStatus = await Promise.all(
+    STORE_STATUSES.map(async (status) => {
+      const first = await list<BackendStore>("/admin/stores", { status });
+      const pages = Math.min(Math.ceil(first.totalElements / LIST_SIZE), MAX_PAGES);
+      const rest = await Promise.all(
+        Array.from({ length: Math.max(pages - 1, 0) }, (_, i) =>
+          list<BackendStore>("/admin/stores", { status, page: i + 1 }),
+        ),
+      );
+      return [first, ...rest].flatMap((p) => p.content);
+    }),
+  );
+  return perStatus.flat();
+}
+
 /** The queue first, then the rest, without duplicates, so a long list never hides the queue. */
 async function queueFirst<T extends { id: number | string }>(
   path: string,
@@ -161,6 +187,9 @@ export const toAdminStore = (s: BackendStore): AdminStore => ({
   address: s.address,
   geo: s.geo ?? null,
   legalHoldAt: s.legalHoldAt ?? null,
+  plan: s.plan,
+  planEndsOn: s.planEndsOn,
+  planRequestedAt: s.planRequestedAt ?? null,
 });
 
 export const toModerationItem = (p: BackendProduct): ModerationItem => ({
@@ -286,7 +315,7 @@ export const httpAdminApi: AdminApi = {
     };
   },
   async stores() {
-    return (await list<BackendStore>("/admin/stores")).content.map(toAdminStore);
+    return (await allStores()).map(toAdminStore);
   },
   async store(id) {
     const s = await orNull(userFetch<BackendStore>(`/admin/stores/${id}`));
