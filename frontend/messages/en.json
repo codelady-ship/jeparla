@@ -516,6 +516,18 @@
     "onModel": {
       "show": "See it on a model",
       "back": "See the original photo"
+    },
+    "otherStores": {
+      "title": "Similar pieces in other stores",
+      "note": "Not the same product: close in type, metal and price.",
+      "delivery": "The store offers delivery",
+      "pickup": "Pick up in store, ask about delivery",
+      "all": "See all stores"
+    },
+    "matching": {
+      "title": "You may also like",
+      "text": "Pieces in the same metal from other stores that may go with this one.",
+      "all": "See all"
     }
   },
   "Stores": {
