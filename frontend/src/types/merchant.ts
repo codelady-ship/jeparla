@@ -72,6 +72,21 @@ export type MerchantDashboard = {
   aiReviewCount?: number;
 };
 
+/** GET /merchant/store/intake (V79): what of the uploads waits for the Jeparla team. */
+export type MerchantIntake = {
+  /** Original photos of the store; AI images are not counted. */
+  photoCount: number;
+  photos: number;
+  products: number;
+  /** When the longest waiting upload came; null when nothing waits. */
+  waitingSince: IsoDate | null;
+  /** 24 hours after `waitingSince`. */
+  readyBy: IsoDate | null;
+  overdue: boolean;
+  /** After 30 photos, when a support phone is configured: what to write and where. */
+  speedUp: { phone: string; display: string; text: string } | null;
+};
+
 /** One row of /merchant/products. */
 export type MerchantProductRow = {
   id: number;
@@ -90,6 +105,10 @@ export type MerchantProductRow = {
   reviewNote: string | null;
   /** AI Studio results of this product waiting for approval (#316); backend only. */
   aiReviewCount?: number;
+  /** When it last went to review. */
+  submittedAt?: IsoDate | null;
+  /** A DRAFT sent to review while the store is being checked (V79). */
+  reviewRequestedAt?: IsoDate | null;
 };
 
 /** Who a piece is for (#121): picks the AI model of an on-model image. */
@@ -220,4 +239,11 @@ export type MerchantProduct = {
   input: ProductInput;
   /** The short video (#117); it is uploaded on its own, not with the form. */
   video?: MerchantVideo | null;
+  /** Shown on the product page only (V79), not edited in the form. */
+  submittedAt?: IsoDate | null;
+  reviewRequestedAt?: IsoDate | null;
+  publishedAt?: IsoDate | null;
+  reviewNote?: string | null;
+  otherNames?: { en: string | null; ru: string | null };
+  aiImageUrls?: string[];
 };

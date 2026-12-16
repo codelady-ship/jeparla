@@ -5,6 +5,8 @@ import type {
   AdminCategory,
   AdminCollection,
   AdminFineness,
+  AdminIntake,
+  AdminIntakeDetail,
   AdminMetalPrice,
   AdminStore,
   AdminUser,
@@ -22,6 +24,7 @@ import type {
   VerificationRequest,
 } from "@/types/admin";
 import type { AdminInterestRow } from "@/types/interest";
+import { toMerchantProduct, type BackendProduct as CabinetProduct } from "@/lib/merchant/backend";
 import type { Page as ApiPage } from "@/types/api";
 import type { AdminApi } from "./admin";
 import { ApiError, isNotFound } from "./http";
@@ -254,6 +257,7 @@ export const toReport = (r: BackendReport): ProductReport => ({
 export const httpAdminApi: AdminApi = {
   async overview() {
     const [
+      intakeStores,
       pendingStores,
       productsInReview,
       pendingDocuments,
@@ -263,6 +267,9 @@ export const httpAdminApi: AdminApi = {
       openReports,
       prices,
     ] = await Promise.all([
+      userFetch<Page<unknown>>("/admin/intake", { query: { size: 1 } }).then(
+        (p) => p.totalElements,
+      ),
       total("/admin/stores", "PENDING"),
       total("/admin/products", "IN_REVIEW"),
       total("/admin/documents", "PENDING"),
@@ -275,6 +282,7 @@ export const httpAdminApi: AdminApi = {
       userFetch<AdminMetalPrice[]>("/admin/metal-prices"),
     ]);
     return {
+      intakeStores,
       pendingStores,
       productsInReview,
       pendingChecks: pendingDocuments + pendingSellers,
@@ -338,6 +346,16 @@ export const httpAdminApi: AdminApi = {
   async report(id) {
     const r = await orNull(userFetch<BackendReport>(`/admin/reports/${id}`));
     return r && toReport(r);
+  },
+  intake: ({ page, size }) =>
+    userFetch<ApiPage<AdminIntake>>("/admin/intake", { query: { page, size } }),
+  async intakeStore(storeId, categories) {
+    const d = await orNull(
+      userFetch<Omit<AdminIntakeDetail, "products"> & { products: CabinetProduct[] }>(
+        `/admin/intake/${storeId}`,
+      ),
+    );
+    return d && { ...d, products: d.products.map((p) => toMerchantProduct(p, categories)) };
   },
   interest: ({ days, storeId, page, size }) =>
     userFetch<ApiPage<AdminInterestRow>>("/admin/interest", {

@@ -10,6 +10,7 @@ import az.jeparla.campaign.CampaignPrices;
 import az.jeparla.collection.CollectionService;
 import az.jeparla.common.Currencies;
 import az.jeparla.common.error.ApiException;
+import az.jeparla.intake.IntakeService;
 import az.jeparla.merchant.ProductRequestChecks.Checked;
 import az.jeparla.merchant.dto.MerchantProductDto;
 import az.jeparla.merchant.dto.MerchantProductRowDto;
@@ -86,13 +87,15 @@ public class MerchantProductService {
     private final AiReviewCounts aiReviews;
     private final MerchantMetalSiblings metalSiblings;
     private final CampaignPrices campaigns;
+    private final IntakeService intake;
     private final Clock clock;
 
     public MerchantProductService(MerchantStores merchantStores, MerchantProducts merchantProducts,
             ProductRepository products, ProductVariantRepository variants, MetalPriceSnapshotRepository snapshots,
             PriceHistoryRepository history, UserRepository users, ProductRequestChecks checks, MerchantViews views,
             AuditService audit, CollectionService collections, AiReviewCounts aiReviews,
-            MerchantMetalSiblings metalSiblings, CampaignPrices campaigns, Clock clock) {
+            MerchantMetalSiblings metalSiblings, CampaignPrices campaigns, IntakeService intake, Clock clock) {
+        this.intake = intake;
         this.campaigns = campaigns;
         this.metalSiblings = metalSiblings;
         this.aiReviews = aiReviews;
@@ -267,12 +270,18 @@ public class MerchantProductService {
         return views.product(product);
     }
 
-    /** Seller status changes, see {@link az.jeparla.merchant.dto.StatusChangeRequest}. The same status is a no-op. */
+    /**
+     * Seller status changes, see {@link az.jeparla.merchant.dto.StatusChangeRequest}. The same status is a no-op.
+     *
+     * <p>IN_REVIEW while the store is still being checked: the product stays a private DRAFT with
+     * {@code reviewRequestedAt} and goes to review by itself once the store may submit ({@link ReviewRequests}).
+     * DRAFT takes that request back.
+     */
     @Transactional
     public MerchantProductDto changeStatus(long productId, ProductStatus target) {
         Product product = ownedWritable(productId);
         ProductStatus current = product.getStatus();
-        if (target == current) {
+        if (target == current && (target != ProductStatus.DRAFT || product.getReviewRequestedAt() == null)) {
             return views.product(product);
         }
         Instant now = clock.instant();
@@ -282,11 +291,21 @@ public class MerchantProductService {
                         && current != ProductStatus.INACTIVE) {
                     throw transition();
                 }
-                requireSubmittable(product, now);
-                product.submitForReview(now);
+                Store store = product.getStore();
+                boolean waited = intake.lockAndCheck(store.getId());
+                if (MerchantProducts.isBeingChecked(store)) {
+                    MerchantProducts.requireCodeAccepted(store, now);
+                    requireComplete(product);
+                    product.requestReview(now);
+                } else {
+                    MerchantProducts.requireCanSubmit(store, now);
+                    requireComplete(product);
+                    product.submitForReview(now);
+                }
+                intake.changed(store, waited, now);
             }
             case DRAFT -> {
-                if (current != ProductStatus.IN_REVIEW) {
+                if (current != ProductStatus.IN_REVIEW && current != ProductStatus.DRAFT) {
                     throw transition();
                 }
                 product.backToDraft();
@@ -308,7 +327,8 @@ public class MerchantProductService {
         }
         products.flush();
         audit.record("PRODUCT_STATUS_CHANGED", AuditTargetType.PRODUCT, product.getId(), product.getName().az(), null,
-                "{\"from\":\"" + current + "\",\"to\":\"" + target + "\"}");
+                "{\"from\":\"" + current + "\",\"to\":\"" + product.getStatus() + "\",\"reviewRequested\":"
+                        + (product.getReviewRequestedAt() != null) + "}");
         return views.product(product);
     }
 
@@ -397,8 +417,7 @@ public class MerchantProductService {
         merchantProducts.afterChange(product, content, now);
     }
 
-    private static void requireSubmittable(Product product, Instant now) {
-        MerchantProducts.requireCanSubmit(product.getStore(), now);
+    private static void requireComplete(Product product) {
         if (product.getImages().isEmpty()) {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.images_required");
         }

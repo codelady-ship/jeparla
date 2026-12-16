@@ -7,6 +7,7 @@ import {
   FolderTree,
   History,
   ImagePlus,
+  Inbox,
   LayoutDashboard,
   PackageCheck,
   ShieldAlert,
@@ -22,6 +23,7 @@ import { cn } from "cn";
 
 const ITEMS = [
   { href: "/admin", key: "overview", icon: LayoutDashboard },
+  { href: "/admin/intake", key: "intake", icon: Inbox },
   { href: "/admin/stores", key: "stores", icon: Store },
   { href: "/admin/products", key: "products", icon: PackageCheck },
   { href: "/admin/verification", key: "checks", icon: ShieldCheck },

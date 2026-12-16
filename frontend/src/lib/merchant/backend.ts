@@ -46,13 +46,17 @@ export type BackendVariant = {
   stockStatus: StockStatus;
 };
 
-export type BackendImage = { id: number; url: string; sortOrder: number };
+export type BackendImage = { id: number; url: string; sortOrder: number; aiGenerated?: boolean };
 
 export type BackendProduct = {
   id: number;
   slug: string;
   status: ProductStatus;
   reviewNote: string | null;
+  submittedAt?: string | null;
+  /** A DRAFT sent to review while the store is being checked (V79). */
+  reviewRequestedAt?: string | null;
+  publishedAt?: string | null;
   materialKind: "PRECIOUS" | "FASHION";
   categoryId: number;
   name: { az: string; en: string | null; ru: string | null };
@@ -171,6 +175,12 @@ export const toMerchantProduct = (p: BackendProduct, categories: Category[]): Me
   status: p.status,
   input: toProductInput(p, categories),
   video: p.video ?? null,
+  submittedAt: p.submittedAt ?? null,
+  reviewRequestedAt: p.reviewRequestedAt ?? null,
+  publishedAt: p.publishedAt ?? null,
+  reviewNote: p.reviewNote,
+  otherNames: { en: p.name.en, ru: p.name.ru },
+  aiImageUrls: p.images.filter((img) => img.aiGenerated).map((img) => img.url),
 });
 
 const blank = (v: string) => (v.trim() === "" ? null : v.trim());

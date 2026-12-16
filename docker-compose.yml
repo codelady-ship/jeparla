@@ -148,6 +148,8 @@ services:
       JEPARLA_DB_PASSWORD: ${JEPARLA_DB_PASSWORD}
       JEPARLA_SUPPORT_EMAIL: ${JEPARLA_SUPPORT_EMAIL:-}
       JEPARLA_SUPPORT_URL: ${JEPARLA_SUPPORT_URL:-}
+      # Unset: the owner's number. Set but empty: the notices do not mention a number.
+      JEPARLA_SUPPORT_PHONE: ${JEPARLA_SUPPORT_PHONE-0773634374}
       JEPARLA_PUBLIC_SITE_URL: ${JEPARLA_PUBLIC_SITE_URL:-http://localhost:3000}
       # Optional SMTP relay of the email outbox (#131); without a host the emails wait in the outbox.
       JEPARLA_SMTP_HOST: ${JEPARLA_SMTP_HOST:-}

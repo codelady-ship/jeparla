@@ -13,6 +13,7 @@ import az.jeparla.common.storage.ObjectStorage;
 import az.jeparla.common.storage.ObjectStorage.PresignedUpload;
 import az.jeparla.common.storage.ObjectStorage.StoredObject;
 import az.jeparla.common.storage.StagedUploadChangedException;
+import az.jeparla.intake.IntakeService;
 import az.jeparla.merchant.dto.EvidenceAttachRequest;
 import az.jeparla.merchant.dto.ImageAttachRequest;
 import az.jeparla.merchant.dto.ImageOrderRequest;
@@ -95,10 +96,13 @@ public class MerchantImageService {
     private final Clock clock;
     private final ApplicationEventPublisher events;
     private final ProductDraftRepository drafts;
+    private final IntakeService intake;
 
     public MerchantImageService(MerchantProducts productService, ImageUploadSlotRepository slots,
             ObjectStorage storage, MerchantViews views, AuditService audit, MerchantImageProperties properties,
-            Clock clock, ApplicationEventPublisher events, ProductDraftRepository drafts) {
+            Clock clock, ApplicationEventPublisher events, ProductDraftRepository drafts,
+            IntakeService intake) {
+        this.intake = intake;
         this.events = events;
         this.drafts = drafts;
         this.productService = productService;
@@ -202,6 +206,7 @@ public class MerchantImageService {
         }
         Instant now = clock.instant();
         Checked checked = checkStaged(product, key, ImageUploadKind.GALLERY, now);
+        boolean waited = intake.lockAndCheck(product.getStore().getId());
         int sortOrder = product.getImages().stream().mapToInt(ProductImage::getSortOrder).max().orElse(-1) + 1;
         ProductImage image = new ProductImage(key, checked.width(), checked.height(), checked.contentType(),
                 checked.stored().sizeBytes(), request.isAiGenerated(), sortOrder);
@@ -214,6 +219,7 @@ public class MerchantImageService {
         checked.slot().attached(now);
         productService.afterChange(product, true, now);
         productService.flush();
+        intake.changed(product.getStore(), waited, now);
         if (!image.isAiGenerated() && originals(product) == 1) {
             events.publishEvent(
                     new FirstOriginalPhotoAttached(product.getId(), image.getId(), request.tryOnModelId()));
@@ -254,10 +260,12 @@ public class MerchantImageService {
         if (alt != null) {
             image.setAlt(LocalizedText.of(alt, null, null));
         }
+        boolean waited = intake.lockAndCheck(product.getStore().getId());
         product.addImage(image);
         drafts.delete(draft);
         productService.afterChange(product, true, now);
         productService.flush();
+        intake.changed(product.getStore(), waited, now);
         if (originals(product) == 1) {
             events.publishEvent(new FirstOriginalPhotoAttached(product.getId(), image.getId(), tryOnModelId));
         }

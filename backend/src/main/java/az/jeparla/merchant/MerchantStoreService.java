@@ -55,11 +55,13 @@ public class MerchantStoreService {
     private final ProductContactClickRepository clicks;
     private final AiReviewCounts aiReviews;
     private final AuditService audit;
+    private final ReviewRequests reviewRequests;
     private final Clock clock;
 
     public MerchantStoreService(StoreRepository stores, MerchantStores merchantStores, UserRepository users,
             ProductRepository products, ProductContactClickRepository clicks, AiReviewCounts aiReviews,
-            AuditService audit, Clock clock) {
+            AuditService audit, ReviewRequests reviewRequests, Clock clock) {
+        this.reviewRequests = reviewRequests;
         this.aiReviews = aiReviews;
         this.stores = stores;
         this.merchantStores = merchantStores;
@@ -115,6 +117,8 @@ public class MerchantStoreService {
     public MerchantStoreDto acceptCode() {
         Store store = merchantStores.own();
         recordCodeAcceptance(store, CurrentUser.id());
+        // Products that only waited for this acceptance (V79) go to review now.
+        reviewRequests.release(store, clock.instant());
         return MerchantStoreDto.of(store);
     }
 

@@ -1399,16 +1399,26 @@
     "seller": {
       "PENDING": {
         "title": "Your store is being checked",
-        "text": "You can prepare products as drafts now. Once the store is approved you can send them to review."
+        "text": "You can add and send products now. Once the store is approved they go to review by themselves; until then they are not in the catalog."
       },
       "NONE": {
         "title": "The store has not been checked yet",
-        "text": "Upload the verification documents so the check can start. Until then products stay drafts."
+        "text": "Upload the verification documents so the check can start. You can already send products; they are not in the catalog until the store is approved."
       },
       "REJECTED": {
         "title": "The store was not approved",
         "text": "Update the documents or contact support. Products are not published."
       }
+    },
+    "intake": {
+      "title": "Your catalog will be ready within 24 hours",
+      "overdueTitle": "Your catalog is late",
+      "received": "Photos waiting: {photos}. First upload: {since}.",
+      "readyBy": "We check the photos and details and prepare them for the catalog by {until}.",
+      "overdueText": "The 24 hours ended on {until}. Your uploads are still in the queue; no need to send them again.",
+      "private": "Nothing shows in the catalog until the store and the product are approved.",
+      "speedUp": "We have 30 of your photos. To speed things up, send only this by WhatsApp to {phone}: “{text}”.",
+      "write": "Write on WhatsApp"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -1486,6 +1496,9 @@
       "bulkReview": "Send the drafts shown to review ({count})",
       "bulkReviewSelected": "Send the selected drafts to review ({count})",
       "bulkSent": "{done} of {total} products sent to review.",
+      "requested": "Sent, store being checked",
+      "sentAt": "Sent: {at}",
+      "bulkRequested": "{done} of {total} products sent. They go to review once the store is approved.",
       "bulkFailed": "The bulk change failed. Try again.",
       "select": {
         "col": "Select",
@@ -1551,6 +1564,38 @@
       },
       "aiWaiting": "Awaiting approval",
       "aiWaitingNamed": "{name}: awaiting approval, open AI Studio"
+    },
+    "view": {
+      "title": "Product details",
+      "back": "Back to products",
+      "edit": "Edit",
+      "entered": "What you uploaded",
+      "photos": "{count, plural, other {Photos: #}}",
+      "noPhotos": "No photos added.",
+      "photoAlt": "{name}, photo {n}",
+      "video": "Watch the video",
+      "details": "Details",
+      "nameIn": "Name ({lang})",
+      "variants": "{count, plural, other {Variants: #}}",
+      "mm": "{value} mm",
+      "state": {
+        "inReview": "The product is in review.",
+        "waiting": "Sent: {since}. It will be ready within 24 hours, by {until}.",
+        "overdue": "Sent: {since}. The 24 hours ended on {until}; the product is still in the queue.",
+        "requested": "Sent: {since}. Your store is being checked; once it is approved the product goes to review by itself.",
+        "draft": "This is a draft: only you see it until you send it to review.",
+        "draftChecking": "This is a draft. Your store is being checked and the Jeparla team can see the photos you uploaded. Complete the details and send it to review.",
+        "live": "In the catalog since {since}.",
+        "liveNow": "The product is in the catalog.",
+        "returned": "The product was returned. Fix it and send it to review again.",
+        "inactive": "The product is not in the catalog.",
+        "note": "Admin note"
+      },
+      "rules": {
+        "title": "Editing after approval",
+        "live": "Changes at once, the product stays in the catalog: price, availability, variant size, who it is for, occasion.",
+        "review": "Goes back to review and is hidden from the catalog until approved: photos and video, name, description, category, metal, fineness, weight, material, stones, sizes in mm, key features, a new variant."
+      }
     },
     "form": {
       "newTitle": "New product",
@@ -1678,9 +1723,9 @@
       },
       "review": {
         "title": "Before sending",
-        "ready": "After the check the product appears in the catalog. An admin checks the documents, usually within 1-2 business days.",
-        "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft.",
-        "liveNote": "If you change a live product, the change shows after the check."
+        "ready": "We check the product within 24 hours; once approved it appears in the catalog.",
+        "checking": "Your store is still being checked. Send the product now: once the store is approved it goes to review by itself, and until then it is not in the catalog.",
+        "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft."
       },
       "done": {
         "DRAFT": {
@@ -1689,7 +1734,19 @@
         },
         "IN_REVIEW": {
           "title": "Product sent to review",
-          "text": "It appears in the catalog when the check is done. Follow the result in the product list."
+          "text": "We check it within 24 hours. Once approved it appears in the catalog; follow the result in the product list."
+        },
+        "REQUESTED": {
+          "title": "We have your product",
+          "text": "Your store is being checked. Once it is approved the product goes to review by itself; until then it is not in the catalog."
+        },
+        "APPROVED": {
+          "title": "Change saved",
+          "text": "The product stays in the catalog and already shows the new details."
+        },
+        "KEPT": {
+          "title": "Change saved",
+          "text": "The product status did not change and it is not in the catalog."
         },
         "toList": "Back to products",
         "another": "Add another product"
@@ -2420,6 +2477,7 @@
       "title": "Overview",
       "intro": "Waiting work and the state of the platform.",
       "queues": "Waiting",
+      "intakeStores": "Stores with uploads waiting",
       "pendingStores": "Store applications",
       "productsInReview": "Products in review",
       "pendingChecks": "Document checks",
@@ -2431,6 +2489,41 @@
       "metalPrice": "Metal price date",
       "openReports": "Open complaints",
       "heldPrices": "Held prices"
+    },
+    "intake": {
+      "title": "Uploads",
+      "intro": "Stores that uploaded photos and products. Every upload should be prepared within 24 hours.",
+      "empty": "No uploads are waiting.",
+      "nothing": "No uploads of this store are waiting.",
+      "count": "{count, plural, one {# store waiting} other {# stores waiting}}",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "products": "{count, plural, one {# product} other {# products}}",
+      "single": "{count, plural, one {# photo has no product yet} other {# photos have no product yet}}",
+      "came": "Came: {at}",
+      "last": "last upload: {at}",
+      "readyBy": "Due: {at}",
+      "left": "{hours, plural, one {# hour left} other {# hours left}}",
+      "late": "{hours, plural, =0 {Overdue: under 1 hour} one {# hour overdue} other {# hours overdue}}",
+      "storeState": "Store: {status}",
+      "sellerState": "Seller check: {status}",
+      "open": "Open",
+      "openNamed": "{store}: open the uploads",
+      "back": "Back to uploads",
+      "checkFirst": "To publish products, approve the store and verify the seller first. Products the seller sent go to review by themselves after that.",
+      "toStore": "Store application",
+      "toChecks": "Seller check",
+      "toProducts": "Product moderation",
+      "productsTitle": "Products",
+      "singleTitle": "Photos without a product",
+      "singleText": "The seller uploaded these photos but has not entered product details yet. Photo links work for 15 minutes.",
+      "singleAlt": "{store}, photo {n}",
+      "firstOnly": "Showing the first {shown} of {total}.",
+      "photosDone": "These photos are prepared",
+      "photosDoneHint": "They leave the queue. The seller keeps them and nothing is published.",
+      "pagination": "Pages",
+      "page": "Page {page} of {total}",
+      "prev": "Previous",
+      "next": "Next"
     },
     "stores": {
       "title": "Stores",
@@ -2846,7 +2939,8 @@
       "LEGAL_HOLD_PLACED": "Legal hold placed",
       "LEGAL_HOLD_RELEASED": "Legal hold released",
       "RETENTION_APPLIED": "Retention periods applied",
-      "ACCOUNT_DELETED": "User deleted their account"
+      "ACCOUNT_DELETED": "User deleted their account",
+      "INTAKE_PHOTOS_DONE": "Uploaded photos prepared"
     },
     "suspensions": {
       "title": "Suspension requests",

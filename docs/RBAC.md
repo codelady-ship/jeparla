@@ -82,6 +82,10 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   içində axtarılır (başqa məhsulun variant id-si 404). Şəkil açarı yalnız bu məhsulun prefiksi ilə
   (`products/<store>/<product>/`) qəbul olunur.
 - `BLOCKED` mağaza yalnız oxuyur: hər dəyişiklik `403 merchant.store_blocked`.
+- Mağaza hələ yoxlanılırsa (rədd edilməyibsə) satıcının göndərdiyi məhsul gizli `DRAFT` qalır (`reviewRequestedAt`, V79) və
+  yalnız mağaza təsdiqi və satıcı yoxlamasından sonra `IN_REVIEW`-ə keçir; dərc yenə admin qərarıdır. Yükləmə növbəsi
+  (`/api/v1/admin/intake/**`) yalnız `ADMIN` üçündür, `GET /merchant/store/intake` yalnız öz mağazasını göstərir. Test:
+  `IntakeApiTests`.
 - Məhsulu yoxlamaya yalnız `APPROVED` mağaza və `VERIFIED` satıcı göndərir (`409 merchant.seller_not_verified`);
   `APPROVED` statusunu satıcı yalnız özü gizlətdiyi məhsula qaytarır, təsdiq admindədir (#40).
 - Testlər: `MerchantProductApiTests.anotherMerchantsProductIsForbiddenEverywhere` (11 endpoint),

@@ -13,6 +13,7 @@ type PageKey =
   | "products"
   | "newProduct"
   | "editProduct"
+  | "viewProduct"
   | "profile"
   | "documents"
   | "notifications"
@@ -33,8 +34,8 @@ export async function merchantMetadata(page: PageKey): Promise<Metadata> {
       ? t("form.newTitle")
       : page === "aiStudio"
         ? t("ai.title")
-        : page === "editProduct"
-          ? t("form.editTitle")
+        : page === "editProduct" || page === "viewProduct"
+          ? t(page === "editProduct" ? "form.editTitle" : "view.title")
           : page === "profile"
             ? t("profile.title")
             : page === "documents"

@@ -28,7 +28,13 @@ export async function saveProduct(
   input: ProductInput,
   id: number | null,
   locale: string,
-): Promise<{ id: number; status: ProductStatus; onModel?: OnModelStart }> {
+): Promise<{
+  id: number;
+  status: ProductStatus;
+  /** Sent while the store is being checked (V79): a draft that goes to review by itself. */
+  reviewRequested: boolean;
+  onModel?: OnModelStart;
+}> {
   const call = <T>(path: string, options: Parameters<typeof userFetch>[1] = {}) =>
     userFetch<T>(path, { canRefresh: true, locale, ...options });
   const categories = await api.listCategories();
@@ -130,12 +136,17 @@ export async function saveProduct(
     onModel = tryOnStart(jobs);
   }
 
-  if (intent === "REVIEW" && saved.status !== "IN_REVIEW" && saved.status !== "APPROVED") {
-    const changed = await call<BackendProduct>(`/merchant/products/${saved.id}/status`, {
+  // A new photo or hallmark may have sent a live product back to review after the PUT.
+  let now = await call<BackendProduct>(`/merchant/products/${saved.id}`);
+  if (intent === "REVIEW" && now.status !== "IN_REVIEW" && now.status !== "APPROVED")
+    now = await call<BackendProduct>(`/merchant/products/${saved.id}/status`, {
       method: "PATCH",
       body: { status: "IN_REVIEW" },
     });
-    return { id: saved.id, status: changed.status, onModel };
-  }
-  return { id: saved.id, status: saved.status, onModel };
+  return {
+    id: saved.id,
+    status: now.status,
+    reviewRequested: now.status === "DRAFT" && Boolean(now.reviewRequestedAt),
+    onModel,
+  };
 }

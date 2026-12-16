@@ -26,6 +26,7 @@ import {
   pathErrors,
   stonesStep,
 } from "@/lib/merchant/schemas";
+import { doneKey, type DoneKey } from "@/lib/merchant/intake";
 import type { DocMeta } from "@/lib/seller/schemas";
 import type { AiModel } from "@/types/ai";
 import type { MetalType, ProductStatus, StockStatus, StoneType } from "@/types/api";
@@ -59,7 +60,9 @@ export type FinenessOption = Option & { metal: MetalType; fineness: number };
 /** What the save route answers; onModel only with a picked model (#315). */
 type SaveAnswer = {
   id?: number;
-  status: "DRAFT" | "IN_REVIEW";
+  status: ProductStatus;
+  /** A draft that goes to review by itself once the store is checked (V79). */
+  reviewRequested?: boolean;
   onModel?: "queued" | "not_started";
 };
 
@@ -76,8 +79,8 @@ const newKey = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(perfor
 /**
  * Product form in five short steps (PLAN 5.7, "simple like Vinted"). Every
  * change goes to a localStorage draft at once; the server only sees the product
- * when the merchant saves a draft or sends it to review. A seller that is not
- * approved yet never sees the review button (PLAN 5.9).
+ * when the merchant saves a draft or sends it to review. While the store is being checked the
+ * sent product stays a private draft (V79); a rejected seller has no review button (PLAN 5.9).
  */
 export function ProductForm({
   draftKey,
@@ -88,6 +91,7 @@ export function ProductForm({
   categories,
   finenesses,
   sellerApproved,
+  storeChecking = false,
   quotes,
   requireDocs = true,
   sellerKind = "PRECIOUS",
@@ -116,6 +120,8 @@ export function ProductForm({
   categories: CategoryOption[];
   finenesses: FinenessOption[];
   sellerApproved: boolean;
+  /** The store is still being checked: products may be sent and wait for it (V79). */
+  storeChecking?: boolean;
   /** Latest pure-metal gram price per metal, for the METAL_LINKED preview. */
   quotes: Partial<Record<MetalType, GramQuote>>;
   /**
@@ -143,7 +149,7 @@ export function ProductForm({
   const [step, setStep] = useState<number | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<"DRAFT" | "REVIEW" | null>(null);
-  const [done, setDone] = useState<"DRAFT" | "IN_REVIEW" | null>(null);
+  const [done, setDone] = useState<DoneKey | null>(null);
   // The saved product (#316): the done screen links to its AI Studio.
   const [savedId, setSavedId] = useState<number | null>(null);
   // With a picked model (#315): whether the on-model job started, for the saved screen.
@@ -160,6 +166,7 @@ export function ProductForm({
   }, [errors]);
 
   const current = step ?? firstOpenStep(draft.done);
+  const canSend = sellerApproved || storeChecking;
   const titles = STEP_KEYS.map((n) => t(`steps.${n}.title`));
 
   const lastStep = useRef(current);
@@ -303,7 +310,7 @@ export function ProductForm({
     setStep(null);
     setSavedId(result.data.id ?? productId ?? null);
     setOnModelStart(result.data.onModel);
-    setDone(result.data.status);
+    setDone(doneKey(result.data.status, result.data.reviewRequested === true));
   }
 
   /** "Fill from text" (#329): only empty fields change; the panel lists what was kept. */
@@ -903,9 +910,9 @@ export function ProductForm({
             )}
             <div className="flex flex-col gap-2 rounded-lg bg-muted p-4 text-sm">
               <h3 className="font-sans font-semibold">{t("review.title")}</h3>
-              {sellerApproved ? (
+              {canSend ? (
                 <>
-                  <p>{t("review.ready")}</p>
+                  <p>{t(storeChecking ? "review.checking" : "review.ready")}</p>
                   {requireDocs &&
                     !fashion &&
                     p.docs.length === 0 &&
@@ -913,7 +920,10 @@ export function ProductForm({
                       <p className="text-muted-foreground">{t("review.docsNeeded")}</p>
                     )}
                   {productStatus === "APPROVED" && (
-                    <p className="text-muted-foreground">{t("review.liveNote")}</p>
+                    <>
+                      <p className="text-muted-foreground">{tm("view.rules.live")}</p>
+                      <p className="text-muted-foreground">{tm("view.rules.review")}</p>
+                    </>
                   )}
                 </>
               ) : (
@@ -937,7 +947,7 @@ export function ProductForm({
               <>
                 <Button
                   type="button"
-                  variant={sellerApproved ? "outline" : "default"}
+                  variant={canSend ? "outline" : "default"}
                   size="lg"
                   className="h-11"
                   disabled={pending !== null}
@@ -946,7 +956,7 @@ export function ProductForm({
                   {pending === "DRAFT" && <Loader2 aria-hidden className="animate-spin" />}
                   {t("saveDraft")}
                 </Button>
-                {sellerApproved && (
+                {canSend && (
                   <Button
                     type="button"
                     size="lg"

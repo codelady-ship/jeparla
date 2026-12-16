@@ -218,6 +218,8 @@ jeparla:
     # site-url in the email (#167).
     email: ${JEPARLA_SUPPORT_EMAIL:}
     url: ${JEPARLA_SUPPORT_URL:}
+    # Mobile number with WhatsApp for sellers in a hurry (30 photo notice), e.g. 0501234567. Empty: not mentioned.
+    phone: ${JEPARLA_SUPPORT_PHONE:}
     help-path: /help
     # Public origin of the frontend (no path) for the links in emails, e.g. https://jeparla.az. Also the base of
     # a store's share link <site-url>/s/<code> and its QR code (#100).

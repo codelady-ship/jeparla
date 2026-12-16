@@ -1,6 +1,7 @@
 package az.jeparla.merchant;
 
 import az.jeparla.common.error.ApiException;
+import az.jeparla.intake.IntakeService;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductAccess;
 import az.jeparla.product.ProductRepository;
@@ -25,8 +26,11 @@ public class MerchantProducts {
     private final ProductAccess access;
     private final ProductRepository products;
     private final EntityManager entityManager;
+    private final IntakeService intake;
 
-    MerchantProducts(ProductAccess access, ProductRepository products, EntityManager entityManager) {
+    MerchantProducts(ProductAccess access, ProductRepository products, EntityManager entityManager,
+            IntakeService intake) {
+        this.intake = intake;
         this.access = access;
         this.products = products;
         this.entityManager = entityManager;
@@ -50,7 +54,8 @@ public class MerchantProducts {
 
     /**
      * After a change: when what is sold changed, an APPROVED product is reviewed again (or becomes a draft
-     * when its seller can no longer submit) and a hidden or deactivated product becomes a draft.
+     * when its seller can no longer submit) and a hidden or deactivated product becomes a draft. The admins hear
+     * about a review that starts a new batch ({@link IntakeService}).
      */
     public void afterChange(Product product, boolean content, Instant now) {
         if (!content) {
@@ -58,7 +63,9 @@ public class MerchantProducts {
         }
         if (product.getStatus() == ProductStatus.APPROVED) {
             if (canSubmit(product.getStore(), now)) {
+                boolean waited = intake.lockAndCheck(product.getStore().getId());
                 product.submitForReview(now);
+                intake.changed(product.getStore(), waited, now);
             } else {
                 product.backToDraft();
             }
@@ -92,6 +99,20 @@ public class MerchantProducts {
         if (!isVerified(store)) {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.seller_not_verified");
         }
+        requireCodeAccepted(store, now);
+    }
+
+    /**
+     * The store is not verified yet, but it can be: the Jeparla team is still checking it (PLAN 5.9). Its products
+     * stay drafts; the seller may ask for their review already ({@link Product#requestReview}).
+     */
+    static boolean isBeingChecked(Store store) {
+        return !isVerified(store) && store.getSellerStatus() != CheckStatus.REJECTED
+                && (store.getStatus() == StoreStatus.PENDING || store.getStatus() == StoreStatus.APPROVED);
+    }
+
+    /** 409 merchant.code_not_accepted without a valid acceptance of the seller code (#107). */
+    static void requireCodeAccepted(Store store, Instant now) {
         if (!SellerCode.isAccepted(store, now)) {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.code_not_accepted");
         }

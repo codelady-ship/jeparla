@@ -11,6 +11,7 @@ import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.i18n.Language;
 import az.jeparla.common.storage.ImageUrls;
+import az.jeparla.merchant.ReviewRequests;
 import az.jeparla.notification.NotificationKind;
 import az.jeparla.notification.NotificationService;
 import az.jeparla.product.MaterialKind;
@@ -66,10 +67,13 @@ public class AdminModerationService {
     private final ImageUrls imageUrls;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final ReviewRequests reviewRequests;
 
     public AdminModerationService(StoreRepository stores, ProductRepository products,
             SellerDeclarationRepository declarations, AuditLogRepository auditLogs, AuditService audit,
-            NotificationService notifications, ImageUrls imageUrls, Clock clock, ApplicationEventPublisher events) {
+            NotificationService notifications, ImageUrls imageUrls, Clock clock, ApplicationEventPublisher events,
+            ReviewRequests reviewRequests) {
+        this.reviewRequests = reviewRequests;
         this.stores = stores;
         this.products = products;
         this.declarations = declarations;
@@ -130,6 +134,7 @@ public class AdminModerationService {
             store.setStatusNote(reason);
         }
         stores.flush();
+        releaseReviewRequests(store);
         audit.record("STORE_" + (to == StoreStatus.APPROVED ? "APPROVED" : to.name()), AuditTargetType.STORE,
                 store.getId(), store.getName(), reason, "{\"from\":\"" + from + "\",\"to\":\"" + to + "\"}");
         NotificationKind kind = switch (to) {
@@ -156,6 +161,7 @@ public class AdminModerationService {
         String reason = to == CheckStatus.REJECTED ? requireReason(request.reason()) : null;
         store.setSellerStatus(to);
         stores.flush();
+        releaseReviewRequests(store);
         audit.record(to == CheckStatus.VERIFIED ? "SELLER_VERIFIED" : "SELLER_REJECTED", AuditTargetType.CHECK,
                 store.getId(), store.getName(), reason,
                 "{\"check\":\"SELLER\",\"from\":\"" + from + "\",\"to\":\"" + to + "\"}");
@@ -247,6 +253,14 @@ public class AdminModerationService {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /**
+     * Once the store is approved and its seller verified, the products the seller sent meanwhile (V79) go to review;
+     * each of them still needs a decision.
+     */
+    private void releaseReviewRequests(Store store) {
+        reviewRequests.release(store, clock.instant());
+    }
 
     private AdminStoreDto storeDto(Store store) {
         return AdminStoreDto.of(store, productCounts(List.of(store.getId())).getOrDefault(store.getId(), 0L));
