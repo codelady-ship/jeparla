@@ -30,7 +30,7 @@ test.describe("jeweler services", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Find a jeweler: stores that repair jewelry",
     );
-    await expect(page.getByRole("heading", { name: "No store found" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No stores found" })).toBeVisible();
     await page.getByRole("link", { name: "All stores that repair jewelry" }).click();
     await expect(page.getByRole("main").getByRole("article")).toHaveCount(2);
   });
