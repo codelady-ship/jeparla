@@ -25,12 +25,32 @@ public enum NotificationKind {
     REPORT_RESOLVED(true),
     /** An AI Studio result (e.g. the on-model image made after the first photo, #121) waits for approval (#316). */
     AI_RESULT_READY(false),
+    /** No clip could be made from a product photo (V78); the photo itself is kept. To the seller. */
+    PHOTO_CLIP_FAILED(true),
+    /** The same, to the admins. */
+    ADMIN_PHOTO_CLIP_FAILED(false),
     /** The cheapest price of a product the buyer saved or put in the cart went down (#359). */
     PRICE_DROPPED(false),
     /** The cheapest price of a product reached the buyer's price target (#359). */
     PRICE_TARGET_REACHED(false),
+    /** PRICE_DROPPED by the store's running campaign, below the lowest price of the last 30 days (#360). */
+    PRICE_DISCOUNT_TODAY(false),
+    /** The seller marked a product the buyer saved or put in the cart out of stock (#360). */
+    PRODUCT_OUT_OF_STOCK(false),
+    /** A product the buyer saved or put in the cart is in stock again (#360). */
+    PRODUCT_BACK_IN_STOCK(false),
     /** A store the buyer likes (a product of it in the favourites) listed a new product (#365); once a day. */
-    STORE_NEW_PRODUCT(false);
+    STORE_NEW_PRODUCT(false),
+    /** To the admins: uploads of a store wait for them (catalog intake, V79); once per batch. */
+    STORE_UPLOADS_ARRIVED(false),
+    /** To the seller, once: the store has 30 original photos (catalog intake, V79). */
+    CATALOG_PHOTOS_REACHED(false),
+    /** For the admins, in-app only (#397): the plan period of a store ends within a week. */
+    STORE_PLAN_ENDING(false),
+    /** For the admins, in-app only (#397): the plan period of a store ended. */
+    STORE_PLAN_ENDED(false),
+    /** For the admins, in-app only (#397): a seller asked for the PREMIUM plan. */
+    STORE_PLAN_REQUESTED(false);
 
     private final boolean supportContact;
 
@@ -44,11 +64,15 @@ public enum NotificationKind {
     }
 
     /**
-     * A notice for a buyer about prices and stores (#359, #365): its email links to the page, ends with a one-click
+     * A notice for a buyer about prices, stock and stores (#359, #360, #365): its email links to the page, ends with a one-click
      * unsubscribe link, counts towards the daily email cap, and it is also sent by browser push.
      */
     public boolean buyerNotice() {
-        return this == PRICE_DROPPED || this == PRICE_TARGET_REACHED || this == STORE_NEW_PRODUCT;
+        return switch (this) {
+            case PRICE_DROPPED, PRICE_TARGET_REACHED, PRICE_DISCOUNT_TODAY, PRODUCT_OUT_OF_STOCK,
+                    PRODUCT_BACK_IN_STOCK, STORE_NEW_PRODUCT -> true;
+            default -> false;
+        };
     }
 
     /** Whether the body ends with the support contact (the text asks the seller to contact support). */

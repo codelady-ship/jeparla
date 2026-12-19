@@ -57,8 +57,12 @@ describe("admin API mapping", () => {
       ownerContact: null,
       createdAt: "2026-11-01T00:00:00Z",
       productCount: 0,
+      plan: "FREE",
+      planEndsOn: "2026-12-01",
+      planRequestedAt: null,
     } as const;
     const store = toAdminStore(backend);
+    expect(store).toMatchObject({ plan: "FREE", planEndsOn: "2026-12-01", planRequestedAt: null });
     expect(store.productCount).toBe(0);
     expect(store.phone).toBe("");
     const check = toSellerCheck({ ...backend, ownerContact: "+994501234567" });

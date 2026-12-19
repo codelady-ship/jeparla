@@ -254,6 +254,42 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void theOwnerSaysWhatTheStoreBuysAndRepairs() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        Seller other = seller(SellerKind.PRECIOUS, true);
+        String slug = slugOf(seller);
+        String otherSlug = slugOf(other);
+        String plain = profileJson("Test Zərgər", SellerKind.PRECIOUS);
+        String declared = plain.replace("\"sellerKind\"", """
+                "jewelerServices": {"buys": ["GOLD"], "repairs": ["DIAMOND", "GOLD"],
+                "contactName": " Usta Elçin ", "contactPhone": "050 123 45 67"}, "sellerKind\"""");
+        mvc.perform(json(put("/api/v1/merchant/store"), declared)).andExpect(status().isUnauthorized());
+        mvc.perform(json(put("/api/v1/merchant/store"), declared).with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.jewelerServices.repairs", Matchers.contains("GOLD", "DIAMOND")))
+                .andExpect(jsonPath("$.jewelerServices.contactPhone").value("+994501234567"));
+        // Absent keeps them.
+        mvc.perform(json(put("/api/v1/merchant/store"), plain).with(seller.token())).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.jewelerServices.buys", Matchers.contains("GOLD")))
+                .andExpect(jsonPath("$.jewelerServices.repairContact.name").value("Usta Elçin"))
+                .andExpect(jsonPath("$.jewelerServices.repairContact.phone").value("+994501234567"));
+        // Only the seller's own store changes.
+        mvc.perform(get("/api/v1/stores/" + otherSlug)).andExpect(jsonPath("$.jewelerServices").doesNotExist());
+
+        mvc.perform(json(put("/api/v1/merchant/store"), declared.replace("050 123 45 67", "012 345 67 89"))
+                        .with(seller.token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("jewelerServices.contactPhone"));
+
+        // Without a number of its own the repair contact is the store's WhatsApp number.
+        mvc.perform(json(put("/api/v1/merchant/store"), declared.replace("050 123 45 67", ""))
+                .with(seller.token())).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/stores/" + slug))
+                .andExpect(jsonPath("$.jewelerServices.repairContact.phone").value("+994557654321"));
+    }
+
+    @Test
     void theStoreDeclaresWhetherItMakesToOrder() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         String declared = profileJson("Test Zərgər", SellerKind.PRECIOUS).replace("\"sellerKind\"",
@@ -351,6 +387,10 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         mvc.perform(get("/api/v1/merchant/store").header("Accept-Language", "ru").with(merchant(userId)))
                 .andExpect(jsonPath("$.detail")
                         .value("У вас ещё нет магазина. Сначала отправьте заявку на магазин."));
+    }
+
+    private String slugOf(Seller seller) {
+        return jdbc.queryForObject("SELECT slug FROM stores WHERE id = ?", String.class, seller.storeId());
     }
 
     private static String profileJson(String name, SellerKind kind) {

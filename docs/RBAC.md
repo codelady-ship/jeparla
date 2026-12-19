@@ -82,6 +82,10 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   içində axtarılır (başqa məhsulun variant id-si 404). Şəkil açarı yalnız bu məhsulun prefiksi ilə
   (`products/<store>/<product>/`) qəbul olunur.
 - `BLOCKED` mağaza yalnız oxuyur: hər dəyişiklik `403 merchant.store_blocked`.
+- Mağaza hələ yoxlanılırsa (rədd edilməyibsə) satıcının göndərdiyi məhsul gizli `DRAFT` qalır (`reviewRequestedAt`, V79) və
+  yalnız mağaza təsdiqi və satıcı yoxlamasından sonra `IN_REVIEW`-ə keçir; dərc yenə admin qərarıdır. Yükləmə növbəsi
+  (`/api/v1/admin/intake/**`) yalnız `ADMIN` üçündür, `GET /merchant/store/intake` yalnız öz mağazasını göstərir. Test:
+  `IntakeApiTests`.
 - Məhsulu yoxlamaya yalnız `APPROVED` mağaza və `VERIFIED` satıcı göndərir (`409 merchant.seller_not_verified`);
   `APPROVED` statusunu satıcı yalnız özü gizlətdiyi məhsula qaytarır, təsdiq admindədir (#40).
 - Testlər: `MerchantProductApiTests.anotherMerchantsProductIsForbiddenEverywhere` (11 endpoint),
@@ -113,7 +117,26 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   Kampaniyaya qoşulan hər məhsul `ProductAccess.requireOwner` ilə yoxlanılır; başqa mağazanın məhsulu və ya
   kampaniyası 403, olmayan 404. `BLOCKED` mağaza yalnız oxuyur (403 `merchant.store_blocked`). Yaratma,
   dayandırma və davam etdirmə auditə yazılır (`CAMPAIGN_CREATED`, `CAMPAIGN_PAUSED`, `CAMPAIGN_RESUMED`).
-- Testlər: `CampaignApiTests` (rollar, sahiblik), `CampaignJobTests` (minimum qiymət).
+- `/api/v1/merchant/pricing/**` (`MERCHANT`): metal qiymətinin üstünə faiz və qiymət həddi, çox məhsula birdən. Hər məhsul
+  öz tranzaksiyasında `MerchantProductService.updateVariant`-dan keçir: başqasının məhsulu nəticədə `auth.forbidden`
+  olur və dəyişmir, `BLOCKED` mağaza yalnız oxuyur.
+- Testlər: `CampaignApiTests` (rollar, sahiblik), `CampaignJobTests` (minimum qiymət), `PricingApiTests`.
+
+### Mağaza xidmətləri (#401)
+
+- Alış və təmir xidmətlərini, təmir üçün əlaqə adını və nömrəsini yalnız `MERCHANT` öz mağazasının profilində dəyişir;
+  mağaza token sahibininkidir. Ad və nömrə könüllüdür və hamıya görünür; təmir söndürüləndə silinir.
+
+### Mağaza planları (#397)
+
+- Planı (`FREE`, `PREMIUM`) və son gününü yalnız `ADMIN` dəyişir: `PUT /api/v1/admin/stores/{id}/plan`. Admin öz
+  mağazasına qərar vermir (403). Hər dəyişiklik köhnə və yeni dövrlə auditə yazılır (`STORE_PLAN_PREMIUM`,
+  `STORE_PLAN_FREE`, `STORE_PLAN_DATE_CHANGED`).
+- `POST /api/v1/merchant/store/plan-request` (`MERCHANT`): mağaza token sahibininkidir, `BLOCKED` mağaza 403
+  `merchant.store_blocked`. Mağazada bir açıq sorğu olur, təkrar sorğu yenisini yaratmır; plan dəyişmir. Auditə
+  `STORE_PLAN_REQUESTED`, admin bağlayanda (plan eyni qalanda) `STORE_PLAN_REQUEST_CLOSED` düşür.
+- Plan heç bir icazəni dəyişmir: dövr bitəndə heç nə gizlədilmir, bloklanmır və ödəniş yoxdur.
+- Testlər: `StorePlanApiTests`.
 
 ### Promo kodlar (#399)
 
@@ -336,6 +359,13 @@ Redis-də deyil (#151).
 | `ai-job-account` | 30 / saat | hər AI Studio tapşırığı və təkrar cəhd | user id: `POST /merchant/ai/jobs`, `POST /merchant/ai/jobs/{id}/retry` (#55). Bundan əlavə mağaza üzrə gündə `JEPARLA_AI_DAILY_JOBS_PER_STORE` tapşırıq (429, `Retry-After` Bakı vaxtı ilə gecə yarısına qədər) və bütün mağazalar üçün aylıq sərt xərc limiti (503 `ai.cost_limit`) |
 | `campaign-preview-account` | 30 / dəq. | hər kampaniya önizləməsi | user id: `POST /merchant/campaigns/preview` (#360). Bundan əlavə bir önizləmədə ən çox 10 000 qiymət (variant x gün; 400 `merchant.campaign_preview_size`) |
 | `campaign-change-account` | 30 / saat | hər kampaniya yaratma, dayandırma və davam etdirmə | user id: `POST /merchant/campaigns`, `/{id}/pause`, `/{id}/resume` (#360), sayğac ortaqdır |
+| `pricing-preview-account` | 30 / dəq. | hər qiymət qaydası önizləməsi | user id: `POST /merchant/pricing/preview` (#360) |
+| `pricing-change-account` | 60 / saat | hər toplu qiymət qaydası | user id: `POST /merchant/pricing/apply` (#360) |
+| `product-change-account` | 120 / dəq. | mövcud məhsulun hər dəyişikliyi | user id (#388): `/merchant/products/{id}` altında redaktə, status, silmə, variantlar, şəkil, əyar və birka şəkli, video, metal cütü; sayğac ortaqdır. Presign sorğuları `image-upload-account` ilə sayılır |
+| `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
+
+Mağazanın və ya məhsulun sətri başqa əməliyyatla kilidlidirsə, sorğu ən çox 5 saniyə gözləyir, sonra `409`,
+`code: busy` alır, heç nə saxlanılmır (#388). Kilid sırası: mağaza, məhsul, variantlar id ilə (`CatalogLocks`).
 
 Limit aşılanda: `429`, `Retry-After` (saniyə), `code: rate_limited`, mətn 3 dildə. Dəyərlər
 `jeparla.rate-limit.policies.<id>.limit|window` ilə dəyişir. IPv6 müştəri /64 şəbəkəsi ilə sayılır
@@ -401,7 +431,8 @@ dəyər), `USER_ROLE_CHANGED`, `USER_BLOCKED` (səbəblə), `USER_UNBLOCKED` (`U
 
 İstifadəçinin öz hesabını silməsi (#249, `DELETE /api/v1/auth/me`, şifrə ilə): `ACCOUNT_DELETED` (`USER`, hədəf
 köhnə user id). Actor `null`, ad `deleted account`, IP yazılmır: sətirdə şəxsi məlumat qalmır. Admin və mağaza sahibi
-özünü buradan silə bilmir (409 `auth.account_admin`, `auth.account_owns_store`); satıcı bəyanatındakı ad və əlaqə
+özünü buradan silə bilmir (409 `auth.account_admin`, `auth.account_owns_store`); bloklanmış hesab blokdan əvvəlki
+token ilə də silinmir (403 `auth.account_blocked`, #408); satıcı bəyanatındakı ad və əlaqə
 sübut kimi qalır, `ON DELETE SET NULL` ilə hesabdan ayrılır.
 `GET /api/v1/admin/audit` jurnalı göstərir (`targetType`, `targetId` filtri).
 

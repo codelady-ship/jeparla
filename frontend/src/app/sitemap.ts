@@ -3,6 +3,7 @@ import { LEGAL_DOCS, LEGAL_UPDATED } from "@/content/legal";
 import { SITE_URL } from "@/i18n/alternates";
 import { defaultLocale, locales } from "@/i18n/routing";
 import { api, USING_MOCK } from "@/lib/api";
+import { offersService, REPAIR_PATH } from "@/lib/stores/services";
 import { GUIDE_DATES, GUIDE_SLUGS, GUIDES_MODIFIED, guidePath } from "@/lib/guides";
 
 /** Every public page in all three languages, each entry listing its translations. */
@@ -38,6 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/products", 0.9),
     entry("/categories", 0.8),
     entry("/stores", 0.8),
+    // "Find a jeweler" (#401): listed once a store offers repairs, like the collections below.
+    ...(stores.some((s) => offersService(s, "REPAIR")) ? [entry(REPAIR_PATH, 0.8)] : []),
     entry("/verified", 0.5),
     entry("/size-guide", 0.6),
     entry("/calculator", 0.7),

@@ -8,10 +8,19 @@ import { mapHref } from "@/lib/geo/map-link";
 import { STORE_ACTIONS } from "@/lib/admin/decisions";
 import { filterList, shortDate, STORE_FILTERS } from "@/lib/admin/filter";
 import { notices } from "@/lib/notice";
+import {
+  daysLeft,
+  ENDING_SOON_DAYS,
+  matchesPlan,
+  PLAN_FILTERS,
+  type PlanFilter,
+} from "@/lib/store-plan";
 import type { AdminStore, StoreStatus } from "@/types/admin";
+import { cn } from "cn";
 import { DecisionButtons } from "./decision-buttons";
 import { LegalHoldButton } from "./legal-hold-button";
-import { EmptyFiltered, ListToolbar, useListFilter } from "./list-toolbar";
+import { EmptyFiltered, FilterSelect, ListToolbar, syncParam, useListFilter } from "./list-toolbar";
+import { PlanButton } from "./plan-button";
 
 type Filter = (typeof STORE_FILTERS)[number];
 
@@ -22,21 +31,31 @@ const VARIANT: Record<StoreStatus, "default" | "gold" | "destructive" | "outline
   BLOCKED: "destructive",
 };
 
-/** Store applications: approve or reject new sellers, block and unblock live stores. */
+/** Store applications: approve or reject new sellers, block and unblock live stores, plans (#397). */
 export function StoresList({
   rows: initial,
   initialQuery,
   initialStatus,
+  initialPlan,
+  today,
 }: {
   rows: AdminStore[];
   initialQuery: string;
   initialStatus: Filter;
+  initialPlan: PlanFilter;
+  /** Baku calendar day, from the server so both renders agree. */
+  today: string;
 }) {
   const t = useTranslations("Admin");
   const [rows, setRows] = useState(initial);
   const filter = useListFilter<Filter>(initialQuery, initialStatus, "ALL");
+  const [plan, setPlanState] = useState(initialPlan);
+  const setPlan = (next: PlanFilter) => {
+    setPlanState(next);
+    syncParam("plan", next === "ALL" ? "" : next);
+  };
   const shown = filterList(
-    rows,
+    rows.filter((r) => matchesPlan(r, plan, today)),
     filter.q,
     filter.status,
     (r) => `${r.name} ${r.city} ${r.owner} ${r.slug}`,
@@ -56,6 +75,13 @@ export function StoresList({
             notices.show(t("done", { name: row.name, status: t(`storeStatus.${status}`) }));
           }}
         />
+        <PlanButton
+          store={row}
+          today={today}
+          onChange={(period) =>
+            setRows((all) => all.map((r) => (r.id === row.id ? { ...r, ...period } : r)))
+          }
+        />
         <LegalHoldButton
           storeId={row.id}
           name={row.name}
@@ -74,7 +100,14 @@ export function StoresList({
         filter={filter}
         options={STORE_FILTERS.map((s) => ({ value: s, label: t(`storeStatus.${s}`) }))}
         labels={{ search: t("stores.search"), status: t("statusLabel") }}
-      />
+      >
+        <FilterSelect
+          label={t("plan.label")}
+          value={plan}
+          options={PLAN_FILTERS.map((p) => ({ value: p, label: t(`plan.filter.${p}`) }))}
+          onChange={setPlan}
+        />
+      </ListToolbar>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {t("stores.count", { count: shown.length })}
       </p>
@@ -83,7 +116,10 @@ export function StoresList({
         <EmptyFiltered
           text={t("emptyFiltered")}
           clearLabel={t("clearFilters")}
-          onClear={filter.clear}
+          onClear={() => {
+            filter.clear();
+            setPlan("ALL");
+          }}
         />
       ) : (
         <>
@@ -99,12 +135,13 @@ export function StoresList({
                       {row.owner}
                     </p>
                     <p className="text-xs text-muted-foreground tabular-nums">
-                      {t("submitted", { date: shortDate(row.submittedAt) })}
+                      {t("stores.joined", { date: shortDate(row.submittedAt) })}
                     </p>
                     <MapCheck row={row} />
                   </div>
                   {badge(row.status)}
                 </div>
+                <PlanState row={row} today={today} />
                 {row.note && <Note label={t("note")} text={row.note} />}
                 {actions(row)}
               </li>
@@ -122,7 +159,10 @@ export function StoresList({
                     {t("stores.colOwner")}
                   </th>
                   <th scope="col" className="p-3 font-medium">
-                    {t("colSubmitted")}
+                    {t("stores.colJoined")}
+                  </th>
+                  <th scope="col" className="p-3 font-medium">
+                    {t("plan.label")}
                   </th>
                   <th scope="col" className="p-3 font-medium">
                     {t("colStatus")}
@@ -158,6 +198,9 @@ export function StoresList({
                     <td className="p-3 whitespace-nowrap tabular-nums">
                       {shortDate(row.submittedAt)}
                     </td>
+                    <td className="p-3">
+                      <PlanState row={row} today={today} />
+                    </td>
                     <td className="p-3">{badge(row.status)}</td>
                     <td className="p-3">{actions(row)}</td>
                   </tr>
@@ -166,6 +209,37 @@ export function StoresList({
             </table>
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+/** Plan, its last day, the days left in words, and the seller's open request. */
+function PlanState({ row, today }: { row: AdminStore; today: string }) {
+  const t = useTranslations("Admin.plan");
+  const left = daysLeft(row.planEndsOn, today);
+  return (
+    <div className="flex flex-col items-start gap-1 text-xs">
+      <Badge variant={row.plan === "PREMIUM" ? "gold" : "secondary"}>{t(`name.${row.plan}`)}</Badge>
+      <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+        {t("until", { date: shortDate(row.planEndsOn) })}
+      </span>
+      <span
+        className={cn(
+          "whitespace-nowrap tabular-nums",
+          left <= ENDING_SOON_DAYS ? "font-semibold" : "text-muted-foreground",
+        )}
+      >
+        {left > 0
+          ? t("daysLeft", { days: left })
+          : left === 0
+            ? t("endsToday")
+            : t("endedAgo", { days: -left })}
+      </span>
+      {row.planRequestedAt && (
+        <span className="font-medium text-gold-text">
+          {t("requestedOn", { date: shortDate(row.planRequestedAt) })}
+        </span>
       )}
     </div>
   );

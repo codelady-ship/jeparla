@@ -1,11 +1,14 @@
 import Big from "big.js";
 import { gramPrice, percentChange } from "@/lib/pricing";
-import type { MetalType, Page, Product, ProductStatus } from "@/types/api";
+import { addDays, addMonths, bakuDay, freeEnd, type PlanPeriod } from "@/lib/store-plan";
+import type { Category, MetalType, Page, Product, ProductStatus } from "@/types/api";
 import type { AdminInterestRow, InterestDays } from "@/types/interest";
 import type {
   AdminCategory,
   AdminCollection,
   AdminFineness,
+  AdminIntake,
+  AdminIntakeDetail,
   AdminMetalPrice,
   AdminOverview,
   AdminStore,
@@ -17,7 +20,10 @@ import type {
   VerificationRequest,
 } from "@/types/admin";
 import { httpAdminApi } from "./admin-http";
+import { toInput } from "./merchant";
 import { byInterest, demoInterest } from "./mock/interest";
+import { DEMO_STORE, demoProducts } from "./mock/merchant-demo";
+import { readyBy } from "@/lib/merchant/intake";
 import { USING_MOCK } from "./index";
 import {
   CATEGORIES,
@@ -55,6 +61,10 @@ export interface AdminApi {
   metalPrices(): Promise<AdminMetalPrice[]>;
   /** GET /api/v1/admin/interest?days=&storeId=&page=&size= (#359): counts, never buyer names. */
   interest(query: AdminInterestQuery): Promise<Page<AdminInterestRow>>;
+  /** GET /admin/intake (V79): stores whose uploads wait, the longest waiting first. */
+  intake(query: { page: number; size: number }): Promise<Page<AdminIntake>>;
+  /** GET /admin/intake/{storeId}; null for an unknown store. */
+  intakeStore(storeId: number, categories: Category[]): Promise<AdminIntakeDetail | null>;
 }
 
 export type AdminInterestQuery = {
@@ -69,7 +79,7 @@ export type AdminInterestQuery = {
 
 const OWNERS = ["Aynur M.", "Rauf H.", "Səbinə Q.", "Elvin T.", "Nigar Ə.", "Kamran S."];
 
-const APPLICATIONS: AdminStore[] = [
+const APPLICATIONS: Omit<AdminStore, keyof PlanPeriod>[] = [
   ...STORES.map((s, i) => ({
     id: s.id,
     slug: s.slug,
@@ -132,6 +142,23 @@ const APPLICATIONS: AdminStore[] = [
     productCount: 0,
   },
 ];
+
+/**
+ * Demo plans (#397), relative to today so every state stays visible: premium, ending soon, an
+ * open request, and the free month from the join day for the rest.
+ */
+function withPlan(store: (typeof APPLICATIONS)[number]): AdminStore {
+  const today = bakuDay(new Date());
+  const free = { plan: "FREE" as const, planRequestedAt: null };
+  const demo: Record<number, PlanPeriod> = {
+    1: { ...free, planEndsOn: addDays(today, 24) },
+    2: { plan: "PREMIUM", planEndsOn: addMonths(today, 5), planRequestedAt: null },
+    3: { ...free, planEndsOn: addDays(today, 5) },
+    4: { ...free, planEndsOn: addDays(today, 12), planRequestedAt: addDays(today, -1) },
+    7: { ...free, planEndsOn: addDays(today, 29) },
+  };
+  return { ...store, ...(demo[store.id] ?? { ...free, planEndsOn: freeEnd(store.submittedAt) }) };
+}
 
 /** Every 9th catalog product is shown as freshly submitted, so the queue is never empty. */
 const IN_REVIEW = new Set(PRODUCTS.filter((_, i) => i % 9 === 4).map((p) => p.id));
@@ -443,9 +470,49 @@ const METAL_PRICES: AdminMetalPrice[] = METALS.map((metal) => {
   };
 });
 
+/** The demo store's product in review, sent five hours ago as in the demo cabinet. */
+async function demoIntake(): Promise<AdminIntake> {
+  const waiting = demoProducts().filter((p) => p.status === "IN_REVIEW");
+  const since = new Date(Date.now() - 5 * 3_600_000).toISOString();
+  return {
+    storeId: DEMO_STORE.id,
+    storeName: DEMO_STORE.name,
+    storeStatus: "APPROVED",
+    sellerStatus: DEMO_STORE.verification.seller,
+    waitingSince: since,
+    lastUploadAt: since,
+    readyBy: readyBy(since),
+    overdue: false,
+    photos: waiting.reduce((n, p) => n + p.product.images.length, 0),
+    products: waiting.length,
+    singlePhotos: 0,
+  };
+}
+
 const mockAdminApi: AdminApi = {
+  async intake({ page, size }) {
+    const all = [await demoIntake()];
+    const content = all.slice(page * size, page * size + size);
+    return { content, page, size, totalElements: all.length, totalPages: 1 };
+  },
+  async intakeStore(storeId) {
+    const intake = await demoIntake();
+    if (storeId !== intake.storeId) return null;
+    return {
+      storeId,
+      storeName: intake.storeName,
+      storeStatus: intake.storeStatus,
+      sellerStatus: intake.sellerStatus,
+      intake,
+      products: demoProducts()
+        .filter((p) => p.status === "IN_REVIEW")
+        .map((p) => ({ id: p.product.id, status: p.status, input: toInput(p.product) })),
+      singlePhotos: [],
+    };
+  },
   async overview() {
     return {
+      intakeStores: 1,
       pendingStores: APPLICATIONS.filter((s) => s.status === "PENDING").length,
       productsInReview: MODERATION.filter((p) => p.status === "IN_REVIEW").length,
       pendingChecks: VERIFICATIONS.filter((v) => v.status === "PENDING").length,
@@ -457,10 +524,11 @@ const mockAdminApi: AdminApi = {
     };
   },
   async stores() {
-    return APPLICATIONS;
+    return APPLICATIONS.map(withPlan);
   },
   async store(id) {
-    return APPLICATIONS.find((s) => s.id === id) ?? null;
+    const store = APPLICATIONS.find((s) => s.id === id);
+    return store ? withPlan(store) : null;
   },
   async products() {
     return MODERATION;

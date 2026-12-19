@@ -8,10 +8,12 @@ const fresh: Session = { name: "Yeni", email: "merchant+new@jeparla.az", role: "
 afterEach(() => vi.unstubAllGlobals());
 
 describe("MERCHANT_PRODUCT_PAGE", () => {
-  it("matches only the edit and AI Studio pages of one product", () => {
+  it("matches only the pages of one product", () => {
+    expect("/merchant/products/12".match(MERCHANT_PRODUCT_PAGE)?.[1]).toBe("12");
     expect("/merchant/products/12/edit".match(MERCHANT_PRODUCT_PAGE)?.[1]).toBe("12");
     expect("/merchant/products/99999/ai-studio".match(MERCHANT_PRODUCT_PAGE)?.[1]).toBe("99999");
     expect("/merchant/products/new").not.toMatch(MERCHANT_PRODUCT_PAGE);
+    expect("/merchant/products/new/").not.toMatch(MERCHANT_PRODUCT_PAGE);
     expect("/merchant/products").not.toMatch(MERCHANT_PRODUCT_PAGE);
   });
 });

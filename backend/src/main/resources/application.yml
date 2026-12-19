@@ -212,12 +212,21 @@ jeparla:
     # decision and audit rows after 7 years; nothing of a store under legal hold. The periods are fixed in
     # RetentionStore (the privacy policy promises them). "-" turns the schedule off.
     cron: ${JEPARLA_RETENTION_CRON:0 40 4 * * *}
+  clips:
+    # A 15 second clip from every product photo (V78, az.jeparla.clip): free, on this server's CPU, 1-3 minutes a
+    # photo. Off: nothing is downloaded and photos wait. Needs the ffmpeg program (the Docker image has it).
+    enabled: ${JEPARLA_CLIPS_ENABLED:false}
+    ffmpeg: ${JEPARLA_FFMPEG:ffmpeg}
+    threads: ${JEPARLA_CLIPS_THREADS:1}
+    models-dir: ${jeparla.models.dir}
   support:
     # Contact at the end of every notification that asks the seller to contact support (#138), also in the
     # email. Empty both: the help page is named instead, /{lang}/help in the app and its absolute URL on
     # site-url in the email (#167).
     email: ${JEPARLA_SUPPORT_EMAIL:}
     url: ${JEPARLA_SUPPORT_URL:}
+    # Mobile number with WhatsApp for sellers in a hurry (30 photo notice), e.g. 0501234567. Empty: not mentioned.
+    phone: ${JEPARLA_SUPPORT_PHONE:}
     help-path: /help
     # Public origin of the frontend (no path) for the links in emails, e.g. https://jeparla.az. Also the base of
     # a store's share link <site-url>/s/<code> and its QR code (#100).
@@ -258,9 +267,18 @@ jeparla:
   price-drops:
     cron: ${JEPARLA_PRICE_DROPS_CRON:0 25 * * * *}
     zone: Asia/Baku
+  # "Out of stock" and "back in stock" notices (#360): hourly, same quiet hours as the price notices, and before them:
+  # a buyer gets one notice a day about a product, and the stock matters more than the next step of a daily discount.
+  stock-notices:
+    cron: ${JEPARLA_STOCK_NOTICES_CRON:0 20 * * * *}
+    zone: Asia/Baku
   # Campaign prices of the day (#360), hourly; the first run is just after midnight in Baku.
   campaigns:
     cron: ${JEPARLA_CAMPAIGNS_CRON:0 5 * * * *}
+  # Tells the admins that a store's plan period ends or ended (#397), each once; hourly in the day, so a restart at
+  # nine loses nothing. JEPARLA_STORE_PLANS_CRON=- turns the schedule off.
+  store-plans:
+    cron: ${JEPARLA_STORE_PLANS_CRON:0 10 9-20 * * *}
   metal-prices:
     # Daily CBAR bulletin (#43): bank metals XAU/XAG/XPT/XPD in AZN per troy ounce. On weekends and
     # holidays CBAR answers with the last bulletin (its own date), which is already stored.

@@ -47,6 +47,10 @@ public enum RateLimitPolicy {
     EMAIL_VERIFICATION_ACCOUNT("email-verification-account", 3, Duration.ofHours(1)),
     /** Token refreshes from one IP address. */
     REFRESH_IP("refresh-ip", 60, Duration.ofMinutes(5)),
+    /** Previews of a price rule for many products by one seller account (#360): each reads up to 100 products. */
+    PRICING_PREVIEW_ACCOUNT("pricing-preview-account", 30, Duration.ofMinutes(1)),
+    /** Price rules set on many products by one seller account (#360): up to 100 products each, price history is kept. */
+    PRICING_CHANGE_ACCOUNT("pricing-change-account", 60, Duration.ofHours(1)),
     /** Product reports from one IP address (used by the report endpoint, #37). */
     REPORT_IP("report-ip", 10, Duration.ofHours(1)),
     /** Product reports by one account (#37). */
@@ -120,6 +124,17 @@ public enum RateLimitPolicy {
     PROMO_CUSTOMER_ACCOUNT("promo-customer-account", 10, Duration.ofHours(1)),
     /** Promo codes entered by one seller account (#399): stops guessing codes. */
     PROMO_ENTER_ACCOUNT("promo-enter-account", 60, Duration.ofHours(1)),
+    /**
+     * Changes of existing products by one seller account (#388): fields, status, variants, photos, video and metal
+     * pair share the counter. Each waits for the store's row lock with a pool connection. Saving the product form
+     * makes about 25 of them at most, so a seller who works fast never gets here.
+     */
+    PRODUCT_CHANGE_ACCOUNT("product-change-account", 120, Duration.ofMinutes(1)),
+    /**
+     * Bulk status and bulk price changes of one seller account (#388), up to 100 products each: 6000 products an
+     * hour, while a script cannot grow the price history, which is kept, without limit.
+     */
+    PRODUCT_BULK_ACCOUNT("product-bulk-account", 60, Duration.ofHours(1)),
     /**
      * Self-service account deletions tried by one signed-in account (#249): each checks the password, so this
      * stops a left-open session from being used to guess it.

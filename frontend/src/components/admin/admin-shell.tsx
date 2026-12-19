@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 
 export type AdminPage =
   | "overview"
+  | "intake"
   | "stores"
   | "products"
   | "checks"
@@ -21,7 +22,8 @@ export type AdminPage =
   | "evidence"
   | "photos"
   | "interest"
-  | "promo";
+  | "promo"
+  | "notifications";
 
 /** Private area: titled per page, never indexed. */
 export async function adminMetadata(page: AdminPage): Promise<Metadata> {

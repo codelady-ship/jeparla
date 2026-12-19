@@ -1,5 +1,8 @@
 package az.jeparla.merchant;
 
+import az.jeparla.auth.CurrentUser;
+import az.jeparla.common.ratelimit.RateLimitPolicy;
+import az.jeparla.common.ratelimit.RateLimitService;
 import az.jeparla.merchant.dto.MetalSiblingRequest;
 import az.jeparla.merchant.dto.MetalSiblingsDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class MerchantMetalSiblingController {
 
     private final MerchantMetalSiblings siblings;
+    private final RateLimitService rateLimits;
 
-    public MerchantMetalSiblingController(MerchantMetalSiblings siblings) {
+    public MerchantMetalSiblingController(MerchantMetalSiblings siblings, RateLimitService rateLimits) {
         this.siblings = siblings;
+        this.rateLimits = rateLimits;
     }
 
     @GetMapping
@@ -37,6 +42,7 @@ public class MerchantMetalSiblingController {
             description = "400 merchant.metal_sibling for itself, another store's or a bijouterie product, or the"
                     + " same metal.")
     public MetalSiblingsDto set(@PathVariable long id, @Valid @RequestBody MetalSiblingRequest request) {
+        rateLimits.check(RateLimitPolicy.PRODUCT_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return siblings.set(id, request.siblingId());
     }
 }
