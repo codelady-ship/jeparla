@@ -38,7 +38,7 @@ import type { CheckStatus, Dimensions, Product, Store, StoreServiceKind } from "
 import { Gallery } from "./gallery";
 import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
-import { ReportDialog } from "./report-dialog";
+import { ReportButton } from "./report-button";
 import { TermHint } from "./term-hint";
 import { MetalSwitch } from "./metal-switch";
 import { VariantPanel, type VariantView } from "./variant-panel";
@@ -259,6 +259,15 @@ export async function ProductDetails({
               alt: img.alt[locale],
               aiGenerated: img.aiGenerated,
               onModel: img.onModel === true,
+              clip: img.clipUrl
+                ? {
+                    url: img.clipUrl,
+                    contentType: "video/mp4",
+                    aiGenerated: img.aiGenerated,
+                    length: clipLength(15_000),
+                    fromPhoto: true,
+                  }
+                : undefined,
             })),
             // Hallmark and label shots after the product photos, each with its own badge (#106).
             ...evidence.map((e) => ({
@@ -284,13 +293,14 @@ export async function ProductDetails({
             ai: tp("aiImage"),
             position: t.raw("imagePosition") as string,
             onModel: { show: t("onModel.show"), back: t("onModel.back") },
-            video: p.video && {
+            video: (p.video || p.images.some((img) => img.clipUrl)) && {
               badge: t("video.badge"),
               ai: t("video.ai"),
               play: t("video.play", { name }),
               label: t("video.label", { name }),
               position: t.raw("video.position") as string,
               loading: t("video.loading"),
+              fromPhoto: t("video.fromPhoto"),
             },
           }}
         />
@@ -482,7 +492,7 @@ export async function ProductDetails({
             )}
           </section>
 
-          <ReportDialog
+          <ReportButton
             labels={{
               open: t("report.open"),
               title: t("report.title"),

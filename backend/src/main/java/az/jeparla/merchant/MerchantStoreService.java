@@ -12,6 +12,7 @@ import az.jeparla.merchant.dto.MerchantDashboardDto;
 import az.jeparla.merchant.dto.MerchantStoreDto;
 import az.jeparla.merchant.dto.StoreProfileRequest;
 import az.jeparla.merchant.dto.StoreRequest;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.ContactQuestion;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.ProductContactClickRepository;
@@ -56,11 +57,15 @@ public class MerchantStoreService {
     private final ProductContactClickRepository clicks;
     private final AiReviewCounts aiReviews;
     private final AuditService audit;
+    private final ReviewRequests reviewRequests;
+    private final CatalogLocks locks;
     private final Clock clock;
 
     public MerchantStoreService(StoreRepository stores, MerchantStores merchantStores, UserRepository users,
             ProductRepository products, ProductContactClickRepository clicks, AiReviewCounts aiReviews,
-            AuditService audit, Clock clock) {
+            AuditService audit, ReviewRequests reviewRequests, CatalogLocks locks, Clock clock) {
+        this.locks = locks;
+        this.reviewRequests = reviewRequests;
         this.aiReviews = aiReviews;
         this.stores = stores;
         this.merchantStores = merchantStores;
@@ -115,7 +120,10 @@ public class MerchantStoreService {
     @Transactional
     public MerchantStoreDto acceptCode() {
         Store store = merchantStores.own();
+        locks.lock(store);
         recordCodeAcceptance(store, CurrentUser.id());
+        // Products that only waited for this acceptance (V79) go to review now.
+        reviewRequests.release(store, clock.instant());
         return MerchantStoreDto.of(store);
     }
 

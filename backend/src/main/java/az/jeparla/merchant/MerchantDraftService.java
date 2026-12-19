@@ -7,10 +7,10 @@ import az.jeparla.common.error.RateLimitExceededException;
 import az.jeparla.common.storage.ImageProbe;
 import az.jeparla.common.storage.ImageProbe.ImageInfo;
 import az.jeparla.common.storage.ObjectStorage;
-import az.jeparla.common.storage.ObjectStorage.PresignedDownload;
 import az.jeparla.common.storage.ObjectStorage.PresignedUpload;
 import az.jeparla.common.storage.ObjectStorage.StoredObject;
 import az.jeparla.common.storage.StagedUploadChangedException;
+import az.jeparla.intake.IntakeService;
 import az.jeparla.merchant.dto.DraftDtos.DraftDto;
 import az.jeparla.merchant.dto.DraftDtos.PdfRequest;
 import az.jeparla.merchant.dto.DraftDtos.PdfResultDto;
@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,7 +64,6 @@ public class MerchantDraftService {
     static final long MAX_PDF_BYTES = 20L * 1024 * 1024;
     static final int DAILY_DRAFTS = 300;
     static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
-    static final Duration VIEW_TTL = Duration.ofMinutes(15);
     private static final Duration DAY = Duration.ofHours(24);
     private static final byte[] PDF_MAGIC = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 
@@ -71,11 +71,16 @@ public class MerchantDraftService {
     private final ProductDraftRepository drafts;
     private final ObjectStorage storage;
     private final AuditService audit;
+    private final IntakeService intake;
+    private final DraftViews views;
     private final Clock clock;
     private final TransactionTemplate tx;
 
     public MerchantDraftService(MerchantStores merchantStores, ProductDraftRepository drafts, ObjectStorage storage,
-            AuditService audit, Clock clock, PlatformTransactionManager transactions) {
+            AuditService audit, IntakeService intake, DraftViews views, Clock clock,
+            PlatformTransactionManager transactions) {
+        this.intake = intake;
+        this.views = views;
         this.merchantStores = merchantStores;
         this.drafts = drafts;
         this.storage = storage;
@@ -148,9 +153,8 @@ public class MerchantDraftService {
         ImageInfo checked = info;
         ProductDraft.Source source = request.kind() == UploadKind.CAMERA ? ProductDraft.Source.CAMERA
                 : ProductDraft.Source.PHOTO;
-        ProductDraft draft = tx.execute(status -> drafts.save(new ProductDraft(storeId, source, key, expected,
-                checked.width(), checked.height(), null, null, clock.instant())));
-        return dto(draft);
+        return save(storeId, now -> new ProductDraft(storeId, source, key, expected, checked.width(),
+                checked.height(), null, null, now));
     }
 
     /** One draft per photo of the uploaded PDF; the PDF itself is deleted after it is read. */
@@ -190,10 +194,8 @@ public class MerchantDraftService {
             String draftKey = prefix(storeId) + UUID.randomUUID() + ".jpg";
             storage.putPrivate(draftKey, photo.jpeg(), "image/jpeg");
             DraftSuggestions suggestions = photo.onlyOneOnPage() ? DraftSuggestions.of(photo.pageText()) : null;
-            ProductDraft draft = tx.execute(status -> drafts.save(new ProductDraft(storeId, ProductDraft.Source.PDF,
-                    draftKey, "image/jpeg", photo.width(), photo.height(), photo.page(), suggestions,
-                    clock.instant())));
-            created.add(dto(draft));
+            created.add(save(storeId, now -> new ProductDraft(storeId, ProductDraft.Source.PDF, draftKey,
+                    "image/jpeg", photo.width(), photo.height(), photo.page(), suggestions, now)));
         }
         tx.executeWithoutResult(status -> audit.record("CATALOG_PDF_IMPORTED", AuditTargetType.STORE, storeId,
                 "catalog PDF", null, "{\"drafts\":" + created.size() + ",\"limited\":" + limited + "}"));
@@ -204,7 +206,7 @@ public class MerchantDraftService {
     public List<DraftDto> list() {
         long storeId = tx.execute(status -> merchantStores.own().getId());
         return tx.execute(status -> drafts.findByStoreIdOrderByCreatedAtDescIdDesc(storeId)).stream()
-                .map(this::dto).toList();
+                .map(views::draft).toList();
     }
 
     /** Deletes a draft (made into a product, or not wanted) and its private photo. */
@@ -226,15 +228,15 @@ public class MerchantDraftService {
         }
     }
 
-    private DraftDto dto(ProductDraft draft) {
-        PresignedDownload view = storage.presignPrivateDownload(draft.getImageKey(), draft.getContentType(),
-                "draft-" + draft.getId() + draft.getImageKey().substring(draft.getImageKey().lastIndexOf('.')),
-                VIEW_TTL);
-        return new DraftDto(draft.getId(), draft.getSource().name(), view.url(), view.expiresAt(), draft.getWidth(),
-                draft.getHeight(), draft.getPdfPage(), draft.getSuggestedName(),
-                draft.getSuggestedPrice() == null ? null : draft.getSuggestedPrice().toPlainString(),
-                draft.getSuggestedWeight() == null ? null : draft.getSuggestedWeight().toPlainString(),
-                draft.getPageText(), draft.getCreatedAt());
+    /** Saves the draft with the store locked: the photo counts for the intake (30 photos, waiting uploads). */
+    private DraftDto save(long storeId, Function<Instant, ProductDraft> draft) {
+        return tx.execute(status -> {
+            boolean waited = intake.lockAndCheck(storeId);
+            Instant now = clock.instant();
+            ProductDraft saved = drafts.save(draft.apply(now));
+            intake.changed(merchantStores.own(), waited, now);
+            return views.draft(saved);
+        });
     }
 
     private long writableStoreId() {

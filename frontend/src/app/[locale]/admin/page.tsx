@@ -1,4 +1,4 @@
-import { ArrowRight, Coins, Flag, PackageCheck, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, Coins, Flag, Inbox, PackageCheck, ShieldCheck, Store } from "lucide-react";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -21,6 +21,7 @@ async function Overview() {
   const num = (n: number) => formatDecimal(String(n), locale);
 
   const queues: { icon: typeof Store; label: string; value: number; href: string }[] = [
+    { icon: Inbox, label: t("intakeStores"), value: o.intakeStores, href: "/admin/intake" },
     {
       icon: Store,
       label: t("pendingStores"),

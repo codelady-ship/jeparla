@@ -17,6 +17,7 @@ import type {
   StoneType,
   StoreServiceKind,
 } from "./api";
+import type { StorePlan } from "@/lib/store-plan";
 import type { MerchantVideo } from "@/lib/merchant/video";
 import type { ContactQuestion } from "@/lib/whatsapp";
 
@@ -71,6 +72,10 @@ export type MerchantStore = {
   codeValidUntil?: string | null;
   /** Backend only (#301): the seller closed the cabinet guide, on any device. */
   guideDismissed?: boolean;
+  /** Plan, the last day of its period and the open PREMIUM request (#397); absent on an older API. */
+  plan?: StorePlan;
+  planEndsOn?: string;
+  planRequestedAt?: IsoDate | null;
 };
 
 export type MerchantDashboard = {
@@ -82,6 +87,21 @@ export type MerchantDashboard = {
   counts: Record<ProductStatus, number>;
   /** AI Studio results of the store waiting for the seller's approval (#316); absent in the sample data. */
   aiReviewCount?: number;
+};
+
+/** GET /merchant/store/intake (V79): what of the uploads waits for the Jeparla team. */
+export type MerchantIntake = {
+  /** Original photos of the store; AI images are not counted. */
+  photoCount: number;
+  photos: number;
+  products: number;
+  /** When the longest waiting upload came; null when nothing waits. */
+  waitingSince: IsoDate | null;
+  /** 24 hours after `waitingSince`. */
+  readyBy: IsoDate | null;
+  overdue: boolean;
+  /** After 30 photos, when a support phone is configured: what to write and where. */
+  speedUp: { phone: string; display: string; text: string } | null;
 };
 
 /** One row of /merchant/products. */
@@ -102,6 +122,10 @@ export type MerchantProductRow = {
   reviewNote: string | null;
   /** AI Studio results of this product waiting for approval (#316); backend only. */
   aiReviewCount?: number;
+  /** When it last went to review. */
+  submittedAt?: IsoDate | null;
+  /** A DRAFT sent to review while the store is being checked (V79). */
+  reviewRequestedAt?: IsoDate | null;
 };
 
 /** Who a piece is for (#121): picks the AI model of an on-model image. */
@@ -113,6 +137,8 @@ export type ProductImageInput = {
   /** Uploaded URL, or a downscaled data: URL while the backend does not exist. */
   url: string;
   name: string;
+  /** The clip made from a stored photo (V78); absent for a new photo and while clips are off. */
+  clip?: { status: "PENDING" | "RUNNING" | "READY" | "FAILED"; url: string | null };
 };
 
 export type VariantInput = {
@@ -232,4 +258,11 @@ export type MerchantProduct = {
   input: ProductInput;
   /** The short video (#117); it is uploaded on its own, not with the form. */
   video?: MerchantVideo | null;
+  /** Shown on the product page only (V79), not edited in the form. */
+  submittedAt?: IsoDate | null;
+  reviewRequestedAt?: IsoDate | null;
+  publishedAt?: IsoDate | null;
+  reviewNote?: string | null;
+  otherNames?: { en: string | null; ru: string | null };
+  aiImageUrls?: string[];
 };

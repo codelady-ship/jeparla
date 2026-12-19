@@ -1,11 +1,13 @@
 package az.jeparla.notification;
 
+import az.jeparla.auth.PhoneNumbers;
 import az.jeparla.common.i18n.Language;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
@@ -19,17 +21,26 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param helpPath frontend path of the help page without the language, used when neither is set
  * @param siteUrl  public origin of the frontend ({@code JEPARLA_PUBLIC_SITE_URL}), e.g. {@code https://jeparla.az},
  *                 for the links in emails
+ * @param phone    support mobile number with WhatsApp ({@code JEPARLA_SUPPORT_PHONE}), kept in E.164, or empty: then
+ *                 no text mentions it
  */
 @ConfigurationProperties("jeparla.support")
 public record SupportProperties(
         @DefaultValue("") String email,
         @DefaultValue("") String url,
         @DefaultValue("/help") String helpPath,
-        @DefaultValue("http://localhost:3000") String siteUrl) {
+        @DefaultValue("http://localhost:3000") String siteUrl,
+        @DefaultValue("") String phone) {
 
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
     private static final Pattern PATH = Pattern.compile("/[A-Za-z0-9/_-]*");
 
+    /** Without a support phone. */
+    public SupportProperties(String email, String url, String helpPath, String siteUrl) {
+        this(email, url, helpPath, siteUrl, "");
+    }
+
+    @ConstructorBinding
     public SupportProperties {
         email = email == null ? "" : email.strip();
         url = url == null ? "" : url.strip();
@@ -51,6 +62,19 @@ public record SupportProperties(
             throw new IllegalArgumentException("jeparla.support.help-path must be a path such as /help");
         }
         siteUrl = origin(siteUrl);
+        phone = phone == null ? "" : phone.strip();
+        if (!phone.isEmpty()) {
+            phone = PhoneNumbers.normalize(phone);
+            if (phone == null) {
+                throw new IllegalArgumentException(
+                        "jeparla.support.phone must be an Azerbaijani mobile number such as 0501234567");
+            }
+        }
+    }
+
+    /** {@link #phone} as people read it, e.g. {@code +994 50 123 45 67}, or empty. */
+    public String phoneDisplay() {
+        return phone.replaceFirst("(\\+994)(\\d{2})(\\d{3})(\\d{2})(\\d{2})", "$1 $2 $3 $4 $5");
     }
 
     /** {@code value} without a trailing slash; anything but an absolute http(s) origin stops the start. */

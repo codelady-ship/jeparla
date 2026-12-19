@@ -24,6 +24,8 @@ FROM eclipse-temurin:21-jre-noble
 WORKDIR /app
 
 RUN groupadd --system jeparla && useradd --system --gid jeparla --no-create-home --shell /usr/sbin/nologin jeparla
+# The photo clips (az.jeparla.clip) are encoded by the ffmpeg program.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 # Local ONNX model files (#119, #163) are downloaded here on first use; a volume keeps them between deploys.
 RUN mkdir -p /var/lib/jeparla/models && chown jeparla:jeparla /var/lib/jeparla/models
 

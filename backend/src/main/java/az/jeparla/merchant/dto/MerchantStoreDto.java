@@ -4,6 +4,7 @@ import az.jeparla.store.LegalType;
 import az.jeparla.store.SellerCode;
 import az.jeparla.store.SellerKind;
 import az.jeparla.store.Store;
+import az.jeparla.store.StorePlan;
 import az.jeparla.store.StoreServiceKind;
 import az.jeparla.store.StoreStatus;
 import az.jeparla.store.dto.MadeToOrderDto;
@@ -12,6 +13,7 @@ import az.jeparla.store.dto.StoreDtos;
 import az.jeparla.verification.CheckStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -32,6 +34,9 @@ import java.util.List;
  * @param guideDismissed  the seller closed the cabinet's first-visit guide (#301), on any device
  * @param instagram       the store's Instagram handle without "@" (#349), empty when none
  * @param jewelerServices what the store buys and repairs and the public repair contact (V81)
+ * @param plan            FREE or PREMIUM (#397), set by an admin
+ * @param planEndsOn      the day the plan's period ends (Asia/Baku); nothing is hidden or charged then
+ * @param planRequestedAt when the seller asked for PREMIUM, while the request is open, or null
  */
 @Schema(name = "MerchantStore")
 public record MerchantStoreDto(
@@ -63,7 +68,9 @@ public record MerchantStoreDto(
         String legalName,
         boolean guideDismissed,
         String instagram,
-        JewelerServicesForm jewelerServices) {
+        JewelerServicesForm jewelerServices,
+        StorePlan plan,
+        LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt) {
 
     public static MerchantStoreDto of(Store store) {
         Instant validUntil = SellerCode.validUntil(store);
@@ -76,7 +83,9 @@ public record MerchantStoreDto(
                 StoreDtos.geo(store), store.isSplitLaborMarkup(), store.getServices(),
                 nullToEmpty(store.getReturnPolicy()), MadeToOrderDto.of(store), nullToEmpty(store.getLegalName()),
                 store.getGuideDismissedAt() != null, nullToEmpty(store.getInstagram()),
-                JewelerServicesForm.of(store));
+                JewelerServicesForm.of(store),
+                store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
+                store.getPlanPeriod().getRequestedAt());
     }
 
     private static String acceptedAt(Store store) {

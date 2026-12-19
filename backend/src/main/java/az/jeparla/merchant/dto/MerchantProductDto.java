@@ -18,6 +18,8 @@ import java.util.List;
  *
  * @param hiddenBySeller   the seller hid it (INACTIVE): {@code PATCH status APPROVED} shows it again
  * @param expertiseStatus  always NONE for FASHION (#128)
+ * @param reviewRequestedAt a DRAFT the seller sent to review while the store is being checked (V79): it goes to review
+ *                         by itself once the store is approved and the seller verified; otherwise null
  * @param audience         who the piece is for (#121)
  */
 @Schema(name = "MerchantProduct")
@@ -37,6 +39,7 @@ public record MerchantProductDto(
         @Schema(nullable = true) Instant notPreciousConfirmedAt,
         CheckStatus expertiseStatus,
         @Schema(nullable = true) Instant submittedAt,
+        @Schema(nullable = true) Instant reviewRequestedAt,
         @Schema(nullable = true) Instant publishedAt,
         Instant updatedAt,
         List<MerchantImageDto> images,
