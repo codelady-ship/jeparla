@@ -30,9 +30,15 @@ public final class ImageDecoder {
 
     /**
      * Pixel limit of {@link #decodeReduced} for a format whose decoder holds the whole picture whatever size is asked
-     * for: WebP and progressive JPEG. Enough for a 12-megapixel phone photo.
+     * for: WebP and a JPEG in several scans. Enough for a 12-megapixel phone photo.
      */
     static final long MAX_WHOLE_PIXELS = 16_000_000L;
+
+    /**
+     * Most scans of a JPEG. The decoder goes over the whole picture once per scan, and a scan can be a few bytes long, so
+     * a small file could keep a thread busy for hours. Encoders write about 10, at most 18.
+     */
+    static final int MAX_SCANS = 20;
 
     private ImageDecoder() {
     }
@@ -52,6 +58,7 @@ public final class ImageDecoder {
                 if (pixels <= 0 || pixels > MAX_PIXELS) {
                     throw new IOException("Image is too large: " + reader.getWidth(0) + "x" + reader.getHeight(0));
                 }
+                JpegScans.of(bytes).requireFew();
                 raw = reader.read(0);
             } finally {
                 reader.dispose();
@@ -63,7 +70,7 @@ public final class ImageDecoder {
     /**
      * A small copy of the photo for measuring it: the longest side is at most {@code 2 * maxSide}, as opaque RGB and
      * without the EXIF turn. Rows and columns are skipped while reading, so a 12000 x 12000 baseline JPEG or PNG needs
-     * memory for the small copy only. A larger WebP or progressive JPEG than {@link #MAX_WHOLE_PIXELS} is refused: its
+     * memory for the small copy only. A larger WebP or JPEG in several scans than {@link #MAX_WHOLE_PIXELS} is refused: its
      * decoder keeps all of it in memory.
      */
     public static BufferedImage decodeReduced(byte[] bytes, int maxSide) throws IOException {
@@ -78,7 +85,9 @@ public final class ImageDecoder {
                 int width = reader.getWidth(0);
                 int height = reader.getHeight(0);
                 String format = reader.getFormatName().toLowerCase(Locale.ROOT);
-                boolean rowByRow = format.equals("png") || (format.startsWith("jp") && !isProgressive(bytes));
+                JpegScans scans = JpegScans.of(bytes);
+                scans.requireFew();
+                boolean rowByRow = format.equals("png") || (format.startsWith("jp") && !scans.wholeInMemory());
                 if (width <= 0 || height <= 0 || (!rowByRow && (long) width * height > MAX_WHOLE_PIXELS)) {
                     throw new IOException("Image is too large to measure: " + width + "x" + height);
                 }
@@ -92,24 +101,62 @@ public final class ImageDecoder {
         }
     }
 
-    /** Whether the first frame of a JPEG is progressive (SOF2, or the rarer SOF6, SOF10 and SOF14). */
-    static boolean isProgressive(byte[] b) {
-        int pos = 2;
-        while (pos + 4 <= b.length && (b[pos] & 0xFF) == 0xFF) {
-            int marker = b[pos + 1] & 0xFF;
-            if (marker == 0xFF) {
-                pos++;
-                continue;
+    /**
+     * How the picture of a JPEG is split into scans.
+     *
+     * @param count         scans of the picture, 0 when the file is not a JPEG
+     * @param wholeInMemory the decoder keeps all of it in memory: it is progressive, or a scan has only some of its
+     *                      colour components
+     */
+    record JpegScans(int count, boolean wholeInMemory) {
+
+        /**
+         * Finds the markers the way the decoder (libjpeg) does: bytes between segments are skipped, so a stray byte
+         * cannot hide a marker. Embedded thumbnails are inside a segment and do not count.
+         */
+        static JpegScans of(byte[] b) {
+            if (b.length < 4 || (b[0] & 0xFF) != 0xFF || (b[1] & 0xFF) != 0xD8) {
+                return new JpegScans(0, false);
             }
-            if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC) {
-                return (marker & 3) == 2;
+            int count = 0;
+            int components = 0;
+            boolean whole = false;
+            int pos = 2;
+            while (pos + 1 < b.length) {
+                int marker = b[pos + 1] & 0xFF;
+                if ((b[pos] & 0xFF) != 0xFF || marker == 0xFF) {
+                    pos++;
+                    continue;
+                }
+                pos += 2;
+                if (marker == 0xD9 && count > 0) {
+                    break;
+                }
+                if (marker <= 0x01 || (marker >= 0xD0 && marker <= 0xD9)) {
+                    // Picture data (a stuffed zero) or a marker without a segment.
+                    continue;
+                }
+                if (pos + 2 > b.length) {
+                    break;
+                }
+                int length = ((b[pos] & 0xFF) << 8) | (b[pos + 1] & 0xFF);
+                if (marker == 0xDA) {
+                    count++;
+                    whole |= length < 3 || pos + 2 >= b.length || (b[pos + 2] & 0xFF) != components;
+                } else if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC) {
+                    components = length < 8 || pos + 7 >= b.length ? 0 : b[pos + 7] & 0xFF;
+                    whole |= (marker & 3) == 2;
+                }
+                pos += Math.max(2, length);
             }
-            if (marker == 0xDA) {
-                return false;
-            }
-            pos += 2 + (((b[pos + 2] & 0xFF) << 8) | (b[pos + 3] & 0xFF));
+            return new JpegScans(count, whole);
         }
-        return false;
+
+        void requireFew() throws IOException {
+            if (count > MAX_SCANS) {
+                throw new IOException("JPEG has too many scans: " + count);
+            }
+        }
     }
 
     /** Copy as opaque RGB; transparent pixels become white. */
