@@ -6,11 +6,11 @@ import az.jeparla.auth.CurrentUser;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.plan.dto.StorePlanDto;
 import az.jeparla.plan.dto.StorePlanRequest;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.store.Store;
 import az.jeparla.store.StorePlan;
 import az.jeparla.store.StorePlanPeriod;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.time.Clock;
 import java.time.LocalDate;
 import org.springframework.http.HttpStatus;
@@ -32,13 +32,15 @@ public class AdminStorePlanService {
     static final int MAX_YEARS_AHEAD = 5;
 
     private final EntityManager entityManager;
+    private final CatalogLocks locks;
     private final StorePlanNotices notices;
     private final AuditService audit;
     private final Clock clock;
 
-    public AdminStorePlanService(EntityManager entityManager, StorePlanNotices notices, AuditService audit,
-            Clock clock) {
+    public AdminStorePlanService(EntityManager entityManager, CatalogLocks locks, StorePlanNotices notices,
+            AuditService audit, Clock clock) {
         this.entityManager = entityManager;
+        this.locks = locks;
         this.notices = notices;
         this.audit = audit;
         this.clock = clock;
@@ -46,14 +48,15 @@ public class AdminStorePlanService {
 
     @Transactional
     public StorePlanDto change(long storeId, StorePlanRequest request) {
-        // Locked: the audit entry of a second change at the same time starts from the first one's result.
-        Store store = entityManager.find(Store.class, storeId, LockModeType.PESSIMISTIC_WRITE);
+        Store store = entityManager.find(Store.class, storeId);
         if (store == null) {
             throw ApiException.notFound();
         }
         if (store.isOwnedBy(CurrentUser.id())) {
             throw new AccessDeniedException("An admin does not decide the plan of their own store");
         }
+        // The audit entry of a second change at the same time starts from the first one's result.
+        locks.lock(store);
         StorePlan plan = request.plan();
         LocalDate endsOn = request.planEndsOn();
         StorePlanPeriod from = store.getPlanPeriod();
