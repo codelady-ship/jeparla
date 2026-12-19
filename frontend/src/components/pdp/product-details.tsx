@@ -38,7 +38,7 @@ import type { CheckStatus, Dimensions, Product, Store, StoreServiceKind } from "
 import { Gallery } from "./gallery";
 import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
-import { ReportDialog } from "./report-dialog";
+import { ReportButton } from "./report-button";
 import { TermHint } from "./term-hint";
 import { MetalSwitch } from "./metal-switch";
 import { VariantPanel, type VariantView } from "./variant-panel";
@@ -492,7 +492,7 @@ export async function ProductDetails({
             )}
           </section>
 
-          <ReportDialog
+          <ReportButton
             labels={{
               open: t("report.open"),
               title: t("report.title"),

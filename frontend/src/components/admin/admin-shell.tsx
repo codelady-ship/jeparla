@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 
 export type AdminPage =
   | "overview"
+  | "intake"
   | "stores"
   | "products"
   | "checks"

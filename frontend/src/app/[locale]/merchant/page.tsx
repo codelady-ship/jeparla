@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { CatalogLinkCard } from "@/components/merchant/catalog-link-card";
 import { CodeBanner } from "@/components/merchant/code-banner";
 import { DraftResume } from "@/components/merchant/draft-resume";
+import { IntakeCard } from "@/components/merchant/intake-card";
 import {
   MerchantIntl,
   merchantMetadata,
@@ -35,7 +36,7 @@ async function Dashboard() {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) return null;
   const { api } = await merchantContext();
-  const [t, ts, tq, store, stats, rows, link] = await Promise.all([
+  const [t, ts, tq, store, stats, rows, link, intake] = await Promise.all([
     getTranslations("Merchant.dashboard"),
     getTranslations("Merchant.status"),
     getTranslations("Pdp.contact.questions"),
@@ -43,6 +44,8 @@ async function Dashboard() {
     api.dashboard(),
     api.products(),
     api.share(),
+    // The rest of the overview works without it.
+    api.intake().catch(() => null),
   ]);
   // Sample data has no acceptance: no banner there (codeVersion comes only from the backend).
   const code = store.codeVersion === undefined ? null : codeState(store, new Date());
@@ -70,6 +73,7 @@ async function Dashboard() {
       </div>
 
       <SellerBanner status={store.sellerStatus} />
+      <IntakeCard intake={intake} />
       {code && code.kind !== "valid" && (
         <MerchantIntl>
           <CodeBanner

@@ -1400,16 +1400,26 @@
     "seller": {
       "PENDING": {
         "title": "Mağazanız yoxlamadadır",
-        "text": "Məhsulları indi qaralama kimi hazırlaya bilərsiniz. Mağaza təsdiqlənəndən sonra onları yoxlamaya göndərə biləcəksiniz."
+        "text": "Məhsulları indi əlavə edib göndərə bilərsiniz. Mağaza təsdiqlənəndən sonra onlar özü yoxlamaya keçəcək; o vaxta qədər kataloqda görünmür."
       },
       "NONE": {
         "title": "Mağaza hələ yoxlanılmayıb",
-        "text": "Təsdiq sənədlərini yükləyin ki, yoxlama başlasın. O vaxta qədər məhsullar qaralama olaraq qalır."
+        "text": "Təsdiq sənədlərini yükləyin ki, yoxlama başlasın. Məhsulları indidən göndərə bilərsiniz; mağaza təsdiqlənənə qədər kataloqda görünmürlər."
       },
       "REJECTED": {
         "title": "Mağaza təsdiqlənmədi",
         "text": "Sənədləri yeniləyin və ya dəstək ilə əlaqə saxlayın. Məhsullar yayımlanmır."
       }
+    },
+    "intake": {
+      "title": "Kataloqunuz 24 saat ərzində hazır olacaq",
+      "overdueTitle": "Kataloqunuz gecikir",
+      "received": "Gözləyən şəkil: {photos}. İlk yükləmə: {since}.",
+      "readyBy": "Şəkilləri və məlumatları {until} tarixinə qədər yoxlayıb kataloqa hazırlayırıq.",
+      "overdueText": "24 saat {until} tarixində bitib. Yükləmələriniz hələ növbədədir, yenidən göndərmək lazım deyil.",
+      "private": "Mağaza və məhsul təsdiqlənənə qədər heç nə kataloqda görünmür.",
+      "speedUp": "30 şəkil bizdədir. Prosesi sürətləndirmək istəyirsinizsə, {phone} nömrəsinə WhatsApp ilə yalnız bunu yazın: “{text}”.",
+      "write": "WhatsApp ilə yaz"
     },
     "dashboard": {
       "title": "Panel",
@@ -1487,6 +1497,9 @@
       "bulkReview": "Göstərilən qaralamaları yoxlamaya göndər ({count})",
       "bulkReviewSelected": "Seçilmiş qaralamaları yoxlamaya göndər ({count})",
       "bulkSent": "{total} məhsuldan {done} yoxlamaya göndərildi.",
+      "requested": "Göndərilib, mağaza yoxlanılır",
+      "sentAt": "Göndərilib: {at}",
+      "bulkRequested": "{total} məhsuldan {done} göndərildi. Mağaza təsdiqlənəndən sonra yoxlamaya keçəcəklər.",
       "bulkFailed": "Toplu dəyişiklik alınmadı. Yenidən cəhd edin.",
       "select": {
         "col": "Seçim",
@@ -1552,6 +1565,38 @@
       },
       "aiWaiting": "Təsdiq gözləyir",
       "aiWaitingNamed": "{name}: AI nəticəsi təsdiq gözləyir, AI Studio-da baxın"
+    },
+    "view": {
+      "title": "Məhsula baxış",
+      "back": "Məhsullara qayıt",
+      "edit": "Redaktə et",
+      "entered": "Yüklədiyiniz məlumatlar",
+      "photos": "{count, plural, other {Şəkillər: #}}",
+      "noPhotos": "Şəkil əlavə olunmayıb.",
+      "photoAlt": "{name}, şəkil {n}",
+      "video": "Videoya bax",
+      "details": "Məlumatlar",
+      "nameIn": "Ad ({lang})",
+      "variants": "{count, plural, other {Variantlar: #}}",
+      "mm": "{value} mm",
+      "state": {
+        "inReview": "Məhsul yoxlamadadır.",
+        "waiting": "Göndərilib: {since}. 24 saat ərzində, {until} tarixinə qədər hazır olacaq.",
+        "overdue": "Göndərilib: {since}. 24 saat {until} tarixində bitib, məhsul hələ növbədədir.",
+        "requested": "Göndərilib: {since}. Mağazanız yoxlanılır; təsdiqlənəndən sonra məhsul özü yoxlamaya keçəcək.",
+        "draft": "Qaralamadır: yoxlamaya göndərənə qədər onu yalnız siz görürsünüz.",
+        "draftChecking": "Qaralamadır. Mağazanız yoxlanılır, yüklədiyiniz şəkilləri Jeparla komandası görür. Məlumatları tamamlayıb yoxlamaya göndərin.",
+        "live": "{since} tarixindən kataloqdadır.",
+        "liveNow": "Məhsul kataloqdadır.",
+        "returned": "Məhsul geri qaytarılıb. Düzəldib yenidən yoxlamaya göndərin.",
+        "inactive": "Məhsul kataloqda görünmür.",
+        "note": "Admin qeydi"
+      },
+      "rules": {
+        "title": "Təsdiqdən sonra redaktə",
+        "live": "Dərhal dəyişir, məhsul kataloqda qalır: qiymət, mövcudluq, variantın ölçüsü, kimin üçün olduğu, münasibət.",
+        "review": "Yenidən yoxlamaya gedir və təsdiqlənənə qədər kataloqda görünmür: şəkil və video, ad, təsvir, kateqoriya, metal, əyar, çəki, material, daşlar, mm ilə ölçülər, əsas xüsusiyyətlər, yeni variant."
+      }
     },
     "form": {
       "newTitle": "Yeni məhsul",
@@ -1687,9 +1732,9 @@
       },
       "review": {
         "title": "Göndərməzdən əvvəl",
-        "ready": "Yoxlamadan sonra məhsul kataloqda görünəcək. Admin sənədləri yoxlayır, adətən 1-2 iş günü.",
-        "docsNeeded": "Yoxlamaya göndərmək üçün ən azı bir sənəd lazımdır. Sənəd olmadan qaralama kimi saxlaya bilərsiniz.",
-        "liveNote": "Aktiv məhsulu dəyişsəniz, dəyişiklik yoxlamadan sonra görünəcək."
+        "ready": "Məhsulu 24 saat ərzində yoxlayırıq, təsdiqdən sonra kataloqda görünəcək.",
+        "checking": "Mağazanız hələ yoxlanılır. Məhsulu indi göndərin: mağaza təsdiqlənəndən sonra özü yoxlamaya keçəcək, o vaxta qədər kataloqda görünmür.",
+        "docsNeeded": "Yoxlamaya göndərmək üçün ən azı bir sənəd lazımdır. Sənəd olmadan qaralama kimi saxlaya bilərsiniz."
       },
       "done": {
         "DRAFT": {
@@ -1698,7 +1743,19 @@
         },
         "IN_REVIEW": {
           "title": "Məhsul yoxlamaya göndərildi",
-          "text": "Yoxlama bitəndə məhsul kataloqda görünəcək. Nəticəni məhsul siyahısında izləyin."
+          "text": "24 saat ərzində yoxlayırıq. Təsdiqdən sonra məhsul kataloqda görünəcək; nəticəni məhsul siyahısında izləyin."
+        },
+        "REQUESTED": {
+          "title": "Məhsul bizə çatdı",
+          "text": "Mağazanız yoxlanılır. Təsdiqlənəndən sonra məhsul özü yoxlamaya keçəcək; o vaxta qədər kataloqda görünmür."
+        },
+        "APPROVED": {
+          "title": "Dəyişiklik saxlanıldı",
+          "text": "Məhsul kataloqda qalır, yeni məlumat artıq görünür."
+        },
+        "KEPT": {
+          "title": "Dəyişiklik saxlanıldı",
+          "text": "Məhsulun statusu dəyişmədi və o, kataloqda görünmür."
         },
         "toList": "Məhsullara qayıt",
         "another": "Daha bir məhsul əlavə et"
@@ -2457,6 +2514,7 @@
       "title": "İcmal",
       "intro": "Gözləyən işlər və platformanın vəziyyəti.",
       "queues": "Gözləyən işlər",
+      "intakeStores": "Yükləmə gözləyən mağaza",
       "pendingStores": "Mağaza müraciəti",
       "productsInReview": "Yoxlamada məhsul",
       "pendingChecks": "Sənəd yoxlaması",
@@ -2468,6 +2526,41 @@
       "metalPrice": "Metal qiymətinin tarixi",
       "openReports": "Açıq şikayətlər",
       "heldPrices": "Saxlanılan qiymətlər"
+    },
+    "intake": {
+      "title": "Yükləmələr",
+      "intro": "Şəkil və məhsul yükləyən mağazalar. Hər yükləmə 24 saat ərzində hazırlanmalıdır.",
+      "empty": "Gözləyən yükləmə yoxdur.",
+      "nothing": "Bu mağazadan gözləyən yükləmə yoxdur.",
+      "count": "{count, plural, one {# mağaza gözləyir} other {# mağaza gözləyir}}",
+      "photos": "{count, plural, one {# şəkil} other {# şəkil}}",
+      "products": "{count, plural, one {# məhsul} other {# məhsul}}",
+      "single": "{count, plural, one {# şəkil hələ məhsulsuz} other {# şəkil hələ məhsulsuz}}",
+      "came": "Gəlib: {at}",
+      "last": "son yükləmə: {at}",
+      "readyBy": "Son vaxt: {at}",
+      "left": "{hours, plural, one {# saat qalıb} other {# saat qalıb}}",
+      "late": "{hours, plural, =0 {Gecikir: 1 saatdan az} one {# saat gecikir} other {# saat gecikir}}",
+      "storeState": "Mağaza: {status}",
+      "sellerState": "Satıcı yoxlaması: {status}",
+      "open": "Bax",
+      "openNamed": "{store}: yükləmələrə bax",
+      "back": "Yükləmələrə qayıt",
+      "checkFirst": "Məhsulları dərc etmək üçün əvvəl mağazanı təsdiqləyin və satıcını yoxlayın. Satıcının göndərdiyi məhsullar ondan sonra özü yoxlamaya keçir.",
+      "toStore": "Mağaza müraciəti",
+      "toChecks": "Satıcı yoxlaması",
+      "toProducts": "Məhsulların təsdiqi",
+      "productsTitle": "Məhsullar",
+      "singleTitle": "Məhsulsuz şəkillər",
+      "singleText": "Satıcı bu şəkilləri yükləyib, amma məhsul məlumatını hələ yazmayıb. Şəkil linkləri 15 dəqiqə işləyir.",
+      "singleAlt": "{store}, şəkil {n}",
+      "firstOnly": "İlk {shown} göstərilir, cəmi {total}.",
+      "photosDone": "Bu şəkillər hazırdır",
+      "photosDoneHint": "Şəkillər növbədən çıxır. Satıcıda qalır və heç nə dərc olunmur.",
+      "pagination": "Səhifələr",
+      "page": "Səhifə {page} / {total}",
+      "prev": "Əvvəlki",
+      "next": "Növbəti"
     },
     "stores": {
       "title": "Mağazalar",
@@ -2887,6 +2980,7 @@
       "LEGAL_HOLD_RELEASED": "Hüquqi saxlama götürüldü",
       "RETENTION_APPLIED": "Saxlama müddəti tətbiq olundu",
       "ACCOUNT_DELETED": "İstifadəçi hesabını sildi",
+      "INTAKE_PHOTOS_DONE": "Yüklənən şəkillər hazırlandı",
       "STORE_PLAN_PREMIUM": "Premium plan verildi",
       "STORE_PLAN_FREE": "Pulsuz plana keçirildi",
       "STORE_PLAN_DATE_CHANGED": "Planın son günü dəyişdi",

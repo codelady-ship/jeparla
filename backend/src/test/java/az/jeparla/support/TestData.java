@@ -51,18 +51,18 @@ public class TestData {
         return user;
     }
 
-    public User buyer() {
+    /** An ACTIVE account with the ADMIN role. */
+    public User admin() {
         int n = next();
-        User user = new User("buyer" + n + "@jeparla.test", null, "x", "Buyer " + n);
+        User user = new User("admin" + n + "@jeparla.test", null, "x", "Admin " + n);
+        user.addRole(roles.findByName(RoleName.ADMIN).orElseThrow());
         em.persist(user);
         return user;
     }
 
-    public User admin() {
+    public User buyer() {
         int n = next();
-        User user = new User("admin" + n + "@jeparla.test", null, "x", "Admin " + n);
-        Role role = roles.findByName(RoleName.ADMIN).orElseThrow();
-        user.addRole(role);
+        User user = new User("buyer" + n + "@jeparla.test", null, "x", "Buyer " + n);
         em.persist(user);
         return user;
     }

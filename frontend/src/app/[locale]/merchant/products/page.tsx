@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { IntakeCard } from "@/components/merchant/intake-card";
 import { MerchantIntl, merchantMetadata } from "@/components/merchant/merchant-shell";
 import { ProductTable } from "@/components/merchant/product-table";
 import { buttonVariants } from "@/components/ui/button";
@@ -24,11 +25,12 @@ async function Products({ searchParams }: { searchParams: SP }) {
     getTranslations("Merchant.dashboard"),
     getLocale(),
   ]);
-  const [rows, categories, finenesses] = await Promise.all([
+  const [rows, categories, finenesses, intake] = await Promise.all([
     api.products(),
     // Options of the drafts quick edit (#109); without them the table still works.
     publicApi.listCategories().catch(() => []),
     publicApi.listFinenesses().catch(() => []),
+    api.intake().catch(() => null),
   ]);
   // Leaf categories only, as in the product form: a product sits in the most specific one.
   const parents = new Set(categories.map((c) => c.parentId).filter((v) => v !== null));
@@ -45,21 +47,27 @@ async function Products({ searchParams }: { searchParams: SP }) {
 
   if (rows.length === 0)
     return (
-      <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-14 text-center">
-        <h2 className="text-2xl">{t("emptyTitle")}</h2>
-        <p className="max-w-md text-muted-foreground">{t("emptyText")}</p>
-      </section>
+      <div className="flex flex-col gap-6">
+        <IntakeCard intake={intake} />
+        <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-14 text-center">
+          <h2 className="text-2xl">{t("emptyTitle")}</h2>
+          <p className="max-w-md text-muted-foreground">{t("emptyText")}</p>
+        </section>
+      </div>
     );
 
   return (
-    <MerchantIntl>
-      <ProductTable
-        rows={rows}
-        initialQuery={first(sp.q)}
-        initialStatus={initialStatus}
-        quickOptions={quickOptions}
-      />
-    </MerchantIntl>
+    <div className="flex flex-col gap-6">
+      <IntakeCard intake={intake} />
+      <MerchantIntl>
+        <ProductTable
+          rows={rows}
+          initialQuery={first(sp.q)}
+          initialStatus={initialStatus}
+          quickOptions={quickOptions}
+        />
+      </MerchantIntl>
+    </div>
   );
 }
 

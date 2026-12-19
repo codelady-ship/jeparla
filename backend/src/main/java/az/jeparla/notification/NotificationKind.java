@@ -35,6 +35,10 @@ public enum NotificationKind {
     PRICE_TARGET_REACHED(false),
     /** A store the buyer likes (a product of it in the favourites) listed a new product (#365); once a day. */
     STORE_NEW_PRODUCT(false),
+    /** To the admins: uploads of a store wait for them (catalog intake, V79); once per batch. */
+    STORE_UPLOADS_ARRIVED(false),
+    /** To the seller, once: the store has 30 original photos (catalog intake, V79). */
+    CATALOG_PHOTOS_REACHED(false),
     /** For the admins, in-app only (#397): the plan period of a store ends within a week. */
     STORE_PLAN_ENDING(false),
     /** For the admins, in-app only (#397): the plan period of a store ended. */

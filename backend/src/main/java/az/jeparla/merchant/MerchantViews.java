@@ -41,8 +41,8 @@ class MerchantViews {
                 product.getCategory().getId(),
                 LocalizedTextDto.of(product.getName()), LocalizedTextDto.of(product.getDescription()),
                 product.getMetal(), product.getMaterial(), product.getNotPreciousConfirmedAt(),
-                product.getExpertiseStatus(), product.getSubmittedAt(), product.getPublishedAt(),
-                product.getUpdatedAt(),
+                product.getExpertiseStatus(), product.getSubmittedAt(), product.getReviewRequestedAt(),
+                product.getPublishedAt(), product.getUpdatedAt(),
                 product.getImages().stream().sorted(IMAGE_ORDER).map(this::image).toList(),
                 product.getVariants().stream().map(MerchantVariantDto::of).toList(),
                 product.getStones().stream().map(StoneDto::of).toList(),
@@ -65,7 +65,8 @@ class MerchantViews {
         String priceFrom = product.cheapestVariant().map(variant -> Decimal.of(variant.getPrice())).orElse(null);
         return new MerchantProductRowDto(product.getId(), product.getSlug(), LocalizedTextDto.of(product.getName()),
                 cover, product.getCategory().getId(), product.getStatus(), product.getMaterialKind(), priceFrom,
-                product.getVariants().size(), null, product.getUpdatedAt(), product.getReviewNote(), aiReviewCount);
+                product.getVariants().size(), null, product.getUpdatedAt(), product.getReviewNote(), aiReviewCount,
+                product.getSubmittedAt(), product.getReviewRequestedAt());
     }
 
     MerchantVideoDto video(ProductVideo video) {
