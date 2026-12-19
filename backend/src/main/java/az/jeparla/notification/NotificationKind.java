@@ -25,6 +25,10 @@ public enum NotificationKind {
     REPORT_RESOLVED(true),
     /** An AI Studio result (e.g. the on-model image made after the first photo, #121) waits for approval (#316). */
     AI_RESULT_READY(false),
+    /** No clip could be made from a product photo (V78); the photo itself is kept. To the seller. */
+    PHOTO_CLIP_FAILED(true),
+    /** The same, to the admins. */
+    ADMIN_PHOTO_CLIP_FAILED(false),
     /** The cheapest price of a product the buyer saved or put in the cart went down (#359). */
     PRICE_DROPPED(false),
     /** The cheapest price of a product reached the buyer's price target (#359). */

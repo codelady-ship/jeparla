@@ -66,6 +66,13 @@ type SaveAnswer = {
   onModel?: "queued" | "not_started";
 };
 
+/** The save route's answer when the API refused photos (#398). */
+type PhotosRefusedAnswer = {
+  productId: number;
+  attached: Record<string, number>;
+  refused: Record<string, string>;
+};
+
 const STEP_KEYS = ["1", "2", "3", "4", "5"] as const;
 const METALS: MetalType[] = ["GOLD", "SILVER", "PLATINUM", "PALLADIUM"];
 const STOCK: StockStatus[] = ["IN_STOCK", "MADE_TO_ORDER", "OUT_OF_STOCK"];
@@ -148,6 +155,8 @@ export function ProductForm({
   const draft = useSyncExternalStore(store.subscribe, store.get, store.serverSnapshot);
   const [step, setStep] = useState<number | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Photos the API refused as blurry or too small (#398): its text by photo id.
+  const [refused, setRefused] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<"DRAFT" | "REVIEW" | null>(null);
   const [done, setDone] = useState<DoneKey | null>(null);
   // The saved product (#316): the done screen links to its AI Studio.
@@ -295,18 +304,52 @@ export function ProductForm({
     )
       return fail({ form: "docsRequired" });
     setPending(intent);
-    const result = creating
+    const existingId = creating ? draft.productId : draftKey;
+    const result = !existingId
       ? await sendJson<SaveAnswer>("POST", "/api/merchant/products", { intent, product: withKind })
-      : await sendJson<SaveAnswer>("PUT", `/api/merchant/products/${draftKey}`, {
+      : await sendJson<SaveAnswer>("PUT", `/api/merchant/products/${existingId}`, {
           intent,
           product: withKind,
         });
     setPending(null);
     if (!result.ok) {
+      const photos = result.data as Partial<PhotosRefusedAnswer> | undefined;
+      if (photos?.refused && photos.productId) {
+        const { productId: id, attached = {} } = photos;
+        // The product and its good photos are saved: the next save goes on from there.
+        update((d) => ({
+          ...d,
+          ...(creating ? { productId: id } : {}),
+          input: {
+            ...d.input,
+            images: d.input.images.map((img) =>
+              attached[img.id] ? { ...img, id: `img${attached[img.id]}` } : img,
+            ),
+          },
+        }));
+        setRefused(photos.refused);
+        // Focus goes to the refused photo, not to the heading of the step.
+        lastStep.current = 1;
+        setStep(1);
+        return fail({});
+      }
+      if (result.status === 404 && creating && draft.productId)
+        // Deleted in the product list meanwhile: the next save creates it again, with all photos.
+        update((d) => ({
+          ...d,
+          productId: undefined,
+          input: {
+            ...d.input,
+            images: d.input.images.map((img) =>
+              img.url.startsWith("data:") ? { ...img, id: `new-${img.id}` } : img,
+            ),
+          },
+        }));
       const errs = result.errors;
       return fail(errs.form ? errs : { ...errs, form: "check" });
     }
     store.clear();
+    setRefused({});
     setStep(null);
     setSavedId(result.data.id ?? productId ?? null);
     setOnModelStart(result.data.onModel);
@@ -379,6 +422,7 @@ export function ProductForm({
               onChange={(images) => set({ images })}
               invalid={Boolean(errors.images)}
               describedBy={errors.images ? "images-error" : undefined}
+              refused={refused}
             />
             {errors.images && (
               <p id="images-error" className="text-sm text-destructive">

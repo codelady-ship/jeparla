@@ -50,6 +50,18 @@ class ImageDecoderTests {
     }
 
     @Test
+    void aReducedCopySkipsPixelsAndKeepsTransparencyWhite() throws IOException {
+        BufferedImage photo = new BufferedImage(4100, 3000, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage reduced = ImageDecoder.decodeReduced(encode(photo, "png"), 1000);
+        // 4100 px need every third pixel to stay within 2 x 1000.
+        assertThat(reduced.getWidth()).isEqualTo(1367);
+        assertThat(reduced.getHeight()).isEqualTo(1000);
+        assertThat(reduced.getRGB(5, 5)).isEqualTo(0xFFFFFFFF);
+        assertThat(ImageDecoder.decodeReduced(encode(sample(), "jpeg"), 1000).getWidth()).isEqualTo(40);
+        assertThat(ImageDecoder.isProgressive(encode(sample(), "jpeg"))).isFalse();
+    }
+
+    @Test
     void decodesPngAndJpeg() throws IOException {
         assertThat(ImageDecoder.decode(encode(sample(), "png")).getWidth()).isEqualTo(40);
         BufferedImage jpeg = ImageDecoder.decode(encode(sample(), "jpeg"));

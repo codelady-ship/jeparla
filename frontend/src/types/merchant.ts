@@ -125,6 +125,8 @@ export type ProductImageInput = {
   /** Uploaded URL, or a downscaled data: URL while the backend does not exist. */
   url: string;
   name: string;
+  /** The clip made from a stored photo (V78); absent for a new photo and while clips are off. */
+  clip?: { status: "PENDING" | "RUNNING" | "READY" | "FAILED"; url: string | null };
 };
 
 export type VariantInput = {

@@ -331,7 +331,8 @@
       "play": "Videonu oynat: {name}",
       "label": "{name}: qısa video, səssiz",
       "position": "Video, {n} / {total}",
-      "loading": "Video yüklənir"
+      "loading": "Video yüklənir",
+      "fromPhoto": "Şəkildən hazırlanıb"
     },
     "chooseVariant": "Ölçü və çəki seçin",
     "size": "Ölçü {size}",
@@ -1686,6 +1687,7 @@
         "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
         "tooMany": "Ən çox {max} şəkil əlavə etmək olar.",
         "failed": "{name}: şəkli oxumaq alınmadı.",
+        "replace": "Başqa şəkil seç",
         "processing": "Şəkillər hazırlanır",
         "added": "{count, plural, one {# şəkil əlavə olundu} other {# şəkil əlavə olundu}}",
         "guide": {
@@ -1700,6 +1702,13 @@
           "small": "{name}: şəkil kiçikdir (qısa tərəfi 800 pikseldən az), məhsul səhifəsində bulanıq görünə bilər.",
           "dark": "{name}: şəkil qaranlıqdır. Daha işıqlı yerdə çəkməyi yoxlayın.",
           "blurry": "{name}: şəkil bulanıq görünür. Fokuslayıb yenidən çəkməyi yoxlayın."
+        },
+        "clip": {
+          "making": "Video hazırlanır",
+          "watch": "Videoya bax",
+          "watchFor": "Videoya bax: {name}",
+          "failed": "Video alınmadı, daha aydın şəkil yükləyin",
+          "note": "Hər şəkildən avtomatik 15 saniyəlik video hazırlanır. Bu pulsuzdur, videolar növbə ilə hazır olur."
         }
       },
       "variants": {

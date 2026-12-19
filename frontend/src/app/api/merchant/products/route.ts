@@ -1,10 +1,9 @@
 import { USING_MOCK } from "@/lib/api";
 import { merchantApi } from "@/lib/api/merchant";
-import { problemResponse } from "@/lib/api/problem";
 import { fieldErrors } from "@/lib/auth/schemas";
 import { readJson, requestLocale } from "@/lib/auth/server";
 import { isStoreChecking } from "@/lib/merchant/intake";
-import { saveProduct } from "@/lib/merchant/save";
+import { saveProblem, saveProduct } from "@/lib/merchant/save";
 import { productSubmit } from "@/lib/merchant/schemas";
 import { merchantOr401 } from "@/lib/merchant/server";
 
@@ -23,7 +22,7 @@ export async function POST(request: Request) {
       const saved = await saveProduct(intent, product, null, requestLocale(request));
       return Response.json(saved, { status: 201 });
     } catch (e) {
-      return problemResponse(e);
+      return saveProblem(e);
     }
   }
   if (intent === "REVIEW") {

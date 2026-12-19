@@ -11,10 +11,42 @@ import {
   type BackendProduct,
   type ImageUpload,
 } from "./backend";
+import { problemResponse } from "@/lib/api/problem";
+import { FITTED_PREFIX } from "./images";
 import { tryOnStart } from "./on-model";
 
 /** Whether the on-model job of a picked model was queued (#315). */
 export type OnModelStart = "queued" | "not_started";
+
+/** Error codes of a photo the seller has to take again (#398). */
+const RETAKE = ["merchant.image_blurry", "merchant.image_too_small"];
+
+/**
+ * The product is saved, but the API refused some of its photos (#398). The form keeps `productId`
+ * and `attached` (form photo id to saved photo id), so the next save changes this product instead
+ * of creating a second one, and does not upload the accepted photos again.
+ */
+export class PhotosRefused extends Error {
+  constructor(
+    readonly productId: number,
+    readonly attached: Record<string, number>,
+    /** Form photo id to the API's text, in the seller's language. */
+    readonly refused: Record<string, string>,
+  ) {
+    super(`${Object.keys(refused).length} photos refused`);
+    this.name = "PhotosRefused";
+  }
+}
+
+/** {@link problemResponse} of the save routes, with the refused photos. */
+export function saveProblem(e: unknown): Response {
+  if (!(e instanceof PhotosRefused)) return problemResponse(e);
+  const { productId, attached, refused } = e;
+  return Response.json(
+    { errors: { images: Object.values(refused)[0] }, productId, attached, refused },
+    { status: 400 },
+  );
+}
 
 /**
  * Saves the product form to the backend from a route handler: create or update, then the
@@ -74,6 +106,24 @@ export async function saveProduct(
       await call(`/merchant/products/${saved.id}/images/${img.id}`, { method: "DELETE" });
   }
   const order: number[] = [];
+  const attachedIds: Record<string, number> = {};
+  const refused: Record<string, string> = {};
+  /** Attaches one photo; a blurry or too small one is noted and the others still go. */
+  const attach = async (formId: string, path: string, body: object) => {
+    try {
+      // The API reads and measures the file first (#398): longer than an ordinary call.
+      const { id: imageId } = await call<{ id: number }>(`/merchant/products/${saved.id}${path}`, {
+        method: "POST",
+        body: { ...body, altAz: input.name.trim().slice(0, 200), ...tryOn },
+        timeoutMs: 15_000,
+      });
+      order.push(imageId);
+      attachedIds[formId] = imageId;
+    } catch (e) {
+      if (!(e instanceof ApiError) || !e.code || !RETAKE.includes(e.code)) throw e;
+      refused[formId] = e.detail ?? e.code;
+    }
+  };
   for (const img of input.images) {
     const stored = backendImageId(img.id);
     if (stored !== null) {
@@ -83,22 +133,18 @@ export async function saveProduct(
     // A photo from a draft (#109) is already in private storage: the API copies it over.
     const draftId = draftImageId(img.id);
     if (draftId !== null) {
-      const attached = await call<{ id: number }>(
-        `/merchant/products/${saved.id}/images/from-draft`,
-        { method: "POST", body: { draftId, altAz: input.name.trim().slice(0, 200), ...tryOn } },
-      );
-      order.push(attached.id);
+      await attach(img.id, "/images/from-draft", { draftId });
       continue;
     }
     const file = dataUrlBytes(img.url);
     if (!file) continue;
     const upload = await putFile(`/merchant/products/${saved.id}/images/uploads`, file);
-    const attached = await call<{ id: number }>(`/merchant/products/${saved.id}/images`, {
-      method: "POST",
-      body: { key: upload.key, altAz: input.name.trim().slice(0, 200), ...tryOn },
+    await attach(img.id, "/images", {
+      key: upload.key,
+      ...(img.id.startsWith(FITTED_PREFIX) ? { processed: true } : {}),
     });
-    order.push(attached.id);
   }
+  if (Object.keys(refused).length > 0) throw new PhotosRefused(saved.id, attachedIds, refused);
   if (order.length > 1)
     await call(`/merchant/products/${saved.id}/images/order`, {
       method: "PUT",
