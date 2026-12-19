@@ -339,6 +339,7 @@ Redis-də deyil (#151).
 | `campaign-change-account` | 30 / saat | hər kampaniya yaratma, dayandırma və davam etdirmə | user id: `POST /merchant/campaigns`, `/{id}/pause`, `/{id}/resume` (#360), sayğac ortaqdır |
 | `product-change-account` | 120 / dəq. | mövcud məhsulun hər dəyişikliyi | user id (#388): `/merchant/products/{id}` altında redaktə, status, silmə, variantlar, şəkil, əyar və birka şəkli, video, metal cütü; sayğac ortaqdır. Presign sorğuları `image-upload-account` ilə sayılır |
 | `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
+| `plan-request-account` | 10 / saat | hər premium plan sorğusu, təkrarı da | user id: `POST /merchant/store/plan-request` (#397) |
 
 Mağazanın və ya məhsulun sətri başqa əməliyyatla kilidlidirsə, sorğu ən çox 5 saniyə gözləyir, sonra `409`,
 `code: busy` alır, heç nə saxlanılmır (#388). Kilid sırası: mağaza, məhsul, variantlar id ilə (`CatalogLocks`).

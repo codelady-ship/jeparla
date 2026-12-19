@@ -128,6 +128,11 @@ public enum RateLimitPolicy {
      */
     PRODUCT_BULK_ACCOUNT("product-bulk-account", 60, Duration.ofHours(1)),
     /**
+     * Requests for the PREMIUM plan by one seller account (#397): each waits for the store's row lock with a pool
+     * connection, also when a request is already open. A seller needs one.
+     */
+    PLAN_REQUEST_ACCOUNT("plan-request-account", 10, Duration.ofHours(1)),
+    /**
      * Self-service account deletions tried by one signed-in account (#249): each checks the password, so this
      * stops a left-open session from being used to guess it.
      */
