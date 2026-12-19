@@ -1,6 +1,7 @@
 package az.jeparla.auth;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -51,6 +52,13 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
             where r.name = az.jeparla.auth.RoleName.ADMIN and u.status = az.jeparla.auth.UserStatus.ACTIVE
             """)
     long countActiveAdmins();
+
+    /** The accounts {@link #countActiveAdmins()} counts: who gets a notice for the Jeparla team (#397). */
+    @Query("""
+            select distinct u from User u join u.roles r
+            where r.name = az.jeparla.auth.RoleName.ADMIN and u.status = az.jeparla.auth.UserStatus.ACTIVE
+            """)
+    List<User> findActiveAdmins();
 
     /**
      * Locks the ADMIN role row until the transaction ends: role and status changes that could remove the last

@@ -18,6 +18,7 @@ import { toMerchantProduct, type BackendProduct } from "@/lib/merchant/backend";
 import { ApiError } from "./http";
 import { api as publicApi, USING_MOCK } from "./index";
 import { CATEGORIES, OCCASIONS, PRODUCT_OCCASIONS } from "./mock/fixtures";
+import { addDays, bakuDay } from "@/lib/store-plan";
 import { byInterest, demoInterest, sumInterest } from "./mock/interest";
 import { DEMO_STORE, demoProducts, isNewDemoSeller } from "./mock/merchant-demo";
 
@@ -43,8 +44,12 @@ export interface MerchantApi {
   interest(days: InterestDays): Promise<MerchantInterest>;
 }
 
-/** Baku calendar day (yyyy-MM-dd) of a moment. */
-const bakuDay = (d: Date) => new Date(d.getTime() + 4 * 3_600_000).toISOString().slice(0, 10);
+/** Sample plan (#397): the free month, relative to today. */
+const demoPlan = (days: number) => ({
+  plan: "FREE" as const,
+  planEndsOn: addDays(bakuDay(new Date()), days),
+  planRequestedAt: null,
+});
 
 /**
  * Sample statistics are all zero: the demo has no visitors, and the cabinet must not show a
@@ -153,6 +158,7 @@ function mockMerchantApi(session: Session): MerchantApi {
           description: "",
           openingHours: "",
           sellerStatus: "PENDING",
+          ...demoPlan(30),
         };
       return {
         id: DEMO_STORE.id,
@@ -166,6 +172,7 @@ function mockMerchantApi(session: Session): MerchantApi {
         description: DEMO_STORE.description.az,
         openingHours: "Mo-Fr 10:00-19:00; Sa 11:00-17:00",
         sellerStatus: DEMO_STORE.verification.seller,
+        ...demoPlan(24),
       };
     },
     async dashboard() {
