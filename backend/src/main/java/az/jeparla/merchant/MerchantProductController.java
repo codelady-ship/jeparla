@@ -144,7 +144,8 @@ public class MerchantProductController {
 
     @PostMapping("/{id}/images")
     @Operation(summary = "Attach an uploaded photo after checking the stored file",
-            description = "201 attached; 200 when the key is already attached.")
+            description = "201 attached; 200 when the key is already attached. 400 merchant.image_too_small or"
+                    + " merchant.image_blurry for a photo the seller has to take again (#398).")
     public ResponseEntity<MerchantImageDto> attach(@PathVariable long id, @Valid @RequestBody ImageAttachRequest request) {
         countChange();
         Created<MerchantImageDto> result = images.attach(id, request);
@@ -154,7 +155,7 @@ public class MerchantProductController {
     @PostMapping("/{id}/images/from-draft")
     @Operation(summary = "Make the photo of one of the store's drafts a photo of the product (#109)",
             description = "201 attached; the draft is removed. 403 for another store's draft, 404 when it is gone,"
-                    + " 409 merchant.image_limit at 8 photos.")
+                    + " 409 merchant.image_limit at 8 photos, 400 merchant.image_too_small or merchant.image_blurry.")
     public ResponseEntity<MerchantImageDto> attachDraft(@PathVariable long id,
             @Valid @RequestBody DraftImageRequest request) {
         countChange();

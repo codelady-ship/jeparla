@@ -385,14 +385,23 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
 
     @Override
     public Optional<byte[]> readPublic(String key, int maxBytes) {
+        return read(publicBucket, key, maxBytes);
+    }
+
+    @Override
+    public Optional<byte[]> readPrivate(String key, int maxBytes) {
+        requirePrivateKey(key);
+        return read(privateBucket, key, maxBytes);
+    }
+
+    private Optional<byte[]> read(String bucket, String key, int maxBytes) {
         try {
-            HeadObjectResponse head = client.headObject(
-                    HeadObjectRequest.builder().bucket(publicBucket).key(key).build());
+            HeadObjectResponse head = client.headObject(HeadObjectRequest.builder().bucket(bucket).key(key).build());
             if (head.contentLength() == null || head.contentLength() > maxBytes) {
                 return Optional.empty();
             }
             return Optional.of(client.getObjectAsBytes(
-                    GetObjectRequest.builder().bucket(publicBucket).key(key).build()).asByteArray());
+                    GetObjectRequest.builder().bucket(bucket).key(key).build()).asByteArray());
         } catch (NoSuchKeyException e) {
             return Optional.empty();
         } catch (S3Exception e) {

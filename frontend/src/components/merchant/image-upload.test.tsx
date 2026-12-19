@@ -72,3 +72,39 @@ describe("ImageUpload: fit to design (#327)", () => {
     expect(URL.revokeObjectURL).not.toHaveBeenCalledWith("blob:new");
   });
 });
+
+describe("ImageUpload: refused photos (#398)", () => {
+  it("shows the reason at the photo and puts the new photo in its place", async () => {
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(async () => ({ width: 900, height: 1200, close: vi.fn() })),
+    );
+    const context = {
+      drawImage: vi.fn(),
+      getImageData: (_x: number, _y: number, w: number, h: number) => ({
+        data: new Uint8ClampedArray(w * h * 4),
+      }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as never);
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(PIXEL);
+    const onChange = vi.fn();
+    const images = ["a", "b"].map((id) => ({ id, url: PIXEL, name: `${id}.jpg` }));
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <ImageUpload images={images} onChange={onChange} refused={{ a: "The photo is blurry." }} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(screen.getByRole("alert")).toHaveTextContent("The photo is blurry.");
+    const file = new File(["x"], "sharp.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText(en.Merchant.form.images.replace), {
+      target: { files: [file] },
+    });
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalled(), WAIT);
+    const next = onChange.mock.calls[0][0] as { id: string; name: string }[];
+    expect(next.map((x) => x.name)).toEqual(["sharp.jpg", "b.jpg"]);
+    expect(next[0].id).not.toBe("a");
+    vi.restoreAllMocks();
+  });
+});

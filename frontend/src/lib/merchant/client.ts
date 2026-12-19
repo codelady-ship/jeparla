@@ -1,7 +1,8 @@
 "use client";
 
 export type SendResult<T> =
-  { ok: true; data: T } | { ok: false; status: number; errors: Record<string, string> };
+  | { ok: true; data: T }
+  | { ok: false; status: number; errors: Record<string, string>; data?: unknown };
 
 /** JSON request to a cabinet route handler; network failures become { form: "network" }. */
 export async function sendJson<T>(
@@ -24,6 +25,7 @@ export async function sendJson<T>(
   return {
     ok: false,
     status: res.status,
+    data,
     errors: data.errors ?? {
       form: res.status === 401 ? "sessionExpired" : res.status === 503 ? "unavailable" : "server",
     },

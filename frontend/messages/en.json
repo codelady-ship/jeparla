@@ -1642,6 +1642,7 @@
         "tooBig": "{name}: the file is larger than {max} MB.",
         "tooMany": "You can add at most {max} photos.",
         "failed": "{name}: the photo could not be read.",
+        "replace": "Choose another photo",
         "processing": "Preparing photos",
         "added": "{count, plural, one {# photo added} other {# photos added}}",
         "guide": {
