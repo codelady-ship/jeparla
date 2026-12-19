@@ -147,7 +147,7 @@ export function MyPromoCard({ promo, name }: { promo: MyPromo; name: string }) {
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent closeLabel={t("cancel")}>
           <DialogHeader>
             <DialogTitle>{t("confirmTitle", { name: target?.name ?? "" })}</DialogTitle>
             <DialogDescription>{t("confirmText")}</DialogDescription>
