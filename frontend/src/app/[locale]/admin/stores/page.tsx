@@ -5,6 +5,7 @@ import { StoresList } from "@/components/admin/stores-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STORE_FILTERS, pickStatus } from "@/lib/admin/filter";
 import { adminContext } from "@/lib/admin/server";
+import { bakuDay, PLAN_FILTERS } from "@/lib/store-plan";
 
 export const generateMetadata = () => adminMetadata("stores");
 
@@ -21,6 +22,8 @@ async function List({ searchParams }: { searchParams: SP }) {
         rows={rows}
         initialQuery={first(sp.q)}
         initialStatus={pickStatus(first(sp.status), STORE_FILTERS, "ALL")}
+        initialPlan={pickStatus(first(sp.plan), PLAN_FILTERS, "ALL")}
+        today={bakuDay(new Date())}
       />
     </AdminIntl>
   );

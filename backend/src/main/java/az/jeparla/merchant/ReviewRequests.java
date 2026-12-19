@@ -2,11 +2,10 @@ package az.jeparla.merchant;
 
 import az.jeparla.admin.AuditService;
 import az.jeparla.admin.AuditTargetType;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductRepository;
 import az.jeparla.store.Store;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -22,21 +21,22 @@ public class ReviewRequests {
 
     private final ProductRepository products;
     private final AuditService audit;
-    private final EntityManager entityManager;
+    private final CatalogLocks locks;
 
-    public ReviewRequests(ProductRepository products, AuditService audit, EntityManager entityManager) {
-        this.entityManager = entityManager;
+    public ReviewRequests(ProductRepository products, AuditService audit, CatalogLocks locks) {
+        this.locks = locks;
         this.products = products;
         this.audit = audit;
     }
 
-    /** Sends the waiting products of {@code store} to review when it may submit now; otherwise does nothing. */
+    /**
+     * Sends the waiting products of {@code store} to review when it may submit now; otherwise does nothing. Lock the
+     * store before changing it: another admin may be deciding the other half (store approval, seller check).
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public void release(Store store, Instant now) {
-        // The store before its products, like every other change of them, and read again: another admin may have
-        // decided the other half (store approval, seller check) at the same time.
-        entityManager.flush();
-        entityManager.refresh(store, LockModeType.PESSIMISTIC_WRITE);
+        products.flush();
+        locks.lock(store);
         if (!MerchantProducts.canSubmit(store, now)) {
             return;
         }

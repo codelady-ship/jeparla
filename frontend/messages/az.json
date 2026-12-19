@@ -1251,7 +1251,7 @@
       "next": {
         "review": "Jeparla komandası mağaza məlumatlarını yoxlayır və sizinlə əlaqə saxlayır.",
         "docs": "Kabinetdən təsdiq sənədlərini yükləyin: onlarsız yoxlama başlamır.",
-        "products": "Kabinetdə məhsullarınızı əlavə edin.",
+        "products": "Kabinetdə əvvəlcə ən çox satılan 30 məhsulunuzu əlavə edin.",
         "publish": "Təsdiqdən sonra məhsullar kataloqda yayımlanır."
       },
       "dashboard": "Kabinetə keç",
@@ -1432,7 +1432,7 @@
       "viewAll": "Bütün məhsullar",
       "newProduct": "Yeni məhsul",
       "emptyTitle": "Hələ məhsul yoxdur",
-      "emptyText": "İlk məhsulu əlavə edin: şəkillər, əyar, çəki və qiymət. Bir neçə dəqiqə çəkir.",
+      "emptyText": "Ən çox satılan 30 məhsulunuzdan başlayın: şəkillər, əyar, çəki və qiymət. Bir məhsul bir neçə dəqiqə çəkir.",
       "draftTitle": "Yarımçıq məhsul",
       "draftText": "{name} adlı qaralama bu brauzerdə saxlanılıb.",
       "draftUntitled": "Adsız qaralama bu brauzerdə saxlanılıb.",
@@ -1456,8 +1456,8 @@
         "action": "Profili aç"
       },
       "product": {
-        "title": "İlk məhsulu əlavə edin",
-        "text": "Şəkil, ad, çəki və qiymət yazın; məhsul yoxlamadan sonra kataloqda görünür.",
+        "title": "Ən çox satılan 30 məhsuldan başlayın",
+        "text": "Şəkil, ad, çəki və qiymət yazın; məhsul yoxlamadan sonra kataloqda görünür. 30 rəqəmi məsləhətdir, limit deyil.",
         "action": "Məhsul əlavə et"
       },
       "share": {
@@ -2340,7 +2340,13 @@
         "QR": "QR kod",
         "LINK": "Mənbəsiz link",
         "OTHER": "Digər"
-      }
+      },
+      "inactiveHidden": "Mağaza hazırda saytda göstərilmir: link müştərilər üçün açılmır.",
+      "sendWhatsapp": "WhatsApp ilə göndər",
+      "message": "{store} mağazasının kataloqu:",
+      "cardTitle": "Kataloqunuzu müştərilərə göndərin",
+      "cardMore": "QR kod və statistika",
+      "bioHint": "Instagram bio üçün: linki kopyalayın, Instagram-da «Profili redaktə et» açıb «Linklər» bölməsinə yapışdırın."
     },
     "imageFit": {
       "actionFor": "{name}: dizayna uyğunlaşdır",
@@ -2454,6 +2460,28 @@
       "privacy": "Alıcıların adı, telefonu və e-poçtu göstərilmir: yalnız saylar.",
       "demoData": "Nümunə data",
       "none": "Yoxdur"
+    },
+    "plan": {
+      "title": "Planınız",
+      "name": {
+        "FREE": "Pulsuz",
+        "PREMIUM": "Premium"
+      },
+      "until": {
+        "FREE": "Pulsuz dövrünüz {date} tarixinədəkdir.",
+        "PREMIUM": "Premium planınız {date} tarixinədəkdir."
+      },
+      "ended": "Dövr {date} tarixində bitib. Bu, mağazanız üçün heç nəyi dəyişməyib.",
+      "ask": "Premium plan üçün sorğu göndər",
+      "askRenew": "Premium planı uzatmaq üçün sorğu göndər",
+      "askNote": "Bu yalnız sorğudur: heç nə ödənilmir və plan özü dəyişmir. Jeparla komandası sizinlə əlaqə saxlayacaq.",
+      "requested": "Sorğunuz göndərilib. Jeparla komandası sizinlə əlaqə saxlayacaq, plan hələlik dəyişmir.",
+      "failed": "Sorğu göndərilmədi. Bir az sonra yenidən cəhd edin.",
+      "goalTitle": "Ən çox satılan {goal} məhsulunuz",
+      "goalText": "Əvvəlcə mağazada ən çox satılan məhsulları əlavə edin ki, kataloqunuzu açan müştəri onları tapsın. Bu, məsləhətdir, limit deyil.",
+      "goalDone": "Əla, ən azı 30 məhsul kabinetdədir. İstədiyiniz qədər əlavə edə bilərsiniz.",
+      "goalCount": "{goal} məhsuldan {count} əlavə edilib",
+      "bulk": "Toplu əlavə et"
     }
   },
   "Admin": {
@@ -2527,7 +2555,7 @@
     },
     "stores": {
       "title": "Mağazalar",
-      "intro": "Yeni satıcıların müraciətləri və mağazaların statusu.",
+      "intro": "Yeni satıcıların müraciətləri, mağazaların statusu və planı.",
       "search": "Mağaza, şəhər və ya sahib",
       "count": "{count, plural, =0 {Mağaza yoxdur} one {# mağaza} other {# mağaza}}",
       "colStore": "Mağaza",
@@ -2535,7 +2563,9 @@
       "products": "{count, plural, =0 {məhsul yoxdur} one {# məhsul} other {# məhsul}}",
       "mapCheck": "Xəritədə yoxla: {store}",
       "mapCheckShort": "Xəritədə yoxla",
-      "noMap": "Xəritədə yer qeyd olunmayıb"
+      "noMap": "Xəritədə yer qeyd olunmayıb",
+      "joined": "Qoşulub: {date}",
+      "colJoined": "Qoşulma tarixi"
     },
     "storeStatus": {
       "ALL": "Hamısı",
@@ -2683,7 +2713,8 @@
       "rateLimited": "Çox sorğu göndərildi. Bir az sonra yenidən cəhd edin.",
       "ownsStore": "Bu istifadəçinin mağazası var: əvvəlcə mağazanı başqasına keçirin və ya bloklayın.",
       "resetNotAllowed": "Bu hesab üçün link verilmir: e-poçtu təsdiqlənib, admindir və ya bloklanıb.",
-      "fourEyes": "Bu sorğunu siz açmısınız. Mağazanı dayandırmaq üçün qərarı başqa admin verməlidir (dörd göz qaydası)."
+      "fourEyes": "Bu sorğunu siz açmısınız. Mağazanı dayandırmaq üçün qərarı başqa admin verməlidir (dörd göz qaydası).",
+      "planEnd": "Tarix uyğun deyil: premium üçün bu gün və ya sonra, pulsuz plan üçün qoşulma tarixindən sonra, ən çoxu 5 il irəli."
     },
     "metal": {
       "GOLD": "Qızıl",
@@ -2940,7 +2971,12 @@
       "LEGAL_HOLD_RELEASED": "Hüquqi saxlama götürüldü",
       "RETENTION_APPLIED": "Saxlama müddəti tətbiq olundu",
       "ACCOUNT_DELETED": "İstifadəçi hesabını sildi",
-      "INTAKE_PHOTOS_DONE": "Yüklənən şəkillər hazırlandı"
+      "INTAKE_PHOTOS_DONE": "Yüklənən şəkillər hazırlandı",
+      "STORE_PLAN_PREMIUM": "Premium plan verildi",
+      "STORE_PLAN_FREE": "Pulsuz plana keçirildi",
+      "STORE_PLAN_DATE_CHANGED": "Planın son günü dəyişdi",
+      "STORE_PLAN_REQUESTED": "Premium plan sorğusu göndərildi",
+      "STORE_PLAN_REQUEST_CLOSED": "Premium sorğusu bağlandı"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -3163,6 +3199,41 @@
       "next": "Növbəti",
       "page": "Səhifə {page} / {total}",
       "pagination": "Səhifələr"
+    },
+    "plan": {
+      "label": "Plan",
+      "name": {
+        "FREE": "Pulsuz",
+        "PREMIUM": "Premium"
+      },
+      "filter": {
+        "ALL": "Hamısı",
+        "FREE": "Pulsuz",
+        "PREMIUM": "Premium",
+        "ENDING": "Tezliklə bitir (7 gün)",
+        "ENDED": "Müddəti bitib",
+        "REQUESTED": "Premium sorğusu var"
+      },
+      "until": "{date} tarixinədək",
+      "daysLeft": "{days} gün qalıb",
+      "endsToday": "Bu gün bitir",
+      "endedAgo": "{days} gün əvvəl bitib",
+      "requestedOn": "Premium sorğusu: {date}",
+      "change": "Planı dəyiş",
+      "dialogTitle": "{name}: plan",
+      "dialogText": "Planı və son gününü seçin. Müddət bitəndə mağaza gizlədilmir və heç nə tutulmur, adminlərə bildiriş gəlir.",
+      "endsOn": "Son gün",
+      "extend": "Müddəti uzat",
+      "addMonths": "+{months} ay",
+      "note": "Qeyd (istəyə bağlı)",
+      "noteHint": "Yalnız audit jurnalında qalır, satıcı görmür.",
+      "save": "Yadda saxla",
+      "saved": "{name}: {plan}, {date} tarixinədək",
+      "requestNote": "Satıcı {date} tarixində premium plan istəyib. Yadda saxlayanda sorğu bağlanır."
+    },
+    "notifications": {
+      "title": "Bildirişlər",
+      "intro": "Mağazaların plan müddəti və premium sorğuları haqqında bildirişlər."
     }
   },
   "MetalPrices": {

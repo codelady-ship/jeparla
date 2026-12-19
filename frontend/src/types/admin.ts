@@ -1,6 +1,7 @@
 import type { Role } from "@/lib/auth/session";
 import type { MerchantDraft } from "@/lib/merchant/bulk";
 import type { MerchantProduct } from "./merchant";
+import type { PlanPeriod } from "@/lib/store-plan";
 import type {
   Category,
   CheckStatus,
@@ -25,6 +26,7 @@ export type AdminStore = {
   owner: string;
   /** Phone or email of the owner. */
   phone: string;
+  /** When the store joined. */
   submittedAt: IsoDate;
   status: StoreStatus;
   /** Reason of the last reject or block, shown to the seller. */
@@ -36,7 +38,7 @@ export type AdminStore = {
   geo?: { lat: string; lng: string } | null;
   /** When an admin placed a legal hold on the store's evidence (#138, #249); null without one, absent in the sample data. */
   legalHoldAt?: IsoDate | null;
-};
+} & PlanPeriod;
 
 export type ModerationItem = {
   id: number;

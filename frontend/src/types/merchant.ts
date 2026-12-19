@@ -16,6 +16,7 @@ import type {
   StoneType,
   StoreServiceKind,
 } from "./api";
+import type { StorePlan } from "@/lib/store-plan";
 import type { MerchantVideo } from "@/lib/merchant/video";
 import type { ContactQuestion } from "@/lib/whatsapp";
 
@@ -59,6 +60,10 @@ export type MerchantStore = {
   codeValidUntil?: string | null;
   /** Backend only (#301): the seller closed the cabinet guide, on any device. */
   guideDismissed?: boolean;
+  /** Plan, the last day of its period and the open PREMIUM request (#397); absent on an older API. */
+  plan?: StorePlan;
+  planEndsOn?: string;
+  planRequestedAt?: IsoDate | null;
 };
 
 export type MerchantDashboard = {

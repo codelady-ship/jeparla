@@ -5,9 +5,9 @@ import az.jeparla.auth.UserRepository;
 import az.jeparla.notification.NotificationKind;
 import az.jeparla.notification.NotificationService;
 import az.jeparla.notification.SupportProperties;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.store.Store;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.time.Duration;
 import java.time.Instant;
 import org.springframework.context.MessageSource;
@@ -49,9 +49,11 @@ public class IntakeService {
     private final SupportProperties support;
     private final MessageSource messages;
     private final EntityManager entityManager;
+    private final CatalogLocks locks;
 
     public IntakeService(IntakeStore intake, UserRepository users, NotificationService notifications,
-            SupportProperties support, MessageSource messages, EntityManager entityManager) {
+            SupportProperties support, MessageSource messages, EntityManager entityManager, CatalogLocks locks) {
+        this.locks = locks;
         this.intake = intake;
         this.users = users;
         this.notifications = notifications;
@@ -61,13 +63,12 @@ public class IntakeService {
     }
 
     /**
-     * Locks the store until the transaction ends; whether something of it waits now. Call before the change: unsaved
-     * changes of the store itself would be lost.
+     * Locks the store until the transaction ends ({@link CatalogLocks}, read again: an admin may have approved it
+     * meanwhile); whether something of it waits now. Call before the change: unsaved changes of the store are lost.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean lockAndCheck(long storeId) {
-        // Read again after the lock: an admin may have approved the store while this request waited.
-        entityManager.refresh(entityManager.find(Store.class, storeId), LockModeType.PESSIMISTIC_WRITE);
+        locks.lock(entityManager.find(Store.class, storeId));
         return intake.waiting(storeId).isPresent();
     }
 

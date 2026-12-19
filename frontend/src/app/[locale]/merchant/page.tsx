@@ -3,6 +3,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { CatalogLinkCard } from "@/components/merchant/catalog-link-card";
 import { CodeBanner } from "@/components/merchant/code-banner";
 import { DraftResume } from "@/components/merchant/draft-resume";
 import { IntakeCard } from "@/components/merchant/intake-card";
@@ -12,6 +13,7 @@ import {
   SellerBanner,
   StatusBadge,
 } from "@/components/merchant/merchant-shell";
+import { PlanCard } from "@/components/merchant/plan-card";
 import { SellerGuide } from "@/components/merchant/seller-guide";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -34,13 +36,14 @@ async function Dashboard() {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) return null;
   const { api } = await merchantContext();
-  const [t, ts, tq, store, stats, rows, intake] = await Promise.all([
+  const [t, ts, tq, store, stats, rows, link, intake] = await Promise.all([
     getTranslations("Merchant.dashboard"),
     getTranslations("Merchant.status"),
     getTranslations("Pdp.contact.questions"),
     api.store(),
     api.dashboard(),
     api.products(),
+    api.share(),
     // The rest of the overview works without it.
     api.intake().catch(() => null),
   ]);
@@ -90,6 +93,13 @@ async function Dashboard() {
         <SellerGuide dismissed={store.guideDismissed === true} />
         <DraftResume />
       </MerchantIntl>
+
+      <PlanCard
+        store={store}
+        products={rows.filter((r) => r.status !== "INACTIVE").length}
+        locale={locale}
+      />
+      <CatalogLinkCard link={link} store={store} />
 
       {rows.length === 0 ? (
         <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-14 text-center">

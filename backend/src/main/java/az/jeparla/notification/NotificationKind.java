@@ -34,7 +34,13 @@ public enum NotificationKind {
     /** To the admins: uploads of a store wait for them (catalog intake, V79); once per batch. */
     STORE_UPLOADS_ARRIVED(false),
     /** To the seller, once: the store has 30 original photos (catalog intake, V79). */
-    CATALOG_PHOTOS_REACHED(false);
+    CATALOG_PHOTOS_REACHED(false),
+    /** For the admins, in-app only (#397): the plan period of a store ends within a week. */
+    STORE_PLAN_ENDING(false),
+    /** For the admins, in-app only (#397): the plan period of a store ended. */
+    STORE_PLAN_ENDED(false),
+    /** For the admins, in-app only (#397): a seller asked for the PREMIUM plan. */
+    STORE_PLAN_REQUESTED(false);
 
     private final boolean supportContact;
 

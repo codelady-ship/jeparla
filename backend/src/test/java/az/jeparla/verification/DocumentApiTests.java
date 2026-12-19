@@ -17,6 +17,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,6 +26,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * Verification documents (#40, #138): only precious-metal sellers upload, every upload is confirmed with the
@@ -585,5 +588,96 @@ class DocumentApiTests extends MerchantApiTestBase {
         // The database refuses a decision by the requester, whatever the application does.
         assertThatThrownBy(() -> jdbc.update("UPDATE store_suspension_requests SET decided_by = requested_by"
                 + " WHERE id = ?", requestId)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    /** Waits until a database session waits for a lock. */
+    private void awaitOneWaiting() {
+        for (int i = 0; i < 200; i++) {
+            jdbc.execute("SELECT pg_stat_clear_snapshot()");
+            Long waiting = jdbc.queryForObject(
+                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Long.class);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("no session waits for a lock");
+    }
+
+    /** Runs {@code sql}, sends {@code request}, which waits for a lock, then commits; returns its error code. */
+    private String codeOfRequestDuring(MockHttpServletRequestBuilder request, String sql, Object... args)
+            throws Exception {
+        CompletableFuture<String> code = tx.execute(status -> {
+            jdbc.update(sql, args);
+            CompletableFuture<String> sent = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return JsonPath.read(body(mvc.perform(request).andExpect(status().isConflict()).andReturn()),
+                            "$.code");
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            awaitOneWaiting();
+            return sent;
+        });
+        return code.get(30, TimeUnit.SECONDS);
+    }
+
+    @Test
+    void twoAdminsCannotDecideTheSameDocumentOrSuspensionRequest() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long first = newAdmin();
+        long second = newAdmin();
+        String id = uploadDocument(seller, taxIdUpload(PDF.length));
+        assertThat(codeOfRequestDuring(json(post("/api/v1/admin/documents/" + id + "/decision"),
+                "{\"decision\": \"APPROVE\"}").with(admin(second)),
+                "UPDATE verification_documents SET status = 'REJECTED', reject_reason = 'AUTHENTICITY',"
+                        + " reviewed_by = ?, reviewed_at = now() WHERE id = ?::uuid", first, id))
+                .isEqualTo("verification.already_reviewed");
+        assertThat(jdbc.queryForObject("SELECT status FROM verification_documents WHERE id = ?::uuid", String.class, id))
+                .isEqualTo("REJECTED");
+
+        long request = jdbc.queryForObject("INSERT INTO store_suspension_requests (store_id, document_id, requested_by,"
+                + " requested_at) VALUES (?, ?::uuid, ?, now()) RETURNING id", Long.class, seller.storeId(), id, first);
+        assertThat(codeOfRequestDuring(json(post("/api/v1/admin/store-suspensions/" + request + "/decision"),
+                "{\"decision\": \"CONFIRM\"}").with(admin(second)),
+                "UPDATE store_suspension_requests SET status = 'DISMISSED', decided_by = ?, decided_at = now()"
+                        + " WHERE id = ?", newAdmin(), request))
+                .isEqualTo("verification.suspension_decided");
+        assertThat(jdbc.queryForObject("SELECT status FROM stores WHERE id = ?", String.class, seller.storeId()))
+                .isEqualTo("APPROVED");
+    }
+
+    @Test
+    void aDocumentConfirmedWhileAnotherIsRejectedLeavesTheCheckPending() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        String first = uploadDocument(seller, taxIdUpload(PDF.length));
+        byte[] other = "%PDF-1.7\nanother file\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
+        String key = presign(seller, taxIdUpload(other.length));
+        storage.put(key, other, "application/pdf");
+
+        // The seller's request reads PENDING before the rejection commits, and has to write PENDING again after it.
+        CompletableFuture<Integer> confirm = tx.execute(status -> {
+            jdbc.update("UPDATE verification_documents SET status = 'REJECTED', reviewed_at = now()"
+                    + " WHERE id = ?::uuid", first);
+            jdbc.update("UPDATE stores SET documents_status = 'REJECTED' WHERE id = ?", seller.storeId());
+            CompletableFuture<Integer> sent = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return mvc.perform(json(post(DOCUMENTS), confirmJson(key, true, DeclarationText.VERSION))
+                            .with(seller.token())).andReturn().getResponse().getStatus();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            awaitOneWaiting();
+            return sent;
+        });
+
+        assertThat(confirm.get(30, TimeUnit.SECONDS)).isEqualTo(201);
+        assertThat(documentsStatus(seller)).isEqualTo("PENDING");
     }
 }

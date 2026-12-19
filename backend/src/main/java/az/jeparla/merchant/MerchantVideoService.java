@@ -196,7 +196,7 @@ public class MerchantVideoService {
     /** Removes the video and, after the commit, its file: 404 when the product has none. */
     @Transactional
     public void remove(long productId) {
-        Product product = productService.ownedWritable(productId);
+        Product product = productService.ownedLocked(productId);
         ProductVideo video = product.getVideo().orElseThrow(ApiException::notFound);
         product.removeVideo();
         productService.flush();

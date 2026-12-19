@@ -2,6 +2,7 @@ package az.jeparla.merchant;
 
 import az.jeparla.common.error.ApiException;
 import az.jeparla.intake.IntakeService;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductAccess;
 import az.jeparla.product.ProductRepository;
@@ -10,8 +11,6 @@ import az.jeparla.store.SellerCode;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreStatus;
 import az.jeparla.verification.CheckStatus;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -25,15 +24,15 @@ public class MerchantProducts {
 
     private final ProductAccess access;
     private final ProductRepository products;
-    private final EntityManager entityManager;
+    private final CatalogLocks locks;
     private final IntakeService intake;
 
-    MerchantProducts(ProductAccess access, ProductRepository products, EntityManager entityManager,
+    MerchantProducts(ProductAccess access, ProductRepository products, CatalogLocks locks,
             IntakeService intake) {
         this.intake = intake;
         this.access = access;
         this.products = products;
-        this.entityManager = entityManager;
+        this.locks = locks;
     }
 
     /** The seller's product, not deleted: 403 another seller's, 404 missing or deleted. */
@@ -74,12 +73,24 @@ public class MerchantProducts {
         }
     }
 
+    /** {@link #ownedWritable}, locked as in {@link #lockStore}: for every change of the product row. */
+    public Product ownedLocked(long productId) {
+        Product product = ownedWritable(productId);
+        lockStore(product);
+        return product;
+    }
+
     /**
-     * Locks the product's store row ({@code SELECT ... FOR UPDATE}) until the end of the transaction, so
-     * concurrent requests of one store that count something (e.g. open photo uploads) take turns.
+     * Locks the product's store and then the product until the end of the transaction ({@link CatalogLocks}) and reads
+     * both again, so concurrent requests of one store take turns and none works on old values (#389). A product
+     * deleted or a store blocked while this request waited is refused as in {@link #ownedWritable}.
      */
     public void lockStore(Product product) {
-        entityManager.find(Store.class, product.getStore().getId(), LockModeType.PESSIMISTIC_WRITE);
+        locks.lock(product);
+        if (product.isDeleted()) {
+            throw ApiException.notFound();
+        }
+        MerchantStores.requireWritable(product.getStore());
     }
 
     public void flush() {

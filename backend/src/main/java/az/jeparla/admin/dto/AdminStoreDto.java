@@ -3,12 +3,14 @@ package az.jeparla.admin.dto;
 import az.jeparla.store.LegalType;
 import az.jeparla.store.SellerKind;
 import az.jeparla.store.Store;
+import az.jeparla.store.StorePlan;
 import az.jeparla.store.StoreStatus;
 import az.jeparla.store.dto.StoreDto;
 import az.jeparla.store.dto.StoreDtos;
 import az.jeparla.verification.CheckStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * A store in the admin panel (#40): marketplace status and the separate Jeparla Verified checks.
@@ -21,16 +23,21 @@ import java.time.Instant;
  *                     against the address
  * @param legalHoldAt  when an admin placed a legal hold on the store's evidence (#138, #249), or null; the reason
  *                     is read with GET /admin/stores/{id}/legal-hold
+ * @param plan         FREE or PREMIUM (#397); the join date is {@code createdAt}
+ * @param planEndsOn   the day the plan's period ends (Asia/Baku); nothing changes for the store by itself then
+ * @param planRequestedAt when the seller asked for PREMIUM, while the request is open, or null
  */
 @Schema(name = "AdminStore", requiredProperties = {
         "id", "slug", "name", "city", "sellerKind", "legalType", "taxId", "status", "sellerStatus", "documentsStatus",
-        "ownerName", "createdAt", "productCount", "whatsapp", "address", "geo"})
+        "ownerName", "createdAt", "productCount", "whatsapp", "address", "geo",
+        "plan", "planEndsOn"})
 public record AdminStoreDto(long id, String slug, String name, String city, SellerKind sellerKind,
         LegalType legalType, @Schema(nullable = true) String taxId, StoreStatus status, String statusNote,
         CheckStatus sellerStatus, CheckStatus documentsStatus, String ownerName, String ownerContact,
         Instant createdAt, Instant approvedAt,
         long productCount, String whatsapp, @Schema(nullable = true) String phone, String address,
-        @Schema(nullable = true) StoreDto.GeoDto geo, @Schema(nullable = true) Instant legalHoldAt) {
+        @Schema(nullable = true) StoreDto.GeoDto geo, @Schema(nullable = true) Instant legalHoldAt,
+        StorePlan plan, LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt) {
 
     public static AdminStoreDto of(Store store, long productCount) {
         String contact = store.getOwner().getEmail() != null ? store.getOwner().getEmail() : store.getOwner().getPhone();
@@ -38,6 +45,8 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
                 store.getLegalType(), store.getTaxId(), store.getStatus(), store.getStatusNote(),
                 store.getSellerStatus(), store.getDocumentsStatus(), store.getOwner().getDisplayName(), contact,
                 store.getCreatedAt(), store.getApprovedAt(), productCount, store.getWhatsapp(), store.getPhone(),
-                store.getAddress(), StoreDtos.geo(store), store.getLegalHoldAt());
+                store.getAddress(), StoreDtos.geo(store), store.getLegalHoldAt(),
+                store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
+                store.getPlanPeriod().getRequestedAt());
     }
 }

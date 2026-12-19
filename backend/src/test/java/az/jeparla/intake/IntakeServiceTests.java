@@ -14,6 +14,7 @@ import az.jeparla.auth.UserRepository;
 import az.jeparla.notification.NotificationKind;
 import az.jeparla.notification.NotificationService;
 import az.jeparla.notification.SupportProperties;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.store.Store;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
@@ -50,7 +51,7 @@ class IntakeServiceTests {
         when(intake.claimPhotoNotice(anyLong(), any())).thenReturn(true);
         new IntakeService(intake, mock(UserRepository.class), notifications,
                 new SupportProperties("", "", "/help", "https://jeparla.az", phone), messages,
-                mock(EntityManager.class)).changed(store, false, NOW);
+                mock(EntityManager.class), mock(CatalogLocks.class)).changed(store, false, NOW);
 
         ArgumentCaptor<Function<Locale, Object[]>> args = ArgumentCaptor.forClass(Function.class);
         verify(notifications).notify(eq(owner), eq(NotificationKind.CATALOG_PHOTOS_REACHED), args.capture(), isNull(),

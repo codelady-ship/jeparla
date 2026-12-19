@@ -26,6 +26,7 @@ import az.jeparla.pricing.PriceHistoryRepository;
 import az.jeparla.pricing.PricingEngine;
 import az.jeparla.pricing.QuoteStatus;
 import az.jeparla.product.AudienceRules;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.Fineness;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.PricingMode;
@@ -279,7 +280,7 @@ public class MerchantProductService {
      */
     @Transactional
     public MerchantProductDto changeStatus(long productId, ProductStatus target) {
-        Product product = ownedWritable(productId);
+        Product product = merchantProducts.ownedLocked(productId);
         ProductStatus current = product.getStatus();
         if (target == current && (target != ProductStatus.DRAFT || product.getReviewRequestedAt() == null)) {
             return views.product(product);
@@ -335,7 +336,7 @@ public class MerchantProductService {
     /** "Deletes" the product: INACTIVE + {@code deleted_at}; afterwards it is 404 everywhere. */
     @Transactional
     public void delete(long productId) {
-        Product product = ownedWritable(productId);
+        Product product = merchantProducts.ownedLocked(productId);
         product.softDelete(clock.instant());
         metalSiblings.dropIfUnfit(product);
         products.flush();
@@ -398,17 +399,12 @@ public class MerchantProductService {
         return merchantProducts.owned(productId);
     }
 
-    private Product ownedWritable(long productId) {
-        return merchantProducts.ownedWritable(productId);
-    }
-
     /**
-     * {@link #ownedWritable} for a change of variants (#379): the store first, then its variants, the same order as
-     * the campaigns, before the variants are read. So neither a campaign nor a price job works on old prices.
+     * The product for a change of variants (#379): the store, the product, then its variants, before the variants are
+     * read (order: {@link CatalogLocks}). So neither a campaign nor a price job works on old prices.
      */
     private Product ownedLocked(long productId) {
-        Product product = ownedWritable(productId);
-        merchantProducts.lockStore(product);
+        Product product = merchantProducts.ownedLocked(productId);
         variants.findLiveByProductIdInForUpdate(product.getStore().getId(), List.of(productId));
         return product;
     }
