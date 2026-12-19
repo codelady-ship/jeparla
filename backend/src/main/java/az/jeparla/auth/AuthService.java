@@ -9,6 +9,9 @@ import az.jeparla.auth.dto.RegisterRequest;
 import az.jeparla.auth.dto.UserResponse;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.i18n.Language;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.LockModeType;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Locale;
@@ -40,6 +43,7 @@ public class AuthService {
     private final RefreshTokenService refreshTokens;
     private final Clock clock;
     private final EmailVerificationService emailVerification;
+    private final EntityManager entityManager;
     /**
      * A real hash of a random password. Unknown logins are checked against it, so they cost the
      * same BCrypt work as a wrong password and the response time does not reveal which emails exist.
@@ -48,7 +52,7 @@ public class AuthService {
 
     public AuthService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder,
             AccessTokenService accessTokens, RefreshTokenService refreshTokens, Clock clock,
-            EmailVerificationService emailVerification) {
+            EmailVerificationService emailVerification, EntityManager entityManager) {
         this.users = users;
         this.roles = roles;
         this.passwordEncoder = passwordEncoder;
@@ -56,6 +60,7 @@ public class AuthService {
         this.refreshTokens = refreshTokens;
         this.clock = clock;
         this.emailVerification = emailVerification;
+        this.entityManager = entityManager;
         this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -93,6 +98,9 @@ public class AuthService {
      * Unknown login, wrong password and an unusable hash all give the same 401
      * {@code auth.invalid_credentials} after the same BCrypt work. A blocked account is only
      * reported (403) after the right password, so it reveals nothing to a guesser.
+     *
+     * <p>The password check is slow on purpose, so the account is read again with a lock after it: a password
+     * reset or a block committed meanwhile wins, and one that comes later also ends the session started here.
      */
     @Transactional
     public Session login(LoginRequest request) {
@@ -102,6 +110,16 @@ public class AuthService {
             throw invalidCredentials();
         }
         User user = found.get();
+        String checkedHash = user.getPasswordHash();
+        try {
+            entityManager.refresh(user, LockModeType.PESSIMISTIC_WRITE);
+        } catch (EntityNotFoundException e) {
+            // The account was deleted meanwhile.
+            throw invalidCredentials();
+        }
+        if (!checkedHash.equals(user.getPasswordHash())) {
+            throw invalidCredentials();
+        }
         if (user.getStatus() == UserStatus.BLOCKED) {
             throw new ApiException(HttpStatus.FORBIDDEN, "auth.account_blocked");
         }
