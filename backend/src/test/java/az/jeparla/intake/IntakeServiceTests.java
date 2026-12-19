@@ -63,8 +63,8 @@ class IntakeServiceTests {
     @Test
     void withAPhoneTheNoticeSaysWhatToWriteAndWhere() {
         for (String language : new String[] {"az", "en", "ru"}) {
-            assertThat(body("0773634374", language)).as(language)
-                    .contains("30", "+994 77 363 43 74", "kataloqu yüklədim", "WhatsApp").doesNotContain("{");
+            assertThat(body("0500000000", language)).as(language)
+                    .contains("30", "+994 50 000 00 00", "kataloqu yüklədim", "WhatsApp").doesNotContain("{");
         }
     }
 
