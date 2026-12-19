@@ -43,7 +43,7 @@ class JpaMappingTests {
     private static final Set<String> JDBC_ONLY = Set.of("ai_usage", "ai_referral_counts", "product_contact_question_clicks",
             "product_image_embeddings", "seller_code_versions", "store_code_acceptances", "seller_terms_versions",
             "price_drop_notices", "job_watermarks", "store_news_notices", "push_subscriptions", "stock_changes",
-            "stock_notices", "store_intakes");
+            "stock_notices", "store_intakes", "promo_stores", "promo_codes", "promo_influencers", "promo_uses");
 
     @Autowired
     private EntityManagerFactory emf;
