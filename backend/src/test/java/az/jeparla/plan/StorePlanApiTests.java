@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.merchant.MerchantApiTestBase;
 import az.jeparla.store.SellerKind;
 import az.jeparla.store.StorePlanPeriod;
@@ -167,6 +168,21 @@ class StorePlanApiTests extends MerchantApiTestBase {
         mvc.perform(post(request).with(seller.token()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("merchant.store_blocked"));
+    }
+
+    @Test
+    void planRequestsOfOneAccountAreLimited() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        Seller other = seller(SellerKind.PRECIOUS, true);
+        String request = "/api/v1/merchant/store/plan-request";
+        // Repeating an open request counts too.
+        for (int i = 0; i < RateLimitPolicy.PLAN_REQUEST_ACCOUNT.defaultLimit(); i++) {
+            mvc.perform(post(request).with(seller.token())).andExpect(status().isOk());
+        }
+        mvc.perform(post(request).with(seller.token()))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("rate_limited"));
+        mvc.perform(post(request).with(other.token())).andExpect(status().isOk());
     }
 
     @Test
