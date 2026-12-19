@@ -3,6 +3,8 @@
 import { ChevronLeft, ChevronRight, Expand, UserRound } from "lucide-react";
 import Image from "next/image";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -13,9 +15,12 @@ import {
 } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "cn";
 import { VideoSlide, type GalleryVideo, type VideoLabels } from "./video-slide";
+
+// The full view is not in the first load of the product page (script budget).
+const loadZoom = () => import("./zoom-dialog");
+const ZoomDialog = lazy(() => loadZoom().then((m) => ({ default: m.ZoomDialog })));
 
 /** `badge` names a hallmark or label shot (#106); otherwise AI images carry the AI label. */
 export type GalleryImage = {
@@ -88,6 +93,8 @@ export function Gallery({
   const [index, setIndex] = useState(0);
   const [shot, setShot] = useState(0);
   const [zoom, setZoom] = useState(false);
+  // Mounted from the first opening on, so closing keeps its animation and gives the focus back.
+  const [zoomUsed, setZoomUsed] = useState(false);
   const startX = useRef<number | null>(null);
   const total = images.length;
   const videoLabels = labels.video;
@@ -114,6 +121,7 @@ export function Gallery({
   const open = (n: number) => {
     setRest(true);
     setShot(n);
+    setZoomUsed(true);
     setZoom(true);
   };
 
@@ -261,6 +269,8 @@ export function Gallery({
             <button
               type="button"
               onClick={() => open(current.n)}
+              onPointerDown={() => void loadZoom()}
+              onFocus={() => void loadZoom()}
               aria-label={labels.zoom}
               className={cn(roundButton, "absolute right-3 bottom-3")}
             >
@@ -373,6 +383,8 @@ export function Gallery({
                 type="button"
                 data-shot={n}
                 onClick={() => open(n)}
+                onPointerEnter={() => void loadZoom()}
+                onFocus={() => void loadZoom()}
                 onPointerMove={(e) => {
                   if (e.pointerType !== "mouse") return;
                   const r = e.currentTarget.getBoundingClientRect();
@@ -408,14 +420,15 @@ export function Gallery({
         })}
       </ul>
 
-      {zoomed && (
-        <Dialog open={zoom} onOpenChange={setZoom}>
-          <DialogContent
-            closeLabel={labels.close}
-            className="max-w-[min(92vw,56rem)] p-2 sm:max-w-[min(92vw,56rem)]"
+      {zoomed && zoomUsed && (
+        <Suspense fallback={null}>
+          <ZoomDialog
+            open={zoom}
+            onOpenChange={setZoom}
             onKeyDown={onKeyDown}
+            closeLabel={labels.close}
+            title={zoomed.alt}
           >
-            <DialogTitle className="sr-only">{zoomed.alt}</DialogTitle>
             {/* Pinch-zoom stays with the browser on touch screens. */}
             <div className="relative aspect-[4/5] max-h-[85vh] w-full touch-pinch-zoom overflow-auto">
               <Image
@@ -451,8 +464,8 @@ export function Gallery({
                 </button>
               </div>
             )}
-          </DialogContent>
-        </Dialog>
+          </ZoomDialog>
+        </Suspense>
       )}
     </div>
   );
