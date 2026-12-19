@@ -1251,7 +1251,7 @@
       "next": {
         "review": "The Jeparla team checks your store details and gets in touch.",
         "docs": "Upload the verification documents from your dashboard: the check does not start without them.",
-        "products": "Add your products in the dashboard.",
+        "products": "In the dashboard, add your 30 best-selling products first.",
         "publish": "After approval your products are published in the catalog."
       },
       "dashboard": "Go to dashboard",
@@ -1422,7 +1422,7 @@
       "viewAll": "All products",
       "newProduct": "New product",
       "emptyTitle": "No products yet",
-      "emptyText": "Add your first product: photos, fineness, weight and price. It takes a few minutes.",
+      "emptyText": "Start with your 30 best-selling products: photos, fineness, weight and price. One product takes a few minutes.",
       "draftTitle": "Unfinished product",
       "draftText": "A draft named {name} is saved in this browser.",
       "draftUntitled": "An untitled draft is saved in this browser.",
@@ -1446,8 +1446,8 @@
         "action": "Open profile"
       },
       "product": {
-        "title": "Add your first product",
-        "text": "Add photos, a name, weight and price; the product appears in the catalog after review.",
+        "title": "Start with your 30 best sellers",
+        "text": "Add photos, a name, weight and price; the product appears in the catalog after review. 30 is advice, not a limit.",
         "action": "Add a product"
       },
       "share": {
@@ -2284,7 +2284,13 @@
         "QR": "QR code",
         "LINK": "Link without a source",
         "OTHER": "Other"
-      }
+      },
+      "inactiveHidden": "The store is not shown on the site right now: the link does not open for customers.",
+      "sendWhatsapp": "Send on WhatsApp",
+      "message": "Catalog of {store}:",
+      "cardTitle": "Send your catalog to customers",
+      "cardMore": "QR code and statistics",
+      "bioHint": "For your Instagram bio: copy the link, open \"Edit profile\" in Instagram and paste it under \"Links\"."
     },
     "imageFit": {
       "actionFor": "Fit {name} to the design",
@@ -2398,6 +2404,28 @@
       "privacy": "Buyer names, phone numbers and emails are not shown: only counts.",
       "demoData": "Sample data",
       "none": "None"
+    },
+    "plan": {
+      "title": "Your plan",
+      "name": {
+        "FREE": "Free",
+        "PREMIUM": "Premium"
+      },
+      "until": {
+        "FREE": "Your free period runs until {date}.",
+        "PREMIUM": "Your premium plan runs until {date}."
+      },
+      "ended": "The period ended on {date}. This changed nothing for your store.",
+      "ask": "Ask for the premium plan",
+      "askRenew": "Ask to extend the premium plan",
+      "askNote": "This is only a request: nothing is paid and the plan does not change by itself. The Jeparla team will get in touch with you.",
+      "requested": "Your request was sent. The Jeparla team will get in touch with you; the plan stays as it is for now.",
+      "failed": "The request was not sent. Please try again a little later.",
+      "goalTitle": "Your {goal} best-selling products",
+      "goalText": "Add the products that sell best in your store first, so a customer who opens your catalog finds them. This is advice, not a limit.",
+      "goalDone": "Great, at least 30 products are in the cabinet. You can add as many as you like.",
+      "goalCount": "{count} of {goal} products added",
+      "bulk": "Add in bulk"
     }
   },
   "Admin": {
@@ -2435,7 +2463,7 @@
     },
     "stores": {
       "title": "Stores",
-      "intro": "New seller applications and the status of every store.",
+      "intro": "New seller applications, and the status and plan of every store.",
       "search": "Store, city or owner",
       "count": "{count, plural, =0 {No stores} one {# store} other {# stores}}",
       "colStore": "Store",
@@ -2443,7 +2471,9 @@
       "products": "{count, plural, =0 {no products} one {# product} other {# products}}",
       "mapCheck": "Check on the map: {store}",
       "mapCheckShort": "Check on the map",
-      "noMap": "No map location set"
+      "noMap": "No map location set",
+      "joined": "Joined: {date}",
+      "colJoined": "Joined"
     },
     "storeStatus": {
       "ALL": "All",
@@ -2591,7 +2621,8 @@
       "rateLimited": "Too many requests. Try again in a moment.",
       "ownsStore": "This user owns a store: hand it over or block the store first.",
       "resetNotAllowed": "No link for this account: its email is verified, it is an admin, or it is blocked.",
-      "fourEyes": "You opened this request. Another admin has to decide on suspending the store (four-eyes rule)."
+      "fourEyes": "You opened this request. Another admin has to decide on suspending the store (four-eyes rule).",
+      "planEnd": "This date is not valid: today or later for premium, after the join date for the free plan, at most 5 years ahead."
     },
     "metal": {
       "GOLD": "Gold",
@@ -2847,7 +2878,12 @@
       "LEGAL_HOLD_PLACED": "Legal hold placed",
       "LEGAL_HOLD_RELEASED": "Legal hold released",
       "RETENTION_APPLIED": "Retention periods applied",
-      "ACCOUNT_DELETED": "User deleted their account"
+      "ACCOUNT_DELETED": "User deleted their account",
+      "STORE_PLAN_PREMIUM": "Premium plan given",
+      "STORE_PLAN_FREE": "Returned to the free plan",
+      "STORE_PLAN_DATE_CHANGED": "Last day of the plan changed",
+      "STORE_PLAN_REQUESTED": "Premium plan requested",
+      "STORE_PLAN_REQUEST_CLOSED": "Premium request closed"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -3070,6 +3106,41 @@
       "next": "Next",
       "page": "Page {page} of {total}",
       "pagination": "Pages"
+    },
+    "plan": {
+      "label": "Plan",
+      "name": {
+        "FREE": "Free",
+        "PREMIUM": "Premium"
+      },
+      "filter": {
+        "ALL": "All",
+        "FREE": "Free",
+        "PREMIUM": "Premium",
+        "ENDING": "Ending soon (7 days)",
+        "ENDED": "Ended",
+        "REQUESTED": "Premium requested"
+      },
+      "until": "until {date}",
+      "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+      "endsToday": "Ends today",
+      "endedAgo": "{days, plural, one {ended # day ago} other {ended # days ago}}",
+      "requestedOn": "Premium requested: {date}",
+      "change": "Change plan",
+      "dialogTitle": "{name}: plan",
+      "dialogText": "Choose the plan and its last day. When it ends the store is not hidden and nothing is charged; the admins get a notification.",
+      "endsOn": "Last day",
+      "extend": "Extend",
+      "addMonths": "{months, plural, one {+# month} other {+# months}}",
+      "note": "Note (optional)",
+      "noteHint": "Kept in the audit log only, the seller does not see it.",
+      "save": "Save",
+      "saved": "{name}: {plan}, until {date}",
+      "requestNote": "The seller asked for the premium plan on {date}. Saving closes the request."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Notifications about store plan periods and premium requests."
     }
   },
   "MetalPrices": {

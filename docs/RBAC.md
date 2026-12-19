@@ -115,6 +115,17 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   dayandırma və davam etdirmə auditə yazılır (`CAMPAIGN_CREATED`, `CAMPAIGN_PAUSED`, `CAMPAIGN_RESUMED`).
 - Testlər: `CampaignApiTests` (rollar, sahiblik), `CampaignJobTests` (minimum qiymət).
 
+### Mağaza planları (#397)
+
+- Planı (`FREE`, `PREMIUM`) və son gününü yalnız `ADMIN` dəyişir: `PUT /api/v1/admin/stores/{id}/plan`. Admin öz
+  mağazasına qərar vermir (403). Hər dəyişiklik köhnə və yeni dövrlə auditə yazılır (`STORE_PLAN_PREMIUM`,
+  `STORE_PLAN_FREE`, `STORE_PLAN_DATE_CHANGED`).
+- `POST /api/v1/merchant/store/plan-request` (`MERCHANT`): mağaza token sahibininkidir, `BLOCKED` mağaza 403
+  `merchant.store_blocked`. Mağazada bir açıq sorğu olur, təkrar sorğu yenisini yaratmır; plan dəyişmir. Auditə
+  `STORE_PLAN_REQUESTED`, admin bağlayanda (plan eyni qalanda) `STORE_PLAN_REQUEST_CLOSED` düşür.
+- Plan heç bir icazəni dəyişmir: dövr bitəndə heç nə gizlədilmir, bloklanmır və ödəniş yoxdur.
+- Testlər: `StorePlanApiTests`.
+
 ### Mağaza paylaşımları (#349)
 
 - `/api/v1/merchant/store/posts/**` (`MERCHANT`): mağaza URL-də yoxdur, həmişə token sahibinin mağazasıdır
@@ -396,7 +407,8 @@ dəyər), `USER_ROLE_CHANGED`, `USER_BLOCKED` (səbəblə), `USER_UNBLOCKED` (`U
 
 İstifadəçinin öz hesabını silməsi (#249, `DELETE /api/v1/auth/me`, şifrə ilə): `ACCOUNT_DELETED` (`USER`, hədəf
 köhnə user id). Actor `null`, ad `deleted account`, IP yazılmır: sətirdə şəxsi məlumat qalmır. Admin və mağaza sahibi
-özünü buradan silə bilmir (409 `auth.account_admin`, `auth.account_owns_store`); satıcı bəyanatındakı ad və əlaqə
+özünü buradan silə bilmir (409 `auth.account_admin`, `auth.account_owns_store`); bloklanmış hesab blokdan əvvəlki
+token ilə də silinmir (403 `auth.account_blocked`, #408); satıcı bəyanatındakı ad və əlaqə
 sübut kimi qalır, `ON DELETE SET NULL` ilə hesabdan ayrılır.
 `GET /api/v1/admin/audit` jurnalı göstərir (`targetType`, `targetId` filtri).
 

@@ -27,12 +27,15 @@ public class AccountTokenService {
     private static final int TOKEN_BYTES = 32;
 
     private final AccountTokenRepository tokens;
+    private final UserRepository users;
     private final NotificationService notifications;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public AccountTokenService(AccountTokenRepository tokens, NotificationService notifications, Clock clock) {
+    public AccountTokenService(AccountTokenRepository tokens, UserRepository users, NotificationService notifications,
+            Clock clock) {
         this.tokens = tokens;
+        this.users = users;
         this.notifications = notifications;
         this.clock = clock;
     }
@@ -55,7 +58,8 @@ public class AccountTokenService {
     }
 
     /**
-     * Uses a token: marks it used and returns it (row locked until the transaction ends).
+     * Uses a token: marks it used and returns it (row locked until the transaction ends). The account is locked before
+     * it: two links of one account used at the same moment would otherwise wait for each other.
      *
      * @param invalidCode error code of an unknown, used, expired or wrong-purpose token (all the same 400)
      * @throws ApiException 400 {@code invalidCode}
@@ -66,7 +70,9 @@ public class AccountTokenService {
             throw new ApiException(HttpStatus.BAD_REQUEST, invalidCode);
         }
         Instant now = clock.instant();
-        AccountToken token = tokens.findForUpdate(RefreshTokenService.hash(rawToken.strip()), purpose)
+        String hash = RefreshTokenService.hash(rawToken.strip());
+        users.lockByAccountToken(hash);
+        AccountToken token = tokens.findForUpdate(hash, purpose)
                 .filter(found -> found.isUsable(now))
                 .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, invalidCode));
         token.markUsed(now);

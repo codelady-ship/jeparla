@@ -1,5 +1,6 @@
 import Big from "big.js";
 import { gramPrice, percentChange } from "@/lib/pricing";
+import { addDays, addMonths, bakuDay, freeEnd, type PlanPeriod } from "@/lib/store-plan";
 import type { MetalType, Page, Product, ProductStatus } from "@/types/api";
 import type { AdminInterestRow, InterestDays } from "@/types/interest";
 import type {
@@ -69,7 +70,7 @@ export type AdminInterestQuery = {
 
 const OWNERS = ["Aynur M.", "Rauf H.", "Səbinə Q.", "Elvin T.", "Nigar Ə.", "Kamran S."];
 
-const APPLICATIONS: AdminStore[] = [
+const APPLICATIONS: Omit<AdminStore, keyof PlanPeriod>[] = [
   ...STORES.map((s, i) => ({
     id: s.id,
     slug: s.slug,
@@ -132,6 +133,23 @@ const APPLICATIONS: AdminStore[] = [
     productCount: 0,
   },
 ];
+
+/**
+ * Demo plans (#397), relative to today so every state stays visible: premium, ending soon, an
+ * open request, and the free month from the join day for the rest.
+ */
+function withPlan(store: (typeof APPLICATIONS)[number]): AdminStore {
+  const today = bakuDay(new Date());
+  const free = { plan: "FREE" as const, planRequestedAt: null };
+  const demo: Record<number, PlanPeriod> = {
+    1: { ...free, planEndsOn: addDays(today, 24) },
+    2: { plan: "PREMIUM", planEndsOn: addMonths(today, 5), planRequestedAt: null },
+    3: { ...free, planEndsOn: addDays(today, 5) },
+    4: { ...free, planEndsOn: addDays(today, 12), planRequestedAt: addDays(today, -1) },
+    7: { ...free, planEndsOn: addDays(today, 29) },
+  };
+  return { ...store, ...(demo[store.id] ?? { ...free, planEndsOn: freeEnd(store.submittedAt) }) };
+}
 
 /** Every 9th catalog product is shown as freshly submitted, so the queue is never empty. */
 const IN_REVIEW = new Set(PRODUCTS.filter((_, i) => i % 9 === 4).map((p) => p.id));
@@ -457,10 +475,11 @@ const mockAdminApi: AdminApi = {
     };
   },
   async stores() {
-    return APPLICATIONS;
+    return APPLICATIONS.map(withPlan);
   },
   async store(id) {
-    return APPLICATIONS.find((s) => s.id === id) ?? null;
+    const store = APPLICATIONS.find((s) => s.id === id);
+    return store ? withPlan(store) : null;
   },
   async products() {
     return MODERATION;
