@@ -3,6 +3,7 @@ package az.jeparla.auth;
 import static az.jeparla.support.AuthTestClient.from;
 import static az.jeparla.support.AuthTestClient.uniqueEmail;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import az.jeparla.support.AuthIntegrationTest;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,6 +26,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * A request that read the account before a password reset or a block was committed must not undo it. Each test
  * writes the change without committing it, sends the request, and commits once the request waits for the row.
+ *
+ * <p>The other way round, whatever ends the sessions of an account also ends the one a refresh that is not
+ * committed yet is about to start (#406).
  */
 @AuthIntegrationTest
 class AccountUpdateRaceTests {
@@ -80,22 +85,127 @@ class AccountUpdateRaceTests {
 
     @Test
     void anEmailConfirmationDoesNotUndoABlock() throws Exception {
-        Matcher link = TOKEN.matcher(jdbc.queryForObject("SELECT body FROM email_outbox WHERE to_address = ?",
-                String.class, email));
-        assertThat(link.find()).isTrue();
-        String json = "{\"token\":\"" + link.group(1) + "\"}";
+        String json = "{\"token\":\"" + tokenFromLastEmail() + "\"}";
 
         int status = duringChange("UPDATE users SET status = ? WHERE email = ?", "BLOCKED",
-                () -> mockMvc.perform(post("/api/v1/auth/email/verify").with(from(client.ip()))
-                        .contentType(MediaType.APPLICATION_JSON).content(json)).andReturn().getResponse().getStatus());
+                () -> postJson("/api/v1/auth/email/verify", json));
 
         assertThat(status).isEqualTo(204);
         assertThat(column("status")).isEqualTo("BLOCKED");
     }
 
+    /** A reset by email link writes the account and then ends the open verification links. */
+    @Test
+    void anEmailConfirmationDoesNotDeadlockWithAReset() throws Exception {
+        String json = "{\"token\":\"" + tokenFromLastEmail() + "\"}";
+        String newHash = passwordEncoder.encode(NEW_PASSWORD);
+
+        int status = during(
+                () -> jdbc.update("UPDATE users SET password_hash = ? WHERE email = ?", newHash, email),
+                () -> postJson("/api/v1/auth/email/verify", json),
+                () -> jdbc.update("""
+                        UPDATE account_tokens SET used_at = now()
+                        WHERE user_id = (SELECT id FROM users WHERE email = ?) AND purpose = 'EMAIL_VERIFICATION'
+                        """, email));
+
+        assertThat(status).as("the reset used the link").isEqualTo(400);
+        assertThat(column("password_hash")).isEqualTo(newHash);
+    }
+
+    @Test
+    void aResetEndsTheSessionOfAnOverlappingRefresh() throws Exception {
+        String session = newSession();
+        assertThat(postJson("/api/v1/auth/password/forgot", "{\"email\":\"" + email + "\"}")).isEqualTo(202);
+        String json = "{\"token\":\"" + tokenFromLastEmail() + "\",\"password\":\"" + NEW_PASSWORD + "\"}";
+
+        int status = duringRefresh(session, () -> postJson("/api/v1/auth/password/reset", json));
+
+        assertThat(status).isEqualTo(204);
+        assertThat(sessions()).isZero();
+    }
+
+    @Test
+    void aBlockEndsTheSessionOfAnOverlappingRefresh() throws Exception {
+        String session = newSession();
+        String adminEmail = uniqueEmail();
+        assertThat(client.register("Admin", adminEmail, PASSWORD).getStatus()).isEqualTo(201);
+        String adminId = String.valueOf(userId(adminEmail));
+
+        int status = duringRefresh(session, () -> mockMvc.perform(
+                post("/api/v1/admin/users/" + userId(email) + "/status")
+                        .with(jwt().jwt(token -> token.subject(adminId))
+                                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"BLOCKED\",\"reason\":\"Saxta elanlar yerləşdirir.\"}"))
+                .andReturn().getResponse().getStatus());
+
+        assertThat(status).isEqualTo(200);
+        assertThat(column("status")).isEqualTo("BLOCKED");
+        assertThat(sessions()).isZero();
+    }
+
+    @Test
+    void aLogoutEndsTheSessionOfAnOverlappingRefresh() throws Exception {
+        String session = newSession();
+
+        int status = duringRefresh(session, () -> client.logout(session).getStatus());
+
+        assertThat(status).isEqualTo(204);
+        assertThat(sessions()).isZero();
+    }
+
+    @Test
+    void reuseOfAnOldTokenEndsTheSessionOfAnOverlappingRefresh() throws Exception {
+        String used = newSession();
+        String current = AuthTestClient.refreshCookie(client.refresh(used));
+
+        int status = duringRefresh(current, () -> client.refresh(used).getStatus());
+
+        assertThat(status).isEqualTo(401);
+        assertThat(sessions()).isZero();
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private String newSession() throws Exception {
+        return AuthTestClient.refreshCookie(client.login(email, PASSWORD));
+    }
+
+    private int postJson(String path, String json) throws Exception {
+        return mockMvc.perform(post(path).with(from(client.ip())).contentType(MediaType.APPLICATION_JSON)
+                .content(json)).andReturn().getResponse().getStatus();
+    }
+
+    private String tokenFromLastEmail() {
+        Matcher link = TOKEN.matcher(jdbc.queryForObject(
+                "SELECT body FROM email_outbox WHERE to_address = ? ORDER BY id DESC LIMIT 1", String.class, email));
+        assertThat(link.find()).isTrue();
+        return link.group(1);
+    }
+
+    private long userId(String address) {
+        return jdbc.queryForObject("SELECT id FROM users WHERE email = ?", Long.class, address);
+    }
+
     private int duringChange(String update, String value, Callable<Integer> request) throws Exception {
+        return during(() -> jdbc.update(update, value, email), request, () -> { });
+    }
+
+    /** The refresh runs in the transaction of the test, so it is not committed while {@code request} runs. */
+    private int duringRefresh(String refreshToken, Callable<Integer> request) throws Exception {
+        return during(() -> {
+            try {
+                assertThat(client.refresh(refreshToken).getStatus()).isEqualTo(200);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }, request, () -> { });
+    }
+
+    /** Runs {@code change}, sends {@code request}, runs {@code rest} once the request waits, and commits. */
+    private int during(Runnable change, Callable<Integer> request, Runnable rest) throws Exception {
         CompletableFuture<Integer> answer = tx.execute(status -> {
-            jdbc.update(update, value, email);
+            change.run();
             CompletableFuture<Integer> running = CompletableFuture.supplyAsync(() -> {
                 try {
                     return request.call();
@@ -104,6 +214,7 @@ class AccountUpdateRaceTests {
                 }
             });
             awaitOneWaiting();
+            rest.run();
             return running;
         });
         return answer.get(30, TimeUnit.SECONDS);
