@@ -11,6 +11,7 @@ import type { SellerStatus } from "@/types/merchant";
 type PageKey =
   | "dashboard"
   | "products"
+  | "pricing"
   | "newProduct"
   | "editProduct"
   | "profile"
@@ -51,7 +52,9 @@ export async function merchantMetadata(page: PageKey): Promise<Metadata> {
                         ? t("notifications.title")
                         : page === "products"
                           ? t("products.title")
-                          : t("dashboard.title");
+                          : page === "pricing"
+                            ? t("smartPricing.title")
+                            : t("dashboard.title");
   return { title: `${title} · ${t("title")}`, robots: { index: false, follow: false } };
 }
 

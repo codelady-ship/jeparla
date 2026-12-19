@@ -47,6 +47,10 @@ public enum RateLimitPolicy {
     EMAIL_VERIFICATION_ACCOUNT("email-verification-account", 3, Duration.ofHours(1)),
     /** Token refreshes from one IP address. */
     REFRESH_IP("refresh-ip", 60, Duration.ofMinutes(5)),
+    /** Previews of a price rule for many products by one seller account (#360): each reads up to 100 products. */
+    PRICING_PREVIEW_ACCOUNT("pricing-preview-account", 30, Duration.ofMinutes(1)),
+    /** Price rules set on many products by one seller account (#360): up to 100 products each, price history is kept. */
+    PRICING_CHANGE_ACCOUNT("pricing-change-account", 60, Duration.ofHours(1)),
     /** Product reports from one IP address (used by the report endpoint, #37). */
     REPORT_IP("report-ip", 10, Duration.ofHours(1)),
     /** Product reports by one account (#37). */

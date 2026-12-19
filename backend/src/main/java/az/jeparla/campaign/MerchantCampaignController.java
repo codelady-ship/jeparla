@@ -36,7 +36,7 @@ public class MerchantCampaignController {
     }
 
     @GetMapping
-    @Operation(summary = "The store's campaigns, newest first (the last 200)")
+    @Operation(summary = "The store's campaigns (at most 200): running and planned first, then newest")
     public List<CampaignDto> list() {
         return campaigns.list();
     }
@@ -50,7 +50,7 @@ public class MerchantCampaignController {
     @PostMapping("/preview")
     @Operation(summary = "The price of every variant on every day of the campaign; saves nothing",
             description = "The same checks of the request as creating it. 400 merchant.campaign_preview_size for more "
-                    + "than 10000 prices (variants x days), 429 over the campaign-preview-account rate limit.")
+                    + "than 10000 prices (variants x days; ask in parts), 429 over the campaign-preview-account rate limit.")
     public CampaignPreviewDto preview(@Valid @RequestBody CampaignRequest request) {
         rateLimits.check(RateLimitPolicy.CAMPAIGN_PREVIEW_ACCOUNT, "user:" + CurrentUser.id());
         return campaigns.preview(request);
@@ -62,7 +62,7 @@ public class MerchantCampaignController {
             description = "403 for another store's product. 400 merchant.campaign_dates, campaign_discount, "
                     + "campaign_floor, campaign_floor_metal (a metal floor for a bijouterie product); 409 "
                     + "merchant.campaign_overlap (a product is in another campaign on these days), campaign_limit, "
-                    + "no_metal_price; 429 over the campaign-change-account rate limit (create, pause and resume).")
+                    + "campaign_no_metal_price; 429 over the campaign-change-account rate limit (create, pause and resume).")
     public CampaignDto create(@Valid @RequestBody CampaignRequest request) {
         checkChangeLimit();
         return campaigns.create(request);
@@ -79,7 +79,7 @@ public class MerchantCampaignController {
     @PostMapping("/{id}/resume")
     @Operation(summary = "Start a stopped campaign again",
             description = "The days it was stopped count: a daily decrease goes on from today's step. 409 "
-                    + "merchant.campaign_ended, campaign_overlap.")
+                    + "merchant.campaign_ended, campaign_overlap, campaign_limit.")
     public CampaignDto resume(@PathVariable long id) {
         checkChangeLimit();
         return campaigns.resume(id);

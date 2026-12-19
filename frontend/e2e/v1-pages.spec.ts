@@ -130,6 +130,7 @@ test.describe("v1 pages: axe and 390px", () => {
     "/az/merchant/profile",
     "/az/merchant/products/new",
     "/az/merchant/products",
+    "/az/merchant/pricing",
   ]) {
     test(`merchant ${path}`, async ({ page }) => {
       await signIn(page, "merchant");

@@ -113,7 +113,10 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   Kampaniyaya qoşulan hər məhsul `ProductAccess.requireOwner` ilə yoxlanılır; başqa mağazanın məhsulu və ya
   kampaniyası 403, olmayan 404. `BLOCKED` mağaza yalnız oxuyur (403 `merchant.store_blocked`). Yaratma,
   dayandırma və davam etdirmə auditə yazılır (`CAMPAIGN_CREATED`, `CAMPAIGN_PAUSED`, `CAMPAIGN_RESUMED`).
-- Testlər: `CampaignApiTests` (rollar, sahiblik), `CampaignJobTests` (minimum qiymət).
+- `/api/v1/merchant/pricing/**` (`MERCHANT`): metal qiymətinin üstünə faiz və qiymət həddi, çox məhsula birdən. Hər məhsul
+  öz tranzaksiyasında `MerchantProductService.updateVariant`-dan keçir: başqasının məhsulu nəticədə `auth.forbidden`
+  olur və dəyişmir, `BLOCKED` mağaza yalnız oxuyur.
+- Testlər: `CampaignApiTests` (rollar, sahiblik), `CampaignJobTests` (minimum qiymət), `PricingApiTests`.
 
 ### Mağaza xidmətləri (#401)
 
@@ -331,6 +334,8 @@ Redis-də deyil (#151).
 | `ai-job-account` | 30 / saat | hər AI Studio tapşırığı və təkrar cəhd | user id: `POST /merchant/ai/jobs`, `POST /merchant/ai/jobs/{id}/retry` (#55). Bundan əlavə mağaza üzrə gündə `JEPARLA_AI_DAILY_JOBS_PER_STORE` tapşırıq (429, `Retry-After` Bakı vaxtı ilə gecə yarısına qədər) və bütün mağazalar üçün aylıq sərt xərc limiti (503 `ai.cost_limit`) |
 | `campaign-preview-account` | 30 / dəq. | hər kampaniya önizləməsi | user id: `POST /merchant/campaigns/preview` (#360). Bundan əlavə bir önizləmədə ən çox 10 000 qiymət (variant x gün; 400 `merchant.campaign_preview_size`) |
 | `campaign-change-account` | 30 / saat | hər kampaniya yaratma, dayandırma və davam etdirmə | user id: `POST /merchant/campaigns`, `/{id}/pause`, `/{id}/resume` (#360), sayğac ortaqdır |
+| `pricing-preview-account` | 30 / dəq. | hər qiymət qaydası önizləməsi | user id: `POST /merchant/pricing/preview` (#360) |
+| `pricing-change-account` | 60 / saat | hər toplu qiymət qaydası | user id: `POST /merchant/pricing/apply` (#360) |
 
 Limit aşılanda: `429`, `Retry-After` (saniyə), `code: rate_limited`, mətn 3 dildə. Dəyərlər
 `jeparla.rate-limit.policies.<id>.limit|window` ilə dəyişir. IPv6 müştəri /64 şəbəkəsi ilə sayılır

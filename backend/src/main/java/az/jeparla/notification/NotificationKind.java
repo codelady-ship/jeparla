@@ -29,6 +29,12 @@ public enum NotificationKind {
     PRICE_DROPPED(false),
     /** The cheapest price of a product reached the buyer's price target (#359). */
     PRICE_TARGET_REACHED(false),
+    /** PRICE_DROPPED by the store's running campaign, below the lowest price of the last 30 days (#360). */
+    PRICE_DISCOUNT_TODAY(false),
+    /** The seller marked a product the buyer saved or put in the cart out of stock (#360). */
+    PRODUCT_OUT_OF_STOCK(false),
+    /** A product the buyer saved or put in the cart is in stock again (#360). */
+    PRODUCT_BACK_IN_STOCK(false),
     /** A store the buyer likes (a product of it in the favourites) listed a new product (#365); once a day. */
     STORE_NEW_PRODUCT(false);
 
@@ -44,11 +50,15 @@ public enum NotificationKind {
     }
 
     /**
-     * A notice for a buyer about prices and stores (#359, #365): its email links to the page, ends with a one-click
+     * A notice for a buyer about prices, stock and stores (#359, #360, #365): its email links to the page, ends with a one-click
      * unsubscribe link, counts towards the daily email cap, and it is also sent by browser push.
      */
     public boolean buyerNotice() {
-        return this == PRICE_DROPPED || this == PRICE_TARGET_REACHED || this == STORE_NEW_PRODUCT;
+        return switch (this) {
+            case PRICE_DROPPED, PRICE_TARGET_REACHED, PRICE_DISCOUNT_TODAY, PRODUCT_OUT_OF_STOCK,
+                    PRODUCT_BACK_IN_STOCK, STORE_NEW_PRODUCT -> true;
+            default -> false;
+        };
     }
 
     /** Whether the body ends with the support contact (the text asks the seller to contact support). */

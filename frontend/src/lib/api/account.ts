@@ -8,10 +8,13 @@ import { USING_MOCK } from "./mode";
  * pages say that the section needs the real server instead of showing invented items.
  */
 
-/** Buyer notices: prices (#359, link /products/{slug}) and store news (#365, /stores/{slug}). */
+/** Buyer notices: prices and stock (#359, #360, link /products/{slug}) and store news (#365, /stores/{slug}). */
 export const PRICE_NOTIFICATION_KINDS = [
   "PRICE_DROPPED",
   "PRICE_TARGET_REACHED",
+  "PRICE_DISCOUNT_TODAY",
+  "PRODUCT_OUT_OF_STOCK",
+  "PRODUCT_BACK_IN_STOCK",
   "STORE_NEW_PRODUCT",
 ] as const;
 export type PriceNotificationKind = (typeof PRICE_NOTIFICATION_KINDS)[number];

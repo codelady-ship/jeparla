@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BadgePercent,
   Bell,
   Clapperboard,
   FileCheck,
@@ -18,6 +19,7 @@ import { cn } from "cn";
 const ITEMS = [
   { href: "/merchant", key: "dashboard", icon: LayoutDashboard },
   { href: "/merchant/products", key: "products", icon: Package },
+  { href: "/merchant/pricing", key: "pricing", icon: BadgePercent },
   { href: "/merchant/import", key: "import", icon: FileUp },
   { href: "/merchant/posts", key: "posts", icon: Clapperboard },
   { href: "/merchant/interest", key: "interest", icon: ChartNoAxesColumn },
