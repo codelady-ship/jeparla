@@ -33,6 +33,7 @@ import java.util.List;
  * @param legalName       the registered name for the store page (ET 5.3, #249), empty when not provided
  * @param guideDismissed  the seller closed the cabinet's first-visit guide (#301), on any device
  * @param instagram       the store's Instagram handle without "@" (#349), empty when none
+ * @param jewelerServices what the store buys and repairs and the public repair contact (V81)
  * @param plan            FREE or PREMIUM (#397), set by an admin
  * @param planEndsOn      the day the plan's period ends (Asia/Baku); nothing is hidden or charged then
  * @param planRequestedAt when the seller asked for PREMIUM, while the request is open, or null
@@ -67,6 +68,7 @@ public record MerchantStoreDto(
         String legalName,
         boolean guideDismissed,
         String instagram,
+        JewelerServicesForm jewelerServices,
         StorePlan plan,
         LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt) {
 
@@ -81,6 +83,7 @@ public record MerchantStoreDto(
                 StoreDtos.geo(store), store.isSplitLaborMarkup(), store.getServices(),
                 nullToEmpty(store.getReturnPolicy()), MadeToOrderDto.of(store), nullToEmpty(store.getLegalName()),
                 store.getGuideDismissedAt() != null, nullToEmpty(store.getInstagram()),
+                JewelerServicesForm.of(store),
                 store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
                 store.getPlanPeriod().getRequestedAt());
     }

@@ -59,6 +59,19 @@ class StoreCatalogApiTests {
     }
 
     @Test
+    void filtersByWhatTheStoreBuysOrRepairs() throws Exception {
+        mvc.perform(get("/api/v1/stores?service=REPAIR"))
+                .andExpect(jsonPath("$[*].slug", org.hamcrest.Matchers.contains("lale-atelye", "semender-zerger")))
+                .andExpect(jsonPath("$[0].jewelerServices.repairContact.phone").value("+994500000002"))
+                .andExpect(jsonPath("$[1].jewelerServices.repairContact.phone").value("+994500000011"));
+        mvc.perform(get("/api/v1/stores?service=BUY"))
+                .andExpect(jsonPath("$[*].slug").value("semender-zerger"));
+        mvc.perform(get("/api/v1/stores?service=REPAIR&city=Gəncə")).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/v1/stores")).andExpect(jsonPath("$[0].jewelerServices").doesNotExist());
+        mvc.perform(get("/api/v1/stores?service=PAWN")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void storePageHasContactDetails() throws Exception {
         mvc.perform(get("/api/v1/stores/lale-atelye"))
                 .andExpect(status().isOk())

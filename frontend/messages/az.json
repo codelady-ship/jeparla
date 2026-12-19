@@ -652,6 +652,63 @@
       "newer": "Daha yeni",
       "older": "Daha köhnə",
       "pagination": "Paylaşım səhifələri"
+    },
+    "service": {
+      "label": "Xidmət",
+      "any": "Bütün mağazalar",
+      "repair": "Zərgərlik təmiri",
+      "buy": "Qızıl, gümüş, brilyant alışı",
+      "none": {
+        "repair": "Hələ heç bir mağaza təmir xidməti göstərmir",
+        "buy": "Hələ heç bir mağaza alış xidməti göstərmir"
+      },
+      "noneText": "Mağazalar bu xidməti profillərində özləri qeyd edir. Biri qeyd edən kimi burada görünəcək.",
+      "sellerLink": "Mağazanız var? Xidməti profilinizdə qeyd edin"
+    },
+    "jeweler": {
+      "repairs": "Təmir edir: {items} zərgərlik",
+      "buys": "Alır: {items}",
+      "repairsMaterial": {
+        "GOLD": "qızıl",
+        "SILVER": "gümüş",
+        "DIAMOND": "brilyantlı"
+      },
+      "buysMaterial": {
+        "GOLD": "qızıl",
+        "SILVER": "gümüş",
+        "DIAMOND": "brilyant"
+      },
+      "contact": "Təmir üçün əlaqə:",
+      "contactNamed": "Təmir üçün əlaqə, {name}:",
+      "call": "Zəng et",
+      "callOf": "Zəng et, təmir üçün: {store}",
+      "whatsapp": "WhatsApp",
+      "whatsappOf": "WhatsApp, təmir üçün: {store}",
+      "message": "Salam! Jeparla-da {store} mağazasını gördüm. Zərgərlik təmiri barədə sualım var.",
+      "note": "Bunu mağaza özü bəyan edib. Qiyməti və şərtləri mağazadan soruşun."
+    },
+    "repairPage": {
+      "crumb": "Zərgərlik təmiri",
+      "title": "Zərgər tapın: zərgərlik təmir edən mağazalar",
+      "description": "Qızıl, gümüş və brilyantlı zərgərliyi təmir edən mağazalar və zərgərin nömrəsi. Zəng edin və ya WhatsApp-da yazıb sualınızı verin.",
+      "intro": "Təmir etdiyini bildirən mağazalar və əlaqə nömrələri. Zəng edin və ya WhatsApp-da yazıb sualınızı birbaşa verin.",
+      "link": "Zərgər axtarırsınız? Təmir edən mağazalar",
+      "showAll": "Təmir edən bütün mağazalar",
+      "faqTitle": "Suallar və cavablar",
+      "faq": {
+        "contact": {
+          "q": "Zərgərlə necə əlaqə saxlayım?",
+          "a": "Mağazanın kartındakı nömrəyə zəng edin və ya WhatsApp düyməsi ilə yazın. Mağaza təmir üçün ayrıca nömrə verməyibsə, öz WhatsApp nömrəsi göstərilir. Siz birbaşa mağaza ilə danışırsınız, yazışma Jeparla-dan keçmir."
+        },
+        "price": {
+          "q": "Təmir neçəyə başa gəlir?",
+          "a": "Qiyməti və müddəti mağaza deyir, Jeparla onları təyin etmir. Əşyanı təhvil verməzdən əvvəl qiyməti, müddəti və əşyanın çəkisini yazılı razılaşdırın."
+        },
+        "checked": {
+          "q": "Jeparla təmir xidmətini yoxlayır?",
+          "a": "Xeyr. Xidməti mağaza özü bəyan edir. Mağazanın yoxlama nişanı satıcıya və sənədlərə aiddir, təmirin keyfiyyətinə yox."
+        }
+      }
     }
   },
   "About": {
@@ -2022,7 +2079,27 @@
         "days": "Adətən neçə günə hazırlanır"
       },
       "legalNameHint": "Vergi qeydiyyatındakı kimi: şirkətin adı və ya fərdi sahibkarın adı və soyadı. Yazsanız, mağaza səhifəsində hüquqi forma və VÖEN ilə birlikdə görünür (\"Elektron ticarət haqqında\" Qanun, 5.3). Boş qoysanız, heç biri görünmür.",
-      "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir."
+      "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir.",
+      "jeweler": {
+        "title": "Alış və təmir",
+        "hint": "Yalnız həqiqətən göstərdiyiniz xidmətləri seçin. Mağaza səhifənizdə və mağazalar siyahısında sizin bəyanatınız kimi görünür.",
+        "repairs": {
+          "title": "Təmir edirik",
+          "GOLD": "Qızıl zərgərlik",
+          "SILVER": "Gümüş zərgərlik",
+          "DIAMOND": "Brilyantlı zərgərlik"
+        },
+        "buys": {
+          "title": "Müştəridən alırıq",
+          "GOLD": "Qızıl",
+          "SILVER": "Gümüş",
+          "DIAMOND": "Brilyant"
+        },
+        "public": "Diqqət: yazdığınız ad və nömrə saytda hamıya görünəcək və reklamda göstərilən səhifədə olacaq. Başqasının adını və nömrəsini yalnız onun razılığı ilə yazın.",
+        "contactName": "Təmir edən zərgərin adı",
+        "contactPhone": "Təmir üçün nömrə",
+        "contactPhoneHint": "WhatsApp olan mobil nömrə. Boş qoysanız, mağazanın WhatsApp nömrəsi göstərilir."
+      }
     },
     "errors": {
       "imagesRequired": "Ən azı bir şəkil əlavə edin.",
@@ -2053,7 +2130,9 @@
       "daysInvalid": "1 ilə 365 arasında tam gün sayı yazın.",
       "legalNameShort": "Qeydiyyatdakı ad ən az 2 simvol olar.",
       "legalNameLong": "Qeydiyyatdakı ad ən çox 200 simvol olar.",
-      "instagramInvalid": "@ad və ya instagram.com profil keçidi yazın."
+      "instagramInvalid": "@ad və ya instagram.com profil keçidi yazın.",
+      "contactNameShort": "Ad ən azı 2 simvol olmalıdır.",
+      "contactNameLong": "Ad ən çox 80 simvol olar."
     },
     "sampleOnly": "Bu bölmə yalnız real serverlə işləyir. Nümunə data rejimində sənəd yüklənmir və bildiriş yoxdur.",
     "documents": {

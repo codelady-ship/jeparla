@@ -7,6 +7,7 @@ import az.jeparla.auth.PhoneNumbers;
 import az.jeparla.auth.UserRepository;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.i18n.LocalizedText;
+import az.jeparla.merchant.dto.JewelerServicesForm;
 import az.jeparla.merchant.dto.MerchantDashboardDto;
 import az.jeparla.merchant.dto.MerchantStoreDto;
 import az.jeparla.merchant.dto.StoreProfileRequest;
@@ -197,6 +198,11 @@ public class MerchantStoreService {
         }
         if (request.madeToOrder() != null) {
             store.declareMadeToOrder(request.madeToOrder().offered(), request.madeToOrder().days());
+        }
+        if (request.jewelerServices() != null) {
+            JewelerServicesForm jeweler = request.jewelerServices();
+            store.declareJewelerServices(jeweler.buys(), jeweler.repairs(), jeweler.contactName(),
+                    PhoneNumbers.normalize(jeweler.contactPhone()));
         }
         GeoPoint location = location(request);
         if (location != null) {

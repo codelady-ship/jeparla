@@ -107,7 +107,24 @@ export type StoreSummary = {
   geo: { lat: Decimal; lng: Decimal } | null;
   /** Kilometres from the `near` point, 0.1 km; only in a list asked with `near`. */
   distanceKm?: Decimal;
+  /** What the store says it buys and repairs (#401): its own statement; absent when none. */
+  jewelerServices?: JewelerServices;
 };
+
+/** What a store buys from people or repairs (#401), in the order it is shown. */
+export const SERVICE_MATERIALS = ["GOLD", "SILVER", "DIAMOND"] as const;
+export type ServiceMaterial = (typeof SERVICE_MATERIALS)[number];
+
+export type JewelerServices = {
+  buys: ServiceMaterial[];
+  repairs: ServiceMaterial[];
+  /** Whom to ask about a repair; null when the store repairs nothing. The phone (E.164) is the
+   * repair number, or the store's WhatsApp number when it gave no separate one. */
+  repairContact: { name: string | null; phone: string } | null;
+};
+
+/** GET /api/v1/stores?service= (#401). */
+export type JewelerServiceFilter = "REPAIR" | "BUY";
 
 export type Store = StoreSummary & {
   description: LocalizedText;

@@ -122,6 +122,11 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   olur və dəyişmir, `BLOCKED` mağaza yalnız oxuyur.
 - Testlər: `CampaignApiTests` (rollar, sahiblik), `CampaignJobTests` (minimum qiymət), `PricingApiTests`.
 
+### Mağaza xidmətləri (#401)
+
+- Alış və təmir xidmətlərini, təmir üçün əlaqə adını və nömrəsini yalnız `MERCHANT` öz mağazasının profilində dəyişir;
+  mağaza token sahibininkidir. Ad və nömrə könüllüdür və hamıya görünür; təmir söndürüləndə silinir.
+
 ### Mağaza planları (#397)
 
 - Planı (`FREE`, `PREMIUM`) və son gününü yalnız `ADMIN` dəyişir: `PUT /api/v1/admin/stores/{id}/plan`. Admin öz

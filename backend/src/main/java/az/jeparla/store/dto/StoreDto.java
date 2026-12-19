@@ -52,7 +52,10 @@ public record StoreDto(
         @Schema(description = "Instagram handle of the store without \"@\" (#349); the profile link is "
                 + "https://www.instagram.com/<handle>/. Left out when the store has none", nullable = true,
                 example = "ayzer.zergerlik")
-        @JsonInclude(JsonInclude.Include.NON_NULL) String instagram) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) String instagram,
+        @Schema(description = "What the store says it buys and repairs (V81), with the repair contact: its own "
+                + "statement, not a Jeparla guarantee; left out when none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices) {
 
     /** Who sells: the registered name the seller wrote, the legal form and the VOEN of the store (V3, V59). */
     @Schema(name = "SellerIdentity", requiredProperties = {"legalName", "legalType", "taxId"})

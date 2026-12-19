@@ -12,6 +12,7 @@ import type {
   MetalType,
   PricingMode,
   ProductStatus,
+  ServiceMaterial,
   StockStatus,
   StoneType,
   StoreServiceKind,
@@ -22,6 +23,15 @@ import type { ContactQuestion } from "@/lib/whatsapp";
 
 /** Seller check (PLAN 5.9): only an APPROVED seller can send products to review. */
 export type SellerStatus = CheckStatus;
+
+export type JewelerServicesForm = {
+  buys: ServiceMaterial[];
+  repairs: ServiceMaterial[];
+  /** Public name of the jeweler; "" when none. */
+  contactName: string;
+  /** Public repair number; "" means the store's WhatsApp number. */
+  contactPhone: string;
+};
 
 export type MerchantStore = {
   id: number;
@@ -53,6 +63,8 @@ export type MerchantStore = {
   madeToOrder?: MadeToOrder | null;
   /** Backend only (#249): the registered name for the store page; empty when not provided. */
   legalName?: string;
+  /** Backend only (#401): what the store buys and repairs, with the public repair contact. */
+  jewelerServices?: JewelerServicesForm;
   /** Backend only: seller code of conduct version to accept (#107) and the last acceptance. */
   codeVersion?: number;
   codeAcceptedAt?: string | null;
