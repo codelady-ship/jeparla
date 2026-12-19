@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Products, variants and photos of the seller's store (#39). Another seller's product is 403, a missing or
- * deleted one 404 (docs/RBAC.md).
+ * deleted one 404 (docs/RBAC.md). Changes of existing products are limited per seller (product-change-account, 429).
  */
 @RestController
 @RequestMapping("/api/v1/merchant/products")
@@ -88,18 +88,21 @@ public class MerchantProductController {
     @Operation(summary = "Replace the product, its stones and variants",
             description = "Variants with an id change, without one are added, missing ones are removed.")
     public MerchantProductDto update(@PathVariable long id, @Valid @RequestBody ProductRequest request) {
+        countChange();
         return products.update(id, request);
     }
 
     @PatchMapping("/{id}/status")
     @Operation(summary = "Send to review, withdraw, hide or show again")
     public MerchantProductDto changeStatus(@PathVariable long id, @Valid @RequestBody StatusChangeRequest request) {
+        countChange();
         return products.changeStatus(id, request.status());
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete (INACTIVE + deleted_at; the row stays)")
     public ResponseEntity<Void> delete(@PathVariable long id) {
+        countChange();
         products.delete(id);
         return ResponseEntity.noContent().build();
     }
@@ -109,17 +112,20 @@ public class MerchantProductController {
     @PostMapping("/{id}/variants")
     public ResponseEntity<MerchantVariantDto> addVariant(@PathVariable long id,
             @Valid @RequestBody VariantRequest request) {
+        countChange();
         return ResponseEntity.status(HttpStatus.CREATED).body(products.addVariant(id, request));
     }
 
     @PutMapping("/{id}/variants/{variantId}")
     public MerchantVariantDto updateVariant(@PathVariable long id, @PathVariable long variantId,
             @Valid @RequestBody VariantRequest request) {
+        countChange();
         return products.updateVariant(id, variantId, request);
     }
 
     @DeleteMapping("/{id}/variants/{variantId}")
     public ResponseEntity<Void> removeVariant(@PathVariable long id, @PathVariable long variantId) {
+        countChange();
         products.removeVariant(id, variantId);
         return ResponseEntity.noContent().build();
     }
@@ -140,6 +146,7 @@ public class MerchantProductController {
     @Operation(summary = "Attach an uploaded photo after checking the stored file",
             description = "201 attached; 200 when the key is already attached.")
     public ResponseEntity<MerchantImageDto> attach(@PathVariable long id, @Valid @RequestBody ImageAttachRequest request) {
+        countChange();
         Created<MerchantImageDto> result = images.attach(id, request);
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.body());
     }
@@ -150,6 +157,7 @@ public class MerchantProductController {
                     + " 409 merchant.image_limit at 8 photos.")
     public ResponseEntity<MerchantImageDto> attachDraft(@PathVariable long id,
             @Valid @RequestBody DraftImageRequest request) {
+        countChange();
         Created<MerchantImageDto> result = images.attachDraft(id, request.draftId(), request.altAz(),
                 request.tryOnModelId());
         return ResponseEntity.status(HttpStatus.CREATED).body(result.body());
@@ -157,11 +165,13 @@ public class MerchantProductController {
 
     @PutMapping("/{id}/images/order")
     public MerchantProductDto reorder(@PathVariable long id, @Valid @RequestBody ImageOrderRequest request) {
+        countChange();
         return images.reorder(id, request);
     }
 
     @DeleteMapping("/{id}/images/{imageId}")
     public ResponseEntity<Void> removeImage(@PathVariable long id, @PathVariable long imageId) {
+        countChange();
         images.remove(id, imageId);
         return ResponseEntity.noContent().build();
     }
@@ -184,6 +194,7 @@ public class MerchantProductController {
                     + " check (PENDING); an APPROVED product goes back to review.")
     public ResponseEntity<MerchantEvidencePhotoDto> attachEvidence(@PathVariable long id,
             @PathVariable EvidenceKind kind, @Valid @RequestBody EvidenceAttachRequest request) {
+        countChange();
         Created<MerchantEvidencePhotoDto> result = images.attachEvidence(id, kind, request);
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.body());
     }
@@ -191,6 +202,7 @@ public class MerchantProductController {
     @DeleteMapping("/{id}/evidence/{kind}")
     @Operation(summary = "Remove the hallmark or label photo (404 when there is none)")
     public ResponseEntity<Void> removeEvidence(@PathVariable long id, @PathVariable EvidenceKind kind) {
+        countChange();
         images.removeEvidence(id, kind);
         return ResponseEntity.noContent().build();
     }
@@ -213,6 +225,7 @@ public class MerchantProductController {
                     + " duration, merchant.video_size over 8 MB. An APPROVED product goes back to review.")
     public ResponseEntity<MerchantVideoDto> attachVideo(@PathVariable long id,
             @Valid @RequestBody VideoAttachRequest request) {
+        countChange();
         Created<MerchantVideoDto> result = videos.attach(id, request);
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.body());
     }
@@ -220,7 +233,13 @@ public class MerchantProductController {
     @DeleteMapping("/{id}/video")
     @Operation(summary = "Remove the video (404 when there is none)")
     public ResponseEntity<Void> removeVideo(@PathVariable long id) {
+        countChange();
         videos.remove(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /** One change of an existing product, counted before anything else (#388). */
+    private void countChange() {
+        rateLimits.check(RateLimitPolicy.PRODUCT_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
     }
 }

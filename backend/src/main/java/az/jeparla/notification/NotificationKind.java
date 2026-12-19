@@ -34,7 +34,13 @@ public enum NotificationKind {
     /** The cheapest price of a product reached the buyer's price target (#359). */
     PRICE_TARGET_REACHED(false),
     /** A store the buyer likes (a product of it in the favourites) listed a new product (#365); once a day. */
-    STORE_NEW_PRODUCT(false);
+    STORE_NEW_PRODUCT(false),
+    /** For the admins, in-app only (#397): the plan period of a store ends within a week. */
+    STORE_PLAN_ENDING(false),
+    /** For the admins, in-app only (#397): the plan period of a store ended. */
+    STORE_PLAN_ENDED(false),
+    /** For the admins, in-app only (#397): a seller asked for the PREMIUM plan. */
+    STORE_PLAN_REQUESTED(false);
 
     private final boolean supportContact;
 

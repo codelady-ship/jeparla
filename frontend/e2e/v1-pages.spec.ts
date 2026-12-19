@@ -121,6 +121,7 @@ test.describe("v1 pages: axe and 390px", () => {
   });
 
   for (const path of [
+    "/az/merchant",
     "/az/merchant/share",
     "/az/merchant/profile",
     "/az/merchant/products/new",
@@ -132,12 +133,39 @@ test.describe("v1 pages: axe and 390px", () => {
     });
   }
 
-  for (const path of ["/az/admin/evidence", "/az/admin/stores", "/az/admin/photos"]) {
+  for (const path of [
+    "/az/admin/evidence",
+    "/az/admin/stores",
+    "/az/admin/notifications",
+    "/az/admin/photos",
+  ]) {
     test(`admin ${path}`, async ({ page }) => {
       await signIn(page, "admin");
       await check(page, path);
     });
   }
+
+  test("admin sees the live stores with join date and plan, and the plan dialog (#397)", async ({
+    page,
+  }) => {
+    await signIn(page, "admin");
+    await page.goto("/az/admin/stores?status=APPROVED");
+    // Phone cards or the desktop table: the one that is shown.
+    const row = page
+      .locator("li, tr")
+      .filter({ hasText: "Ayzər Zərgər" })
+      .filter({ visible: true });
+    await expect(row.getByText(/tarixinədək/)).toBeVisible();
+    const open = row.getByRole("button", { name: "Planı dəyiş: Ayzər Zərgər" });
+    await waitForHydration(open);
+    await open.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Son gün")).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.keyboard.press("Escape");
+    await page.getByRole("combobox", { name: "Plan", exact: true }).selectOption("PREMIUM");
+    await expect(page).toHaveURL(/status=APPROVED&plan=PREMIUM/);
+  });
 
   // The sample data has no admin actions: the page shows a note there, so only the API run has rows.
   test("admin evidence queue with a photo waiting for the check", async ({ page }) => {
