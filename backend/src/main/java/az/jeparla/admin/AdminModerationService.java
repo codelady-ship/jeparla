@@ -13,6 +13,7 @@ import az.jeparla.common.i18n.Language;
 import az.jeparla.common.storage.ImageUrls;
 import az.jeparla.notification.NotificationKind;
 import az.jeparla.notification.NotificationService;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductFirstPublished;
@@ -66,10 +67,12 @@ public class AdminModerationService {
     private final ImageUrls imageUrls;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final CatalogLocks locks;
 
     public AdminModerationService(StoreRepository stores, ProductRepository products,
             SellerDeclarationRepository declarations, AuditLogRepository auditLogs, AuditService audit,
-            NotificationService notifications, ImageUrls imageUrls, Clock clock, ApplicationEventPublisher events) {
+            NotificationService notifications, ImageUrls imageUrls, Clock clock, ApplicationEventPublisher events,
+            CatalogLocks locks) {
         this.stores = stores;
         this.products = products;
         this.declarations = declarations;
@@ -79,6 +82,7 @@ public class AdminModerationService {
         this.imageUrls = imageUrls;
         this.clock = clock;
         this.events = events;
+        this.locks = locks;
     }
 
     // ------------------------------------------------------------------ stores
@@ -108,19 +112,24 @@ public class AdminModerationService {
         return storeDto(stores.findById(id).orElseThrow(ApiException::notFound));
     }
 
-    /** APPROVED, REJECTED (reason) or BLOCKED (reason); the same status again is a no-op. */
+    /**
+     * APPROVED, REJECTED (reason) or BLOCKED (reason); the same status again is a no-op. 409 {@code conflict} when
+     * another admin changed the status while this request waited (#392): the decision was about the old one.
+     */
     @Transactional
     public AdminStoreDto changeStoreStatus(long id, StoreStatusRequest request) {
         Store store = stores.findById(id).orElseThrow(ApiException::notFound);
         requireNotOwn(store);
         StoreStatus from = store.getStatus();
+        locks.lock(store);
         StoreStatus to = request.status();
         if (to == StoreStatus.PENDING) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "admin.status_invalid", "status");
         }
-        if (to == from) {
+        if (to == store.getStatus()) {
             return storeDto(store);
         }
+        requireUnchanged(from, store.getStatus());
         String reason = null;
         if (to == StoreStatus.APPROVED) {
             store.approve(clock.instant());
@@ -143,7 +152,7 @@ public class AdminModerationService {
         return storeDto(store);
     }
 
-    /** The seller check: VERIFIED or REJECTED (reason). */
+    /** The seller check: VERIFIED or REJECTED (reason); 409 as in {@link #changeStoreStatus}. */
     @Transactional
     public AdminStoreDto sellerCheck(long id, SellerCheckRequest request) {
         Store store = stores.findById(id).orElseThrow(ApiException::notFound);
@@ -153,6 +162,8 @@ public class AdminModerationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "admin.status_invalid", "decision");
         }
         CheckStatus from = store.getSellerStatus();
+        locks.lock(store);
+        requireUnchanged(from, store.getSellerStatus());
         String reason = to == CheckStatus.REJECTED ? requireReason(request.reason()) : null;
         store.setSellerStatus(to);
         stores.flush();
@@ -181,6 +192,11 @@ public class AdminModerationService {
         Product product = products.findById(id).filter(p -> !p.isDeleted()).orElseThrow(ApiException::notFound);
         Store store = product.getStore();
         requireNotOwn(store);
+        // The seller may be editing, hiding or deleting it at the same time (#389).
+        locks.lock(product);
+        if (product.isDeleted()) {
+            throw ApiException.notFound();
+        }
         ProductStatus from = product.getStatus();
         Instant now = clock.instant();
         String reason = null;
@@ -273,6 +289,12 @@ public class AdminModerationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "admin.page");
         }
         return PageRequest.of(page, size, sort);
+    }
+
+    private static void requireUnchanged(Enum<?> before, Enum<?> now) {
+        if (before != now) {
+            throw new ApiException(HttpStatus.CONFLICT, "conflict");
+        }
     }
 
     private static void requireStatus(ProductStatus actual, ProductStatus expected) {
