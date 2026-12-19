@@ -220,7 +220,7 @@ public class MerchantImageService {
         }
         PhotoQuality.Verdict verdict;
         try {
-            verdict = quality.check(() -> storage.readStagedStart(key, stored, (int) stored.sizeBytes()));
+            verdict = quality.check(() -> storage.readStagedStart(key, stored, (int) stored.sizeBytes()), promisedType(key));
         } catch (StagedUploadChangedException e) {
             // Attached by a double submit meanwhile (200), or PUT again (400): the locked part tells them apart.
             return null;
@@ -294,7 +294,7 @@ public class MerchantImageService {
                 ownDraft(productService.ownedWritable(productId), draftId).getImageKey());
         // The API wrote this private file itself and never writes it again: no ETag to compare.
         PhotoQuality.Verdict verdict = quality.check(
-                () -> storage.readPrivate(draftKey, (int) MAX_BYTES).orElse(new byte[0]));
+                () -> storage.readPrivate(draftKey, (int) MAX_BYTES).orElse(new byte[0]), promisedType(draftKey));
         if (verdict != PhotoQuality.Verdict.OK) {
             throw invalid(verdict.code(), "draftId");
         }
@@ -438,8 +438,7 @@ public class MerchantImageService {
             discardStaged(key);
             throw invalid("merchant.image_size", "key");
         }
-        String expected = EXTENSIONS.entrySet().stream()
-                .filter(entry -> key.endsWith("." + entry.getValue())).map(Map.Entry::getKey).findFirst().orElseThrow();
+        String expected = promisedType(key);
         Optional<ImageInfo> info;
         try {
             info = ImageProbe.probe(storage.readStagedStart(key, stored, ImageProbe.HEADER_BYTES));
@@ -455,6 +454,12 @@ public class MerchantImageService {
             throw invalid("merchant.image_dimensions", "key");
         }
         return new Checked(slot, stored, expected, info.get().width(), info.get().height());
+    }
+
+    /** The content type the extension of {@code key} stands for; the API chose the extension itself. */
+    private static String promisedType(String key) {
+        return EXTENSIONS.entrySet().stream().filter(entry -> key.endsWith("." + entry.getValue()))
+                .map(Map.Entry::getKey).findFirst().orElseThrow();
     }
 
     /** The upload of {@code kind} for this product behind {@code key}, when it can still be attached. */

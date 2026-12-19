@@ -49,8 +49,12 @@ class PhotoQuality {
         }
     }
 
-    /** Reads the photo with {@code file} and judges it. Call it with no lock and no transaction. */
-    Verdict check(Supplier<byte[]> file) {
+    /**
+     * Reads the photo with {@code file} and judges it. Call it with no lock and no transaction.
+     *
+     * @param type the type its key promised: another file is not judged, the attach then refuses its type
+     */
+    Verdict check(Supplier<byte[]> file, String type) {
         boolean turn = false;
         try {
             turn = one.tryAcquire(WAIT_SECONDS, TimeUnit.SECONDS);
@@ -58,7 +62,9 @@ class PhotoQuality {
                 log.info("A photo was not measured: other photos are being measured");
                 return Verdict.OK;
             }
-            return judge(file.get());
+            byte[] bytes = file.get();
+            boolean promised = ImageProbe.probe(bytes).filter(info -> info.contentType().equals(type)).isPresent();
+            return promised ? judge(bytes) : Verdict.OK;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Verdict.OK;
