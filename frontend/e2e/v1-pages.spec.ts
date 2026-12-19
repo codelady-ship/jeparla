@@ -163,7 +163,7 @@ test.describe("v1 pages: axe and 390px", () => {
     await expect(dialog.getByLabel("Son gün")).toBeVisible();
     await expectNoA11yViolations(page);
     await page.keyboard.press("Escape");
-    await page.getByLabel("Plan", { exact: true }).selectOption("PREMIUM");
+    await page.getByRole("combobox", { name: "Plan", exact: true }).selectOption("PREMIUM");
     await expect(page).toHaveURL(/status=APPROVED&plan=PREMIUM/);
   });
 
