@@ -37,6 +37,7 @@ class RefreshTokenFamilyTests {
     private final Map<String, RefreshToken> stored = new HashMap<>();
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final RefreshTokenService service = new RefreshTokenService(tokens,
+            mock(UserRepository.class),
             new AuthProperties("0123456789abcdef0123456789abcdef", Duration.ofMinutes(15), Duration.ofDays(30),
                     Duration.ofDays(90), true),
             clock, events);
