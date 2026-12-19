@@ -4,6 +4,7 @@ import static az.jeparla.support.AuthTestClient.from;
 import static az.jeparla.support.AuthTestClient.uniqueEmail;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import az.jeparla.support.AuthIntegrationTest;
@@ -16,6 +17,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -165,7 +167,53 @@ class AccountUpdateRaceTests {
         assertThat(sessions()).isZero();
     }
 
+    /** A deleted account could register the same email again, without the block (#408). */
+    @Test
+    void aDeletionDoesNotEscapeABlock() throws Exception {
+        String token = AuthTestClient.accessToken(client.login(email, PASSWORD));
+
+        int status = duringChange("UPDATE users SET status = ? WHERE email = ?", "BLOCKED",
+                () -> deleteAccount(token));
+
+        assertThat(status).isEqualTo(403);
+        assertThat(column("status")).isEqualTo("BLOCKED");
+    }
+
+    @Test
+    void aDeletionWithTheOldPasswordDoesNotOvertakeAReset() throws Exception {
+        String token = AuthTestClient.accessToken(client.login(email, PASSWORD));
+        String newHash = passwordEncoder.encode(NEW_PASSWORD);
+
+        int status = duringChange("UPDATE users SET password_hash = ? WHERE email = ?", newHash,
+                () -> deleteAccount(token));
+
+        assertThat(status).isEqualTo(400);
+        assertThat(column("password_hash")).isEqualTo(newHash);
+    }
+
+    /** A role change writes user_roles, whose new row needs the account; the deletion locks the account first. */
+    @Test
+    void aDeletionDoesNotDeadlockWithARoleChange() throws Exception {
+        String token = AuthTestClient.accessToken(client.login(email, PASSWORD));
+        long id = userId(email);
+
+        int status = during(() -> jdbc.update("DELETE FROM user_roles WHERE user_id = ?", id),
+                () -> deleteAccount(token),
+                () -> jdbc.update("""
+                        INSERT INTO user_roles (user_id, role_id) SELECT ?, id FROM roles WHERE name = 'MERCHANT'
+                        """, id));
+
+        assertThat(status).isEqualTo(204);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Long.class, id)).isZero();
+    }
+
     // ------------------------------------------------------------------ helpers
+
+    private int deleteAccount(String token) throws Exception {
+        return mockMvc.perform(delete("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"password\":\"" + PASSWORD + "\"}"))
+                .andReturn().getResponse().getStatus();
+    }
 
     private String newSession() throws Exception {
         return AuthTestClient.refreshCookie(client.login(email, PASSWORD));
