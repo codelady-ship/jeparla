@@ -142,13 +142,13 @@ class IntakeApiTests extends MerchantApiTestBase {
         long productId = draftWithPhoto(late);
         submit(late, productId).andExpect(jsonPath("$.status").value("IN_REVIEW"));
         // Older than anything else in this database.
-        jdbc.update("UPDATE products SET submitted_at = TIMESTAMPTZ '2020-01-01 08:00Z' WHERE id = ?", productId);
+        jdbc.update("UPDATE products SET submitted_at = TIMESTAMPTZ '2000-01-01 08:00Z' WHERE id = ?", productId);
 
         mvc.perform(get(QUEUE).with(AdminTestTokens.admin(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].storeId").value(late.storeId()))
-                .andExpect(jsonPath("$.content[0].waitingSince").value("2020-01-01T08:00:00Z"))
-                .andExpect(jsonPath("$.content[0].readyBy").value("2020-01-02T08:00:00Z"))
+                .andExpect(jsonPath("$.content[0].waitingSince").value("2000-01-01T08:00:00Z"))
+                .andExpect(jsonPath("$.content[0].readyBy").value("2000-01-02T08:00:00Z"))
                 .andExpect(jsonPath("$.content[0].overdue").value(true));
         mvc.perform(get(MINE).with(late.token())).andExpect(jsonPath("$.overdue").value(true));
 
