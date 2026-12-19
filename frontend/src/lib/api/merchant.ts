@@ -10,12 +10,14 @@ import type {
 } from "@/types/merchant";
 import type { InterestDays, MerchantInterest } from "@/types/interest";
 import type { ReferralDays, ReferralStats, ShareLink } from "@/types/share";
+import type { Campaign, PricingExample } from "@/types/smart-pricing";
 import { SITE_URL } from "@/i18n/alternates";
 import { DEMO_SHARE_CODE } from "@/lib/share-link";
 import { suggestAudience } from "@/lib/merchant/audience";
 import { userFetch } from "@/lib/auth/backend";
 import { EMPTY_PRICING } from "@/lib/merchant/draft";
 import { readyBy } from "@/lib/merchant/intake";
+import { metalLinkedBreakdown } from "@/lib/pricing";
 import { toMerchantProduct, type BackendProduct } from "@/lib/merchant/backend";
 import { ApiError } from "./http";
 import { api as publicApi, USING_MOCK } from "./index";
@@ -46,6 +48,10 @@ export interface MerchantApi {
   posts(): Promise<StorePost[]>;
   /** GET /api/v1/merchant/store/interest?days= (#359): own store only, counts without names. */
   interest(days: InterestDays): Promise<MerchantInterest>;
+  /** GET /api/v1/merchant/campaigns (#360): the store's discounts, open ones first. */
+  campaigns(): Promise<Campaign[]>;
+  /** GET /api/v1/merchant/pricing/example (#360): one worked price at today's metal price. */
+  pricingExample(): Promise<PricingExample>;
 }
 
 /** Sample plan (#397): the free month, relative to today. */
@@ -220,6 +226,37 @@ function mockMerchantApi(session: Session): MerchantApi {
       );
       return { days, totals: sumInterest(products), products };
     },
+    // The sample data has no jobs that change prices, so it has no campaigns either (#360).
+    async campaigns() {
+      return [];
+    },
+    async pricingExample() {
+      const quote = (await publicApi.latestMetalPrices()).find((q) => q.metal === "GOLD")!;
+      const piece = { weightGrams: "3.000", fineness: 585 };
+      const b = metalLinkedBreakdown({
+        ...piece,
+        pureGramPrice: quote.pricePerGram,
+        rule: {
+          laborPerGram: "0",
+          laborFixed: "0",
+          stonePrice: "0",
+          markupPercent: "20",
+          minPrice: null,
+          maxPrice: null,
+        },
+      });
+      const azn = (amount: string) => ({ amount, currency: "AZN" as const });
+      return {
+        metal: "GOLD",
+        ...piece,
+        gramPrice: azn(quote.pricePerGram),
+        quoteDate: quote.date,
+        markupPercent: "20",
+        metalValue: azn(b.metal),
+        markup: azn(b.markup),
+        price: azn(b.total),
+      };
+    },
     async product(id) {
       const hit = items.find((i) => i.product.id === id);
       if (!hit) return null;
@@ -268,6 +305,8 @@ function httpMerchantApi(): MerchantApi {
     posts: () => userFetch<StorePost[]>("/merchant/store/posts"),
     interest: (days) =>
       userFetch<MerchantInterest>("/merchant/store/interest", { query: { days } }),
+    campaigns: () => userFetch<Campaign[]>("/merchant/campaigns"),
+    pricingExample: () => userFetch<PricingExample>("/merchant/pricing/example"),
     async product(id) {
       try {
         const [p, categories] = await Promise.all([

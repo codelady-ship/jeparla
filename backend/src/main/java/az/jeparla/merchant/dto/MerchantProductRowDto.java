@@ -9,7 +9,7 @@ import java.time.Instant;
 /**
  * One row of /merchant/products ({@code MerchantProductRow} in frontend/src/types/merchant.ts).
  *
- * @param priceFrom     the cheapest live variant price, or null without variants
+ * @param priceFrom     the seller's lowest live variant price without a campaign, or null without variants
  * @param views         null: product views are not counted yet (see {@link MerchantDashboardDto})
  * @param aiReviewCount AI Studio results of this product that wait for the seller's approval (#316)
  * @param submittedAt   when it last went to review, or null

@@ -13,6 +13,7 @@ import az.jeparla.merchant.dto.MerchantVideoDto;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductEvidencePhoto;
 import az.jeparla.product.ProductImage;
+import az.jeparla.product.ProductVariant;
 import az.jeparla.product.ProductVideo;
 import az.jeparla.product.dto.DimensionsDto;
 import az.jeparla.product.dto.StoneDto;
@@ -62,7 +63,9 @@ class MerchantViews {
     MerchantProductRowDto row(Product product, int aiReviewCount) {
         String cover = product.getImages().stream().min(IMAGE_ORDER)
                 .map(image -> imageUrls.url(image.getStorageKey())).orElse(null);
-        String priceFrom = product.cheapestVariant().map(variant -> Decimal.of(variant.getPrice())).orElse(null);
+        // The seller's own price, as the form and the quick edit show it: a campaign does not change it (#383).
+        String priceFrom = product.getVariants().stream().map(ProductVariant::getSellerPrice)
+                .min(Comparator.naturalOrder()).map(Decimal::of).orElse(null);
         return new MerchantProductRowDto(product.getId(), product.getSlug(), LocalizedTextDto.of(product.getName()),
                 cover, product.getCategory().getId(), product.getStatus(), product.getMaterialKind(), priceFrom,
                 product.getVariants().size(), null, product.getUpdatedAt(), product.getReviewNote(), aiReviewCount,

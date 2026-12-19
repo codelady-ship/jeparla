@@ -101,6 +101,24 @@ class CampaignLimitTests {
         assertThatThrownBy(() -> preview(100, 10, 90)).isInstanceOfSatisfying(ApiException.class, e -> {
             assertThat(e.status().value()).isEqualTo(400);
             assertThat(e.code()).isEqualTo("merchant.campaign_preview_size");
+            assertThat(e.args()).as("limit, sizes, days, sizes that fit").containsExactly(10_000, 1000L, 90L, 111L);
         });
+    }
+
+    /** #386: the seller's page asks for a large campaign in parts; a product with all its sizes fits into one. */
+    @Test
+    void aProductWithTheMostSizesFitsIntoOnePart() {
+        assertThat(preview(11, 10, 90).variants()).hasSize(110);
+        assertThat(preview(22, 5, 90).variants()).hasSize(110);
+    }
+
+    @Test
+    void aStartTooFarAwaySaysSo() {
+        assertThatThrownBy(() -> service.preview(new CampaignRequest("Uzaq", CampaignKind.SPECIAL, DiscountType.AMOUNT,
+                new BigDecimal("1.00"), FloorType.FIXED, new BigDecimal("10.00"), TODAY.plusDays(366),
+                TODAY.plusDays(370), List.of(1L)))).isInstanceOfSatisfying(ApiException.class, e -> {
+                    assertThat(e.code()).isEqualTo("merchant.campaign_start_late");
+                    assertThat(e.field()).isEqualTo("startsOn");
+                });
     }
 }

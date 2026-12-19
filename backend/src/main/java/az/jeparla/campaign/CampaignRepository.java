@@ -4,16 +4,22 @@ import az.jeparla.common.persistence.NoDeleteRepository;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /** Campaigns (#360). Never deleted: the price history names them. */
 public interface CampaignRepository extends NoDeleteRepository<Campaign, Long> {
 
-    List<Campaign> findTop200ByStoreIdOrderByIdDesc(Long storeId);
+    /** The store's campaigns: those that change prices now or later first, then the newest. */
+    @Query("""
+            select c from Campaign c where c.store.id = :storeId
+            order by case when c.endsOn >= :day and c.pausedAt is null then 0 else 1 end, c.id desc
+            """)
+    List<Campaign> findForList(@Param("storeId") Long storeId, @Param("day") LocalDate day, Limit limit);
 
-    /** Campaigns of the store that are not over yet. */
-    long countByStoreIdAndEndsOnGreaterThanEqual(Long storeId, LocalDate day);
+    /** Campaigns of the store that are neither over nor stopped. */
+    long countByStoreIdAndPausedAtIsNullAndEndsOnGreaterThanEqual(Long storeId, LocalDate day);
 
     /** The campaign that applies to the product on {@code day} (at most one, the service refuses overlaps). */
     @Query("""

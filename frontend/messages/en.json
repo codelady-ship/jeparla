@@ -127,7 +127,7 @@
       "editItem": "{name}: change target",
       "deleteItem": "{name}: delete target",
       "email": "Also tell me by email",
-      "emailHint": "Covers price and store notifications. When off, they show on the site only.",
+      "emailHint": "Covers price, stock and store notifications. When off, they show on the site only.",
       "storeNews": "New products from stores you like",
       "storeNewsHint": "We tell you when a store with a product in your favourites adds a new one, at most once a day per store.",
       "push": "Show notifications in this browser",
@@ -1379,6 +1379,7 @@
       "label": "Cabinet sections",
       "dashboard": "Dashboard",
       "products": "Products",
+      "pricing": "Prices and discounts",
       "profile": "Store profile",
       "documents": "Documents",
       "notifications": "Notifications",
@@ -1802,7 +1803,8 @@
           "note": "The price is recomputed every business day; buyers see it with the last update date."
         },
         "computed": "Computed price",
-        "pending": "Not enough data"
+        "pending": "Not enough data",
+        "daily": "Daily discount and price limits"
       },
       "audience": {
         "UNISEX": "Everyone",
@@ -2470,6 +2472,173 @@
       "demoData": "Sample data",
       "none": "None"
     },
+    "smartPricing": {
+      "title": "Prices and discounts",
+      "intro": "Let your prices follow the market. You choose the percentage, the lowest and highest price, and the daily discount.",
+      "how": {
+        "title": "How it works",
+        "market": "A metal-linked price is worked out every day from the market price of gold or silver. Labour, stones and your percentage go on top.",
+        "limits": "The lowest and highest price are limits: however much the market moves, the price stays between them.",
+        "discount": "A daily discount lowers the price on the days you choose and stops at the lowest price.",
+        "fashion": "Fashion jewellery has no metal weight to calculate from, so its price stays fixed. Discounts work there too.",
+        "example": {
+          "title": "An example at today's price",
+          "piece": "A piece of {weight}, {metal}, fineness {fineness}",
+          "gram": "1 gram of pure metal",
+          "metalValue": "Value of the metal in the piece",
+          "markup": "Your percentage, {percent}%",
+          "price": "Selling price",
+          "source": "Metal price at the Central Bank rate, {date}. The example has no labour or stones.",
+          "none": "There is no metal price for today yet. An example will appear here when it arrives."
+        }
+      },
+      "products": {
+        "title": "Choose products",
+        "search": "Search products",
+        "all": "{count, plural, one {Select the # product shown} other {Select all # products shown}}",
+        "selected": "{count} selected",
+        "clear": "Clear selection",
+        "none": "No matching products.",
+        "fashion": "Fashion jewellery"
+      },
+      "rule": {
+        "title": "Percentage and price limits",
+        "intro": "The same rule is set on every product you selected. A field you leave empty does not change.",
+        "fields": {
+          "markup": "Percentage on top, %",
+          "minBelow": "Lowest price, −%",
+          "maxAbove": "Highest price, +%"
+        },
+        "hints": {
+          "markup": "Added to the sum of metal, labour and stones.",
+          "minBelow": "How far the price may fall below today's new price.",
+          "maxAbove": "How far the price may rise above today's new price."
+        },
+        "linkFixed": "Also link fixed-price products to the metal",
+        "linkFixedHint": "Their current price is replaced with a new one worked out from the market price.",
+        "preview": "Show new prices",
+        "apply": "{count, plural, one {Save on # product} other {Save on # products}}",
+        "done": "Saved {done} of {total} products",
+        "plan": {
+          "title": "New prices",
+          "skipped": "{count, plural, one {# product will not change} other {# products will not change}}",
+          "note": "Nothing is saved yet. On later days the price will move with the metal price.",
+          "weight": "{weight}, fineness {fineness}",
+          "size": "size {size}",
+          "now": "Now",
+          "new": "New",
+          "metal": "Metal",
+          "labor": "Labour",
+          "stone": "Stones",
+          "markup": "Percentage, {percent}%",
+          "min": "Lowest {price}",
+          "max": "Highest {price}",
+          "clamped": {
+            "MIN": "The calculated price is below your limit, so the lowest price is used.",
+            "MAX": "The calculated price is above your limit, so the highest price is used."
+          },
+          "wasFixed": "This is a fixed price now; it will be linked to the metal.",
+          "basis": "1 gram of pure metal {price}, {date}"
+        }
+      },
+      "discount": {
+        "title": "Daily discount",
+        "intro": "The products you selected get cheaper on certain days. You set the lowest price, and when the discount ends the usual price returns.",
+        "defaultName": "Discount {date}",
+        "kind": "How should the discount work?",
+        "kinds": {
+          "DAILY_DECREASE": {
+            "title": "A little more every day",
+            "text": "The discount grows each day and stops at the lowest price."
+          },
+          "SPECIAL": {
+            "title": "The same every day",
+            "text": "The discount is the same on all days."
+          }
+        },
+        "type": "Discount type",
+        "types": {
+          "PERCENT": "Percent",
+          "AMOUNT": "Amount in manat"
+        },
+        "value": {
+          "DAILY": "How much each day, {unit}",
+          "SPECIAL": "How much, {unit}"
+        },
+        "floor": "Lowest price",
+        "floors": {
+          "METAL_PERCENT": {
+            "title": "Based on the metal value",
+            "text": "The price never goes below today's metal value plus the percentage you choose."
+          },
+          "FIXED": {
+            "title": "Exact amount",
+            "text": "The same amount for all selected products."
+          }
+        },
+        "fashionFloor": "Your selection includes fashion jewellery. It has no metal value, so the lowest price is an amount and applies to all selected products.",
+        "floorValue": {
+          "METAL_PERCENT": "At least this much over the metal, %",
+          "FIXED": "Lowest price, ₼"
+        },
+        "startsOn": "Start",
+        "endsOn": "Last day",
+        "endsOnHint": "At most 90 days.",
+        "name": "Name",
+        "nameHint": "Only you see it.",
+        "preview": "Show the price of each day",
+        "start": "Start discount",
+        "schedule": "Schedule discount",
+        "started": "The discount has started",
+        "planned": "The discount is scheduled",
+        "plan": {
+          "title": "Price by day",
+          "note": "The plan uses today's metal price. For metal-linked products the prices of later days can move with the market.",
+          "size": "size {size}",
+          "own": "Your price {price}",
+          "first": "First day {price}",
+          "last": "Last day {price}",
+          "floor": "Lowest {price}",
+          "noFloor": "The lowest price is not known yet",
+          "caption": "{name}: price by day",
+          "day": "Day",
+          "price": "Price",
+          "atFloor": "lowest price"
+        }
+      },
+      "campaigns": {
+        "title": "Your discounts",
+        "empty": "No discounts yet.",
+        "ended": "Ended discounts ({count})",
+        "status": {
+          "RUNNING": "Running",
+          "SCHEDULED": "Scheduled",
+          "PAUSED": "Stopped",
+          "ENDED": "Ended"
+        },
+        "terms": {
+          "daily": "Another {amount} off every day.",
+          "same": "{amount} off every day."
+        },
+        "floorMetal": "Lowest price: metal value + {percent}%.",
+        "floorFixed": "Lowest price: {price}.",
+        "products": "{count, plural, one {# product} other {# products}}",
+        "pause": "Stop",
+        "pauseNamed": "Stop {name}",
+        "paused": "{name} is stopped",
+        "resume": "Resume",
+        "resumeNamed": "Resume {name}",
+        "resumed": "{name} is running again"
+      },
+      "errors": {
+        "numberInvalid": "Enter a number, for example 12.5.",
+        "required": "Fill in this field.",
+        "endBeforeStart": "The last day cannot be before the start.",
+        "noProducts": "Select at least one product above.",
+        "tooManyProducts": "Select at most 100 products at a time.",
+        "ruleEmpty": "Fill in at least one field."
+      }
+    },
     "plan": {
       "title": "Your plan",
       "name": {
@@ -2980,6 +3149,9 @@
       "LEGAL_HOLD_RELEASED": "Legal hold released",
       "RETENTION_APPLIED": "Retention periods applied",
       "ACCOUNT_DELETED": "User deleted their account",
+      "CAMPAIGN_CREATED": "Discount created",
+      "CAMPAIGN_PAUSED": "Discount stopped",
+      "CAMPAIGN_RESUMED": "Discount resumed",
       "INTAKE_PHOTOS_DONE": "Uploaded photos prepared",
       "STORE_PLAN_PREMIUM": "Premium plan given",
       "STORE_PLAN_FREE": "Returned to the free plan",

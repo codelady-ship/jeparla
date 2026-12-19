@@ -267,6 +267,11 @@ jeparla:
   price-drops:
     cron: ${JEPARLA_PRICE_DROPS_CRON:0 25 * * * *}
     zone: Asia/Baku
+  # "Out of stock" and "back in stock" notices (#360): hourly, same quiet hours as the price notices, and before them:
+  # a buyer gets one notice a day about a product, and the stock matters more than the next step of a daily discount.
+  stock-notices:
+    cron: ${JEPARLA_STOCK_NOTICES_CRON:0 20 * * * *}
+    zone: Asia/Baku
   # Campaign prices of the day (#360), hourly; the first run is just after midnight in Baku.
   campaigns:
     cron: ${JEPARLA_CAMPAIGNS_CRON:0 5 * * * *}
