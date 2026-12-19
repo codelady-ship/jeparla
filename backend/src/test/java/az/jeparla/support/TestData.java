@@ -58,6 +58,15 @@ public class TestData {
         return user;
     }
 
+    public User admin() {
+        int n = next();
+        User user = new User("admin" + n + "@jeparla.test", null, "x", "Admin " + n);
+        Role role = roles.findByName(RoleName.ADMIN).orElseThrow();
+        user.addRole(role);
+        em.persist(user);
+        return user;
+    }
+
     public Store approvedStore(User owner) {
         Store store = store(owner);
         store.approve(Instant.parse("2026-09-01T05:00:00Z"));

@@ -331,7 +331,8 @@
       "play": "Play the video: {name}",
       "label": "{name}: short video, no sound",
       "position": "Video, {n} of {total}",
-      "loading": "Loading the video"
+      "loading": "Loading the video",
+      "fromPhoto": "Made from the photo"
     },
     "chooseVariant": "Choose size and weight",
     "size": "Size {size}",
@@ -1656,6 +1657,13 @@
           "small": "{name}: the photo is small (shorter side under 800 pixels) and may look soft on the product page.",
           "dark": "{name}: the photo is dark. Try a brighter place.",
           "blurry": "{name}: the photo looks blurry. Try to focus and shoot again."
+        },
+        "clip": {
+          "making": "Making the video",
+          "watch": "Watch the video",
+          "watchFor": "Watch the video: {name}",
+          "failed": "No video, please upload a clearer photo",
+          "note": "A 15 second video is made from every photo automatically. It is free; the videos are made one after another."
         }
       },
       "variants": {

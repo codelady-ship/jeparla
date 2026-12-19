@@ -191,6 +191,8 @@ export type ProductImage = {
    * offered behind "Modeldə bax": a photoshoot or an AI-edited photo is aiGenerated only.
    */
   onModel?: boolean;
+  /** The 15 second MP4 clip the API made from this photo (V78); absent until it is ready. */
+  clipUrl?: string;
 };
 
 /**
