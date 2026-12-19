@@ -8,6 +8,7 @@ import az.jeparla.campaign.dto.CampaignPreviewDto;
 import az.jeparla.campaign.dto.CampaignRequest;
 import az.jeparla.common.dto.MoneyDto;
 import az.jeparla.common.error.ApiException;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.Fineness;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.Metal;
@@ -17,8 +18,6 @@ import az.jeparla.product.ProductVariant;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.StoreStatus;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -61,19 +60,19 @@ public class MerchantCampaignService {
     private final CampaignPrices prices;
     private final StoreRepository stores;
     private final ProductAccess products;
-    private final EntityManager entityManager;
+    private final CatalogLocks locks;
     private final AuditService audit;
     private final Clock clock;
 
     public MerchantCampaignService(CampaignRepository campaigns, CampaignRefresher refresher, CampaignPrices prices,
-            StoreRepository stores, ProductAccess products, EntityManager entityManager, AuditService audit,
+            StoreRepository stores, ProductAccess products, CatalogLocks locks, AuditService audit,
             Clock clock) {
         this.campaigns = campaigns;
         this.refresher = refresher;
         this.prices = prices;
         this.stores = stores;
         this.products = products;
-        this.entityManager = entityManager;
+        this.locks = locks;
         this.audit = audit;
         this.clock = clock;
     }
@@ -261,7 +260,7 @@ public class MerchantCampaignService {
 
     private Store lockedStore() {
         Store store = ownStore();
-        entityManager.refresh(store, LockModeType.PESSIMISTIC_WRITE);
+        locks.lock(store);
         requireWritable(store);
         return store;
     }

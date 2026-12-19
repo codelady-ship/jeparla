@@ -115,6 +115,14 @@ public interface ObjectStorage {
     /** Size, type and ETag of a private object (a draft photo becoming a product photo, #109), or empty. */
     Optional<StoredObject> headPrivate(String key);
 
+    /**
+     * A private object (a draft photo, #398) to check it before it becomes public; empty when it does not exist, is
+     * larger than {@code maxBytes} or this storage cannot read it back.
+     */
+    default Optional<byte[]> readPrivate(String key, int maxBytes) {
+        return Optional.empty();
+    }
+
     /** A presigned upload: the browser sends {@code method} to {@code url} with {@code headers}. */
     record PresignedUpload(String url, String method, Map<String, String> headers, Instant expiresAt) {
     }

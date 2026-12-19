@@ -4,7 +4,7 @@ import { MerchantIntl, merchantMetadata } from "@/components/merchant/merchant-s
 import { PricingExplainer } from "@/components/merchant/pricing/pricing-explainer";
 import { PricingManager } from "@/components/merchant/pricing/pricing-manager";
 import { Skeleton } from "@/components/ui/skeleton";
-import { bakuDay } from "@/lib/api/merchant";
+import { bakuDay } from "@/lib/store-plan";
 import { merchantContext } from "@/lib/merchant/server";
 
 export const generateMetadata = () => merchantMetadata("pricing");

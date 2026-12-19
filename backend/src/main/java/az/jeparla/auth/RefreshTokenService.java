@@ -31,14 +31,16 @@ public class RefreshTokenService {
     private static final int TOKEN_BYTES = 32;
 
     private final RefreshTokenRepository tokens;
+    private final UserRepository users;
     private final AuthProperties properties;
     private final Clock clock;
     private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
-    public RefreshTokenService(RefreshTokenRepository tokens, AuthProperties properties, Clock clock,
-            ApplicationEventPublisher events) {
+    public RefreshTokenService(RefreshTokenRepository tokens, UserRepository users, AuthProperties properties,
+            Clock clock, ApplicationEventPublisher events) {
         this.tokens = tokens;
+        this.users = users;
         this.properties = properties;
         this.clock = clock;
         this.events = events;
@@ -59,6 +61,9 @@ public class RefreshTokenService {
      * <p>The next token never outlives the family (#134): a session ends {@code refresh-family-ttl} after its
      * login however often it is refreshed, and the whole family is revoked then.
      *
+     * <p>The account is locked first ({@link UserRepository#lockByRefreshToken}): a password reset, a block or a
+     * logout at the same moment either comes first and the token is refused, or waits and revokes the next one too.
+     *
      * @throws ApiException 401 {@code auth.refresh_invalid} for an unknown, expired, used or revoked token, or
      *                      one of an expired family
      */
@@ -68,7 +73,9 @@ public class RefreshTokenService {
             throw invalid();
         }
         Instant now = clock.instant();
-        RefreshToken token = tokens.findByTokenHashForUpdate(hash(rawToken)).orElseThrow(RefreshTokenService::invalid);
+        String hash = hash(rawToken);
+        users.lockByRefreshToken(hash);
+        RefreshToken token = tokens.findByTokenHashForUpdate(hash).orElseThrow(RefreshTokenService::invalid);
         if (token.isSpent()) {
             int revoked = tokens.revokeFamily(token.getFamilyId(), now);
             // No token value in the log, only ids.
@@ -100,7 +107,9 @@ public class RefreshTokenService {
         if (rawToken == null || rawToken.isBlank()) {
             return;
         }
-        tokens.findByTokenHash(hash(rawToken)).ifPresent(token -> {
+        String hash = hash(rawToken);
+        users.lockByRefreshToken(hash);
+        tokens.findByTokenHash(hash).ifPresent(token -> {
             tokens.revokeFamily(token.getFamilyId(), clock.instant());
             if (pushEndpoint != null && !pushEndpoint.isBlank()) {
                 events.publishEvent(new SessionsEnded(token.getUser().getId(), pushEndpoint));
@@ -110,7 +119,8 @@ public class RefreshTokenService {
 
     /**
      * Signs a user out everywhere (account blocked by an admin #40, password reset). Every push subscription of the
-     * user goes too ({@link SessionsEnded}, #374).
+     * user goes too ({@link SessionsEnded}, #374). The caller has changed or locked the account in the same
+     * transaction, so no refresh of it is open (#406).
      */
     @Transactional
     public int revokeAllOf(long userId) {

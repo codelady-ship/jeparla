@@ -24,11 +24,10 @@ import az.jeparla.merchant.dto.ImageUploadRequest;
 import az.jeparla.post.dto.PostMediaOrderRequest;
 import az.jeparla.post.dto.StorePostDto;
 import az.jeparla.post.dto.StorePostRequest;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.StoreStatus;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -102,14 +101,14 @@ public class MerchantPostService {
     private final AuditService audit;
     private final MerchantImageProperties imageProperties;
     private final StorePostProperties properties;
-    private final EntityManager entityManager;
+    private final CatalogLocks locks;
     private final Clock clock;
     /** Outlives the rollback of a refused publish. */
     private final TransactionTemplate ownTransaction;
 
     public MerchantPostService(StoreRepository stores, StorePostRepository posts, ImageUploadSlotRepository slots,
             ObjectStorage storage, StorePostViews views, AuditService audit, MerchantImageProperties imageProperties,
-            StorePostProperties properties, EntityManager entityManager, Clock clock,
+            StorePostProperties properties, CatalogLocks locks, Clock clock,
             PlatformTransactionManager transactions) {
         this.stores = stores;
         this.posts = posts;
@@ -119,7 +118,7 @@ public class MerchantPostService {
         this.audit = audit;
         this.imageProperties = imageProperties;
         this.properties = properties;
-        this.entityManager = entityManager;
+        this.locks = locks;
         this.clock = clock;
         this.ownTransaction = new TransactionTemplate(transactions);
         this.ownTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -333,10 +332,14 @@ public class MerchantPostService {
     /** The own store for a change: a BLOCKED store is read-only (403 {@code merchant.store_blocked}). */
     private Store ownWritable() {
         Store store = own();
+        requireWritable(store);
+        return store;
+    }
+
+    private static void requireWritable(Store store) {
         if (store.getStatus() == StoreStatus.BLOCKED) {
             throw new ApiException(HttpStatus.FORBIDDEN, "merchant.store_blocked");
         }
-        return store;
     }
 
     /** A post of {@code store}: 404 when it does not exist, 403 when it belongs to another store. */
@@ -349,7 +352,8 @@ public class MerchantPostService {
     }
 
     private void lock(Store store) {
-        entityManager.find(Store.class, store.getId(), LockModeType.PESSIMISTIC_WRITE);
+        locks.lock(store);
+        requireWritable(store);
     }
 
     private void requireQuota(Store store, boolean video) {

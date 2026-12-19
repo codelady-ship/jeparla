@@ -18,7 +18,10 @@ import org.springframework.test.web.servlet.MvcResult;
 class DraftToProductApiTests extends MerchantApiTestBase {
 
     private long draft(Seller seller) throws Exception {
-        byte[] png = png(900, 1200);
+        return draft(seller, png(900, 1200));
+    }
+
+    private long draft(Seller seller, byte[] png) throws Exception {
         MvcResult slot = mvc.perform(json(post("/api/v1/merchant/drafts/uploads"),
                         "{\"kind\": \"PHOTO\", \"contentType\": \"image/png\", \"sizeBytes\": %d}".formatted(png.length))
                         .with(seller.token()))
@@ -55,6 +58,23 @@ class DraftToProductApiTests extends MerchantApiTestBase {
         mvc.perform(json(post("/api/v1/merchant/products/" + product + "/images/from-draft"), body)
                         .with(seller.token()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aBlurryDraftPhotoIsRefusedAndStaysADraft() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long product = createProduct(seller, goldProduct(category(), fineness(Metal.GOLD), "500.00"));
+        long draftId = draft(seller, softEdge());
+
+        mvc.perform(json(post("/api/v1/merchant/products/" + product + "/images/from-draft"),
+                        "{\"draftId\": %d}".formatted(draftId)).with(seller.token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("merchant.image_blurry"))
+                .andExpect(jsonPath("$.errors[0].field").value("draftId"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_drafts WHERE id = ?", Long.class, draftId))
+                .isEqualTo(1L);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_images WHERE product_id = ?", Long.class,
+                product)).isZero();
     }
 
     @Test

@@ -2,6 +2,7 @@ import type { Session } from "@/lib/auth/session";
 import type { Product, ProductStatus, StorePost } from "@/types/api";
 import type {
   MerchantDashboard,
+  MerchantIntake,
   MerchantProduct,
   MerchantProductRow,
   MerchantStore,
@@ -15,11 +16,13 @@ import { DEMO_SHARE_CODE } from "@/lib/share-link";
 import { suggestAudience } from "@/lib/merchant/audience";
 import { userFetch } from "@/lib/auth/backend";
 import { EMPTY_PRICING } from "@/lib/merchant/draft";
+import { readyBy } from "@/lib/merchant/intake";
 import { metalLinkedBreakdown } from "@/lib/pricing";
 import { toMerchantProduct, type BackendProduct } from "@/lib/merchant/backend";
 import { ApiError } from "./http";
 import { api as publicApi, USING_MOCK } from "./index";
 import { CATEGORIES, OCCASIONS, PRODUCT_OCCASIONS } from "./mock/fixtures";
+import { addDays, bakuDay } from "@/lib/store-plan";
 import { byInterest, demoInterest, sumInterest } from "./mock/interest";
 import { DEMO_STORE, demoProducts, isNewDemoSeller } from "./mock/merchant-demo";
 
@@ -35,6 +38,8 @@ export interface MerchantApi {
   dashboard(): Promise<MerchantDashboard>;
   products(): Promise<MerchantProductRow[]>;
   product(id: number): Promise<MerchantProduct | null>;
+  /** GET /api/v1/merchant/store/intake (V79): own uploads that wait, with their real times. */
+  intake(): Promise<MerchantIntake>;
   /** GET /api/v1/merchant/store/share (#100) */
   share(): Promise<ShareLink>;
   /** GET /api/v1/merchant/referrals?days= (#100): own store only, checked by the backend. */
@@ -49,9 +54,12 @@ export interface MerchantApi {
   pricingExample(): Promise<PricingExample>;
 }
 
-/** Baku calendar day (yyyy-MM-dd) of a moment. */
-export const bakuDay = (d: Date) =>
-  new Date(d.getTime() + 4 * 3_600_000).toISOString().slice(0, 10);
+/** Sample plan (#397): the free month, relative to today. */
+const demoPlan = (days: number) => ({
+  plan: "FREE" as const,
+  planEndsOn: addDays(bakuDay(new Date()), days),
+  planRequestedAt: null,
+});
 
 /**
  * Sample statistics are all zero: the demo has no visitors, and the cabinet must not show a
@@ -79,6 +87,10 @@ const STATUSES: ProductStatus[] = ["DRAFT", "IN_REVIEW", "APPROVED", "RETURNED",
 /** Deterministic demo statistics (labelled "demo data" in the UI). */
 const viewsOf = (id: number) => 20 + ((id * 137) % 400);
 
+/** The demo product in review was sent five hours ago. */
+const demoSubmittedAt = (status: ProductStatus) =>
+  status === "IN_REVIEW" ? new Date(Date.now() - 5 * 3_600_000).toISOString() : null;
+
 function toRow({ product: p, status, note }: ReturnType<typeof demoProducts>[number]) {
   const row: MerchantProductRow = {
     id: p.id,
@@ -92,6 +104,7 @@ function toRow({ product: p, status, note }: ReturnType<typeof demoProducts>[num
     views: status === "APPROVED" || status === "INACTIVE" ? viewsOf(p.id) : 0,
     updatedAt: p.publishedAt,
     reviewNote: note,
+    submittedAt: demoSubmittedAt(status),
   };
   return row;
 }
@@ -160,6 +173,7 @@ function mockMerchantApi(session: Session): MerchantApi {
           description: "",
           openingHours: "",
           sellerStatus: "PENDING",
+          ...demoPlan(30),
         };
       return {
         id: DEMO_STORE.id,
@@ -173,6 +187,7 @@ function mockMerchantApi(session: Session): MerchantApi {
         description: DEMO_STORE.description.az,
         openingHours: "Mo-Fr 10:00-19:00; Sa 11:00-17:00",
         sellerStatus: DEMO_STORE.verification.seller,
+        ...demoPlan(24),
       };
     },
     async dashboard() {
@@ -244,7 +259,33 @@ function mockMerchantApi(session: Session): MerchantApi {
     },
     async product(id) {
       const hit = items.find((i) => i.product.id === id);
-      return hit ? { id, status: hit.status, input: toInput(hit.product) } : null;
+      if (!hit) return null;
+      const { product: p, status, note } = hit;
+      return {
+        id,
+        status,
+        input: toInput(p),
+        submittedAt: demoSubmittedAt(status),
+        publishedAt: status === "APPROVED" ? p.publishedAt : null,
+        reviewNote: note,
+        otherNames: { en: p.name.en, ru: p.name.ru },
+        aiImageUrls: p.images.filter((img) => img.aiGenerated).map((img) => img.url),
+      };
+    },
+    async intake() {
+      const waiting = items.filter((i) => i.status === "IN_REVIEW");
+      const photos = (list: typeof items) =>
+        list.reduce((n, i) => n + i.product.images.filter((img) => !img.aiGenerated).length, 0);
+      const waitingSince = waiting.length > 0 ? demoSubmittedAt("IN_REVIEW") : null;
+      return {
+        photoCount: photos(items),
+        photos: photos(waiting),
+        products: waiting.length,
+        waitingSince,
+        readyBy: waitingSince && readyBy(waitingSince),
+        overdue: false,
+        speedUp: null,
+      };
     },
   };
 }
@@ -258,6 +299,7 @@ function httpMerchantApi(): MerchantApi {
     store: () => userFetch<MerchantStore>("/merchant/store"),
     dashboard: () => userFetch<MerchantDashboard>("/merchant/dashboard"),
     products: () => userFetch<MerchantProductRow[]>("/merchant/products"),
+    intake: () => userFetch<MerchantIntake>("/merchant/store/intake"),
     share: () => userFetch<ShareLink>("/merchant/store/share"),
     referrals: (days) => userFetch<ReferralStats>("/merchant/referrals", { query: { days } }),
     posts: () => userFetch<StorePost[]>("/merchant/store/posts"),

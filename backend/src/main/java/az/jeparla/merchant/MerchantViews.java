@@ -2,6 +2,7 @@ package az.jeparla.merchant;
 
 import az.jeparla.common.dto.Decimal;
 import az.jeparla.common.dto.LocalizedTextDto;
+import az.jeparla.clip.ClipProperties;
 import az.jeparla.common.storage.ImageUrls;
 import az.jeparla.merchant.dto.MerchantEvidencePhotoDto;
 import az.jeparla.merchant.dto.MerchantImageDto;
@@ -28,9 +29,11 @@ class MerchantViews {
             .thenComparing(ProductImage::getId, Comparator.nullsLast(Comparator.naturalOrder()));
 
     private final ImageUrls imageUrls;
+    private final ClipProperties clips;
 
-    MerchantViews(ImageUrls imageUrls) {
+    MerchantViews(ImageUrls imageUrls, ClipProperties clips) {
         this.imageUrls = imageUrls;
+        this.clips = clips;
     }
 
     MerchantProductDto product(Product product) {
@@ -39,8 +42,8 @@ class MerchantViews {
                 product.getCategory().getId(),
                 LocalizedTextDto.of(product.getName()), LocalizedTextDto.of(product.getDescription()),
                 product.getMetal(), product.getMaterial(), product.getNotPreciousConfirmedAt(),
-                product.getExpertiseStatus(), product.getSubmittedAt(), product.getPublishedAt(),
-                product.getUpdatedAt(),
+                product.getExpertiseStatus(), product.getSubmittedAt(), product.getReviewRequestedAt(),
+                product.getPublishedAt(), product.getUpdatedAt(),
                 product.getImages().stream().sorted(IMAGE_ORDER).map(this::image).toList(),
                 product.getVariants().stream().map(MerchantVariantDto::of).toList(),
                 product.getStones().stream().map(StoneDto::of).toList(),
@@ -65,7 +68,8 @@ class MerchantViews {
                 .min(Comparator.naturalOrder()).map(Decimal::of).orElse(null);
         return new MerchantProductRowDto(product.getId(), product.getSlug(), LocalizedTextDto.of(product.getName()),
                 cover, product.getCategory().getId(), product.getStatus(), product.getMaterialKind(), priceFrom,
-                product.getVariants().size(), null, product.getUpdatedAt(), product.getReviewNote(), aiReviewCount);
+                product.getVariants().size(), null, product.getUpdatedAt(), product.getReviewNote(), aiReviewCount,
+                product.getSubmittedAt(), product.getReviewRequestedAt());
     }
 
     MerchantVideoDto video(ProductVideo video) {
@@ -76,6 +80,8 @@ class MerchantViews {
     MerchantImageDto image(ProductImage image) {
         return new MerchantImageDto(image.getId(), imageUrls.url(image.getStorageKey()),
                 LocalizedTextDto.of(image.getAlt()), image.getWidth(), image.getHeight(), image.getContentType(),
-                image.getSizeBytes(), image.isAiGenerated(), image.getSortOrder());
+                image.getSizeBytes(), image.isAiGenerated(), image.getSortOrder(),
+                clips.enabled() || image.getClipKey() != null ? image.getClipStatus() : null,
+                imageUrls.url(image.getClipKey()));
     }
 }

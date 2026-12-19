@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CsvImport } from "@/components/merchant/csv-import";
 import { DraftDeleteButton } from "@/components/merchant/draft-delete-button";
 import { DraftUpload } from "@/components/merchant/draft-upload";
+import { IntakeCard } from "@/components/merchant/intake-card";
 import { MerchantIntl, merchantMetadata } from "@/components/merchant/merchant-shell";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -98,6 +99,12 @@ async function Drafts() {
   );
 }
 
+/** Right after an upload the page refreshes: the photos are with us, ready within 24 hours (V79). */
+async function Intake() {
+  const { api } = await merchantContext();
+  return <IntakeCard intake={await api.intake().catch(() => null)} />;
+}
+
 export default async function MerchantImportPage() {
   const [t, tm] = await Promise.all([
     getTranslations("Merchant.import"),
@@ -115,6 +122,9 @@ export default async function MerchantImportPage() {
         </p>
       ) : (
         <MerchantIntl>
+          <Suspense fallback={null}>
+            <Intake />
+          </Suspense>
           <div className="grid gap-6 lg:grid-cols-2">
             <section
               aria-labelledby="import-csv"

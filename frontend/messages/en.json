@@ -331,7 +331,8 @@
       "play": "Play the video: {name}",
       "label": "{name}: short video, no sound",
       "position": "Video, {n} of {total}",
-      "loading": "Loading the video"
+      "loading": "Loading the video",
+      "fromPhoto": "Made from the photo"
     },
     "chooseVariant": "Choose size and weight",
     "size": "Size {size}",
@@ -1251,7 +1252,7 @@
       "next": {
         "review": "The Jeparla team checks your store details and gets in touch.",
         "docs": "Upload the verification documents from your dashboard: the check does not start without them.",
-        "products": "Add your products in the dashboard.",
+        "products": "In the dashboard, add your 30 best-selling products first.",
         "publish": "After approval your products are published in the catalog."
       },
       "dashboard": "Go to dashboard",
@@ -1400,16 +1401,26 @@
     "seller": {
       "PENDING": {
         "title": "Your store is being checked",
-        "text": "You can prepare products as drafts now. Once the store is approved you can send them to review."
+        "text": "You can add and send products now. Once the store is approved they go to review by themselves; until then they are not in the catalog."
       },
       "NONE": {
         "title": "The store has not been checked yet",
-        "text": "Upload the verification documents so the check can start. Until then products stay drafts."
+        "text": "Upload the verification documents so the check can start. You can already send products; they are not in the catalog until the store is approved."
       },
       "REJECTED": {
         "title": "The store was not approved",
         "text": "Update the documents or contact support. Products are not published."
       }
+    },
+    "intake": {
+      "title": "Your catalog will be ready within 24 hours",
+      "overdueTitle": "Your catalog is late",
+      "received": "Photos waiting: {photos}. First upload: {since}.",
+      "readyBy": "We check the photos and details and prepare them for the catalog by {until}.",
+      "overdueText": "The 24 hours ended on {until}. Your uploads are still in the queue; no need to send them again.",
+      "private": "Nothing shows in the catalog until the store and the product are approved.",
+      "speedUp": "We have 30 of your photos. To speed things up, send only this by WhatsApp to {phone}: “{text}”.",
+      "write": "Write on WhatsApp"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -1423,7 +1434,7 @@
       "viewAll": "All products",
       "newProduct": "New product",
       "emptyTitle": "No products yet",
-      "emptyText": "Add your first product: photos, fineness, weight and price. It takes a few minutes.",
+      "emptyText": "Start with your 30 best-selling products: photos, fineness, weight and price. One product takes a few minutes.",
       "draftTitle": "Unfinished product",
       "draftText": "A draft named {name} is saved in this browser.",
       "draftUntitled": "An untitled draft is saved in this browser.",
@@ -1447,8 +1458,8 @@
         "action": "Open profile"
       },
       "product": {
-        "title": "Add your first product",
-        "text": "Add photos, a name, weight and price; the product appears in the catalog after review.",
+        "title": "Start with your 30 best sellers",
+        "text": "Add photos, a name, weight and price; the product appears in the catalog after review. 30 is advice, not a limit.",
         "action": "Add a product"
       },
       "share": {
@@ -1487,6 +1498,9 @@
       "bulkReview": "Send the drafts shown to review ({count})",
       "bulkReviewSelected": "Send the selected drafts to review ({count})",
       "bulkSent": "{done} of {total} products sent to review.",
+      "requested": "Sent, store being checked",
+      "sentAt": "Sent: {at}",
+      "bulkRequested": "{done} of {total} products sent. They go to review once the store is approved.",
       "bulkFailed": "The bulk change failed. Try again.",
       "select": {
         "col": "Select",
@@ -1552,6 +1566,38 @@
       },
       "aiWaiting": "Awaiting approval",
       "aiWaitingNamed": "{name}: awaiting approval, open AI Studio"
+    },
+    "view": {
+      "title": "Product details",
+      "back": "Back to products",
+      "edit": "Edit",
+      "entered": "What you uploaded",
+      "photos": "{count, plural, other {Photos: #}}",
+      "noPhotos": "No photos added.",
+      "photoAlt": "{name}, photo {n}",
+      "video": "Watch the video",
+      "details": "Details",
+      "nameIn": "Name ({lang})",
+      "variants": "{count, plural, other {Variants: #}}",
+      "mm": "{value} mm",
+      "state": {
+        "inReview": "The product is in review.",
+        "waiting": "Sent: {since}. It will be ready within 24 hours, by {until}.",
+        "overdue": "Sent: {since}. The 24 hours ended on {until}; the product is still in the queue.",
+        "requested": "Sent: {since}. Your store is being checked; once it is approved the product goes to review by itself.",
+        "draft": "This is a draft: only you see it until you send it to review.",
+        "draftChecking": "This is a draft. Your store is being checked and the Jeparla team can see the photos you uploaded. Complete the details and send it to review.",
+        "live": "In the catalog since {since}.",
+        "liveNow": "The product is in the catalog.",
+        "returned": "The product was returned. Fix it and send it to review again.",
+        "inactive": "The product is not in the catalog.",
+        "note": "Admin note"
+      },
+      "rules": {
+        "title": "Editing after approval",
+        "live": "Changes at once, the product stays in the catalog: price, availability, variant size, who it is for, occasion.",
+        "review": "Goes back to review and is hidden from the catalog until approved: photos and video, name, description, category, metal, fineness, weight, material, stones, sizes in mm, key features, a new variant."
+      }
     },
     "form": {
       "newTitle": "New product",
@@ -1642,6 +1688,7 @@
         "tooBig": "{name}: the file is larger than {max} MB.",
         "tooMany": "You can add at most {max} photos.",
         "failed": "{name}: the photo could not be read.",
+        "replace": "Choose another photo",
         "processing": "Preparing photos",
         "added": "{count, plural, one {# photo added} other {# photos added}}",
         "guide": {
@@ -1656,6 +1703,13 @@
           "small": "{name}: the photo is small (shorter side under 800 pixels) and may look soft on the product page.",
           "dark": "{name}: the photo is dark. Try a brighter place.",
           "blurry": "{name}: the photo looks blurry. Try to focus and shoot again."
+        },
+        "clip": {
+          "making": "Making the video",
+          "watch": "Watch the video",
+          "watchFor": "Watch the video: {name}",
+          "failed": "No video, please upload a clearer photo",
+          "note": "A 15 second video is made from every photo automatically. It is free; the videos are made one after another."
         }
       },
       "variants": {
@@ -1679,9 +1733,9 @@
       },
       "review": {
         "title": "Before sending",
-        "ready": "After the check the product appears in the catalog. An admin checks the documents, usually within 1-2 business days.",
-        "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft.",
-        "liveNote": "If you change a live product, the change shows after the check."
+        "ready": "We check the product within 24 hours; once approved it appears in the catalog.",
+        "checking": "Your store is still being checked. Send the product now: once the store is approved it goes to review by itself, and until then it is not in the catalog.",
+        "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft."
       },
       "done": {
         "DRAFT": {
@@ -1690,7 +1744,19 @@
         },
         "IN_REVIEW": {
           "title": "Product sent to review",
-          "text": "It appears in the catalog when the check is done. Follow the result in the product list."
+          "text": "We check it within 24 hours. Once approved it appears in the catalog; follow the result in the product list."
+        },
+        "REQUESTED": {
+          "title": "We have your product",
+          "text": "Your store is being checked. Once it is approved the product goes to review by itself; until then it is not in the catalog."
+        },
+        "APPROVED": {
+          "title": "Change saved",
+          "text": "The product stays in the catalog and already shows the new details."
+        },
+        "KEPT": {
+          "title": "Change saved",
+          "text": "The product status did not change and it is not in the catalog."
         },
         "toList": "Back to products",
         "another": "Add another product"
@@ -2285,7 +2351,13 @@
         "QR": "QR code",
         "LINK": "Link without a source",
         "OTHER": "Other"
-      }
+      },
+      "inactiveHidden": "The store is not shown on the site right now: the link does not open for customers.",
+      "sendWhatsapp": "Send on WhatsApp",
+      "message": "Catalog of {store}:",
+      "cardTitle": "Send your catalog to customers",
+      "cardMore": "QR code and statistics",
+      "bioHint": "For your Instagram bio: copy the link, open \"Edit profile\" in Instagram and paste it under \"Links\"."
     },
     "imageFit": {
       "actionFor": "Fit {name} to the design",
@@ -2566,6 +2638,28 @@
         "tooManyProducts": "Select at most 100 products at a time.",
         "ruleEmpty": "Fill in at least one field."
       }
+    },
+    "plan": {
+      "title": "Your plan",
+      "name": {
+        "FREE": "Free",
+        "PREMIUM": "Premium"
+      },
+      "until": {
+        "FREE": "Your free period runs until {date}.",
+        "PREMIUM": "Your premium plan runs until {date}."
+      },
+      "ended": "The period ended on {date}. This changed nothing for your store.",
+      "ask": "Ask for the premium plan",
+      "askRenew": "Ask to extend the premium plan",
+      "askNote": "This is only a request: nothing is paid and the plan does not change by itself. The Jeparla team will get in touch with you.",
+      "requested": "Your request was sent. The Jeparla team will get in touch with you; the plan stays as it is for now.",
+      "failed": "The request was not sent. Please try again a little later.",
+      "goalTitle": "Your {goal} best-selling products",
+      "goalText": "Add the products that sell best in your store first, so a customer who opens your catalog finds them. This is advice, not a limit.",
+      "goalDone": "Great, at least 30 products are in the cabinet. You can add as many as you like.",
+      "goalCount": "{count} of {goal} products added",
+      "bulk": "Add in bulk"
     }
   },
   "Admin": {
@@ -2589,6 +2683,7 @@
       "title": "Overview",
       "intro": "Waiting work and the state of the platform.",
       "queues": "Waiting",
+      "intakeStores": "Stores with uploads waiting",
       "pendingStores": "Store applications",
       "productsInReview": "Products in review",
       "pendingChecks": "Document checks",
@@ -2601,9 +2696,44 @@
       "openReports": "Open complaints",
       "heldPrices": "Held prices"
     },
+    "intake": {
+      "title": "Uploads",
+      "intro": "Stores that uploaded photos and products. Every upload should be prepared within 24 hours.",
+      "empty": "No uploads are waiting.",
+      "nothing": "No uploads of this store are waiting.",
+      "count": "{count, plural, one {# store waiting} other {# stores waiting}}",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "products": "{count, plural, one {# product} other {# products}}",
+      "single": "{count, plural, one {# photo has no product yet} other {# photos have no product yet}}",
+      "came": "Came: {at}",
+      "last": "last upload: {at}",
+      "readyBy": "Due: {at}",
+      "left": "{hours, plural, one {# hour left} other {# hours left}}",
+      "late": "{hours, plural, =0 {Overdue: under 1 hour} one {# hour overdue} other {# hours overdue}}",
+      "storeState": "Store: {status}",
+      "sellerState": "Seller check: {status}",
+      "open": "Open",
+      "openNamed": "{store}: open the uploads",
+      "back": "Back to uploads",
+      "checkFirst": "To publish products, approve the store and verify the seller first. Products the seller sent go to review by themselves after that.",
+      "toStore": "Store application",
+      "toChecks": "Seller check",
+      "toProducts": "Product moderation",
+      "productsTitle": "Products",
+      "singleTitle": "Photos without a product",
+      "singleText": "The seller uploaded these photos but has not entered product details yet. Photo links work for 15 minutes.",
+      "singleAlt": "{store}, photo {n}",
+      "firstOnly": "Showing the first {shown} of {total}.",
+      "photosDone": "These photos are prepared",
+      "photosDoneHint": "They leave the queue. The seller keeps them and nothing is published.",
+      "pagination": "Pages",
+      "page": "Page {page} of {total}",
+      "prev": "Previous",
+      "next": "Next"
+    },
     "stores": {
       "title": "Stores",
-      "intro": "New seller applications and the status of every store.",
+      "intro": "New seller applications, and the status and plan of every store.",
       "search": "Store, city or owner",
       "count": "{count, plural, =0 {No stores} one {# store} other {# stores}}",
       "colStore": "Store",
@@ -2611,7 +2741,9 @@
       "products": "{count, plural, =0 {no products} one {# product} other {# products}}",
       "mapCheck": "Check on the map: {store}",
       "mapCheckShort": "Check on the map",
-      "noMap": "No map location set"
+      "noMap": "No map location set",
+      "joined": "Joined: {date}",
+      "colJoined": "Joined"
     },
     "storeStatus": {
       "ALL": "All",
@@ -2759,7 +2891,8 @@
       "rateLimited": "Too many requests. Try again in a moment.",
       "ownsStore": "This user owns a store: hand it over or block the store first.",
       "resetNotAllowed": "No link for this account: its email is verified, it is an admin, or it is blocked.",
-      "fourEyes": "You opened this request. Another admin has to decide on suspending the store (four-eyes rule)."
+      "fourEyes": "You opened this request. Another admin has to decide on suspending the store (four-eyes rule).",
+      "planEnd": "This date is not valid: today or later for premium, after the join date for the free plan, at most 5 years ahead."
     },
     "metal": {
       "GOLD": "Gold",
@@ -3018,7 +3151,13 @@
       "ACCOUNT_DELETED": "User deleted their account",
       "CAMPAIGN_CREATED": "Discount created",
       "CAMPAIGN_PAUSED": "Discount stopped",
-      "CAMPAIGN_RESUMED": "Discount resumed"
+      "CAMPAIGN_RESUMED": "Discount resumed",
+      "INTAKE_PHOTOS_DONE": "Uploaded photos prepared",
+      "STORE_PLAN_PREMIUM": "Premium plan given",
+      "STORE_PLAN_FREE": "Returned to the free plan",
+      "STORE_PLAN_DATE_CHANGED": "Last day of the plan changed",
+      "STORE_PLAN_REQUESTED": "Premium plan requested",
+      "STORE_PLAN_REQUEST_CLOSED": "Premium request closed"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -3241,6 +3380,41 @@
       "next": "Next",
       "page": "Page {page} of {total}",
       "pagination": "Pages"
+    },
+    "plan": {
+      "label": "Plan",
+      "name": {
+        "FREE": "Free",
+        "PREMIUM": "Premium"
+      },
+      "filter": {
+        "ALL": "All",
+        "FREE": "Free",
+        "PREMIUM": "Premium",
+        "ENDING": "Ending soon (7 days)",
+        "ENDED": "Ended",
+        "REQUESTED": "Premium requested"
+      },
+      "until": "until {date}",
+      "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+      "endsToday": "Ends today",
+      "endedAgo": "{days, plural, one {ended # day ago} other {ended # days ago}}",
+      "requestedOn": "Premium requested: {date}",
+      "change": "Change plan",
+      "dialogTitle": "{name}: plan",
+      "dialogText": "Choose the plan and its last day. When it ends the store is not hidden and nothing is charged; the admins get a notification.",
+      "endsOn": "Last day",
+      "extend": "Extend",
+      "addMonths": "{months, plural, one {+# month} other {+# months}}",
+      "note": "Note (optional)",
+      "noteHint": "Kept in the audit log only, the seller does not see it.",
+      "save": "Save",
+      "saved": "{name}: {plan}, until {date}",
+      "requestNote": "The seller asked for the premium plan on {date}. Saving closes the request."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Notifications about store plan periods and premium requests."
     }
   },
   "MetalPrices": {

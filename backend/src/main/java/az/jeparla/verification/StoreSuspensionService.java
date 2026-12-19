@@ -9,6 +9,7 @@ import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.notification.NotificationKind;
 import az.jeparla.notification.NotificationService;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreStatus;
 import az.jeparla.verification.dto.StoreSuspensionDto;
@@ -41,14 +42,16 @@ public class StoreSuspensionService {
     private final UserRepository users;
     private final NotificationService notifications;
     private final AuditService audit;
+    private final CatalogLocks locks;
     private final Clock clock;
 
     public StoreSuspensionService(StoreSuspensionRequestRepository requests, UserRepository users,
-            NotificationService notifications, AuditService audit, Clock clock) {
+            NotificationService notifications, AuditService audit, CatalogLocks locks, Clock clock) {
         this.requests = requests;
         this.users = users;
         this.notifications = notifications;
         this.audit = audit;
+        this.locks = locks;
         this.clock = clock;
     }
 
@@ -87,6 +90,8 @@ public class StoreSuspensionService {
         if (store.isOwnedBy(adminId)) {
             throw new AccessDeniedException("An admin does not decide about their own store");
         }
+        // Another admin may be deciding this request or the store at the same time (#392).
+        locks.lockReview(store, request);
         if (request.getStatus() != StoreSuspensionRequest.Status.PENDING) {
             throw new ApiException(HttpStatus.CONFLICT, "verification.suspension_decided");
         }

@@ -1,10 +1,10 @@
 "use client";
 
-import { Download, Printer, RefreshCw } from "lucide-react";
+import { Download, MessageCircle, Printer, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ShareButton, type ShareLabels } from "@/components/share/share-button";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -14,7 +14,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { notices } from "@/lib/notice";
+import { shareToWhatsapp } from "@/lib/whatsapp";
 import type { ShareLink } from "@/types/share";
+import { cn } from "cn";
 
 export type ShareCatalogLabels = {
   linkLabel: string;
@@ -24,6 +26,8 @@ export type ShareCatalogLabels = {
   downloadPng: string;
   print: string;
   inactive: string;
+  sendWhatsapp: string;
+  whatsappText: string;
   regenerate: string;
   regenerateTitle: string;
   regenerateText: string;
@@ -131,6 +135,20 @@ export function ShareCatalog({
         {!link.active && <p className="text-sm text-warning">{labels.inactive}</p>}
         <div className="flex flex-wrap gap-2">
           <ShareButton labels={labels.share} url={link.url} title={storeName} />
+          {link.active && (
+            <a
+              href={shareToWhatsapp(labels.whatsappText, `${link.url}?ref=whatsapp`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-11 gap-2 rounded-full px-4 sm:h-10",
+              )}
+            >
+              <MessageCircle aria-hidden className="text-gold-text" />
+              {labels.sendWhatsapp}
+            </a>
+          )}
           <Button
             type="button"
             variant="ghost"
