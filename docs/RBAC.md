@@ -326,6 +326,11 @@ Redis-də deyil (#151).
 | `ai-job-account` | 30 / saat | hər AI Studio tapşırığı və təkrar cəhd | user id: `POST /merchant/ai/jobs`, `POST /merchant/ai/jobs/{id}/retry` (#55). Bundan əlavə mağaza üzrə gündə `JEPARLA_AI_DAILY_JOBS_PER_STORE` tapşırıq (429, `Retry-After` Bakı vaxtı ilə gecə yarısına qədər) və bütün mağazalar üçün aylıq sərt xərc limiti (503 `ai.cost_limit`) |
 | `campaign-preview-account` | 30 / dəq. | hər kampaniya önizləməsi | user id: `POST /merchant/campaigns/preview` (#360). Bundan əlavə bir önizləmədə ən çox 10 000 qiymət (variant x gün; 400 `merchant.campaign_preview_size`) |
 | `campaign-change-account` | 30 / saat | hər kampaniya yaratma, dayandırma və davam etdirmə | user id: `POST /merchant/campaigns`, `/{id}/pause`, `/{id}/resume` (#360), sayğac ortaqdır |
+| `product-change-account` | 120 / dəq. | mövcud məhsulun hər dəyişikliyi | user id (#388): `/merchant/products/{id}` altında redaktə, status, silmə, variantlar, şəkil, əyar və birka şəkli, video, metal cütü; sayğac ortaqdır. Presign sorğuları `image-upload-account` ilə sayılır |
+| `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
+
+Mağazanın və ya məhsulun sətri başqa əməliyyatla kilidlidirsə, sorğu ən çox 5 saniyə gözləyir, sonra `409`,
+`code: busy` alır, heç nə saxlanılmır (#388). Kilid sırası: mağaza, məhsul, variantlar id ilə (`CatalogLocks`).
 
 Limit aşılanda: `429`, `Retry-After` (saniyə), `code: rate_limited`, mətn 3 dildə. Dəyərlər
 `jeparla.rate-limit.policies.<id>.limit|window` ilə dəyişir. IPv6 müştəri /64 şəbəkəsi ilə sayılır
