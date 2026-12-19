@@ -22,6 +22,7 @@ export type AdminPage =
   | "evidence"
   | "photos"
   | "interest"
+  | "promo"
   | "notifications";
 
 /** Private area: titled per page, never indexed. */

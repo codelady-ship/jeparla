@@ -21,6 +21,7 @@ import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl
 import { RelatedGuides } from "@/components/guides/related-guides";
 import { IntlProvider } from "@/components/i18n/intl-provider";
 import type { Locale } from "@/i18n/routing";
+import { PromoNote } from "@/components/promo/promo-note";
 import { Reveal } from "@/components/motion/reveal";
 import { MetalPriceWidget } from "@/components/metal/metal-price-widget";
 import { ProductGrid } from "@/components/product/product-grid";
@@ -628,6 +629,7 @@ export async function ProductDetails({
                 {store.address}
               </p>
               <p className="text-sm text-muted-foreground">{store.description[locale]}</p>
+              <PromoNote storeId={store.id} />
               {((store.services ?? []).length > 0 || store.returnPolicy) && (
                 <div className="mt-2 flex flex-col gap-2 border-t pt-3">
                   <h3 className="text-sm font-semibold">{t("services.title")}</h3>

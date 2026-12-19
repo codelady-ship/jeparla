@@ -31,7 +31,8 @@
           "Şikayətlər: məhsul barədə şikayətin səbəbi və mətni, daxil olmusunuzsa hesabınız. Şikayət hesabsız da göndərilə bilər.",
           "WhatsApp düyməsinin basılması: yalnız məhsul üzrə gündəlik say. Kimin basdığı saxlanılmır.",
           "Sui-istifadədən qorunma: IP ünvanı və ya hesab üzrə sayğaclar (məsələn, giriş cəhdləri). Hər sayğac öz müddəti bitəndə silinir, ən uzunu 30 gündür.",
-          "Satıcının yüklədiyi məhsul şəkilləri və PDF kataloqlar: şəkillər qaralama və ya məhsul şəkli kimi saxlanılır, PDF bir dəfə oxunur və silinir."
+          "Satıcının yüklədiyi məhsul şəkilləri və PDF kataloqlar: şəkillər qaralama və ya məhsul şəkli kimi saxlanılır, PDF bir dəfə oxunur və silinir.",
+          "Promo kod: yalnız siz kod istəyəndə yazdığınız ad, soyad və mobil nömrə, kodun hansı mağazada və nə vaxt istifadə olunduğu. Məqsəd: hər müştəriyə bir kod vermək və Jeparla-dan mağazaya gələn müştəriləri saymaq. Mağaza adınızı və nömrənizi görmür. Hesabı siləndə ad və nömrə silinir, satış qeydi adsız qalır."
         ]
       },
       "notCollected": {

@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Stamp,
   Store,
+  Ticket,
   UserRound,
   Users,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const ITEMS = [
   { href: "/admin/suspensions", key: "suspensions", icon: ShieldAlert },
   { href: "/admin/reports", key: "reports", icon: Flag },
   { href: "/admin/interest", key: "interest", icon: ChartNoAxesColumn },
+  { href: "/admin/promo", key: "promo", icon: Ticket },
   { href: "/admin/prices", key: "prices", icon: Coins },
   { href: "/admin/catalog", key: "catalog", icon: FolderTree },
   { href: "/admin/ai-models", key: "aiModels", icon: UserRound },

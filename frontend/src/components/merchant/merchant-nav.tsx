@@ -11,6 +11,7 @@ import {
   Package,
   Share2,
   Store,
+  Ticket,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -23,6 +24,7 @@ const ITEMS = [
   { href: "/merchant/import", key: "import", icon: FileUp },
   { href: "/merchant/posts", key: "posts", icon: Clapperboard },
   { href: "/merchant/interest", key: "interest", icon: ChartNoAxesColumn },
+  { href: "/merchant/promo", key: "promo", icon: Ticket },
   { href: "/merchant/share", key: "share", icon: Share2 },
   { href: "/merchant/profile", key: "profile", icon: Store },
   { href: "/merchant/documents", key: "documents", icon: FileCheck },

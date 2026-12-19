@@ -251,6 +251,9 @@ export const mockApi: JeparlaApi = {
   async listCollections() {
     return OCCASIONS;
   },
+  async listPromoStores() {
+    return [];
+  },
   async listFinenesses() {
     return FINENESSES;
   },

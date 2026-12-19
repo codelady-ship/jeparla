@@ -22,6 +22,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             suspensions: t("suspensions.title"),
             reports: t("reports.title"),
             interest: t("interest.title"),
+            promo: t("promo.title"),
             prices: t("prices.title"),
             catalog: t("catalog.title"),
             aiModels: t("aiModels.title"),

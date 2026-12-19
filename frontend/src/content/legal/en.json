@@ -31,7 +31,8 @@
           "Reports: the reason and text of a report about a product and, if you are signed in, your account. Reports can be sent without an account.",
           "WhatsApp button clicks: only a daily count per product. Who clicked is not stored.",
           "Abuse protection: counters per IP address or account (for example sign-in attempts). Each counter is deleted when its period ends; the longest is 30 days.",
-          "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted."
+          "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted.",
+          "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name."
         ]
       },
       "notCollected": {

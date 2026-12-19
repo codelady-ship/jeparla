@@ -138,6 +138,16 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - Plan heç bir icazəni dəyişmir: dövr bitəndə heç nə gizlədilmir, bloklanmır və ödəniş yoxdur.
 - Testlər: `StorePlanApiTests`.
 
+### Promo kodlar (#399)
+
+- `/api/v1/promo` (`USER`): yalnız öz kodu. Hesaba və nömrəyə bir kod; kod bir mağazada bir dəfə keçir
+  (`UNIQUE (code_id)` və sətir kilidi). `GET /api/v1/promo-stores` ictimaidir: yalnız qoşulmuş mağazalar və faiz.
+- `/api/v1/merchant/promo` (`MERCHANT`): mağaza token sahibininkidir. Mağaza kodu görür, müştərinin adını və nömrəsini
+  görmür. Öz kodunu öz mağazasında istifadə etmək olmur. Faiz dəyişikliyi auditə düşür (`PROMO_SETTINGS`).
+- `/api/v1/admin/promo` (`ADMIN`): satışlar ad və nömrə ilə, 3 aylıq hesabat, influenser kodları (auditlə).
+- Hesab silinəndə ad və nömrə silinir, satış adsız qalır. Limitlər: `promo-customer-account`, `promo-enter-account`.
+- Testlər: `PromoApiTests`, `PromoCodeTextTests`.
+
 ### Mağaza paylaşımları (#349)
 
 - `/api/v1/merchant/store/posts/**` (`MERCHANT`): mağaza URL-də yoxdur, həmişə token sahibinin mağazasıdır

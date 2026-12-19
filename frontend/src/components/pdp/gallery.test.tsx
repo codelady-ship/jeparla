@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { Gallery, type GalleryImage } from "./gallery";
 
 const labels = {
@@ -15,6 +15,11 @@ const images: GalleryImage[] = [
   { url: "/demo/b.jpg", alt: "Üzük modeldə", aiGenerated: true },
   { url: "/demo/c.jpg", alt: "Üzük yan", aiGenerated: false },
 ];
+
+// The full view is its own chunk: loaded here, so its first import does not race the findBy timeout.
+beforeAll(async () => {
+  await import("./zoom-dialog");
+});
 
 describe("Gallery", () => {
   it("shows a 1 / 3 counter on the carousel and one grid button per photo", () => {
