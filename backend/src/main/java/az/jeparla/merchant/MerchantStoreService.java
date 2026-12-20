@@ -24,13 +24,16 @@ import az.jeparla.store.SellerCode;
 import az.jeparla.store.SellerKind;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
+import az.jeparla.store.TaxId;
 import az.jeparla.verification.CheckStatus;
+import az.jeparla.verification.StoreDocumentsRecheck;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -59,11 +62,14 @@ public class MerchantStoreService {
     private final AuditService audit;
     private final ReviewRequests reviewRequests;
     private final CatalogLocks locks;
+    private final StoreDocumentsRecheck documentsRecheck;
     private final Clock clock;
 
     public MerchantStoreService(StoreRepository stores, MerchantStores merchantStores, UserRepository users,
             ProductRepository products, ProductContactClickRepository clicks, AiReviewCounts aiReviews,
-            AuditService audit, ReviewRequests reviewRequests, CatalogLocks locks, Clock clock) {
+            AuditService audit, ReviewRequests reviewRequests, CatalogLocks locks,
+            StoreDocumentsRecheck documentsRecheck, Clock clock) {
+        this.documentsRecheck = documentsRecheck;
         this.locks = locks;
         this.reviewRequests = reviewRequests;
         this.aiReviews = aiReviews;
@@ -96,6 +102,12 @@ public class MerchantStoreService {
         String taxId = request.taxIdOrNull();
         if (taxId == null && request.sellerKind().sellsPrecious()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.tax_id_required", "taxId");
+        }
+        if (taxId != null) {
+            requireValid(taxId);
+            if (TaxId.legalType(taxId) != request.legalType()) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.tax_id_legal_type", "taxId");
+            }
         }
         Store store = new Store(users.getReferenceById(userId), uniqueSlug(request.name()), request.name().strip(),
                 request.city().strip(), request.address().strip(), PhoneNumbers.normalize(request.whatsapp()),
@@ -159,6 +171,14 @@ public class MerchantStoreService {
     public MerchantStoreDto update(StoreProfileRequest request) {
         Store store = merchantStores.ownWritable();
         SellerKind kind = request.sellerKind();
+        if (request.taxId() != null) {
+            // An admin may be deciding the store's documents (#389): the store row first, then its documents.
+            locks.lock(store);
+            MerchantStores.requireWritable(store);
+            if (!request.taxId().isEmpty()) {
+                changeTaxId(store, request.taxId());
+            }
+        }
         if (kind != store.getSellerKind()) {
             for (MaterialKind material : MaterialKind.values()) {
                 if (!kind.allows(material) && products.countLiveByStoreIdAndMaterialKind(store.getId(), material) > 0) {
@@ -168,7 +188,7 @@ public class MerchantStoreService {
             if (!kind.sellsPrecious() && store.getDocumentsStatus() != CheckStatus.NONE) {
                 throw new ApiException(HttpStatus.CONFLICT, "merchant.seller_kind_conflict", "sellerKind");
             }
-            // A bijouterie store that applied without a VOEN (#317) cannot switch to precious jewelry by itself.
+            // A bijouterie store without a VOEN (#317) adds it first, or in the same request (#469).
             if (kind.sellsPrecious() && store.getTaxId() == null) {
                 throw new ApiException(HttpStatus.CONFLICT, "merchant.tax_id_required", "sellerKind");
             }
@@ -208,6 +228,17 @@ public class MerchantStoreService {
             store.declareJewelerServices(jeweler.buys(), jeweler.repairs(), jeweler.makes(), jeweler.contactName(),
                     PhoneNumbers.normalize(jeweler.contactPhone()));
         }
+        // Last, when the kind and the services of this request are known: the number may be given up only by a
+        // bijouterie store that makes nothing in precious metal.
+        if (request.taxId() != null && request.taxId().isEmpty()) {
+            if (kind.sellsPrecious()) {
+                throw new ApiException(HttpStatus.CONFLICT, "merchant.tax_id_required", "taxId");
+            }
+            if (!store.getMakes().isEmpty()) {
+                throw new ApiException(HttpStatus.CONFLICT, "merchant.makes_tax_id", "jewelerServices.makes");
+            }
+            changeTaxId(store, null);
+        }
         GeoPoint location = location(request);
         if (location != null) {
             store.setGeo(location.latitude(), location.longitude());
@@ -215,6 +246,32 @@ public class MerchantStoreService {
         stores.flush();
         audit.record("STORE_UPDATED", AuditTargetType.STORE, store.getId(), store.getName(), null, null);
         return MerchantStoreDto.of(store);
+    }
+
+    private static void requireValid(String taxId) {
+        if (!TaxId.isValid(taxId)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.tax_id_invalid", "taxId");
+        }
+    }
+
+    /** A number that did not change is left alone, also one from before the check (#469). */
+    private void changeTaxId(Store store, String taxId) {
+        String before = store.getTaxId();
+        if (Objects.equals(before, taxId)) {
+            return;
+        }
+        if (taxId != null) {
+            requireValid(taxId);
+        }
+        store.changeTaxId(taxId, clock.instant());
+        documentsRecheck.request(store);
+        audit.record("STORE_TAX_ID_CHANGED", AuditTargetType.STORE, store.getId(), store.getName(), null,
+                "{\"from\":" + json(before) + ",\"to\":" + json(taxId) + "}");
+    }
+
+    /** Digits or null only. */
+    private static String json(String digits) {
+        return digits == null ? "null" : "\"" + digits + "\"";
     }
 
     /**

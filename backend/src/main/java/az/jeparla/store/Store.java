@@ -178,6 +178,9 @@ public class Store extends TimestampedEntity {
     @Column(name = "tax_id")
     private String taxId;
 
+    @Column(name = "tax_id_changed_at")
+    private Instant taxIdChangedAt;
+
     /** Registered name of the seller for the store page (ET 5.3, V59), or null when not provided. */
     @Column(name = "legal_name")
     private String legalName;
@@ -598,8 +601,18 @@ public class Store extends TimestampedEntity {
         return taxId;
     }
 
-    public void setTaxId(String taxId) {
+    /** A new VOEN, or null to remove it (a bijouterie store). The legal form follows the number (#469). */
+    public void changeTaxId(String taxId, Instant now) {
         this.taxId = taxId;
+        this.taxIdChangedAt = now;
+        if (taxId != null) {
+            this.legalType = TaxId.legalType(taxId);
+        }
+    }
+
+    /** When the seller last added, changed or removed the VOEN; null: still the one of the application. */
+    public Instant getTaxIdChangedAt() {
+        return taxIdChangedAt;
     }
 
     public String getLegalName() {

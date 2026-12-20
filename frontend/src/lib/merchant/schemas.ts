@@ -286,6 +286,15 @@ export const profileSchema = z.object({
     .max(200, "legalNameLong")
     .refine((v) => v === "" || v.length >= 2, "legalNameShort")
     .optional(),
+  /**
+   * VOEN (#469); empty removes it, absent keeps it. The check digit is checked by the form and the API only
+   * when the number changes, so a store with an older number can still save its profile.
+   */
+  taxId: z
+    .string()
+    .trim()
+    .regex(/^(\d{10})?$/, "taxIdInvalid")
+    .optional(),
   /** What the store buys and repairs, with the public repair contact (#401); absent keeps it. */
   jewelerServices: z
     .object({

@@ -116,6 +116,13 @@ export function VerificationList({
                 </dl>
               )}
 
+              {row.taxId && (
+                <p className="text-sm">
+                  <span className="text-muted-foreground">{t("checks.taxId")}: </span>
+                  <span className="tabular-nums">{row.taxId}</span>
+                </p>
+              )}
+
               {row.documents.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <h3 className="text-sm font-semibold">{t("checks.docs")}</h3>

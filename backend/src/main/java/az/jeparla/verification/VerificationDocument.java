@@ -135,6 +135,15 @@ public class VerificationDocument {
         this.reviewedAt = now;
     }
 
+    /** Back to the review queue: what the approval was about has changed. */
+    void reopen() {
+        this.status = DocumentStatus.PENDING;
+        this.rejectReason = null;
+        this.reviewNote = null;
+        this.reviewedBy = null;
+        this.reviewedAt = null;
+    }
+
     public RejectReason getRejectReason() {
         return rejectReason;
     }

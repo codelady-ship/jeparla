@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import { ExternalLink, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,7 @@ import { mapHref } from "@/lib/geo/map-link";
 import { STORE_ACTIONS } from "@/lib/admin/decisions";
 import { filterList, shortDate, STORE_FILTERS } from "@/lib/admin/filter";
 import { notices } from "@/lib/notice";
+import { isTaxId, TAX_REGISTER_URL } from "@/lib/seller/tax-id";
 import {
   daysLeft,
   ENDING_SOON_DAYS,
@@ -58,7 +59,7 @@ export function StoresList({
     rows.filter((r) => matchesPlan(r, plan, today)),
     filter.q,
     filter.status,
-    (r) => `${r.name} ${r.city} ${r.owner} ${r.slug}`,
+    (r) => `${r.name} ${r.city} ${r.owner} ${r.slug} ${r.taxId ?? ""}`,
   );
 
   const badge = (s: StoreStatus) => <Badge variant={VARIANT[s]}>{t(`storeStatus.${s}`)}</Badge>;
@@ -108,9 +109,20 @@ export function StoresList({
           onChange={setPlan}
         />
       </ListToolbar>
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        {t("stores.count", { count: shown.length })}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+        <p className="text-muted-foreground" aria-live="polite">
+          {t("stores.count", { count: shown.length })}
+        </p>
+        <a
+          href={TAX_REGISTER_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-6 items-center gap-1 link-underline font-medium"
+        >
+          <ExternalLink aria-hidden className="size-3.5" />
+          {t("stores.taxRegister")}
+        </a>
+      </div>
 
       {shown.length === 0 ? (
         <EmptyFiltered
@@ -138,6 +150,10 @@ export function StoresList({
                       {t("stores.joined", { date: shortDate(row.submittedAt) })}
                     </p>
                     <MapCheck row={row} />
+                    <div className="flex items-baseline gap-2 text-xs">
+                      <span className="text-muted-foreground">{t("stores.colTaxId")}</span>
+                      <TaxIdState row={row} />
+                    </div>
                   </div>
                   {badge(row.status)}
                 </div>
@@ -160,6 +176,9 @@ export function StoresList({
                   </th>
                   <th scope="col" className="p-3 font-medium">
                     {t("stores.colJoined")}
+                  </th>
+                  <th scope="col" className="p-3 font-medium">
+                    {t("stores.colTaxId")}
                   </th>
                   <th scope="col" className="p-3 font-medium">
                     {t("plan.label")}
@@ -199,6 +218,9 @@ export function StoresList({
                       {shortDate(row.submittedAt)}
                     </td>
                     <td className="p-3">
+                      <TaxIdState row={row} />
+                    </td>
+                    <td className="p-3">
                       <PlanState row={row} today={today} />
                     </td>
                     <td className="p-3">{badge(row.status)}</td>
@@ -209,6 +231,26 @@ export function StoresList({
             </table>
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+/** The VOEN, whether it can exist at all, and when the seller last changed it (#469). */
+function TaxIdState({ row }: { row: AdminStore }) {
+  const t = useTranslations("Admin.stores");
+  return (
+    <div className="flex flex-col items-start gap-1 text-xs">
+      {row.taxId ? (
+        <span className="text-sm tabular-nums">{row.taxId}</span>
+      ) : (
+        <span className="text-muted-foreground">{t("taxIdNone")}</span>
+      )}
+      {row.taxId && !isTaxId(row.taxId) && <Badge variant="destructive">{t("taxIdWrong")}</Badge>}
+      {row.taxIdChangedAt && (
+        <span className="font-medium text-gold-text tabular-nums">
+          {t("taxIdChanged", { date: shortDate(row.taxIdChangedAt) })}
+        </span>
       )}
     </div>
   );

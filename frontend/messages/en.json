@@ -1291,7 +1291,7 @@
       "phone": "For example 050 123 45 67. SMS confirmation comes later.",
       "whatsapp": "Buyers will message this number.",
       "social": "@name or a link starting with https://.",
-      "taxId": "10 digits.",
+      "taxId": "10 digits, as on your certificate. The system checks the number.",
       "fineness": "The number stamped on the piece, for example 585.",
       "photos": "The first photo is the cover. The photos are uploaded to the product right after sign-up.",
       "photosFashion": "Right after sign-up the photos are kept as drafts in the cabinet; you turn each photo into a product.",
@@ -1334,7 +1334,10 @@
       "addressShort": "Enter the full address: street and building.",
       "addressLong": "The address is too long.",
       "socialInvalid": "Enter @name or a link starting with https://.",
-      "taxIdInvalid": "The tax ID has 10 digits.",
+      "taxIdInvalid": "This tax ID is not correct. Write the 10 digits as they are on your certificate.",
+      "taxIdLegalType": "The tax ID does not match the legal form: a company's number ends in 1, a sole trader's in 2.",
+      "taxIdNeeded": "A store that sells precious jewelry needs a tax ID.",
+      "taxIdMakes": "A store that makes jewelry to order needs a tax ID.",
       "productNameShort": "The product name needs at least 3 characters.",
       "decimalInvalid": "Enter a positive number, for example 3.25.",
       "passwordLost": "For security the password is not saved. Please type it again.",
@@ -2131,6 +2134,7 @@
         "days": "Usual days to make a piece"
       },
       "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown.",
+      "taxIdHint": "10 digits, as on your tax certificate. The system checks the number. If you change it, your approved documents are checked again.",
       "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it.",
       "jeweler": {
         "title": "Repairs, orders and buying",
@@ -2157,7 +2161,7 @@
           "SILVER": "Silver jewelry",
           "DIAMOND": "Diamond jewelry"
         },
-        "makesTaxId": "Only a store with a tax ID (VOEN) can choose this. Contact support to add the tax ID."
+        "makesTaxId": "Only a store with a tax ID (VOEN) can choose this. Add the tax ID above first."
       }
     },
     "errors": {
@@ -2881,7 +2885,12 @@
       "mapCheckShort": "Check on the map",
       "noMap": "No map location set",
       "joined": "Joined: {date}",
-      "colJoined": "Joined"
+      "colJoined": "Joined",
+      "colTaxId": "Tax ID (VOEN)",
+      "taxIdNone": "None",
+      "taxIdWrong": "Number is not correct",
+      "taxIdChanged": "Changed: {date}",
+      "taxRegister": "Check a tax ID on the tax service site"
     },
     "storeStatus": {
       "ALL": "All",
@@ -3234,6 +3243,7 @@
     "auditCode": {
       "STORE_CREATED": "Store created",
       "STORE_UPDATED": "Store edited",
+      "STORE_TAX_ID_CHANGED": "Tax ID changed",
       "STORE_APPROVED": "Store approved",
       "STORE_REJECTED": "Store rejected",
       "STORE_BLOCKED": "Store blocked",

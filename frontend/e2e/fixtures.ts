@@ -1,3 +1,4 @@
+import { isTaxId } from "../src/lib/seller/tax-id";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
 
@@ -92,6 +93,15 @@ export const linkToken = (purpose: "reset" | "verify") =>
     ? `e2e-${purpose}-${test.info().project.name}-${test.info().retry}`
     : "e2eTokenAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
-/** Digits that make a phone number, a tax id or a name unique for this run (the API keeps them). */
+/** Digits that make a phone number or a name unique for this run (the API keeps them). */
 export const uniqueDigits = (length: number) =>
   Array.from(crypto.getRandomValues(new Uint8Array(length)), (b) => b % 10).join("");
+
+/** A sole trader's tax id with a right check digit (#469), different on every run. */
+export function uniqueTaxId(): string {
+  for (;;) {
+    const serial = uniqueDigits(8);
+    const check = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].find((d) => isTaxId(`${serial}${d}2`));
+    if (check !== undefined) return `${serial}${check}2`;
+  }
+}

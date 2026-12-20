@@ -29,7 +29,7 @@ describe("store step", () => {
     address: "Nizami kuc. 10",
     social: "@ayzer.az",
     legalType: "SOLE_TRADER",
-    taxId: "1234567890",
+    taxId: "1234567802",
     codeAccepted: true,
   };
   it("passes a complete store", () => {
@@ -96,7 +96,7 @@ function validStore() {
     address: "Nizami kuc. 10",
     social: "",
     legalType: "SOLE_TRADER",
-    taxId: "1234567890",
+    taxId: "1234567802",
     codeAccepted: true,
   };
 }

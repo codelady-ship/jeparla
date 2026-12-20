@@ -127,6 +127,16 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - Alış və təmir xidmətlərini, təmir üçün əlaqə adını və nömrəsini yalnız `MERCHANT` öz mağazasının profilində dəyişir;
   mağaza token sahibininkidir. Ad və nömrə könüllüdür və hamıya görünür; təmir söndürüləndə silinir.
 
+### VÖEN (#469)
+
+- VÖEN-i `MERCHANT` öz mağazasının profilində (`PUT /api/v1/merchant/store`) əlavə edir və dəyişir; mağaza token
+  sahibininkidir. Qiymətli satış edən və ya sifarişlə zərgərlik hazırlayan mağaza onu silə bilmir (409).
+- Sistem nömrənin quruluşunu yoxlayır (`store/TaxId`: 10 rəqəm, yoxlama rəqəmi, hüquqi şəxs 1, fiziki şəxs 2), yanlışdırsa
+  400 `merchant.tax_id_invalid`. Bu, nömrənin reyestrdə olduğunu və kimə aid olduğunu demir: onu admin yoxlayır.
+- VÖEN dəyişəndə təsdiqlənmiş mağaza sənədləri yenidən admin növbəsinə düşür və "sənədlər yoxlanılıb" nişanı təsdiqə
+  qədər görünmür. Köhnə və yeni nömrə auditə yazılır (`STORE_TAX_ID_CHANGED`), vaxtı `stores.tax_id_changed_at`-dədir.
+- Testlər: `MerchantStoreApiTests`, `TaxIdTests`.
+
 ### Mağaza planları (#397)
 
 - Planı (`FREE`, `PREMIUM`) və son gününü yalnız `ADMIN` dəyişir: `PUT /api/v1/admin/stores/{id}/plan`. Admin öz

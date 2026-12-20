@@ -8,6 +8,7 @@ import {
   test,
   testPassword,
   uniqueDigits,
+  uniqueTaxId,
   waitForHydration,
 } from "./fixtures";
 
@@ -210,7 +211,7 @@ test.describe("usability: seller signs up and adds the first product", () => {
     await page.getByLabel("WhatsApp nömrəsi").fill("055 765 43 21");
     await page.getByLabel("Şəhər").selectOption({ label: "Gəncə" });
     await page.getByLabel("Ünvan").fill("Nizami küçəsi 12");
-    await page.getByLabel("VÖEN").fill(uniqueDigits(10));
+    await page.getByLabel("VÖEN").fill(uniqueTaxId());
     await page.getByRole("checkbox", { name: /Satıcı davranış kodeksini/ }).check();
     await f.tap("2 store", next);
 

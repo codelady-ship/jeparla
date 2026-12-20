@@ -92,6 +92,9 @@ const APPLICATIONS: Omit<AdminStore, keyof PlanPeriod>[] = [
     status: "APPROVED" as const,
     note: null,
     productCount: PRODUCTS.filter((p) => p.store.id === s.id).length,
+    // Sample numbers: one is missing, one was changed and one is from before the check (#469).
+    taxId: i === 2 ? null : i === 3 ? "1234567890" : "1234567802",
+    taxIdChangedAt: i === 1 ? "2026-11-05T10:00:00+04:00" : null,
   })),
   {
     id: 7,

@@ -378,7 +378,7 @@ export function SellerWizard({
               optional={fashionOnly ? t("optional") : undefined}
               inputMode="numeric"
               maxLength={10}
-              placeholder="1234567890"
+              placeholder="1234567802"
               value={s.taxId}
               onChange={(e) => setStore({ taxId: e.target.value.replace(/\D/g, "") })}
               error={err(errors.taxId)}

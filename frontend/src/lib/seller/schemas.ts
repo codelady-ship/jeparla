@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isTaxId, taxIdLegalType } from "./tax-id";
 import { PASSWORD_MIN } from "@/lib/auth/schemas";
 
 /**
@@ -75,12 +76,16 @@ export const storeStep = z
     taxId: z
       .string()
       .trim()
-      .regex(/^(\d{10})?$/, "taxIdInvalid"),
+      .refine((v) => v === "" || isTaxId(v), "taxIdInvalid"),
     /** The seller code of conduct (#107, /verified#code) must be accepted to apply. */
     codeAccepted: z.boolean().refine((v) => v, "codeRequired"),
   })
   .refine((s) => s.taxId !== "" || !taxIdRequired(s.sellerKind), {
     message: "taxIdInvalid",
+    path: ["taxId"],
+  })
+  .refine((s) => !isTaxId(s.taxId) || taxIdLegalType(s.taxId) === s.legalType, {
+    message: "taxIdLegalType",
     path: ["taxId"],
   });
 
