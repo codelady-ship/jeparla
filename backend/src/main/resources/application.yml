@@ -160,9 +160,10 @@ jeparla:
     # provider is not configured and job requests answer 503. Set a spending cap in Google AI Studio too.
     gemini:
       api-key: ${JEPARLA_GEMINI_API_KEY:}
-      model: ${JEPARLA_GEMINI_MODEL:gemini-2.5-flash-image}
-      # Expected price of one output image in cost-currency (USD), counted against monthly-cost-limit.
-      cost-per-image: ${JEPARLA_GEMINI_COST_PER_IMAGE:0.039}
+      model: ${JEPARLA_GEMINI_MODEL:gemini-3.1-flash-lite-image}
+      # Expected price of one image in cost-currency (USD), counted against monthly-cost-limit: 0.0336 for the 1K
+      # output (Google, 2026-12-15) plus the input images and thinking, rounded up.
+      cost-per-image: ${JEPARLA_GEMINI_COST_PER_IMAGE:0.036}
       timeout: 120s
     # #119: processor of STUDIO_LOOK jobs (background removal, cream background, shadow, 4:5). "none": the studio
     # look option is shown as not configured. It must not generate; a local one has the daily quota only.
@@ -186,6 +187,9 @@ jeparla:
     # default; it still needs a provider, quota and budget, and the result still waits for the seller's approval.
     auto-try-on: ${JEPARLA_AI_AUTO_TRY_ON:false}
     worker-delay: 15s
+    # #315: an empty model library gets the three starter models (resources/ai/models) soon after the start. Never
+    # again once it has any model, also a deactivated one.
+    starter-models: ${JEPARLA_AI_STARTER_MODELS:true}
   verification:
     documents:
       # Verification documents of precious sellers (#40): private bucket only. Per seller account the

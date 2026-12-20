@@ -49,6 +49,7 @@ import {
   type StoneInput,
   type VariantInput,
 } from "@/types/merchant";
+import { modelFits } from "@/lib/merchant/audience";
 import type { Autofill } from "@/lib/merchant/autofill";
 import { applyAutofill } from "@/lib/merchant/autofill-apply";
 import { AutofillText, type AutofillOutcome } from "./autofill-text";
@@ -56,7 +57,7 @@ import { EvidenceUpload } from "./evidence-upload";
 import { VideoUpload } from "./video-upload";
 import { ImageUpload } from "./image-upload";
 import { OnModelPrompt } from "./on-model-prompt";
-import { modelFits, TryOnModelPicker } from "./try-on-model-picker";
+import { TryOnModelPicker } from "./try-on-model-picker";
 import { PricingFields, previewPrice, type GramQuote } from "./pricing-fields";
 import { isMessage } from "@/lib/api/problem";
 
@@ -246,9 +247,13 @@ export function ProductForm({
   const fashion = kind === "FASHION";
   const chooseKind = sellerKind === "MIXED" && creating;
   // A picked model that no longer fits the audience (#315) is not sent: the API would refuse it.
-  const pickedModel = tryOnModels.find(
-    (m) => m.id === p.tryOnModelId && modelFits(p.audience, m.audience),
-  );
+  const fittingModels = tryOnModels.filter((m) => modelFits(p.audience, m.audience));
+  // Before the first photo the seller picks a model (#315).
+  const offerModels = (creating || (initial?.images.length ?? 0) === 0) && fittingModels.length > 0;
+  // With the automatic on-model image (#121) the first model is the pick, as the picker shows.
+  const pickedModel =
+    fittingModels.find((m) => m.id === p.tryOnModelId) ??
+    (autoTryOn && offerModels && p.images.length > 0 ? fittingModels[0] : undefined);
   const withKind = { ...p, materialKind: kind, tryOnModelId: pickedModel?.id ?? null };
   const update = (fn: (d: ProductDraft) => ProductDraft) => store.update(fn);
   const set = (patch: Partial<ProductInput>) =>
@@ -439,13 +444,14 @@ export function ProductForm({
             )}
             {/* Before the first photo the seller picks a model (#315); the API queues the image with
                 that photo. Otherwise the prompt says what happens or links to AI Studio (#316). */}
-            {(creating || (initial?.images.length ?? 0) === 0) && tryOnModels.length > 0 ? (
+            {offerModels ? (
               <div className="mt-4 border-t pt-5">
                 <TryOnModelPicker
                   models={tryOnModels}
                   audience={p.audience}
                   value={p.tryOnModelId ?? null}
                   onChange={(tryOnModelId) => set({ tryOnModelId })}
+                  auto={autoTryOn}
                 />
               </div>
             ) : (

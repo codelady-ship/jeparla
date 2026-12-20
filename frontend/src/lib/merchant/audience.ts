@@ -1,3 +1,4 @@
+import type { ModelAudience } from "@/types/ai";
 import type { ProductAudience } from "@/types/merchant";
 
 type CategoryNode = { id: number; slug: string; parentId: number | null };
@@ -23,4 +24,14 @@ export function suggestAudience(
     node = byId.get(node.parentId);
   }
   return (node && ROOT_AUDIENCE[node.slug]) ?? "UNISEX";
+}
+
+/**
+ * Whether a model of the library may wear a piece (#121), as the backend AudienceRules.fits:
+ * a kids piece only on a child model and a child model only with a kids piece; a unisex
+ * piece on any adult model.
+ */
+export function modelFits(product: ProductAudience, model: ModelAudience): boolean {
+  if (product === "KIDS" || model === "KIDS") return product === model;
+  return product === "UNISEX" || product === model;
 }

@@ -36,6 +36,9 @@ jeparla:
   # CampaignJobTests run the campaign job themselves.
   campaigns:
     cron: "-"
+  # AiModelStarterLibraryTests fills the model library itself; the other tests start with an empty one.
+  ai:
+    starter-models: false
   metal-prices:
     cron: "-"
     source-url: http://127.0.0.1:9/currencies/{date}.xml
