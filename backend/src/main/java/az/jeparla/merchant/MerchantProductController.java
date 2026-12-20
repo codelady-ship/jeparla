@@ -77,9 +77,11 @@ public class MerchantProductController {
 
     @PostMapping
     @Operation(summary = "Create a DRAFT product with its variants and stones",
-            description = "201 created; 200 when the Idempotency-Key repeats an earlier create of this store.")
+            description = "201 created; 200 when the Idempotency-Key repeats an earlier create of this store; "
+                    + "429 over product-create-account.")
     public ResponseEntity<MerchantProductDto> create(@Valid @RequestBody ProductRequest request,
             @RequestHeader(name = IdempotencyKeys.HEADER, required = false) String idempotencyKey) {
+        rateLimits.check(RateLimitPolicy.PRODUCT_CREATE_ACCOUNT, "user:" + CurrentUser.id());
         Created<MerchantProductDto> result = products.create(request, IdempotencyKeys.parse(idempotencyKey));
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.body());
     }
