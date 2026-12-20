@@ -19,6 +19,7 @@ import type { Locale } from "@/i18n/routing";
 import type { BulkStatusResult } from "@/lib/merchant/bulk";
 import { bulkPricingBody } from "@/lib/merchant/bulk-pricing";
 import { sendJson } from "@/lib/merchant/client";
+import { bakuDateTime } from "@/lib/merchant/intake";
 import {
   filterRows,
   STATUS_FILTERS,
@@ -124,14 +125,30 @@ export function ProductTable({
     const done = new Map(
       result.data.filter((r) => r.ok && r.status).map((r) => [r.id, r.status as ProductStatus]),
     );
-    setRows((all) => all.map((r) => ({ ...r, status: done.get(r.id) ?? r.status })));
+    // Still a draft: the store is being checked, the product goes to review by itself after it (V79).
+    const requested = [...done.values()].filter((s) => s === "DRAFT").length;
+    setRows((all) =>
+      all.map((r) => {
+        const next = done.get(r.id);
+        if (!next) return r;
+        const now = new Date().toISOString();
+        return next === "DRAFT"
+          ? { ...r, reviewRequestedAt: r.reviewRequestedAt ?? now }
+          : { ...r, status: next, submittedAt: now, reviewRequestedAt: null };
+      }),
+    );
     const names = new Map(rows.map((r) => [r.id, r.name[locale]]));
     setBulkErrors(
       result.data
         .filter((r) => !r.ok)
         .map((r) => `${names.get(r.id) ?? r.id}: ${r.message ?? t("bulkFailed")}`),
     );
-    notices.show(t("bulkSent", { done: done.size, total: result.data.length }));
+    notices.show(
+      t(requested > 0 ? "bulkRequested" : "bulkSent", {
+        done: done.size,
+        total: result.data.length,
+      }),
+    );
   }
 
   /** Price mode and/or labour per gram of the drafts in view (#109), each on its own. */
@@ -223,6 +240,31 @@ export function ProductTable({
       name={t("aiWaitingNamed", { name: row.name[locale] })}
     />
   );
+
+  /** The status; a draft that was sent while the store is being checked says so (V79). */
+  const badge = (row: MerchantProductRow) =>
+    row.status === "DRAFT" && row.reviewRequestedAt ? (
+      <StatusBadge status="IN_REVIEW" label={t("requested")} />
+    ) : (
+      <StatusBadge status={row.status} label={ts(row.status)} />
+    );
+
+  /** When the product was sent; only while it waits. */
+  function sentAt(row: MerchantProductRow) {
+    const at =
+      row.status === "IN_REVIEW"
+        ? row.submittedAt
+        : row.status === "DRAFT"
+          ? row.reviewRequestedAt
+          : null;
+    return (
+      at && (
+        <span className="text-xs text-muted-foreground">
+          {t("sentAt", { at: bakuDateTime(at) })}
+        </span>
+      )
+    );
+  }
 
   function actions(row: MerchantProductRow) {
     const name = row.name[locale];
@@ -478,13 +520,26 @@ export function ProductTable({
                       {pick(row)}
                     </label>
                   )}
-                  <Thumb row={row} />
+                  <Link
+                    href={`/merchant/products/${row.id}`}
+                    tabIndex={-1}
+                    aria-hidden
+                    className="self-start"
+                  >
+                    <Thumb row={row} />
+                  </Link>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <p className="line-clamp-2 text-sm font-medium">{row.name[locale]}</p>
+                    <Link
+                      href={`/merchant/products/${row.id}`}
+                      className="line-clamp-2 rounded-sm text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      {row.name[locale]}
+                    </Link>
                     <div className="flex flex-wrap gap-1.5">
-                      <StatusBadge status={row.status} label={ts(row.status)} />
+                      {badge(row)}
                       {aiBadge(row)}
                     </div>
+                    {sentAt(row)}
                     <p className="text-sm tabular-nums">{price(row)}</p>
                   </div>
                 </div>
@@ -533,9 +588,21 @@ export function ProductTable({
                     <td className="p-3">{pick(row)}</td>
                     <th scope="row" className="p-3 text-left font-normal">
                       <div className="flex items-center gap-3">
-                        <Thumb row={row} />
+                        <Link
+                          href={`/merchant/products/${row.id}`}
+                          tabIndex={-1}
+                          aria-hidden
+                          className="shrink-0"
+                        >
+                          <Thumb row={row} />
+                        </Link>
                         <div className="flex min-w-0 flex-col gap-1">
-                          <span className="line-clamp-2 font-medium">{row.name[locale]}</span>
+                          <Link
+                            href={`/merchant/products/${row.id}`}
+                            className="line-clamp-2 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                          >
+                            {row.name[locale]}
+                          </Link>
                           <span className="text-xs text-muted-foreground">
                             {t("variants", { count: row.variantCount })}
                           </span>
@@ -548,9 +615,12 @@ export function ProductTable({
                       </div>
                     </th>
                     <td className="p-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        <StatusBadge status={row.status} label={ts(row.status)} />
-                        {aiBadge(row)}
+                      <div className="flex flex-col items-start gap-1">
+                        <div className="flex flex-wrap gap-1.5">
+                          {badge(row)}
+                          {aiBadge(row)}
+                        </div>
+                        {sentAt(row)}
                       </div>
                     </td>
                     <td className="p-3 text-right whitespace-nowrap tabular-nums">

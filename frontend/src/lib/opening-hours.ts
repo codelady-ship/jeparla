@@ -3,7 +3,13 @@
  * rules separated by ";" or ","). This turns them into localized lines and leaves
  * anything it cannot parse as written.
  */
-const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
+export const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
+export type DayNames = Record<(typeof DAYS)[number], string>;
+
+/** Day names from the messages: Chrome has no Azerbaijani ones and prints "Mon" (#436). */
+export const dayNames = (name: (day: (typeof DAYS)[number]) => string) =>
+  Object.fromEntries(DAYS.map((d) => [d, name(d)])) as DayNames;
+
 // 2024-01-01 was a Monday.
 const dayName = (i: number, locale: string) =>
   new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(

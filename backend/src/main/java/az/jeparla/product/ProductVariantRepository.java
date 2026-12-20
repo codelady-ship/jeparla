@@ -60,7 +60,7 @@ public interface ProductVariantRepository extends NoDeleteRepository<ProductVari
     @Query("select v from ProductVariant v where v.id in :ids and v.deletedAt is null order by v.id")
     List<ProductVariant> findLiveByIdInForUpdate(@Param("ids") Collection<Long> ids);
 
-    /** The live variants of a store's products, locked until the transaction ends; same rule as above. */
+    /** The live variants of a store's products, locked until the transaction ends; same rule as above. Order: {@link CatalogLocks}. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select v from ProductVariant v where v.storeId = :storeId"
             + " and v.product.id in :productIds and v.deletedAt is null order by v.id")

@@ -4,8 +4,8 @@ import { Copy, Loader2, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RadioGroupField, SelectField, TextField } from "@/components/sell/fields";
-import { STORE_SERVICES } from "@/types/api";
-import { SELLER_KINDS, type SellerKind } from "@/types/merchant";
+import { SERVICE_MATERIALS, STORE_SERVICES, type ServiceMaterial } from "@/types/api";
+import { SELLER_KINDS, type JewelerServicesForm, type SellerKind } from "@/types/merchant";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { mapHref, type StoreGeo } from "@/lib/geo/map-link";
@@ -16,6 +16,13 @@ import { notices } from "@/lib/notice";
 import { instagramField } from "@/lib/merchant/posts";
 import { CITIES } from "@/lib/seller/cities";
 import { isMessage } from "@/lib/api/problem";
+
+const NO_JEWELER: JewelerServicesForm = {
+  buys: [],
+  repairs: [],
+  contactName: "",
+  contactPhone: "",
+};
 
 /** Store profile and weekly opening hours (PLAN 5.7 "profile"). */
 export function ProfileForm({
@@ -58,6 +65,17 @@ export function ProfileForm({
   };
   const set = (patch: Partial<ProfileInput>) => setForm((f) => ({ ...f, ...patch }));
   const offered = form.madeToOrder?.offered ?? null;
+  const jeweler = form.jewelerServices ?? NO_JEWELER;
+  const toggleMaterial = (kind: "buys" | "repairs", material: ServiceMaterial, on: boolean) => {
+    const next = {
+      ...jeweler,
+      [kind]: SERVICE_MATERIALS.filter((m) => (m === material ? on : jeweler[kind].includes(m))),
+    };
+    // Without a repair there is no repair contact: the API forgets it too.
+    set({
+      jewelerServices: next.repairs.length ? next : { ...next, contactName: "", contactPhone: "" },
+    });
+  };
   const setDay = (i: number, patch: Partial<WeekHours[number]>) =>
     setWeek((w) => w.map((d, j) => (j === i ? { ...d, ...patch } : d)));
 
@@ -278,6 +296,74 @@ export function ProfileForm({
               />
             )}
           </div>
+        </fieldset>
+        <fieldset className="flex min-w-0 flex-col gap-4 sm:col-span-2">
+          <legend className="mb-1 text-sm font-medium">{t("jeweler.title")}</legend>
+          <p className="text-xs text-muted-foreground">{t("jeweler.hint")}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(["repairs", "buys"] as const).map((kind) => (
+              <div
+                key={kind}
+                role="group"
+                aria-labelledby={`pr-${kind}`}
+                className="flex flex-col gap-2"
+              >
+                <p id={`pr-${kind}`} className="text-sm">
+                  {t(`jeweler.${kind}.title`)}
+                </p>
+                {SERVICE_MATERIALS.map((m) => (
+                  <label
+                    key={m}
+                    htmlFor={`pr-${kind}-${m}`}
+                    className="flex items-center gap-3 text-sm"
+                  >
+                    <input
+                      id={`pr-${kind}-${m}`}
+                      type="checkbox"
+                      checked={jeweler[kind].includes(m)}
+                      onChange={(e) => toggleMaterial(kind, m, e.target.checked)}
+                      className="size-5 shrink-0 accent-primary"
+                    />
+                    {t(`jeweler.${kind}.${m}`)}
+                  </label>
+                ))}
+              </div>
+            ))}
+          </div>
+          {jeweler.repairs.length > 0 && (
+            <div className="flex flex-col gap-3">
+              <p className="rounded-md border p-3 text-sm">{t("jeweler.public")}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField
+                  id="pr-repair-name"
+                  label={t("jeweler.contactName")}
+                  optional={ts("optional")}
+                  autoComplete="off"
+                  maxLength={80}
+                  value={jeweler.contactName}
+                  onChange={(e) =>
+                    set({ jewelerServices: { ...jeweler, contactName: e.target.value } })
+                  }
+                  error={err(errors["jewelerServices.contactName"])}
+                />
+                <TextField
+                  id="pr-repair-phone"
+                  label={t("jeweler.contactPhone")}
+                  optional={ts("optional")}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
+                  placeholder="050 123 45 67"
+                  value={jeweler.contactPhone}
+                  onChange={(e) =>
+                    set({ jewelerServices: { ...jeweler, contactPhone: e.target.value } })
+                  }
+                  error={err(errors["jewelerServices.contactPhone"])}
+                  hint={t("jeweler.contactPhoneHint")}
+                />
+              </div>
+            </div>
+          )}
         </fieldset>
         {form.sellerKind !== "FASHION" && (
           <div className="flex flex-col gap-1 sm:col-span-2">

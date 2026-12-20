@@ -12,6 +12,7 @@ import { aiStudioApi, NOT_CONFIGURED } from "@/lib/api/ai";
 import { merchantDrafts } from "@/lib/api/drafts";
 import { suggestAudience } from "@/lib/merchant/audience";
 import { draftFilledFields, draftInput, type DraftOptions } from "@/lib/merchant/from-draft";
+import { isStoreChecking } from "@/lib/merchant/intake";
 import { metalSiblings } from "@/lib/merchant/metal-sibling";
 import { aiStudioHref } from "@/lib/merchant/on-model";
 import { merchantContext } from "@/lib/merchant/server";
@@ -144,6 +145,7 @@ export async function ProductFormPage({
           finenesses={fineOptions}
           quotes={quotes}
           sellerApproved={store.sellerStatus === "VERIFIED"}
+          storeChecking={isStoreChecking(store)}
           requireDocs={USING_MOCK}
           sellerKind={store.sellerKind ?? "PRECIOUS"}
           occasions={occasions.map((o) => ({ value: String(o.id), label: o.name[locale] }))}

@@ -1,5 +1,6 @@
 package az.jeparla.product;
 
+import az.jeparla.clip.ClipStatus;
 import az.jeparla.common.i18n.LocalizedText;
 import az.jeparla.common.persistence.CreatedEntity;
 import jakarta.persistence.AttributeOverride;
@@ -7,6 +8,8 @@ import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -62,6 +65,14 @@ public class ProductImage extends CreatedEntity {
     /** The library model it shows (#130), or null for the default model of the prompt. */
     @Column(name = "ai_model_id")
     private Long aiModelId;
+
+    /** The clip made from this photo (V78); written by the clip worker only, so an update here never touches it. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "clip_status", insertable = false, updatable = false)
+    private ClipStatus clipStatus;
+
+    @Column(name = "clip_key", insertable = false, updatable = false)
+    private String clipKey;
 
     protected ProductImage() {
     }
@@ -132,6 +143,16 @@ public class ProductImage extends CreatedEntity {
         }
         this.onModel = true;
         this.aiModelId = aiModelId;
+    }
+
+    /** PENDING also for a photo that was not read back from the database yet. */
+    public ClipStatus getClipStatus() {
+        return clipStatus == null ? ClipStatus.PENDING : clipStatus;
+    }
+
+    /** Public key of the clip, or null until it is READY. */
+    public String getClipKey() {
+        return clipKey;
     }
 
     public int getSortOrder() {

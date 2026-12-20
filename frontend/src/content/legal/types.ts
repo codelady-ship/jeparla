@@ -22,7 +22,7 @@ export type LegalDoc = {
 export const LEGAL_DOCS: LegalDocId[] = ["privacy", "terms", "sellers", "cookies"];
 
 /** Date of the texts in force; change it with every change of a legal text. */
-export const LEGAL_UPDATED = "2026-11-16";
+export const LEGAL_UPDATED = "2026-12-15";
 
 /** Sections followed by the operator's details and by the contact block. */
 export const OPERATOR_SECTION = "operator";

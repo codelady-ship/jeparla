@@ -86,6 +86,40 @@ class MerchantImageApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void aBlurryOrTooSmallPhotoIsRefusedAndTheSellerCanSendAnother() throws Exception {
+        Seller seller = seller(SellerKind.FASHION, false);
+        long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu bilərzik"));
+        String images = "/api/v1/merchant/products/" + productId + "/images";
+        byte[] blurry = softEdge();
+        byte[] small = png(500, 400);
+        // More refusals than a product has places for photos: a refused one gives its place back (#398).
+        for (int i = 0; i <= MerchantImageService.MAX_IMAGES; i++) {
+            byte[] photo = i == 0 ? small : blurry;
+            String key = uploadKey(seller, productId, "image/png", photo.length);
+            storage.put(key, photo, "image/png");
+            String code = i == 0 ? "merchant.image_too_small" : "merchant.image_blurry";
+            mvc.perform(json(post(images), "{\"key\": \"%s\"}".formatted(key)).with(seller.token())
+                            .header("Accept-Language", "en"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value(code))
+                    .andExpect(jsonPath("$.errors[0].field").value("key"))
+                    .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.startsWith(
+                            i == 0 ? "The photo is too small" : "The photo is blurry")));
+            assertThat(storage.isStaged(key)).isFalse();
+            assertThat(storage.contains(key)).isFalse();
+        }
+        attachPng(seller, productId);
+
+        // Our own AI and "fit to design" results are never judged.
+        for (String flag : new String[] {"aiGenerated", "processed"}) {
+            String key = uploadKey(seller, productId, "image/png", blurry.length);
+            storage.put(key, blurry, "image/png");
+            mvc.perform(json(post(images), "{\"key\": \"%s\", \"%s\": true}".formatted(key, flag))
+                    .with(seller.token())).andExpect(status().isCreated());
+        }
+    }
+
+    @Test
     void aFileThatIsNotTheImageItClaimsIsRefusedAndDeleted() throws Exception {
         Seller seller = seller(SellerKind.FASHION, false);
         long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu bilərzik"));
@@ -117,7 +151,7 @@ class MerchantImageApiTests extends MerchantApiTestBase {
         Seller seller = seller(SellerKind.FASHION, false);
         long first = createProduct(seller, beadsProduct(category(), "Muncuqlu bilərzik"));
         long second = createProduct(seller, beadsProduct(category(), "Dəri bilərzik"));
-        byte[] png = png(100, 100);
+        byte[] png = png(640, 480);
         String key = uploadKey(seller, first, "image/png", png.length);
         storage.put(key, png, "image/png");
         for (String foreign : new String[] {key, "products/" + seller.storeId() + "/" + second + "/../x.png",
@@ -134,7 +168,7 @@ class MerchantImageApiTests extends MerchantApiTestBase {
     void aFilePutAgainAfterTheCheckIsNeverPublished() throws Exception {
         Seller seller = seller(SellerKind.FASHION, false);
         long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu bilərzik"));
-        byte[] png = png(100, 100);
+        byte[] png = png(640, 480);
         String key = uploadKey(seller, productId, "image/png", png.length);
         storage.put(key, png, "image/png");
         // Same size, other bytes, PUT with the still valid URL while the API attaches (#158).
@@ -156,7 +190,7 @@ class MerchantImageApiTests extends MerchantApiTestBase {
     void aCopyThatFailsInTheClientLeavesNoPublicFile() throws Exception {
         Seller seller = seller(SellerKind.FASHION, false);
         long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu bilərzik"));
-        byte[] png = png(100, 100);
+        byte[] png = png(640, 480);
         String key = uploadKey(seller, productId, "image/png", png.length);
         storage.put(key, png, "image/png");
         // The server copied the file, the client timed out (#158).
@@ -227,7 +261,7 @@ class MerchantImageApiTests extends MerchantApiTestBase {
         long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu bilərzik"));
         String uploads = "/api/v1/merchant/products/" + productId + "/images/uploads";
         String request = "{\"contentType\": \"image/png\", \"sizeBytes\": 5000}";
-        byte[] png = png(100, 100);
+        byte[] png = png(640, 480);
         String first = uploadKey(seller, productId, "image/png", png.length);
         for (int i = 1; i < MerchantImageService.MAX_IMAGES; i++) {
             uploadKey(seller, productId, "image/png", 5000);
@@ -302,7 +336,7 @@ class MerchantImageApiTests extends MerchantApiTestBase {
         Seller seller = seller(SellerKind.FASHION, false);
         long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu bilərzik"));
         String images = "/api/v1/merchant/products/" + productId + "/images";
-        byte[] png = png(100, 100);
+        byte[] png = png(640, 480);
         String abandoned = uploadKey(seller, productId, "image/png", png.length);
         String late = uploadKey(seller, productId, "image/png", png.length);
         String kept = uploadKey(seller, productId, "image/png", png.length);

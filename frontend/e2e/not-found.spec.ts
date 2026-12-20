@@ -35,5 +35,11 @@ test.describe("localized 404", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", "ru");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Страница не найдена");
     });
+
+    test("sends a guest of the cabinet to the login page in that language", async ({ page }) => {
+      await page.goto("/merchant");
+      await expect(page).toHaveURL(/\/ru\/login\?next=%2Fmerchant$/);
+      await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+    });
   });
 });

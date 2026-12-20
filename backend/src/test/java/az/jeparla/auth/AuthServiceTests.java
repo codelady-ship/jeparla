@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import az.jeparla.auth.dto.LoginRequest;
 import az.jeparla.common.error.ApiException;
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +38,8 @@ class AuthServiceTests {
     void setUp() {
         when(encoder.encode(anyString())).thenReturn(DUMMY_HASH);
         auth = new AuthService(users, mock(RoleRepository.class), encoder, mock(AccessTokenService.class),
-                refreshTokens, Clock.systemUTC(), mock(EmailVerificationService.class));
+                refreshTokens, Clock.systemUTC(), mock(EmailVerificationService.class),
+                mock(EntityManager.class));
     }
 
     private static User user(UserStatus status) {

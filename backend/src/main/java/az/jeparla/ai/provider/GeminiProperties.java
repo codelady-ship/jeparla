@@ -12,10 +12,10 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *
  * @param apiKey          Gemini API key from Google AI Studio ({@code JEPARLA_GEMINI_API_KEY}); empty: not configured.
  *                        Never logged and never printed by {@link #toString()}.
- * @param model           image model, e.g. {@code gemini-2.5-flash-image}
+ * @param model           image model, e.g. {@code gemini-3.1-flash-lite-image}
  * @param endpoint        API base URL; {@code /models/{model}:generateContent} is appended
- * @param costPerImage    expected price of one output image, in {@code jeparla.ai.cost-currency}; counted against
- *                        the monthly limit before each call
+ * @param costPerImage    expected price of one call (one 1K output image plus the input images and the model's
+ *                        thinking), in {@code jeparla.ai.cost-currency}; counted against the monthly limit before it
  * @param timeout         connect and whole-answer timeout of one generateContent call
  * @param downloadTimeout connect timeout cap of the HTTP client (input images are read from our storage, not downloaded)
  * @param maxInputBytes   size limit of one input image
@@ -24,9 +24,9 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties("jeparla.ai.gemini")
 public record GeminiProperties(
         @DefaultValue("") String apiKey,
-        @DefaultValue("gemini-2.5-flash-image") String model,
+        @DefaultValue("gemini-3.1-flash-lite-image") String model,
         @DefaultValue("https://generativelanguage.googleapis.com/v1beta") String endpoint,
-        @DefaultValue("0.039") BigDecimal costPerImage,
+        @DefaultValue("0.036") BigDecimal costPerImage,
         @DefaultValue("120s") Duration timeout,
         @DefaultValue("20s") Duration downloadTimeout,
         @DefaultValue("10485760") int maxInputBytes,
@@ -39,7 +39,7 @@ public record GeminiProperties(
         apiKey = apiKey == null ? "" : apiKey.strip();
         model = model == null ? "" : model.strip();
         if (!MODEL.matcher(model).matches()) {
-            throw new IllegalArgumentException("jeparla.ai.gemini.model must be a model id, e.g. gemini-2.5-flash-image");
+            throw new IllegalArgumentException("jeparla.ai.gemini.model must be a model id, e.g. gemini-3.1-flash-lite-image");
         }
         URI uri = URI.create(endpoint == null ? "" : endpoint.strip());
         if (!("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())) || uri.getHost() == null) {

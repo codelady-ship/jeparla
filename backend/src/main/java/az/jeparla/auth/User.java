@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import org.hibernate.annotations.DynamicUpdate;
 
 /**
  * An account: buyer, merchant or admin (table {@code users}). Email or phone is required;
@@ -24,8 +25,12 @@ import java.util.Set;
  *
  * <p>Roles are mapped through the {@code user_roles} join table; its {@code created_at}
  * column is filled by the database default.
+ *
+ * <p>An update writes only the changed columns: a sign-in or an email confirmation must not write back the status
+ * or the password hash that another request changed meanwhile.
  */
 @Entity
+@DynamicUpdate
 @Table(name = "users")
 public class User extends TimestampedEntity {
 

@@ -1,12 +1,14 @@
 package az.jeparla.product;
 
 import az.jeparla.common.persistence.NoDeleteRepository;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -186,6 +188,17 @@ public interface ProductRepository extends NoDeleteRepository<Product, Long>, Pr
     /** Any product row, deleted ones too (they keep the foreign key): the category cannot be deleted. */
     @Query("select count(p) > 0 from Product p where p.category.id = :categoryId")
     boolean existsByCategoryId(@Param("categoryId") Long categoryId);
+
+    /** Products by id with their store and category (admin intake). */
+    @Query("select p from Product p join fetch p.store join fetch p.category where p.id in :ids")
+    List<Product> findByIdIn(@Param("ids") Collection<Long> ids);
+
+    /** DRAFT products sent to review while the store was being checked (V79), locked; lock the store first. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Product p where p.store.id = :storeId and p.reviewRequestedAt is not null"
+            + " and p.status = az.jeparla.product.ProductStatus.DRAFT and p.deletedAt is null"
+            + " order by p.reviewRequestedAt, p.id")
+    List<Product> findReviewRequestedForUpdate(@Param("storeId") Long storeId);
 
     /** Admin store list: {@code [storeId, count]} of the stores' products that are not deleted (any status). */
     @Query("select p.store.id, count(p) from Product p where p.store.id in :storeIds and p.deletedAt is null"

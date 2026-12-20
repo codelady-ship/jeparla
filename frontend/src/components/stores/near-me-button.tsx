@@ -9,11 +9,11 @@ import { formatNear } from "@/lib/geo/near";
 
 type Status = "idle" | "locating" | "denied" | "unavailable";
 
-function storesHref(params: Record<string, string | undefined>): string {
+function storesHref(path: string, params: Record<string, string | undefined>): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v) sp.set(k, v);
   const s = sp.toString();
-  return s ? `/stores?${s}` : "/stores";
+  return s ? `${path}?${s}` : path;
 }
 
 /**
@@ -21,7 +21,20 @@ function storesHref(params: Record<string, string | undefined>): string {
  * point goes into the URL rounded to about 1 km and is never saved. If the buyer
  * says no, the page keeps working with the city and name search.
  */
-export function NearMeButton({ q, city, near }: { q?: string; city?: string; near?: string }) {
+export function NearMeButton({
+  path = "/stores",
+  q,
+  city,
+  service,
+  near,
+}: {
+  /** The list this button sorts: /stores or the repair page (#401). */
+  path?: string;
+  q?: string;
+  city?: string;
+  service?: string;
+  near?: string;
+}) {
   const t = useTranslations("Stores");
   const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
@@ -37,7 +50,9 @@ export function NearMeButton({ q, city, near }: { q?: string; city?: string; nea
       ({ coords }) => {
         setStatus("idle");
         const point = formatNear({ lat: coords.latitude, lng: coords.longitude });
-        startTransition(() => router.push(storesHref({ q, city, near: point }), { scroll: false }));
+        startTransition(() =>
+          router.push(storesHref(path, { q, city, service, near: point }), { scroll: false }),
+        );
       },
       (err) => setStatus(err.code === err.PERMISSION_DENIED ? "denied" : "unavailable"),
       { enableHighAccuracy: false, timeout: 15_000, maximumAge: 600_000 },
@@ -66,7 +81,7 @@ export function NearMeButton({ q, city, near }: { q?: string; city?: string; nea
         </Button>
         {near && (
           <Link
-            href={storesHref({ q, city })}
+            href={storesHref(path, { q, city, service })}
             scroll={false}
             className="inline-flex items-center gap-1 link-underline text-sm font-medium"
           >
