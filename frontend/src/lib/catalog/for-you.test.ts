@@ -34,6 +34,11 @@ describe("forYou", () => {
     expect(ids(forYou({ ...none, viewed: [1] }, [ring], all, 4))).toEqual([2, 3, 7, 8]);
   });
 
+  it("does not suggest what is out of stock", () => {
+    const all = [piece(2, 1, "x", { stockStatus: "OUT_OF_STOCK" }), piece(3, 1)];
+    expect(ids(forYou({ ...none, viewed: [1] }, [piece(1, 1)], all, 8))).toEqual([3]);
+  });
+
   it("uses searches without any known piece", () => {
     const all = [piece(2, 1, "Boyunbağı"), piece(3, 1, "Qızıl üzük")];
     expect(ids(forYou({ ...none, searches: ["üzük"] }, [], all, 8))).toEqual([3]);

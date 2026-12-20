@@ -40,7 +40,8 @@ const alike = (a: ProductSummary, b: ProductSummary) =>
 
 /**
  * Up to `limit` candidates, the best match first. At most half are of one category, so the list
- * never becomes rings only. Pieces the visitor already knows are left out.
+ * never becomes rings only. Pieces the visitor already knows and
+ * pieces out of stock are left out.
  */
 export function forYou(
   signals: Signals,
@@ -56,7 +57,7 @@ export function forYou(
   const searched = (p: ProductSummary) =>
     signals.searches.some((q) => Object.values(p.name).some((n) => n && matchesQuery(n, q)));
   const ranked = candidates
-    .filter((p) => !seen.has(p.id))
+    .filter((p) => !seen.has(p.id) && p.stockStatus !== "OUT_OF_STOCK")
     .map((p) => ({
       p,
       score:

@@ -57,6 +57,12 @@ describe("goesWith", () => {
     expect(ids(goesWith(ring, all, CATEGORIES, 4))).toEqual([2, 4, 3]);
   });
 
+  it("leaves out what is out of stock", () => {
+    const gone = { stockStatus: "OUT_OF_STOCK" };
+    expect(goesWith(ring, [piece(2, 2, 2, gone)], CATEGORIES, 4)).toEqual([]);
+    expect(inOtherStores(ring, [piece(3, 1, 2, gone)], 8)).toEqual([]);
+  });
+
   it("does not offer children's pieces with an adult's ring", () => {
     expect(ids(goesWith(ring, [piece(2, 41, 2), piece(3, 2, 2)], CATEGORIES, 4))).toEqual([3]);
   });
