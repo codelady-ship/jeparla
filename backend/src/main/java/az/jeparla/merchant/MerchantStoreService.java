@@ -201,7 +201,11 @@ public class MerchantStoreService {
         }
         if (request.jewelerServices() != null) {
             JewelerServicesForm jeweler = request.jewelerServices();
-            store.declareJewelerServices(jeweler.buys(), jeweler.repairs(), jeweler.contactName(),
+            // Work in precious metal needs a VOEN; a bijouterie store may have none (#317, #464).
+            if (!jeweler.makes().isEmpty() && store.getTaxId() == null) {
+                throw new ApiException(HttpStatus.CONFLICT, "merchant.makes_tax_id", "jewelerServices.makes");
+            }
+            store.declareJewelerServices(jeweler.buys(), jeweler.repairs(), jeweler.makes(), jeweler.contactName(),
                     PhoneNumbers.normalize(jeweler.contactPhone()));
         }
         GeoPoint location = location(request);

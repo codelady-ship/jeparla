@@ -117,6 +117,12 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                         .with(merchant(userId)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("merchant.tax_id_required"));
+        // Nor say that it makes gold jewelry to order (#464).
+        String makes = profileJson("Muncuq Evi", SellerKind.FASHION).replace("\"sellerKind\"",
+                "\"jewelerServices\": {\"makes\": [\"GOLD\"]}, \"sellerKind\"");
+        mvc.perform(json(put("/api/v1/merchant/store"), makes).with(merchant(userId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("merchant.makes_tax_id"));
         assertThat(jdbc.queryForObject("SELECT tax_id FROM stores WHERE owner_id = ?",
                 String.class, userId)).isNull();
     }
@@ -261,7 +267,7 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         String otherSlug = slugOf(other);
         String plain = profileJson("Test Zərgər", SellerKind.PRECIOUS);
         String declared = plain.replace("\"sellerKind\"", """
-                "jewelerServices": {"buys": ["GOLD"], "repairs": ["DIAMOND", "GOLD"],
+                "jewelerServices": {"buys": ["GOLD"], "repairs": ["DIAMOND", "GOLD"], "makes": ["GOLD"],
                 "contactName": " Usta Elçin ", "contactPhone": "050 123 45 67"}, "sellerKind\"""");
         mvc.perform(json(put("/api/v1/merchant/store"), declared)).andExpect(status().isUnauthorized());
         mvc.perform(json(put("/api/v1/merchant/store"), declared).with(seller.token()))
@@ -272,6 +278,7 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         mvc.perform(json(put("/api/v1/merchant/store"), plain).with(seller.token())).andExpect(status().isOk());
         mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.jewelerServices.buys", Matchers.contains("GOLD")))
+                .andExpect(jsonPath("$.jewelerServices.makes", Matchers.contains("GOLD")))
                 .andExpect(jsonPath("$.jewelerServices.repairContact.name").value("Usta Elçin"))
                 .andExpect(jsonPath("$.jewelerServices.repairContact.phone").value("+994501234567"));
         // Only the seller's own store changes.

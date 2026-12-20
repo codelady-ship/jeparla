@@ -47,6 +47,7 @@ async function Profile() {
             },
           }}
           geo={store.geo ?? null}
+          hasTaxId={Boolean(store.taxId) || store.sellerKind !== "FASHION"}
         />
       </MerchantIntl>
     </div>
