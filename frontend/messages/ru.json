@@ -2942,6 +2942,8 @@
       "mapCheckShort": "Проверить на карте",
       "noMap": "Место на карте не указано",
       "joined": "Дата присоединения: {date}",
+      "colPassword": "Пароль изменён",
+      "passwordChanged": "Пароль изменён: {date}",
       "colJoined": "Дата присоединения",
       "colTaxId": "ИНН (VÖEN)",
       "taxIdNone": "Нет",

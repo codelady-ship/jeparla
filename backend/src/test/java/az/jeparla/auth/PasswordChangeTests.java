@@ -54,8 +54,13 @@ class PasswordChangeTests {
     void theNewPasswordWorksAndEverySessionEnds() throws Exception {
         String email = uniqueEmail();
         MockHttpServletResponse session = client.register("Mağaza Sahibi", email, PASSWORD);
+        java.time.Instant before = jdbc.queryForObject(
+                "SELECT password_changed_at FROM users WHERE email = ?", java.time.Instant.class, email);
 
         change(accessToken(session), PASSWORD, CHANGED).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject("SELECT password_changed_at FROM users WHERE email = ?",
+                java.time.Instant.class, email)).isAfterOrEqualTo(before);
 
         assertThat(client.refresh(refreshCookie(session)).getStatus()).isEqualTo(401);
         assertThat(client.login(email, PASSWORD).getStatus()).isEqualTo(401);

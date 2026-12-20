@@ -46,8 +46,11 @@ type BackendStore = {
   taxIdChangedAt?: string | null;
   taxIdNeedsCheck?: boolean;
   taxIdBefore?: string | null;
+  ownerId: number;
   ownerName: string;
   ownerContact: string | null;
+  ownerEmailVerified: boolean;
+  passwordChangedAt: string;
   createdAt: string;
   productCount: number;
   address?: string;
@@ -188,6 +191,9 @@ export const toAdminStore = (s: BackendStore): AdminStore => ({
   city: s.city,
   owner: s.ownerName,
   phone: s.ownerContact ?? "",
+  ownerId: s.ownerId,
+  ownerEmailVerified: s.ownerEmailVerified,
+  passwordChangedAt: s.passwordChangedAt,
   submittedAt: s.createdAt,
   status: s.status,
   note: s.statusNote,

@@ -43,6 +43,9 @@ public class User extends TimestampedEntity {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(name = "password_changed_at", nullable = false)
+    private Instant passwordChangedAt = Instant.now();
+
     @Column(name = "display_name", nullable = false)
     private String displayName;
 
@@ -76,6 +79,7 @@ public class User extends TimestampedEntity {
         this.email = email;
         this.phone = phone;
         this.passwordHash = passwordHash;
+        this.passwordChangedAt = Instant.now();
         this.displayName = displayName;
     }
 
@@ -117,6 +121,11 @@ public class User extends TimestampedEntity {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+        this.passwordChangedAt = Instant.now();
+    }
+
+    public Instant getPasswordChangedAt() {
+        return passwordChangedAt;
     }
 
     public String getDisplayName() {

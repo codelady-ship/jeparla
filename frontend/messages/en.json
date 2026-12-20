@@ -2942,6 +2942,8 @@
       "mapCheckShort": "Check on the map",
       "noMap": "No map location set",
       "joined": "Joined: {date}",
+      "colPassword": "Password changed",
+      "passwordChanged": "Password changed: {date}",
       "colJoined": "Joined",
       "colTaxId": "Tax ID (VOEN)",
       "taxIdNone": "None",

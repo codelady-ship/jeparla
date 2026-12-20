@@ -2942,6 +2942,8 @@
       "mapCheckShort": "Xəritədə yoxla",
       "noMap": "Xəritədə yer qeyd olunmayıb",
       "joined": "Qoşulub: {date}",
+      "colPassword": "Şifrə dəyişib",
+      "passwordChanged": "Şifrə dəyişib: {date}",
       "colJoined": "Qoşulma tarixi",
       "colTaxId": "VÖEN",
       "taxIdNone": "Yoxdur",
