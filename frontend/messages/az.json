@@ -107,6 +107,8 @@
     "deleteButton": "Hesabı sil",
     "confirmTitle": "Hesab həmişəlik silinsin?",
     "confirmText": "Bu əməliyyat geri qaytarılmır. Təsdiq üçün şifrənizi yazın.",
+    "showPassword": "Şifrəni göstər",
+    "hidePassword": "Şifrəni gizlət",
     "password": "Şifrə",
     "confirmButton": "Bəli, hesabı sil",
     "cancel": "Ləğv et",

@@ -12,8 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useRouter } from "@/i18n/navigation";
 import { isMessage } from "@/lib/api/problem";
 import { sendJson } from "@/lib/merchant/client";
@@ -101,15 +101,15 @@ export function DeleteAccount() {
             >
               <div className="flex flex-col gap-2">
                 <Label htmlFor={passwordId}>{t("password")}</Label>
-                <Input
+                <PasswordInput
                   id={passwordId}
-                  type="password"
+                  showLabel={t("showPassword")}
+                  hideLabel={t("hidePassword")}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? errorId : undefined}
-                  className="h-11"
                 />
                 {error && (
                   <p id={errorId} role="alert" className="text-sm text-destructive">

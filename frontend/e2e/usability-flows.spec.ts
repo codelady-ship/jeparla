@@ -199,7 +199,7 @@ test.describe("usability: seller signs up and adds the first product", () => {
     await name.fill("Əli Şükürov");
     // The API keeps every sign-up: a new phone, store name and tax id per run.
     await page.getByLabel("Mobil telefon").fill(`050 ${uniqueDigits(7)}`);
-    await page.getByLabel("Şifrə").fill(testPassword());
+    await page.getByLabel("Şifrə", { exact: true }).fill(testPassword());
     await f.tap("1 account", next);
 
     await expectGuidance(2, "Mağaza");

@@ -107,6 +107,8 @@
     "deleteButton": "Delete account",
     "confirmTitle": "Delete the account for good?",
     "confirmText": "This cannot be undone. Enter your password to confirm.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "password": "Password",
     "confirmButton": "Yes, delete the account",
     "cancel": "Cancel",

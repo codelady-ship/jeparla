@@ -1,9 +1,10 @@
 "use client";
 
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
 import { postAuth } from "@/lib/auth/actions";
@@ -89,7 +90,6 @@ export function AuthForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const fields = FIELDS[kind];
   const msg = (key: string | undefined) =>
     key ? (labels.errors[key] ?? (isMessage(key) ? key : labels.errors.server)) : "";
@@ -163,47 +163,33 @@ export function AuthForm({
         const describedBy = [error && `${id}-error`, hint && `${id}-hint`]
           .filter(Boolean)
           .join(" ");
+        const common = {
+          id,
+          name: f,
+          autoComplete: f === "password" ? AUTOCOMPLETE.password[kind] : AUTOCOMPLETE[f],
+          autoCapitalize: f === "name" ? "words" : "none",
+          spellCheck: false,
+          required: true,
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": describedBy || undefined,
+        };
         return (
           <div key={f} className="flex flex-col gap-2">
             <Label htmlFor={id}>{labels.fields[f]}</Label>
-            <div className="relative">
-              <Input
-                id={id}
-                name={f}
-                type={
-                  isPassword
-                    ? showPassword
-                      ? "text"
-                      : "password"
-                    : f === "email"
-                      ? "email"
-                      : "text"
-                }
-                inputMode={f === "email" ? "email" : undefined}
-                autoComplete={f === "password" ? AUTOCOMPLETE.password[kind] : AUTOCOMPLETE[f]}
-                autoCapitalize={f === "name" ? "words" : "none"}
-                spellCheck={false}
-                required
-                aria-invalid={error ? true : undefined}
-                aria-describedby={describedBy || undefined}
-                className={isPassword ? "h-11 pr-11" : "h-11"}
+            {isPassword ? (
+              <PasswordInput
+                {...common}
+                showLabel={labels.showPassword}
+                hideLabel={labels.hidePassword}
               />
-              {f === "password" && (
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? labels.hidePassword : labels.showPassword}
-                  aria-pressed={showPassword}
-                  className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none after:absolute after:-inset-1 after:content-[''] hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {showPassword ? (
-                    <EyeOff aria-hidden className="size-4" />
-                  ) : (
-                    <Eye aria-hidden className="size-4" />
-                  )}
-                </button>
-              )}
-            </div>
+            ) : (
+              <Input
+                {...common}
+                type={f === "email" ? "email" : "text"}
+                inputMode={f === "email" ? "email" : undefined}
+                className="h-11"
+              />
+            )}
             {hint && (
               <p id={`${id}-hint`} className="text-xs text-muted-foreground">
                 {hint}
