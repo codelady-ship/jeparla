@@ -161,8 +161,8 @@ services:
       JEPARLA_DB_PASSWORD: ${JEPARLA_DB_PASSWORD}
       JEPARLA_SUPPORT_EMAIL: ${JEPARLA_SUPPORT_EMAIL:-}
       JEPARLA_SUPPORT_URL: ${JEPARLA_SUPPORT_URL:-}
-      # Unset: the owner's number. Set but empty: the notices do not mention a number.
-      JEPARLA_SUPPORT_PHONE: ${JEPARLA_SUPPORT_PHONE-0773634374}
+      # Empty: the notices and the seller panel do not mention a number.
+      JEPARLA_SUPPORT_PHONE: ${JEPARLA_SUPPORT_PHONE:-}
       JEPARLA_PSEUDONYM_KEY: ${JEPARLA_PSEUDONYM_KEY:-}
       JEPARLA_DECLARATION_RETENTION_YEARS: ${JEPARLA_DECLARATION_RETENTION_YEARS:-7}
       JEPARLA_PUBLIC_SITE_URL: https://${SITE_DOMAIN}

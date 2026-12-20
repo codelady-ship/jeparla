@@ -63,9 +63,9 @@ class SupportPropertiesTests {
 
     @Test
     void thePhoneIsKeptInE164AndWrongOnesStopTheStart() {
-        SupportProperties phone = new SupportProperties("", "", "/help", SITE, " 0773634374 ");
-        assertThat(phone.phone()).isEqualTo("+994773634374");
-        assertThat(phone.phoneDisplay()).isEqualTo("+994 77 363 43 74");
+        SupportProperties phone = new SupportProperties("", "", "/help", SITE, " 0500000000 ");
+        assertThat(phone.phone()).isEqualTo("+994500000000");
+        assertThat(phone.phoneDisplay()).isEqualTo("+994 50 000 00 00");
         SupportProperties none = new SupportProperties("", "", "/help", SITE);
         assertThat(none.phone()).isEmpty();
         assertThat(none.phoneDisplay()).isEmpty();
