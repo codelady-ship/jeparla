@@ -238,7 +238,7 @@ function AlertRow({
 
   return (
     <div className="flex gap-4 rounded-lg border bg-card p-4">
-      <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-md bg-muted">
+      <div className="relative aspect-[4/5] w-16 shrink-0 self-start overflow-hidden rounded-md bg-muted">
         {image && (
           <Image
             src={image.url}

@@ -549,9 +549,9 @@
     },
     "makeInGold": {
       "title": "Want a similar piece made in gold?",
-      "text": "This piece is bijouterie, not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
+      "text": "This piece is fashion jewelry, not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
       "sameStore": "the store of this piece",
-      "message": "Hello! I like this bijouterie piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
+      "message": "Hello! I like this fashion jewelry piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
       "note": "The store itself states this service. Agree on the fineness, weight, price and time in writing first.",
       "all": "All stores that make jewelry to order"
     }
