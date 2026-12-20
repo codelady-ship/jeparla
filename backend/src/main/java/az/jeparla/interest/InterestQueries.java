@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 /**
  * Counts of the interest panel (#359) in one query: rows of {@code favorites}, {@code cart_items} and
  * {@code price_alerts} created since the start of the window and {@code product_contact_clicks} of its days, per
- * product, most interest first. Deleted products are left out. No user column is read.
+ * product, most interest first. Deleted products are left out. No user is returned.
  */
 @Repository
 class InterestQueries {
@@ -41,6 +41,36 @@ class InterestQueries {
                        sum(contact_clicks) AS contact_clicks, sum(price_alerts) AS price_alerts, max(at) AS last_at
                 FROM events GROUP BY product_id
             )
+            """;
+
+    /**
+     * The public order (#456): different buyers, one each however many ways they showed interest. The store's
+     * owner and accounts that are not active do not count. Contact clicks are anonymous, so one person can repeat
+     * them: they only order products with the same number of buyers, by the days that had a click.
+     */
+    private static final String MOST_WANTED = """
+            WITH interest AS (
+                SELECT product_id, user_id FROM favorites WHERE created_at >= :since
+                UNION
+                SELECT product_id, user_id FROM cart_items WHERE created_at >= :since
+                UNION
+                SELECT product_id, user_id FROM price_alerts WHERE created_at >= :since
+            ), wanted AS (
+                SELECT i.product_id, count(*) AS buyers
+                FROM interest i
+                JOIN users u ON u.id = i.user_id AND u.status = 'ACTIVE'
+                JOIN products p ON p.id = i.product_id AND p.deleted_at IS NULL
+                JOIN stores s ON s.id = p.store_id AND s.owner_id <> i.user_id
+                GROUP BY i.product_id
+                HAVING count(*) >= :minBuyers
+            )
+            SELECT w.product_id
+            FROM wanted w
+            ORDER BY w.buyers DESC,
+                     (SELECT count(*) FROM product_contact_clicks k
+                      WHERE k.product_id = w.product_id AND k.day >= :fromDay AND k.clicks > 0) DESC,
+                     w.product_id DESC
+            LIMIT :limit
             """;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -90,6 +120,15 @@ class InterestQueries {
                 rs.getTimestamp("last_at") == null ? null : rs.getTimestamp("last_at").toInstant(),
                 rs.getLong("total_rows"), rs.getLong("total_favorites"), rs.getLong("total_cart_adds"),
                 rs.getLong("total_contact_clicks"), rs.getLong("total_price_alerts")));
+    }
+
+    /** Products that at least {@code minBuyers} different buyers want, most buyers first. */
+    List<Long> mostWanted(Instant since, LocalDate fromDay, int minBuyers, int limit) {
+        return jdbc.queryForList(MOST_WANTED, new MapSqlParameterSource()
+                .addValue("since", Timestamp.from(since))
+                .addValue("fromDay", fromDay)
+                .addValue("minBuyers", minBuyers)
+                .addValue("limit", limit), Long.class);
     }
 
     /** How many products {@link #rows} has in all (for a page after the last one). */

@@ -18,6 +18,8 @@ public class PublicInterestService {
     static final int MIN_STORES = 10;
     static final int DAYS = 30;
     static final int SHOWN = 8;
+    /** Fewer different buyers than this do not make a product wanted (#456). */
+    static final int MIN_BUYERS = 3;
     /** Read more than shown: some products with interest are no longer listed. */
     private static final int READ = 40;
     /** Reserved domains of the demo seed and of test accounts (RFC 2606): never counted. */
@@ -36,12 +38,12 @@ public class PublicInterestService {
         this.clock = clock;
     }
 
-    /** Listed products with the most saves, cart adds, WhatsApp clicks and price targets of the last 30 days. */
+    /** Listed products that the most different buyers saved, put in the cart or set a price target for. */
     @Transactional(readOnly = true)
     public List<ProductSummaryDto> mostWanted() {
         LocalDate fromDay = LocalDate.now(clock.withZone(InterestService.BAKU)).minusDays(DAYS - 1L);
-        List<Long> ids = queries.rows(fromDay.atStartOfDay(InterestService.BAKU).toInstant(), fromDay, null, READ, 0)
-                .stream().map(InterestQueries.Row::productId).toList();
+        List<Long> ids = queries.mostWanted(fromDay.atStartOfDay(InterestService.BAKU).toInstant(), fromDay,
+                MIN_BUYERS, READ);
         return catalog.byIds(ids).stream().limit(SHOWN).toList();
     }
 
