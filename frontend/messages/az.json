@@ -526,6 +526,18 @@
     "onModel": {
       "show": "Modeldə bax",
       "back": "Orijinal şəklə bax"
+    },
+    "otherStores": {
+      "title": "Oxşar məhsullar digər mağazalarda",
+      "note": "Eyni məhsul deyil: növü, metalı və qiyməti yaxın olanlardır.",
+      "delivery": "Mağaza çatdırılma təklif edir",
+      "askDelivery": "Çatdırılmanı mağazadan soruşun",
+      "all": "Bütün mağazalarda bax"
+    },
+    "matching": {
+      "title": "Sizi maraqlandıra bilər",
+      "text": "Eyni metaldan, başqa mağazalardan dəst ola biləcək məhsullar.",
+      "all": "Hamısını gör"
     }
   },
   "Stores": {

@@ -18,6 +18,8 @@ import {
 import { approxPrices } from "@/lib/currency";
 import { formatGrams, formatMm, formatPrice } from "@/lib/money";
 import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl/server";
+import { OTHER_STORES_ROWS, OtherStores } from "@/components/pdp/other-stores";
+import { goesWith, inOtherStores } from "@/lib/catalog/matching";
 import { RelatedGuides } from "@/components/guides/related-guides";
 import { IntlProvider } from "@/components/i18n/intl-provider";
 import type { Locale } from "@/i18n/routing";
@@ -96,10 +98,17 @@ export async function ProductDetails({
   const category = categories.find((c) => c.id === p.categoryId);
   const parent = category?.parentId ? categories.find((c) => c.id === category.parentId) : null;
   const url = `${SITE_URL}/${locale}/products/${p.slug}`;
+  const elsewhere = inOtherStores(p, similar.content, 8);
+  const matching = goesWith(p, similar.content, categories, 4);
+  // A piece is shown once: the sections above already have the others.
+  const listedAbove = new Set(
+    [...(elsewhere.length > OTHER_STORES_ROWS ? elsewhere : []), ...matching].map((x) => x.id),
+  );
   const related = similar.content
     .filter(
       (x) =>
         x.id !== p.id &&
+        !listedAbove.has(x.id) &&
         (x.categoryId === p.categoryId ||
           (p.metal ? x.metal === p.metal : x.materialKind === p.materialKind)),
     )
@@ -423,6 +432,8 @@ export async function ProductDetails({
             metalPrices={metalPrices}
           />
 
+          <OtherStores products={elsewhere} />
+
           <p className="text-sm leading-relaxed">{p.description[locale]}</p>
 
           {(p.keyFeatures ?? []).length > 0 && (
@@ -664,6 +675,40 @@ export async function ProductDetails({
         {/* Bijouterie prices do not follow metal rates, so no metal price block (#128). */}
         {!fashion && <MetalPriceWidget className="lg:col-span-2" />}
       </div>
+
+      {elsewhere.length > OTHER_STORES_ROWS && (
+        <section
+          aria-labelledby="other-stores-all"
+          id="other-stores"
+          className="mt-16 scroll-mt-24"
+        >
+          <h2 id="other-stores-all" className="mb-6 text-2xl">
+            {t("otherStores.title")}
+          </h2>
+          <ProductGrid products={elsewhere} belowFold />
+        </section>
+      )}
+
+      {matching.length > 0 && (
+        <section aria-labelledby="matching" className="mt-16">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="matching" className="text-2xl">
+                {t("matching.title")}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("matching.text")}</p>
+            </div>
+            <Link
+              href={p.metal ? `/products?metal=${p.metal}` : "/products?kind=FASHION"}
+              prefetch={false}
+              className="touch-target relative link-underline text-sm font-medium"
+            >
+              {t("matching.all")}
+            </Link>
+          </div>
+          <ProductGrid products={matching} belowFold />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="similar" className="mt-16">
