@@ -44,6 +44,8 @@ type BackendStore = {
   sellerStatus: CheckStatus;
   taxId: string | null;
   taxIdChangedAt?: string | null;
+  taxIdNeedsCheck?: boolean;
+  taxIdBefore?: string | null;
   ownerName: string;
   ownerContact: string | null;
   createdAt: string;
@@ -195,6 +197,8 @@ export const toAdminStore = (s: BackendStore): AdminStore => ({
   legalHoldAt: s.legalHoldAt ?? null,
   taxId: s.taxId,
   taxIdChangedAt: s.taxIdChangedAt ?? null,
+  taxIdNeedsCheck: s.taxIdNeedsCheck ?? false,
+  taxIdBefore: s.taxIdBefore ?? null,
   plan: s.plan,
   planEndsOn: s.planEndsOn,
   planRequestedAt: s.planRequestedAt ?? null,
@@ -330,6 +334,12 @@ export const httpAdminApi: AdminApi = {
   },
   async stores() {
     return (await allStores()).map(toAdminStore);
+  },
+  async taxIdChecks() {
+    const found = await userFetch<Page<unknown>>("/admin/stores/tax-id-checks", {
+      query: { size: 1 },
+    });
+    return found.totalElements;
   },
   async store(id) {
     const s = await orNull(userFetch<BackendStore>(`/admin/stores/${id}`));

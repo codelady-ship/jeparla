@@ -1,5 +1,8 @@
 package az.jeparla.merchant;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import java.util.List;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -176,6 +179,48 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.FASHION, "")).with(merchant(userId)))
                 .andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT tax_id FROM stores WHERE owner_id = ?", String.class, userId)).isNull();
+    }
+
+    /** #478: a changed VOEN waits for an admin, who confirms the number they looked up. */
+    @Test
+    void anAdminConfirmsTheChangedTaxId() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        String path = "/api/v1/admin/stores/" + seller.storeId();
+        long adminId = newBuyer();
+        var admin = jwt().jwt(token -> token.subject(String.valueOf(adminId)))
+                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        mvc.perform(get(path).with(admin)).andExpect(jsonPath("$.taxIdNeedsCheck").value(false));
+        for (String number : List.of("1234567801", "1505596661")) {
+            mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.PRECIOUS, number))
+                    .with(seller.token())).andExpect(status().isOk());
+        }
+        // Two changes: the admin still compares with the number of the application.
+        mvc.perform(get(path).with(admin)).andExpect(jsonPath("$.taxIdNeedsCheck").value(true))
+                .andExpect(jsonPath("$.taxIdBefore").value("1234567802"));
+        mvc.perform(get("/api/v1/admin/stores/tax-id-checks?size=100").with(admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id", Matchers.hasItem((int) seller.storeId())));
+        mvc.perform(get("/api/v1/admin/stores/tax-id-checks").with(seller.token())).andExpect(status().isForbidden());
+
+        String confirm = "{\"taxId\": \"%s\"}";
+        mvc.perform(json(post(path + "/tax-id-check"), confirm.formatted("1505596661")).with(seller.token()))
+                .andExpect(status().isForbidden());
+        // The number the admin looked up is no longer the store's.
+        mvc.perform(json(post(path + "/tax-id-check"), confirm.formatted("1234567801")).with(admin))
+                .andExpect(status().isConflict());
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(json(post(path + "/tax-id-check"), confirm.formatted("1505596661")).with(admin))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.taxIdNeedsCheck").value(false));
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'STORE_TAX_ID_CONFIRMED'"
+                + " AND target_id = ?", Integer.class, String.valueOf(seller.storeId()))).isOne();
+        mvc.perform(get("/api/v1/admin/stores/tax-id-checks?size=100").with(admin))
+                .andExpect(jsonPath("$.content[*].id", Matchers.not(Matchers.hasItem((int) seller.storeId()))));
+
+        // The next change opens the check again.
+        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.PRECIOUS, "1234567802"))
+                .with(seller.token())).andExpect(status().isOk());
+        mvc.perform(get(path).with(admin)).andExpect(jsonPath("$.taxIdNeedsCheck").value(true))
+                .andExpect(jsonPath("$.taxIdBefore").value("1505596661"));
     }
 
     @Test

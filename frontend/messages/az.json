@@ -2917,7 +2917,20 @@
       "taxIdNone": "Yoxdur",
       "taxIdWrong": "Nömrə düzgün deyil",
       "taxIdChanged": "Dəyişib: {date}",
-      "taxRegister": "VÖEN-i vergi saytında yoxla"
+      "taxRegister": "VÖEN-i vergi saytında yoxla",
+      "taxIdCheck": {
+        "mark": "Yoxla",
+        "markOf": "VÖEN dəyişib, yoxla: {store}",
+        "title": "Bu VÖEN dəyişib: yoxla və təsdiqlə",
+        "text": "Satıcı nömrəni dəyişib. Yeni nömrəni vergi saytında yoxlayın, mağazaya aiddirsə, təsdiqləyin.",
+        "before": "Əvvəl",
+        "now": "İndi",
+        "none": "yox idi",
+        "register": "Vergi saytında yoxla",
+        "confirm": "Yoxladım, təsdiqlə",
+        "done": "{store}: VÖEN təsdiqləndi",
+        "count": "Yoxlanılmalı VÖEN: {count}"
+      }
     },
     "storeStatus": {
       "ALL": "Hamısı",
@@ -3332,7 +3345,8 @@
       "STORE_PLAN_FREE": "Pulsuz plana keçirildi",
       "STORE_PLAN_DATE_CHANGED": "Planın son günü dəyişdi",
       "STORE_PLAN_REQUESTED": "Premium plan sorğusu göndərildi",
-      "STORE_PLAN_REQUEST_CLOSED": "Premium sorğusu bağlandı"
+      "STORE_PLAN_REQUEST_CLOSED": "Premium sorğusu bağlandı",
+      "STORE_TAX_ID_CONFIRMED": "VÖEN təsdiqləndi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",

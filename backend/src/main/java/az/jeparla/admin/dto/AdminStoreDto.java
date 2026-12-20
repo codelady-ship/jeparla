@@ -24,6 +24,8 @@ import java.time.LocalDate;
  * @param legalHoldAt  when an admin placed a legal hold on the store's evidence (#138, #249), or null; the reason
  *                     is read with GET /admin/stores/{id}/legal-hold
  * @param taxIdChangedAt when the seller last added, changed or removed the VOEN (#469), or null
+ * @param taxIdBefore  the VOEN before the last change that was not confirmed at the time, or null (#478)
+ * @param taxIdNeedsCheck the seller changed the VOEN and no admin has confirmed the new one
  * @param plan         FREE or PREMIUM (#397); the join date is {@code createdAt}
  * @param planEndsOn   the day the plan's period ends (Asia/Baku); nothing changes for the store by itself then
  * @param planRequestedAt when the seller asked for PREMIUM, while the request is open, or null
@@ -39,7 +41,8 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
         long productCount, String whatsapp, @Schema(nullable = true) String phone, String address,
         @Schema(nullable = true) StoreDto.GeoDto geo, @Schema(nullable = true) Instant legalHoldAt,
         StorePlan plan, LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt,
-        @Schema(nullable = true) Instant taxIdChangedAt) {
+        @Schema(nullable = true) Instant taxIdChangedAt, @Schema(nullable = true) String taxIdBefore,
+        boolean taxIdNeedsCheck) {
 
     public static AdminStoreDto of(Store store, long productCount) {
         String contact = store.getOwner().getEmail() != null ? store.getOwner().getEmail() : store.getOwner().getPhone();
@@ -49,6 +52,7 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
                 store.getCreatedAt(), store.getApprovedAt(), productCount, store.getWhatsapp(), store.getPhone(),
                 store.getAddress(), StoreDtos.geo(store), store.getLegalHoldAt(),
                 store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
-                store.getPlanPeriod().getRequestedAt(), store.getTaxIdChangedAt());
+                store.getPlanPeriod().getRequestedAt(), store.getTaxIdChangedAt(),
+                store.getTaxIdBefore(), store.needsTaxIdCheck());
     }
 }

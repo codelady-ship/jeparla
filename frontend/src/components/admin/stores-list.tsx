@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { mapHref } from "@/lib/geo/map-link";
 import { STORE_ACTIONS } from "@/lib/admin/decisions";
 import { filterList, shortDate, STORE_FILTERS } from "@/lib/admin/filter";
+import type { TaxIdCheck } from "@/lib/admin/tax-id-check";
 import { notices } from "@/lib/notice";
 import { isTaxId, TAX_REGISTER_URL } from "@/lib/seller/tax-id";
 import {
@@ -22,6 +23,7 @@ import { DecisionButtons } from "./decision-buttons";
 import { LegalHoldButton } from "./legal-hold-button";
 import { EmptyFiltered, FilterSelect, ListToolbar, syncParam, useListFilter } from "./list-toolbar";
 import { PlanButton } from "./plan-button";
+import { TaxIdCheckMark } from "./tax-id-check";
 
 type Filter = (typeof STORE_FILTERS)[number];
 
@@ -48,7 +50,12 @@ export function StoresList({
   today: string;
 }) {
   const t = useTranslations("Admin");
-  const [rows, setRows] = useState(initial);
+  const [rows, setRows] = useState(() =>
+    // A changed VOEN nobody has confirmed comes first (#478); the rest keep their order.
+    initial.toSorted((a, b) => Number(b.taxIdNeedsCheck ?? 0) - Number(a.taxIdNeedsCheck ?? 0)),
+  );
+  const checked = (id: number, check: TaxIdCheck) =>
+    setRows((all) => all.map((r) => (r.id === id ? { ...r, ...check } : r)));
   const filter = useListFilter<Filter>(initialQuery, initialStatus, "ALL");
   const [plan, setPlanState] = useState(initialPlan);
   const setPlan = (next: PlanFilter) => {
@@ -152,7 +159,7 @@ export function StoresList({
                     <MapCheck row={row} />
                     <div className="flex items-baseline gap-2 text-xs">
                       <span className="text-muted-foreground">{t("stores.colTaxId")}</span>
-                      <TaxIdState row={row} />
+                      <TaxIdState row={row} onChecked={checked} />
                     </div>
                   </div>
                   {badge(row.status)}
@@ -218,7 +225,7 @@ export function StoresList({
                       {shortDate(row.submittedAt)}
                     </td>
                     <td className="p-3">
-                      <TaxIdState row={row} />
+                      <TaxIdState row={row} onChecked={checked} />
                     </td>
                     <td className="p-3">
                       <PlanState row={row} today={today} />
@@ -237,7 +244,13 @@ export function StoresList({
 }
 
 /** The VOEN, whether it can exist at all, and when the seller last changed it (#469). */
-function TaxIdState({ row }: { row: AdminStore }) {
+function TaxIdState({
+  row,
+  onChecked,
+}: {
+  row: AdminStore;
+  onChecked: (id: number, check: TaxIdCheck) => void;
+}) {
   const t = useTranslations("Admin.stores");
   return (
     <div className="flex flex-col items-start gap-1 text-xs">
@@ -251,6 +264,9 @@ function TaxIdState({ row }: { row: AdminStore }) {
         <span className="font-medium text-gold-text tabular-nums">
           {t("taxIdChanged", { date: shortDate(row.taxIdChangedAt) })}
         </span>
+      )}
+      {row.taxIdNeedsCheck && (
+        <TaxIdCheckMark store={row} onDone={(check) => onChecked(row.id, check)} />
       )}
     </div>
   );

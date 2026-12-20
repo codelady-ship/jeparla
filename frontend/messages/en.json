@@ -2917,7 +2917,20 @@
       "taxIdNone": "None",
       "taxIdWrong": "Number is not correct",
       "taxIdChanged": "Changed: {date}",
-      "taxRegister": "Check a tax ID on the tax service site"
+      "taxRegister": "Check a tax ID on the tax service site",
+      "taxIdCheck": {
+        "mark": "Check",
+        "markOf": "Tax ID changed, check it: {store}",
+        "title": "This tax ID has changed: check and confirm it",
+        "text": "The seller changed the number. Look the new one up on the tax service site and confirm it if it belongs to the store.",
+        "before": "Before",
+        "now": "Now",
+        "none": "none",
+        "register": "Look it up on the tax site",
+        "confirm": "Checked, confirm",
+        "done": "{store}: tax ID confirmed",
+        "count": "Tax IDs to check: {count}"
+      }
     },
     "storeStatus": {
       "ALL": "All",
@@ -3332,7 +3345,8 @@
       "STORE_PLAN_FREE": "Returned to the free plan",
       "STORE_PLAN_DATE_CHANGED": "Last day of the plan changed",
       "STORE_PLAN_REQUESTED": "Premium plan requested",
-      "STORE_PLAN_REQUEST_CLOSED": "Premium request closed"
+      "STORE_PLAN_REQUEST_CLOSED": "Premium request closed",
+      "STORE_TAX_ID_CONFIRMED": "Tax ID confirmed"
     },
     "suspensions": {
       "title": "Suspension requests",

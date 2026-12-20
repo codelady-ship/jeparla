@@ -136,6 +136,9 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - VÖEN dəyişəndə təsdiqlənmiş mağaza sənədləri yenidən admin növbəsinə düşür və "sənədlər yoxlanılıb" nişanı təsdiqə
   qədər görünmür. Admin sənədi yalnız gördüyü VÖEN üçün təsdiqləyir: satıcı nömrəni bu arada dəyişibsə, 409
   `verification.tax_id_changed`. Köhnə və yeni nömrə auditə yazılır (`STORE_TAX_ID_CHANGED`), vaxtı `stores.tax_id_changed_at`-dədir.
+- Dəyişən nömrəni admin təsdiqləyənə qədər admin paneldə qırmızı işarə yanıb-sönür (#478):
+  `POST /api/v1/admin/stores/{id}/tax-id-check`, yalnız `ADMIN`, öz mağazasına yox; auditdə `STORE_TAX_ID_CONFIRMED`.
+  Satıcı yoxlamasının nəticəsi bu müddətdə dəyişmir.
 - Testlər: `MerchantStoreApiTests`, `TaxIdTests`, `DocumentApiTests`.
 
 ### Filiallar (#474)

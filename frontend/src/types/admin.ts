@@ -41,6 +41,9 @@ export type AdminStore = {
   /** VOEN, or null for a bijouterie store without one; when the seller last changed it (#469). */
   taxId?: string | null;
   taxIdChangedAt?: IsoDate | null;
+  /** No admin has confirmed the changed VOEN (#478), and the number it replaced (null: none). */
+  taxIdNeedsCheck?: boolean;
+  taxIdBefore?: string | null;
 } & PlanPeriod;
 
 export type ModerationItem = {

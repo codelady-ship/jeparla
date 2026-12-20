@@ -6,6 +6,7 @@ import az.jeparla.admin.dto.AuditLogDto;
 import az.jeparla.admin.dto.ProductDecisionRequest;
 import az.jeparla.admin.dto.SellerCheckRequest;
 import az.jeparla.admin.dto.StoreStatusRequest;
+import az.jeparla.admin.dto.TaxIdCheckRequest;
 import az.jeparla.auth.CurrentUser;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
@@ -179,6 +180,33 @@ public class AdminModerationService {
         notifications.notify(store.getOwner(),
                 to == CheckStatus.VERIFIED ? NotificationKind.SELLER_VERIFIED : NotificationKind.SELLER_REJECTED,
                 locale -> new Object[] {store.getName(), note == null ? "" : note}, null, STORE_LINK);
+        return storeDto(store);
+    }
+
+    /** Stores whose changed VOEN waits for an admin (#478), oldest first. */
+    @Transactional(readOnly = true)
+    public PageDto<AdminStoreDto> taxIdChecks(int page, int size) {
+        Page<Store> found = stores.findByTaxIdNotNullAndTaxIdChangedAtNotNullAndTaxIdCheckedAtNull(
+                pageRequest(page, size, Sort.by("taxIdChangedAt", "id")));
+        Map<Long, Long> counts = productCounts(found.map(Store::getId).toList());
+        return PageDto.of(found, store -> AdminStoreDto.of(store, counts.getOrDefault(store.getId(), 0L)));
+    }
+
+    /** An admin looked the changed VOEN up (#478); 409 {@code conflict} when it is no longer the store's number. */
+    @Transactional
+    public AdminStoreDto confirmTaxId(long id, TaxIdCheckRequest request) {
+        Store store = stores.findById(id).orElseThrow(ApiException::notFound);
+        requireNotOwn(store);
+        locks.lock(store);
+        if (!request.taxId().equals(store.getTaxId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "conflict");
+        }
+        if (store.needsTaxIdCheck()) {
+            store.confirmTaxId(clock.instant());
+            stores.flush();
+            audit.record("STORE_TAX_ID_CONFIRMED", AuditTargetType.STORE, store.getId(), store.getName(), null,
+                    "{\"taxId\":\"" + store.getTaxId() + "\"}");
+        }
         return storeDto(store);
     }
 

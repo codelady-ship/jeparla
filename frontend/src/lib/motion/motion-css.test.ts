@@ -20,15 +20,17 @@ function block(head: string): string {
 describe("micro-animations", () => {
   it("switches every new animation off for reduced motion", () => {
     const reduced = block("@media (prefers-reduced-motion: reduce)");
-    for (const cls of [".img-swap", ".press-icon", ".value-in", ".value-out"]) {
+    for (const cls of [".img-swap", ".press-icon", ".value-in", ".value-out", ".blink-alert"]) {
       expect(reduced).toContain(cls);
     }
+    expect(reduced).toMatch(/\.blink-alert::after,\s*\.value-in \{\s*animation: none/);
   });
 
   it("animates only opacity and transform", () => {
     for (const head of [
       "@keyframes value-out",
       "@keyframes value-in",
+      "@keyframes blink-alert",
       "@utility img-swap",
       "@utility press-icon",
     ]) {

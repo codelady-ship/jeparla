@@ -78,6 +78,9 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
 
     Page<Store> findByStatus(StoreStatus status, Pageable pageable);
 
+    /** Stores whose changed VOEN no admin has confirmed ({@link Store#needsTaxIdCheck}, #478). */
+    Page<Store> findByTaxIdNotNullAndTaxIdChangedAtNotNullAndTaxIdCheckedAtNull(Pageable pageable);
+
     /** Seller identity-check queue: by seller check status, optionally of one marketplace status. */
     Page<Store> findBySellerStatus(CheckStatus sellerStatus, Pageable pageable);
 
