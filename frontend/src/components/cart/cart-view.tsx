@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { AiImageBadge } from "@/components/product/ai-image-badge";
+import { FashionBadge } from "@/components/product/fashion-badge";
 import { SavedEmpty, SavedError } from "@/components/saved/saved-empty";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -247,6 +248,7 @@ function CartItem({ product: p, saved }: { product: ProductSummary; saved?: Save
             {tp(`priceChanges.reason.${p.pricingMode}`)}
           </p>
         )}
+        <FashionBadge product={p} label={tpr("fashionBadge")} />
         <AiImageBadge image={image} label={tpr("aiImage")} />
         {p.stockStatus !== "IN_STOCK" && (
           <Badge variant="secondary" className="self-start">

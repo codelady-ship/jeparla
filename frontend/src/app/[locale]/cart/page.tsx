@@ -51,7 +51,11 @@ export default async function CartPage() {
           Errors: m.Errors,
           Saved: m.Saved,
           Cart: m.Cart,
-          Product: { stock: m.Product.stock, aiImage: m.Product.aiImage },
+          Product: {
+            stock: m.Product.stock,
+            aiImage: m.Product.aiImage,
+            fashionBadge: m.Product.fashionBadge,
+          },
         }}
       >
         <CartView />

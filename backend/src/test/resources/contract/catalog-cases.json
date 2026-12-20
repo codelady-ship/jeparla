@@ -16626,7 +16626,8 @@
             "priceFrom": {
               "amount": "508.75",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "destler-gold-750-7",
@@ -16638,7 +16639,8 @@
             "priceFrom": {
               "amount": "1433.21",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "sirgalar-gold-585-13",
@@ -16650,7 +16652,8 @@
             "priceFrom": {
               "amount": "1896.48",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "kisi-zergerliyi-gold-375-19",
@@ -16662,7 +16665,8 @@
             "priceFrom": {
               "amount": "842.60",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "asqilar-gold-999-25",
@@ -16674,7 +16678,8 @@
             "priceFrom": {
               "amount": "2761.69",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           }
         ]
       }
@@ -16708,7 +16713,8 @@
             "priceFrom": {
               "amount": "104.86",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "toy-uzukleri-gold-750-12",
@@ -16720,7 +16726,8 @@
             "priceFrom": {
               "amount": "1250.00",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "toy-uzukleri-silver-925-22",
@@ -16732,7 +16739,8 @@
             "priceFrom": {
               "amount": "138.28",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "toy-uzukleri-gold-750-32",
@@ -16744,7 +16752,8 @@
             "priceFrom": {
               "amount": "1665.49",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "toy-uzukleri-silver-925-42",
@@ -16756,7 +16765,8 @@
             "priceFrom": {
               "amount": "170.00",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           }
         ]
       }
@@ -16802,7 +16812,8 @@
             "priceFrom": {
               "amount": "1440.00",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "usaq-zergerliyi-silver-925-10",
@@ -16814,7 +16825,8 @@
             "priceFrom": {
               "amount": "148.30",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "sirgalar-gold-585-13",
@@ -16826,7 +16838,8 @@
             "priceFrom": {
               "amount": "1896.48",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "usaq-zergerliyi-gold-999-20",
@@ -16838,7 +16851,8 @@
             "priceFrom": {
               "amount": "2338.01",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           },
           {
             "slug": "sirgalar-gold-585-23",
@@ -16850,7 +16864,8 @@
             "priceFrom": {
               "amount": "287.33",
               "currency": "AZN"
-            }
+            },
+            "materialKind": "PRECIOUS"
           }
         ]
       }

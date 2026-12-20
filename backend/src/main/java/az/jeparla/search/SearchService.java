@@ -4,6 +4,7 @@ import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.common.dto.MoneyDto;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.i18n.LocalizedText;
+import az.jeparla.product.MaterialKind;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.dto.CategoryDto;
 import az.jeparla.product.dto.ProductSummaryDto;
@@ -100,7 +101,8 @@ public class SearchService {
         List<ProductSuggestion> productRows = rows(new SearchSql(terms), sql -> sql.productSuggestions(SUGGESTIONS))
                 .stream()
                 .map(r -> new ProductSuggestion((String) r[0], text(r[1], r[2], r[3]),
-                        MoneyDto.of((BigDecimal) r[4], Currency.getInstance(r[5].toString().strip()))))
+                        MoneyDto.of((BigDecimal) r[4], Currency.getInstance(r[5].toString().strip())),
+                        MaterialKind.valueOf((String) r[6])))
                 .toList();
         return new SuggestionsDto("", storeRows, categoryRows, productRows);
     }

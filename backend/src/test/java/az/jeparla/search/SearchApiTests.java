@@ -287,8 +287,14 @@ class SearchApiTests {
             JsonNode page = json(get("/api/v1/products/" + product.get("slug").stringValue()));
             assertThat(product.get("priceFrom")).isEqualTo(page.get("priceFrom"));
             assertThat(product.get("name")).isEqualTo(page.get("name"));
-            assertThat(product.propertyNames()).containsExactlyInAnyOrder("slug", "name", "priceFrom");
+            assertThat(product.get("materialKind")).isEqualTo(page.get("materialKind"));
+            assertThat(product.propertyNames())
+                    .containsExactlyInAnyOrder("slug", "name", "priceFrom", "materialKind");
         }
+        // Bijouterie is told apart from precious pieces already in the suggestions (#466).
+        JsonNode steel = suggest("Paslanmaz polad").get("products").get(0);
+        assertThat(steel.get("slug").stringValue()).isEqualTo("qolbaqlar-polad-60");
+        assertThat(steel.get("materialKind").stringValue()).isEqualTo("FASHION");
         // The same ranking as the search page: the suggestions are its first products.
         List<String> searched = slugs(search("qızıl").get("products").get("content")).subList(0, 5);
         assertThat(slugs(result.get("products"))).isEqualTo(searched);
