@@ -10,6 +10,7 @@ import {
   setSuggestionsOff,
   signalIds,
   suggestionsOff,
+  type Kinds,
   type Signals,
 } from "@/lib/catalog/for-you";
 import { readRecent as readViewed } from "@/lib/recently-viewed";
@@ -29,10 +30,10 @@ const readSignals = (): Signals => ({
   searches: readSearches(),
 });
 
-async function cards(url: string): Promise<ProductSummary[]> {
+async function load<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(String(res.status));
-  return res.json() as Promise<ProductSummary[]>;
+  return res.json() as Promise<T>;
 }
 
 /**
@@ -43,6 +44,8 @@ async function cards(url: string): Promise<ProductSummary[]> {
 export function ForYou() {
   const t = useTranslations("ForYou");
   const anchor = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const turned = useRef(false);
   const [near, setNear] = useState(false);
   const [round, setRound] = useState(0);
   const [state, setState] = useState<State>({ kind: "hidden" });
@@ -65,19 +68,19 @@ export function ForYou() {
   useEffect(() => {
     if (!near) return;
     let live = true;
-    const load = async (): Promise<State> => {
+    const choose = async (): Promise<State> => {
       const signals = readSignals();
       const ids = signalIds(signals);
       if (ids.length === 0 && signals.searches.length === 0) return { kind: "hidden" };
       if (suggestionsOff()) return { kind: "off" };
       const [known, candidates] = await Promise.all([
-        ids.length ? cards(`/api/saved?ids=${ids.join(",")}`) : [],
-        cards("/api/suggestions"),
+        ids.length ? load<ProductSummary[]>(`/api/saved?ids=${ids.join(",")}`) : [],
+        load<{ products: ProductSummary[]; kinds: Kinds }>("/api/suggestions"),
       ]);
-      const products = forYou(signals, known, candidates, SHOWN);
+      const products = forYou(signals, known, candidates.products, SHOWN, candidates.kinds);
       return products.length < MIN ? { kind: "hidden" } : { kind: "on", products };
     };
-    load()
+    choose()
       .catch((): State => ({ kind: "hidden" }))
       .then((next) => live && setState(next));
     return () => {
@@ -85,7 +88,15 @@ export function ForYou() {
     };
   }, [near, round]);
 
+  // The pressed button is replaced by the other one: keyboard focus moves on to it.
+  useEffect(() => {
+    if (!turned.current) return;
+    turned.current = false;
+    button.current?.focus({ preventScroll: true });
+  }, [state]);
+
   function turn(off: boolean) {
+    turned.current = true;
     setSuggestionsOff(off);
     if (off) setState({ kind: "off" });
     else setRound((n) => n + 1);
@@ -96,7 +107,7 @@ export function ForYou() {
       {state.kind === "off" && (
         <div className="mt-16 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <p>{t("off")}</p>
-          <Button variant="outline" className="h-11" onClick={() => turn(false)}>
+          <Button ref={button} variant="outline" className="h-11" onClick={() => turn(false)}>
             {t("turnOn")}
           </Button>
         </div>
@@ -110,11 +121,11 @@ export function ForYou() {
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("text")}</p>
             </div>
-            <Button variant="outline" className="h-11" onClick={() => turn(true)}>
+            <Button ref={button} variant="outline" className="h-11" onClick={() => turn(true)}>
               {t("turnOff")}
             </Button>
           </div>
-          <ProductGrid products={state.products} belowFold />
+          <ProductGrid products={state.products} belowFold morph={false} />
         </section>
       )}
     </div>

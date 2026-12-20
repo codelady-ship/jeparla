@@ -7,6 +7,13 @@ import { api } from "@/lib/api";
  */
 export async function GET() {
   await connection();
-  const page = await api.listProducts({ sort: "newest", size: 96 });
-  return Response.json(page.content, { headers: { "Cache-Control": "public, max-age=300" } });
+  const [page, categories] = await Promise.all([
+    api.listProducts({ sort: "newest", size: 96 }),
+    api.listCategories(),
+  ]);
+  const kinds = Object.fromEntries(categories.map((c) => [c.id, c.parentId ?? c.id]));
+  return Response.json(
+    { products: page.content, kinds },
+    { headers: { "Cache-Control": "public, max-age=300" } },
+  );
 }
