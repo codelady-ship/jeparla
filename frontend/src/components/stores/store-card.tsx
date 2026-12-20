@@ -6,6 +6,7 @@ import { isVerified } from "@/components/product/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { mapHref } from "@/lib/geo/map-link";
+import { dayNames } from "@/lib/opening-hours";
 import type { StoreSummary } from "@/types/api";
 
 /** Monogram stands in until stores upload logos (#30); no invented artwork. */
@@ -78,6 +79,7 @@ export function StoreCard({ store }: { store: StoreSummary }) {
               closedToday: tpd.raw("contact.closedToday") as string,
               closedTomorrow: tpd.raw("contact.closedTomorrow") as string,
               closedOn: tpd.raw("contact.closedOn") as string,
+              days: dayNames((d) => tpd(`contact.days.${d}`)),
             }}
           />
         )}

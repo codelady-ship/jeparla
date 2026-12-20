@@ -34,6 +34,7 @@ import { api } from "@/lib/api";
 import { breadcrumbs, isRealPrice, product as productLd } from "@/lib/seo/json-ld";
 import type { ReactNode } from "react";
 import { clipLength } from "@/lib/merchant/video";
+import { dayNames } from "@/lib/opening-hours";
 import { CONTACT_QUESTIONS, whatsappLink, type ContactQuestion } from "@/lib/whatsapp";
 import type { CheckStatus, Dimensions, Product, Store, StoreServiceKind } from "@/types/api";
 import { Gallery } from "./gallery";
@@ -355,6 +356,7 @@ export async function ProductDetails({
                 closedTomorrow: t.raw("contact.closedTomorrow") as string,
                 closedOn: t.raw("contact.closedOn") as string,
                 closedHint: t("contact.closedHint"),
+                days: dayNames((d) => t(`contact.days.${d}`)),
               },
               metalLinkedNote: p.pricingMode === "METAL_LINKED" ? t("metalLinkedNote") : null,
               currency: rateDate

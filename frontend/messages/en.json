@@ -363,7 +363,16 @@
       "closedToday": "The store is closed now. Opens today at {time}",
       "closedTomorrow": "The store is closed now. Opens tomorrow at {time}",
       "closedOn": "The store is closed now. Opens {day} at {time}",
-      "closedHint": "You can still send your message now."
+      "closedHint": "You can still send your message now.",
+      "days": {
+        "Mo": "Monday",
+        "Tu": "Tuesday",
+        "We": "Wednesday",
+        "Th": "Thursday",
+        "Fr": "Friday",
+        "Sa": "Saturday",
+        "Su": "Sunday"
+      }
     },
     "factsTitle": "Key facts",
     "facts": {
