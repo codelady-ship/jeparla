@@ -42,6 +42,8 @@ test.describe("seller sign-up wizard", () => {
     await page.getByLabel("Şəhər").selectOption({ label: "Gəncə" });
     await page.getByLabel("Ünvan").fill("Nizami küçəsi 12");
     await page.getByLabel("VÖEN").fill(uniqueTaxId());
+    // A sole trader's number chooses the legal form by itself (#469).
+    await expect(page.getByRole("radio", { name: "Fərdi sahibkar" })).toBeChecked();
     // The seller code of conduct and the seller terms are accepted here (#107, #249).
     await page.getByRole("checkbox", { name: /Satıcı davranış kodeksini/ }).check();
     await next(page);

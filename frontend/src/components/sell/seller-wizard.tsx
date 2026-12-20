@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link, useRouter } from "@/i18n/navigation";
 import { postAuth } from "@/lib/auth/actions";
 import { fieldErrors, PASSWORD_MIN, type FieldErrors } from "@/lib/auth/schemas";
+import { isTaxId, taxIdLegalType } from "@/lib/seller/tax-id";
 import { CITIES } from "@/lib/seller/cities";
 import { firstOpenStep, sellerDraft, type SellerDraft } from "@/lib/seller/draft";
 import {
@@ -380,7 +381,11 @@ export function SellerWizard({
               maxLength={10}
               placeholder="1234567802"
               value={s.taxId}
-              onChange={(e) => setStore({ taxId: e.target.value.replace(/\D/g, "") })}
+              onChange={(e) => {
+                const taxId = e.target.value.replace(/\D/g, "");
+                // The number itself says whose it is, so the legal form follows it (#469).
+                setStore(isTaxId(taxId) ? { taxId, legalType: taxIdLegalType(taxId) } : { taxId });
+              }}
               error={err(errors.taxId)}
               hint={fashionOnly ? t("hints.taxIdFashion") : t("hints.taxId")}
             />
