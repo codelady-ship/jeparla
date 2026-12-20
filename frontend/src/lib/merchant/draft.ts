@@ -12,6 +12,8 @@ export type ProductDraft = {
   done: number[];
   /** ISO time of the last change, shown as "saved at". */
   savedAt: string | null;
+  /** A new product the server already has, its photos refused (#398): the next save changes it. */
+  productId?: number;
 };
 
 export const EMPTY_PRICING: PricingInput = Object.freeze({
@@ -90,6 +92,7 @@ export function productDraft(key: string, initial: ProductInput = EMPTY_INPUT): 
             },
             done: Array.isArray(parsed.done) ? parsed.done.filter((n) => n >= 1 && n <= STEPS) : [],
             savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : null,
+            ...(typeof parsed.productId === "number" ? { productId: parsed.productId } : {}),
           }
         : first;
     } catch {

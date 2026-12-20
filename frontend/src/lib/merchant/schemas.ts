@@ -2,7 +2,7 @@ import { z } from "zod";
 import { compareDecimal } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/seller/schemas";
 import { parseInstagram } from "./posts";
-import { STORE_SERVICES } from "@/types/api";
+import { SERVICE_MATERIALS, STORE_SERVICES } from "@/types/api";
 import { FASHION_MATERIALS, PRODUCT_AUDIENCES, SELLER_KINDS } from "@/types/merchant";
 
 /**
@@ -285,6 +285,22 @@ export const profileSchema = z.object({
     .trim()
     .max(200, "legalNameLong")
     .refine((v) => v === "" || v.length >= 2, "legalNameShort")
+    .optional(),
+  /** What the store buys and repairs, with the public repair contact (#401); absent keeps it. */
+  jewelerServices: z
+    .object({
+      buys: z.array(z.enum(SERVICE_MATERIALS)),
+      repairs: z.array(z.enum(SERVICE_MATERIALS)),
+      contactName: z
+        .string()
+        .trim()
+        .max(80, "contactNameLong")
+        .refine((v) => v.length !== 1, "contactNameShort"),
+      contactPhone: z
+        .string()
+        .trim()
+        .refine((v) => v === "" || normalizePhone(v) !== null, "phoneInvalid"),
+    })
     .optional(),
   /** Made to order (#108): offered null = not declared; absent keeps the saved answer. */
   madeToOrder: z

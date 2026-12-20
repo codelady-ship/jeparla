@@ -3,6 +3,7 @@ import en from "../../../messages/en.json";
 import ru from "../../../messages/ru.json";
 import { GUIDES_PATH, guidePath, listGuides } from "@/lib/guides";
 import { FOUNDER } from "@/lib/seo/json-ld";
+import { REPAIR_PATH } from "@/lib/stores/services";
 import type { Category, StoreSummary } from "@/types/api";
 
 const FAQ = ["what", "buy", "price", "verified", "sell"] as const;
@@ -24,6 +25,7 @@ function keyPages(site: string, code: string, m: (typeof LANGS)[number][2]): str
     `- [${m.Categories.title}](${site}/${code}/categories): ${m.Categories.description}`,
     `- [${m.Collections.title}](${site}/${code}/collections): ${m.Collections.description}`,
     `- [${m.Stores.title}](${site}/${code}/stores): ${m.Stores.description}`,
+    `- [${m.Stores.repairPage.title}](${site}/${code}${REPAIR_PATH}): ${m.Stores.repairPage.description}`,
     `- [${m.PricesPage.title}](${site}/${code}/prices): ${m.PricesPage.description}`,
     `- [${m.PricesMonthly.title}](${site}/${code}/prices/monthly): ${m.PricesMonthly.description}`,
     `- [${m.Guides.title}](${site}/${code}${GUIDES_PATH}): ${m.Guides.description}`,

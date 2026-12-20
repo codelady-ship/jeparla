@@ -88,14 +88,37 @@ Sahibin addımları:
    JEPARLA_GEMINI_API_KEY=<açar>
    JEPARLA_AI_MONTHLY_COST_LIMIT=10
    ```
+   İstəyə bağlı: `JEPARLA_AI_DAILY_JOBS_PER_STORE` (standart 10), `JEPARLA_AI_AUTO_TRY_ON` (addım 5). `.env`-də əvvəldən
+   `JEPARLA_GEMINI_MODEL` və ya `JEPARLA_GEMINI_COST_PER_IMAGE` yazılıbsa silin: yeni standartlar işləsin.
    Sonra `deploy/scripts/deploy.sh` (yenidən başlatma kifayətdir).
 4. **Aylıq limit.** `JEPARLA_AI_MONTHLY_COST_LIMIT` USD ilə bütün mağazalar üçün sərt limitdir; `0` olanda heç
-   nə işə düşmür. Hər şəkil `JEPARLA_GEMINI_COST_PER_IMAGE` (standart `0.039` USD, `gemini-2.5-flash-image`)
-   qədər sayılır; məsələn 10 USD təxminən 256 şəkildir. Qiyməti Google-un rəsmi qiymət səhifəsində yoxlayın və
+   nə işə düşmür. Hər şəkil `JEPARLA_GEMINI_COST_PER_IMAGE` (standart `0.036` USD, `gemini-3.1-flash-lite-image`)
+   qədər sayılır; məsələn 10 USD təxminən 277 şəkildir. Qiyməti Google-un rəsmi qiymət səhifəsində yoxlayın və
    fərqlidirsə env-də dəyişin. Model `JEPARLA_GEMINI_MODEL` ilə dəyişir.
 5. **Avtomatik model üzərində şəkil.** İstəsəniz `JEPARLA_AI_AUTO_TRY_ON=true`: məhsulun ilk orijinal şəkli
    əlavə olunanda `VIRTUAL_TRY_ON` tapşırığı növbəyə düşür (gündəlik kvota və aylıq limit tətbiq olunur), nəticə
    yenə satıcının təsdiqini gözləyir.
+
+   Bu açıq olanda məhsul formasında "Modelsiz" seçimi göstərilmir (şəkil onsuz da hazırlanır), ilk uyğun model
+   seçilmiş olur.
+
+**Model və qiymət (Google-un səhifələrində yoxlanılıb: 2026-12-15).** Standart `gemini-3.1-flash-lite-image`-dir:
+`gemini-2.5-flash-image` 2027-03-15-də bağlanır və
+[Google bunu əvəz kimi göstərir](https://aistudio.google.com/docs/deprecations).
+
+| Model | [Qiymət](https://aistudio.google.com/docs/pricing) (1K şəkil) | Qeyd |
+| --- | --- | --- |
+| `gemini-3.1-flash-lite-image` (standart) | 0.0336 USD + giriş və "thinking" token-ləri | Yalnız 1K. Google yazır: bir neçə istinad şəkli üçün optimallaşdırılmayıb |
+| `gemini-3.1-flash-image` | 0.067 USD + giriş token-ləri | İstinad şəkilləri ilə üz və əşya sabitliyi üçün nəzərdə tutulub |
+| `gemini-2.5-flash-image` | 0.039 USD | 2027-03-15-də bağlanır |
+
+- Heç birində pulsuz API səviyyəsi yoxdur: billing olmadan şəkil yaranmır.
+- Sorğu formatı (`generateContent`, `generationConfig.imageConfig.aspectRatio`) dəyişməyib; 4:5 dəstəklənir.
+  Cavabda `thought` işarəli aralıq şəkil nəticə sayılmır.
+- `0.036` hesablamadır: 0.0336 (çıxış) + giriş şəkilləri və "thinking" üçün ehtiyat. Real xərci Google hesabında yoxlayın.
+- Üz və ya əşya sabit qalmırsa `.env`-də `JEPARLA_GEMINI_MODEL=gemini-3.1-flash-image` və
+  `JEPARLA_GEMINI_COST_PER_IMAGE=0.07` yazın.
+- **Real açarla hələ yoxlanılmayıb:** ilk nəticələri pilot protokolu ilə (#54) yoxlayın.
 
 Model seçilməyəndə (kitabxanada uyğun model yoxdursa) prompt standart olaraq **yetkin qadın** model istəyir:
 qadın və unisex əşyalar üçün (sahibin qərarı, 2026-11-23), saytın üslubunda: isti krem fon, yumşaq qızılı işıq,
@@ -113,8 +136,14 @@ sakit premium görünüş. Kişi zərgərliyi kişi modeldə, uşaq zərgərliyi
   (`ai.model_inactive`), əvvəl təsdiqlənmiş şəkillər məhsulda qalır.
 - Worker modelin istinad şəkillərini `GenerationRequest.referenceImageUrls`-də, auditoriyanı isə prompt
   parametrində provayderə verir: provayder eyni üzü və bədən nisbətini saxlamaq üçün bunlardan istifadə edir.
-- Başlanğıc dəsti (~10 model) bir dəfə yaradılır (provayder və xərc sahibin təsdiqi ilə) və `docs/credits.md`-də
-  qeyd olunur.
+- Başlanğıc dəsti (#315, `AiModelStarterLibrary`): kitabxanada heç bir model yoxdursa, tətbiq başlayandan təxminən 10
+  saniyə sonra 3 qadın model (Aylin, Nərmin, Səbinə: açıq, orta, tünd dəri tonu) özü əlavə olunur, şəkilləri public
+  bucket-ə `ai-models/<id>/` altına yazılır. Storage hazır deyilsə 5 dəqiqədən bir təkrar cəhd edilir. Model silinmədiyi
+  üçün bu yalnız bir dəfə baş verir: adminin dəyişiklikləri geri qaytarılmır. `JEPARLA_AI_STARTER_MODELS=false`
+  söndürür. Şəkillər repodadır (`backend/src/main/resources/ai/models/`), yeni generasiya yoxdur.
+- Başlanğıc modellərin istinad şəkillərində öz zinətləri var: prompt onları nəticəyə köçürməməyi tələb edir. Zinətsiz
+  istinad şəkli daha etibarlıdır; olanda admin paneldən əvəz edin.
+- Kişi və uşaq modeli yoxdur: kişi məhsulunda model promptla yaranır, uşaq məhsulunda ayrıca uşaq promptu işləyir.
 
 ### Model üzərində şəkil (#121)
 
@@ -264,6 +293,6 @@ məlumata əsaslanan təxmindir, 2026-11-18-də yoxlanılmayıb: istifadədən �
 ### Qərar
 
 2026-11-23, sahib: AI Studio-nun (model üzərində görünüş və AI fotosessiya) provayderi Google Gemini-dir
-(`gemini-2.5-flash-image`), yuxarıda "Gemini qoşmaq" (#313). Aylıq büdcə (`JEPARLA_AI_MONTHLY_COST_LIMIT`) və
+(əvvəl `gemini-2.5-flash-image`, 2026-12-15-dən `gemini-3.1-flash-lite-image`), yuxarıda "Gemini qoşmaq" (#313). Aylıq büdcə (`JEPARLA_AI_MONTHLY_COST_LIMIT`) və
 qiymətin yoxlama tarixi sahib təyin edəndə bura yazılır. Yuxarıdakı pilot protokolu ilk real nəticələrin
 yoxlanmasında yenə tətbiq olunur.

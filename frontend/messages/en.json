@@ -131,7 +131,7 @@
       "editItem": "{name}: change target",
       "deleteItem": "{name}: delete target",
       "email": "Also tell me by email",
-      "emailHint": "Covers price and store notifications. When off, they show on the site only.",
+      "emailHint": "Covers price, stock and store notifications. When off, they show on the site only.",
       "storeNews": "New products from stores you like",
       "storeNewsHint": "We tell you when a store with a product in your favourites adds a new one, at most once a day per store.",
       "push": "Show notifications in this browser",
@@ -339,7 +339,8 @@
       "play": "Play the video: {name}",
       "label": "{name}: short video, no sound",
       "position": "Video, {n} of {total}",
-      "loading": "Loading the video"
+      "loading": "Loading the video",
+      "fromPhoto": "Made from the photo"
     },
     "chooseVariant": "Choose size and weight",
     "size": "Size {size}",
@@ -370,7 +371,16 @@
       "closedToday": "The store is closed now. Opens today at {time}",
       "closedTomorrow": "The store is closed now. Opens tomorrow at {time}",
       "closedOn": "The store is closed now. Opens {day} at {time}",
-      "closedHint": "You can still send your message now."
+      "closedHint": "You can still send your message now.",
+      "days": {
+        "Mo": "Monday",
+        "Tu": "Tuesday",
+        "We": "Wednesday",
+        "Th": "Thursday",
+        "Fr": "Friday",
+        "Sa": "Saturday",
+        "Su": "Sunday"
+      }
     },
     "factsTitle": "Key facts",
     "facts": {
@@ -664,6 +674,63 @@
       "title": "Stores on Jeparla",
       "pause": "Pause the movement",
       "play": "Resume the movement"
+    },
+    "service": {
+      "label": "Service",
+      "any": "All stores",
+      "repair": "Jewelry repair",
+      "buy": "Buys gold, silver, diamonds",
+      "none": {
+        "repair": "No store offers repairs yet",
+        "buy": "No store buys gold, silver or diamonds yet"
+      },
+      "noneText": "Stores add this service to their profile themselves. As soon as one does, it appears here.",
+      "sellerLink": "Have a store? Add the service to your profile"
+    },
+    "jeweler": {
+      "repairs": "Repairs {items} jewelry",
+      "buys": "Buys {items}",
+      "repairsMaterial": {
+        "GOLD": "gold",
+        "SILVER": "silver",
+        "DIAMOND": "diamond"
+      },
+      "buysMaterial": {
+        "GOLD": "gold",
+        "SILVER": "silver",
+        "DIAMOND": "diamonds"
+      },
+      "contact": "Repair contact:",
+      "contactNamed": "Repair contact, {name}:",
+      "call": "Call",
+      "callOf": "Call about a repair: {store}",
+      "whatsapp": "WhatsApp",
+      "whatsappOf": "WhatsApp about a repair: {store}",
+      "message": "Hello! I found {store} on Jeparla. I have a question about a jewelry repair.",
+      "note": "Stated by the store itself. Ask the store about the price and terms."
+    },
+    "repairPage": {
+      "crumb": "Jewelry repair",
+      "title": "Find a jeweler: stores that repair jewelry",
+      "description": "Stores that repair gold, silver and diamond jewelry, with the jeweler's number. Call or write on WhatsApp to ask your question.",
+      "intro": "Stores that say they do repairs, with a number to contact. Call or write on WhatsApp and ask your question directly.",
+      "link": "Looking for a jeweler? Stores that repair jewelry",
+      "showAll": "All stores that repair jewelry",
+      "faqTitle": "Questions and answers",
+      "faq": {
+        "contact": {
+          "q": "How do I contact the jeweler?",
+          "a": "Call the number on the store's card or use the WhatsApp button. If the store gave no separate number for repairs, its own WhatsApp number is shown. You talk to the store directly; the conversation does not go through Jeparla."
+        },
+        "price": {
+          "q": "How much does a repair cost?",
+          "a": "The store tells you the price and the time; Jeparla does not set them. Before you hand over a piece, agree on the price, the time and the weight of the piece in writing."
+        },
+        "checked": {
+          "q": "Does Jeparla check the repair service?",
+          "a": "No. The store states the service itself. A store's verified badge is about the seller and the documents, not about the quality of repairs."
+        }
+      }
     }
   },
   "About": {
@@ -1264,7 +1331,7 @@
       "next": {
         "review": "The Jeparla team checks your store details and gets in touch.",
         "docs": "Upload the verification documents from your dashboard: the check does not start without them.",
-        "products": "Add your products in the dashboard.",
+        "products": "In the dashboard, add your 30 best-selling products first.",
         "publish": "After approval your products are published in the catalog."
       },
       "dashboard": "Go to dashboard",
@@ -1391,6 +1458,7 @@
       "label": "Cabinet sections",
       "dashboard": "Dashboard",
       "products": "Products",
+      "pricing": "Prices and discounts",
       "profile": "Store profile",
       "documents": "Documents",
       "notifications": "Notifications",
@@ -1398,7 +1466,8 @@
       "import": "Bulk add",
       "share": "Share",
       "posts": "Posts",
-      "interest": "Interest"
+      "interest": "Interest",
+      "promo": "Promo codes"
     },
     "demoNote": "Demo mode: statistics are sample data and changes are not saved on the server. Drafts stay in this browser.",
     "status": {
@@ -1412,16 +1481,26 @@
     "seller": {
       "PENDING": {
         "title": "Your store is being checked",
-        "text": "You can prepare products as drafts now. Once the store is approved you can send them to review."
+        "text": "You can add and send products now. Once the store is approved they go to review by themselves; until then they are not in the catalog."
       },
       "NONE": {
         "title": "The store has not been checked yet",
-        "text": "Upload the verification documents so the check can start. Until then products stay drafts."
+        "text": "Upload the verification documents so the check can start. You can already send products; they are not in the catalog until the store is approved."
       },
       "REJECTED": {
         "title": "The store was not approved",
         "text": "Update the documents or contact support. Products are not published."
       }
+    },
+    "intake": {
+      "title": "Your catalog will be ready within 24 hours",
+      "overdueTitle": "Your catalog is late",
+      "received": "Photos waiting: {photos}. First upload: {since}.",
+      "readyBy": "We check the photos and details and prepare them for the catalog by {until}.",
+      "overdueText": "The 24 hours ended on {until}. Your uploads are still in the queue; no need to send them again.",
+      "private": "Nothing shows in the catalog until the store and the product are approved.",
+      "speedUp": "We have 30 of your photos. To speed things up, send only this by WhatsApp to {phone}: “{text}”.",
+      "write": "Write on WhatsApp"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -1435,7 +1514,7 @@
       "viewAll": "All products",
       "newProduct": "New product",
       "emptyTitle": "No products yet",
-      "emptyText": "Add your first product: photos, fineness, weight and price. It takes a few minutes.",
+      "emptyText": "Start with your 30 best-selling products: photos, fineness, weight and price. One product takes a few minutes.",
       "draftTitle": "Unfinished product",
       "draftText": "A draft named {name} is saved in this browser.",
       "draftUntitled": "An untitled draft is saved in this browser.",
@@ -1459,8 +1538,8 @@
         "action": "Open profile"
       },
       "product": {
-        "title": "Add your first product",
-        "text": "Add photos, a name, weight and price; the product appears in the catalog after review.",
+        "title": "Start with your 30 best sellers",
+        "text": "Add photos, a name, weight and price; the product appears in the catalog after review. 30 is advice, not a limit.",
         "action": "Add a product"
       },
       "share": {
@@ -1499,6 +1578,9 @@
       "bulkReview": "Send the drafts shown to review ({count})",
       "bulkReviewSelected": "Send the selected drafts to review ({count})",
       "bulkSent": "{done} of {total} products sent to review.",
+      "requested": "Sent, store being checked",
+      "sentAt": "Sent: {at}",
+      "bulkRequested": "{done} of {total} products sent. They go to review once the store is approved.",
       "bulkFailed": "The bulk change failed. Try again.",
       "select": {
         "col": "Select",
@@ -1564,6 +1646,38 @@
       },
       "aiWaiting": "Awaiting approval",
       "aiWaitingNamed": "{name}: awaiting approval, open AI Studio"
+    },
+    "view": {
+      "title": "Product details",
+      "back": "Back to products",
+      "edit": "Edit",
+      "entered": "What you uploaded",
+      "photos": "{count, plural, other {Photos: #}}",
+      "noPhotos": "No photos added.",
+      "photoAlt": "{name}, photo {n}",
+      "video": "Watch the video",
+      "details": "Details",
+      "nameIn": "Name ({lang})",
+      "variants": "{count, plural, other {Variants: #}}",
+      "mm": "{value} mm",
+      "state": {
+        "inReview": "The product is in review.",
+        "waiting": "Sent: {since}. It will be ready within 24 hours, by {until}.",
+        "overdue": "Sent: {since}. The 24 hours ended on {until}; the product is still in the queue.",
+        "requested": "Sent: {since}. Your store is being checked; once it is approved the product goes to review by itself.",
+        "draft": "This is a draft: only you see it until you send it to review.",
+        "draftChecking": "This is a draft. Your store is being checked and the Jeparla team can see the photos you uploaded. Complete the details and send it to review.",
+        "live": "In the catalog since {since}.",
+        "liveNow": "The product is in the catalog.",
+        "returned": "The product was returned. Fix it and send it to review again.",
+        "inactive": "The product is not in the catalog.",
+        "note": "Admin note"
+      },
+      "rules": {
+        "title": "Editing after approval",
+        "live": "Changes at once, the product stays in the catalog: price, availability, variant size, who it is for, occasion.",
+        "review": "Goes back to review and is hidden from the catalog until approved: photos and video, name, description, category, metal, fineness, weight, material, stones, sizes in mm, key features, a new variant."
+      }
     },
     "form": {
       "newTitle": "New product",
@@ -1654,6 +1768,7 @@
         "tooBig": "{name}: the file is larger than {max} MB.",
         "tooMany": "You can add at most {max} photos.",
         "failed": "{name}: the photo could not be read.",
+        "replace": "Choose another photo",
         "processing": "Preparing photos",
         "added": "{count, plural, one {# photo added} other {# photos added}}",
         "guide": {
@@ -1668,6 +1783,13 @@
           "small": "{name}: the photo is small (shorter side under 800 pixels) and may look soft on the product page.",
           "dark": "{name}: the photo is dark. Try a brighter place.",
           "blurry": "{name}: the photo looks blurry. Try to focus and shoot again."
+        },
+        "clip": {
+          "making": "Making the video",
+          "watch": "Watch the video",
+          "watchFor": "Watch the video: {name}",
+          "failed": "No video, please upload a clearer photo",
+          "note": "A 15 second video is made from every photo automatically. It is free; the videos are made one after another."
         }
       },
       "variants": {
@@ -1691,9 +1813,9 @@
       },
       "review": {
         "title": "Before sending",
-        "ready": "After the check the product appears in the catalog. An admin checks the documents, usually within 1-2 business days.",
-        "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft.",
-        "liveNote": "If you change a live product, the change shows after the check."
+        "ready": "We check the product within 24 hours; once approved it appears in the catalog.",
+        "checking": "Your store is still being checked. Send the product now: once the store is approved it goes to review by itself, and until then it is not in the catalog.",
+        "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft."
       },
       "done": {
         "DRAFT": {
@@ -1702,7 +1824,19 @@
         },
         "IN_REVIEW": {
           "title": "Product sent to review",
-          "text": "It appears in the catalog when the check is done. Follow the result in the product list."
+          "text": "We check it within 24 hours. Once approved it appears in the catalog; follow the result in the product list."
+        },
+        "REQUESTED": {
+          "title": "We have your product",
+          "text": "Your store is being checked. Once it is approved the product goes to review by itself; until then it is not in the catalog."
+        },
+        "APPROVED": {
+          "title": "Change saved",
+          "text": "The product stays in the catalog and already shows the new details."
+        },
+        "KEPT": {
+          "title": "Change saved",
+          "text": "The product status did not change and it is not in the catalog."
         },
         "toList": "Back to products",
         "another": "Add another product"
@@ -1749,7 +1883,8 @@
           "note": "The price is recomputed every business day; buyers see it with the last update date."
         },
         "computed": "Computed price",
-        "pending": "Not enough data"
+        "pending": "Not enough data",
+        "daily": "Daily discount and price limits"
       },
       "audience": {
         "UNISEX": "Everyone",
@@ -1892,6 +2027,7 @@
       "tryOn": {
         "legend": "Show on a model",
         "hint": "If you pick a model, saving the product makes an AI image of the first photo on that model. When it is ready, review and approve it in AI Studio; nothing is published without your approval.",
+        "hintAuto": "Saving the product automatically makes an AI image of the first photo on the chosen model. When it is ready, review and approve it in AI Studio; nothing is published without your approval.",
         "none": "No model"
       }
     },
@@ -1967,7 +2103,27 @@
         "days": "Usual days to make a piece"
       },
       "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown.",
-      "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it."
+      "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it.",
+      "jeweler": {
+        "title": "Buying and repairs",
+        "hint": "Choose only the services you really offer. They appear on your store page and in the store list as your own statement.",
+        "repairs": {
+          "title": "We repair",
+          "GOLD": "Gold jewelry",
+          "SILVER": "Silver jewelry",
+          "DIAMOND": "Diamond jewelry"
+        },
+        "buys": {
+          "title": "We buy from customers",
+          "GOLD": "Gold",
+          "SILVER": "Silver",
+          "DIAMOND": "Diamonds"
+        },
+        "public": "Please note: the name and number you enter will be public on the site, on a page shown in advertising. Enter another person's name and number only with their consent.",
+        "contactName": "Repair jeweler's name",
+        "contactPhone": "Number for repairs",
+        "contactPhoneHint": "A mobile number with WhatsApp. Left empty, the store's WhatsApp number is shown."
+      }
     },
     "errors": {
       "imagesRequired": "Add at least one photo.",
@@ -1998,7 +2154,9 @@
       "daysInvalid": "Enter a whole number of days from 1 to 365.",
       "legalNameShort": "The registered name needs at least 2 characters.",
       "legalNameLong": "The registered name can be at most 200 characters.",
-      "instagramInvalid": "Enter @name or an instagram.com profile link."
+      "instagramInvalid": "Enter @name or an instagram.com profile link.",
+      "contactNameShort": "The name needs at least 2 characters.",
+      "contactNameLong": "The name can be at most 80 characters."
     },
     "sampleOnly": "This section works with the real server only. In sample data mode no documents are uploaded and there are no notifications.",
     "documents": {
@@ -2296,7 +2454,13 @@
         "QR": "QR code",
         "LINK": "Link without a source",
         "OTHER": "Other"
-      }
+      },
+      "inactiveHidden": "The store is not shown on the site right now: the link does not open for customers.",
+      "sendWhatsapp": "Send on WhatsApp",
+      "message": "Catalog of {store}:",
+      "cardTitle": "Send your catalog to customers",
+      "cardMore": "QR code and statistics",
+      "bioHint": "For your Instagram bio: copy the link, open \"Edit profile\" in Instagram and paste it under \"Links\"."
     },
     "imageFit": {
       "actionFor": "Fit {name} to the design",
@@ -2410,6 +2574,195 @@
       "privacy": "Buyer names, phone numbers and emails are not shown: only counts.",
       "demoData": "Sample data",
       "none": "None"
+    },
+    "smartPricing": {
+      "title": "Prices and discounts",
+      "intro": "Let your prices follow the market. You choose the percentage, the lowest and highest price, and the daily discount.",
+      "how": {
+        "title": "How it works",
+        "market": "A metal-linked price is worked out every day from the market price of gold or silver. Labour, stones and your percentage go on top.",
+        "limits": "The lowest and highest price are limits: however much the market moves, the price stays between them.",
+        "discount": "A daily discount lowers the price on the days you choose and stops at the lowest price.",
+        "fashion": "Fashion jewellery has no metal weight to calculate from, so its price stays fixed. Discounts work there too.",
+        "example": {
+          "title": "An example at today's price",
+          "piece": "A piece of {weight}, {metal}, fineness {fineness}",
+          "gram": "1 gram of pure metal",
+          "metalValue": "Value of the metal in the piece",
+          "markup": "Your percentage, {percent}%",
+          "price": "Selling price",
+          "source": "Metal price at the Central Bank rate, {date}. The example has no labour or stones.",
+          "none": "There is no metal price for today yet. An example will appear here when it arrives."
+        }
+      },
+      "products": {
+        "title": "Choose products",
+        "search": "Search products",
+        "all": "{count, plural, one {Select the # product shown} other {Select all # products shown}}",
+        "selected": "{count} selected",
+        "clear": "Clear selection",
+        "none": "No matching products.",
+        "fashion": "Fashion jewellery"
+      },
+      "rule": {
+        "title": "Percentage and price limits",
+        "intro": "The same rule is set on every product you selected. A field you leave empty does not change.",
+        "fields": {
+          "markup": "Percentage on top, %",
+          "minBelow": "Lowest price, −%",
+          "maxAbove": "Highest price, +%"
+        },
+        "hints": {
+          "markup": "Added to the sum of metal, labour and stones.",
+          "minBelow": "How far the price may fall below today's new price.",
+          "maxAbove": "How far the price may rise above today's new price."
+        },
+        "linkFixed": "Also link fixed-price products to the metal",
+        "linkFixedHint": "Their current price is replaced with a new one worked out from the market price.",
+        "preview": "Show new prices",
+        "apply": "{count, plural, one {Save on # product} other {Save on # products}}",
+        "done": "Saved {done} of {total} products",
+        "plan": {
+          "title": "New prices",
+          "skipped": "{count, plural, one {# product will not change} other {# products will not change}}",
+          "note": "Nothing is saved yet. On later days the price will move with the metal price.",
+          "weight": "{weight}, fineness {fineness}",
+          "size": "size {size}",
+          "now": "Now",
+          "new": "New",
+          "metal": "Metal",
+          "labor": "Labour",
+          "stone": "Stones",
+          "markup": "Percentage, {percent}%",
+          "min": "Lowest {price}",
+          "max": "Highest {price}",
+          "clamped": {
+            "MIN": "The calculated price is below your limit, so the lowest price is used.",
+            "MAX": "The calculated price is above your limit, so the highest price is used."
+          },
+          "wasFixed": "This is a fixed price now; it will be linked to the metal.",
+          "basis": "1 gram of pure metal {price}, {date}"
+        }
+      },
+      "discount": {
+        "title": "Daily discount",
+        "intro": "The products you selected get cheaper on certain days. You set the lowest price, and when the discount ends the usual price returns.",
+        "defaultName": "Discount {date}",
+        "kind": "How should the discount work?",
+        "kinds": {
+          "DAILY_DECREASE": {
+            "title": "A little more every day",
+            "text": "The discount grows each day and stops at the lowest price."
+          },
+          "SPECIAL": {
+            "title": "The same every day",
+            "text": "The discount is the same on all days."
+          }
+        },
+        "type": "Discount type",
+        "types": {
+          "PERCENT": "Percent",
+          "AMOUNT": "Amount in manat"
+        },
+        "value": {
+          "DAILY": "How much each day, {unit}",
+          "SPECIAL": "How much, {unit}"
+        },
+        "floor": "Lowest price",
+        "floors": {
+          "METAL_PERCENT": {
+            "title": "Based on the metal value",
+            "text": "The price never goes below today's metal value plus the percentage you choose."
+          },
+          "FIXED": {
+            "title": "Exact amount",
+            "text": "The same amount for all selected products."
+          }
+        },
+        "fashionFloor": "Your selection includes fashion jewellery. It has no metal value, so the lowest price is an amount and applies to all selected products.",
+        "floorValue": {
+          "METAL_PERCENT": "At least this much over the metal, %",
+          "FIXED": "Lowest price, ₼"
+        },
+        "startsOn": "Start",
+        "endsOn": "Last day",
+        "endsOnHint": "At most 90 days.",
+        "name": "Name",
+        "nameHint": "Only you see it.",
+        "preview": "Show the price of each day",
+        "start": "Start discount",
+        "schedule": "Schedule discount",
+        "started": "The discount has started",
+        "planned": "The discount is scheduled",
+        "plan": {
+          "title": "Price by day",
+          "note": "The plan uses today's metal price. For metal-linked products the prices of later days can move with the market.",
+          "size": "size {size}",
+          "own": "Your price {price}",
+          "first": "First day {price}",
+          "last": "Last day {price}",
+          "floor": "Lowest {price}",
+          "noFloor": "The lowest price is not known yet",
+          "caption": "{name}: price by day",
+          "day": "Day",
+          "price": "Price",
+          "atFloor": "lowest price"
+        }
+      },
+      "campaigns": {
+        "title": "Your discounts",
+        "empty": "No discounts yet.",
+        "ended": "Ended discounts ({count})",
+        "status": {
+          "RUNNING": "Running",
+          "SCHEDULED": "Scheduled",
+          "PAUSED": "Stopped",
+          "ENDED": "Ended"
+        },
+        "terms": {
+          "daily": "Another {amount} off every day.",
+          "same": "{amount} off every day."
+        },
+        "floorMetal": "Lowest price: metal value + {percent}%.",
+        "floorFixed": "Lowest price: {price}.",
+        "products": "{count, plural, one {# product} other {# products}}",
+        "pause": "Stop",
+        "pauseNamed": "Stop {name}",
+        "paused": "{name} is stopped",
+        "resume": "Resume",
+        "resumeNamed": "Resume {name}",
+        "resumed": "{name} is running again"
+      },
+      "errors": {
+        "numberInvalid": "Enter a number, for example 12.5.",
+        "required": "Fill in this field.",
+        "endBeforeStart": "The last day cannot be before the start.",
+        "noProducts": "Select at least one product above.",
+        "tooManyProducts": "Select at most 100 products at a time.",
+        "ruleEmpty": "Fill in at least one field."
+      }
+    },
+    "plan": {
+      "title": "Your plan",
+      "name": {
+        "FREE": "Free",
+        "PREMIUM": "Premium"
+      },
+      "until": {
+        "FREE": "Your free period runs until {date}.",
+        "PREMIUM": "Your premium plan runs until {date}."
+      },
+      "ended": "The period ended on {date}. This changed nothing for your store.",
+      "ask": "Ask for the premium plan",
+      "askRenew": "Ask to extend the premium plan",
+      "askNote": "This is only a request: nothing is paid and the plan does not change by itself. The Jeparla team will get in touch with you.",
+      "requested": "Your request was sent. The Jeparla team will get in touch with you; the plan stays as it is for now.",
+      "failed": "The request was not sent. Please try again a little later.",
+      "goalTitle": "Your {goal} best-selling products",
+      "goalText": "Add the products that sell best in your store first, so a customer who opens your catalog finds them. This is advice, not a limit.",
+      "goalDone": "Great, at least 30 products are in the cabinet. You can add as many as you like.",
+      "goalCount": "{count} of {goal} products added",
+      "bulk": "Add in bulk"
     }
   },
   "Admin": {
@@ -2433,6 +2786,7 @@
       "title": "Overview",
       "intro": "Waiting work and the state of the platform.",
       "queues": "Waiting",
+      "intakeStores": "Stores with uploads waiting",
       "pendingStores": "Store applications",
       "productsInReview": "Products in review",
       "pendingChecks": "Document checks",
@@ -2445,9 +2799,44 @@
       "openReports": "Open complaints",
       "heldPrices": "Held prices"
     },
+    "intake": {
+      "title": "Uploads",
+      "intro": "Stores that uploaded photos and products. Every upload should be prepared within 24 hours.",
+      "empty": "No uploads are waiting.",
+      "nothing": "No uploads of this store are waiting.",
+      "count": "{count, plural, one {# store waiting} other {# stores waiting}}",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "products": "{count, plural, one {# product} other {# products}}",
+      "single": "{count, plural, one {# photo has no product yet} other {# photos have no product yet}}",
+      "came": "Came: {at}",
+      "last": "last upload: {at}",
+      "readyBy": "Due: {at}",
+      "left": "{hours, plural, one {# hour left} other {# hours left}}",
+      "late": "{hours, plural, =0 {Overdue: under 1 hour} one {# hour overdue} other {# hours overdue}}",
+      "storeState": "Store: {status}",
+      "sellerState": "Seller check: {status}",
+      "open": "Open",
+      "openNamed": "{store}: open the uploads",
+      "back": "Back to uploads",
+      "checkFirst": "To publish products, approve the store and verify the seller first. Products the seller sent go to review by themselves after that.",
+      "toStore": "Store application",
+      "toChecks": "Seller check",
+      "toProducts": "Product moderation",
+      "productsTitle": "Products",
+      "singleTitle": "Photos without a product",
+      "singleText": "The seller uploaded these photos but has not entered product details yet. Photo links work for 15 minutes.",
+      "singleAlt": "{store}, photo {n}",
+      "firstOnly": "Showing the first {shown} of {total}.",
+      "photosDone": "These photos are prepared",
+      "photosDoneHint": "They leave the queue. The seller keeps them and nothing is published.",
+      "pagination": "Pages",
+      "page": "Page {page} of {total}",
+      "prev": "Previous",
+      "next": "Next"
+    },
     "stores": {
       "title": "Stores",
-      "intro": "New seller applications and the status of every store.",
+      "intro": "New seller applications, and the status and plan of every store.",
       "search": "Store, city or owner",
       "count": "{count, plural, =0 {No stores} one {# store} other {# stores}}",
       "colStore": "Store",
@@ -2455,7 +2844,9 @@
       "products": "{count, plural, =0 {no products} one {# product} other {# products}}",
       "mapCheck": "Check on the map: {store}",
       "mapCheckShort": "Check on the map",
-      "noMap": "No map location set"
+      "noMap": "No map location set",
+      "joined": "Joined: {date}",
+      "colJoined": "Joined"
     },
     "storeStatus": {
       "ALL": "All",
@@ -2603,7 +2994,8 @@
       "rateLimited": "Too many requests. Try again in a moment.",
       "ownsStore": "This user owns a store: hand it over or block the store first.",
       "resetNotAllowed": "No link for this account: its email is verified, it is an admin, or it is blocked.",
-      "fourEyes": "You opened this request. Another admin has to decide on suspending the store (four-eyes rule)."
+      "fourEyes": "You opened this request. Another admin has to decide on suspending the store (four-eyes rule).",
+      "planEnd": "This date is not valid: today or later for premium, after the join date for the free plan, at most 5 years ahead."
     },
     "metal": {
       "GOLD": "Gold",
@@ -2859,7 +3251,16 @@
       "LEGAL_HOLD_PLACED": "Legal hold placed",
       "LEGAL_HOLD_RELEASED": "Legal hold released",
       "RETENTION_APPLIED": "Retention periods applied",
-      "ACCOUNT_DELETED": "User deleted their account"
+      "ACCOUNT_DELETED": "User deleted their account",
+      "CAMPAIGN_CREATED": "Discount created",
+      "CAMPAIGN_PAUSED": "Discount stopped",
+      "CAMPAIGN_RESUMED": "Discount resumed",
+      "INTAKE_PHOTOS_DONE": "Uploaded photos prepared",
+      "STORE_PLAN_PREMIUM": "Premium plan given",
+      "STORE_PLAN_FREE": "Returned to the free plan",
+      "STORE_PLAN_DATE_CHANGED": "Last day of the plan changed",
+      "STORE_PLAN_REQUESTED": "Premium plan requested",
+      "STORE_PLAN_REQUEST_CLOSED": "Premium request closed"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -3082,6 +3483,45 @@
       "next": "Next",
       "page": "Page {page} of {total}",
       "pagination": "Pages"
+    },
+    "promo": {
+      "title": "Promo codes",
+      "intro": "Which customer bought in which store, and the 3-month report per store."
+    },
+    "plan": {
+      "label": "Plan",
+      "name": {
+        "FREE": "Free",
+        "PREMIUM": "Premium"
+      },
+      "filter": {
+        "ALL": "All",
+        "FREE": "Free",
+        "PREMIUM": "Premium",
+        "ENDING": "Ending soon (7 days)",
+        "ENDED": "Ended",
+        "REQUESTED": "Premium requested"
+      },
+      "until": "until {date}",
+      "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+      "endsToday": "Ends today",
+      "endedAgo": "{days, plural, one {ended # day ago} other {ended # days ago}}",
+      "requestedOn": "Premium requested: {date}",
+      "change": "Change plan",
+      "dialogTitle": "{name}: plan",
+      "dialogText": "Choose the plan and its last day. When it ends the store is not hidden and nothing is charged; the admins get a notification.",
+      "endsOn": "Last day",
+      "extend": "Extend",
+      "addMonths": "{months, plural, one {+# month} other {+# months}}",
+      "note": "Note (optional)",
+      "noteHint": "Kept in the audit log only, the seller does not see it.",
+      "save": "Save",
+      "saved": "{name}: {plan}, until {date}",
+      "requestNote": "The seller asked for the premium plan on {date}. Saving closes the request."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Notifications about store plan periods and premium requests."
     }
   },
   "MetalPrices": {
@@ -3486,5 +3926,104 @@
     "retry": "Try again",
     "settings": "Go to notification settings",
     "home": "Back to the home page"
+  },
+  "Promo": {
+    "mine": {
+      "title": "Promo code",
+      "intro": "Get one promo code for your first purchase through Jeparla. It works once, in one store, for one product. The store gives the discount.",
+      "name": "First and last name",
+      "phone": "Mobile number",
+      "privacy": "Only the Jeparla team sees your name and number. The store sees only the code.",
+      "get": "Get a promo code",
+      "yourCode": "Your promo code",
+      "usedIn": "{percent}% discount, store:",
+      "customerConfirmedAt": {
+        "yes": "You confirmed the purchase.",
+        "no": "Waiting for your confirmation."
+      },
+      "storeConfirmedAt": {
+        "yes": "The store entered the code.",
+        "no": "The store has not entered the code yet."
+      },
+      "noStores": "No store takes promo codes right now.",
+      "store": "Which store did you buy from?",
+      "choose": "Choose a store",
+      "storeOption": "{name} ({percent}%)",
+      "rule": "Show the code to the store before you pay. Confirm here after you have bought the product.",
+      "used": "I used it",
+      "confirmTitle": "Did you buy from {name}?",
+      "confirmText": "Confirm only when you buy the product, otherwise the code will stop working. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Yes, I bought it"
+    },
+    "store": {
+      "title": "Promo codes",
+      "intro": "When a Jeparla customer shows a promo code, give the discount and enter the code here. This shows how many customers came from Jeparla.",
+      "noStore": "Apply with your store first to use promo codes.",
+      "settings": "Your discount",
+      "settingsHint": "You set the percentage and your store pays for it. While this is on, your store is listed among the stores that take promo codes.",
+      "enabled": "I accept promo codes",
+      "percent": "Discount, %",
+      "save": "Save",
+      "saved": "Saved.",
+      "enterTitle": "Customer's code",
+      "enterHint": "Enter the code before you give the discount. Each code works only once.",
+      "code": "Promo code",
+      "influencer": "Influencer code (if any)",
+      "enter": "Enter code",
+      "entered": "{code} accepted. You can give the discount.",
+      "uses": "Entered codes",
+      "noUses": "No codes entered yet.",
+      "viaInfluencer": "Influencer: {code}",
+      "useLine": "{percent}% discount, {date}",
+      "customerYes": "The customer confirmed",
+      "customerNo": "Waiting for the customer"
+    },
+    "admin": {
+      "report": "Last 3 months",
+      "reportHint": "A customer counts only when both the store and the buyer confirmed. One-sided confirmations are shown separately.",
+      "period": "{from} - {to}",
+      "noStores": "No store takes promo codes yet.",
+      "store": "Store",
+      "confirmed": "Confirmed customers",
+      "storeOnly": "Store only",
+      "customerOnly": "Customer only",
+      "viaInfluencer": "Via influencer",
+      "uses": "Sales",
+      "noUses": "No promo code sales yet.",
+      "customer": "Customer",
+      "code": "Code",
+      "discount": "Discount",
+      "influencer": "Influencer",
+      "storeConfirmed": "Store confirmed",
+      "customerConfirmed": "Customer confirmed",
+      "notYet": "Not yet",
+      "deleted": "Account deleted",
+      "none": "None",
+      "percentValue": "{percent}%",
+      "pagination": "Pages",
+      "prev": "Previous",
+      "next": "Next",
+      "influencers": "Influencer codes",
+      "influencersHint": "An influencer's code does not replace the customer's code: the store enters both for a sale.",
+      "influencerName": "Influencer's name",
+      "addInfluencer": "Create code",
+      "noInfluencers": "No influencer codes yet.",
+      "influencerSales": "Confirmed sales: {count}",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "turnOffNamed": "Turn off the code of {name}",
+      "turnOnNamed": "Turn on the code of {name}"
+    },
+    "note": {
+      "text": "This store gives {percent}% off your first purchase with a Jeparla promo code.",
+      "link": "Get a promo code"
+    },
+    "errors": {
+      "unavailable": "This did not work right now. Try again a little later.",
+      "sessionExpired": "Your session has ended. Sign in again.",
+      "rateLimited": "Too many attempts. Try again a little later.",
+      "server": "Something went wrong. Try again."
+    }
   }
 }

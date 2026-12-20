@@ -3,8 +3,10 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { inactiveKey } from "@/components/merchant/catalog-link-card";
 import { merchantMetadata } from "@/components/merchant/merchant-shell";
 import { ShareCatalog } from "@/components/merchant/share-catalog";
+import { CopyLink } from "@/components/share/copy-link";
 import { shareLabels } from "@/components/share/share-labels";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,6 +24,13 @@ const parseDays = (raw: string | string[] | undefined): ReferralDays =>
 
 /** Bio and post links with a source, so the statistics can say where visitors came from. */
 const SOURCE_LINKS = ["instagram", "tiktok", "whatsapp", "tapaz"] as const;
+
+const SOURCE_KEYS = {
+  instagram: "INSTAGRAM",
+  tiktok: "TIKTOK",
+  whatsapp: "WHATSAPP",
+  tapaz: "TAPAZ",
+} as const;
 
 type SP = PageProps<"/[locale]/merchant/share">["searchParams"];
 
@@ -67,7 +76,9 @@ async function Share({ searchParams }: { searchParams: SP }) {
             qrUnavailable: t("qrUnavailable"),
             downloadPng: t("downloadPng"),
             print: t("print"),
-            inactive: t("inactive"),
+            inactive: t(inactiveKey(link, store) ?? "inactive"),
+            sendWhatsapp: t("sendWhatsapp"),
+            whatsappText: t("message", { store: store.name }),
             regenerate: t("regenerate"),
             regenerateTitle: t("regenerateTitle"),
             regenerateText: t("regenerateText"),
@@ -81,9 +92,19 @@ async function Share({ searchParams }: { searchParams: SP }) {
         <div className="flex flex-col gap-2 rounded-lg border bg-card p-4 text-sm">
           <p className="font-medium">{t("sourcesTitle")}</p>
           <p className="text-muted-foreground">{t("sourcesText")}</p>
-          <ul className="flex flex-col gap-1 font-mono text-xs break-all">
+          <p className="text-muted-foreground">{t("bioHint")}</p>
+          <ul className="flex flex-col gap-2">
             {SOURCE_LINKS.map((s) => (
-              <li key={s}>{`${link.url}?ref=${s}`}</li>
+              <li key={s} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs break-all">{`${link.url}?ref=${s}`}</span>
+                <CopyLink
+                  url={`${link.url}?ref=${s}`}
+                  label={share.copy}
+                  ariaLabel={`${share.copy}: ${t(`sources.${SOURCE_KEYS[s]}`)}`}
+                  copied={share.copied}
+                  failed={share.copyFailed}
+                />
+              </li>
             ))}
           </ul>
         </div>

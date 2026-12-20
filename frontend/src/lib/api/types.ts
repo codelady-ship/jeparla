@@ -1,3 +1,4 @@
+import type { PromoStore } from "@/types/promo";
 import type {
   Category,
   CompareItem,
@@ -5,6 +6,7 @@ import type {
   Fineness,
   ImageSearchResult,
   ImageSearchStatus,
+  JewelerServiceFilter,
   MetalPrice,
   MetalType,
   OccasionCollection,
@@ -43,13 +45,21 @@ export interface JeparlaApi {
   listMostWanted(): Promise<ProductSummary[]>;
   /** GET /api/v1/site-stats (#402): real totals; null below 10 approved stores. */
   getSiteStats(): Promise<{ stores: number | null; customers: number | null }>;
+  /** GET /api/v1/promo-stores (#399): stores that take the Jeparla promo code. */
+  listPromoStores(): Promise<PromoStore[]>;
   /** GET /api/v1/finenesses */
   listFinenesses(): Promise<Fineness[]>;
   /**
    * GET /api/v1/stores. With `near` ("lat,lng"), stores with a location come first,
    * nearest first, with `distanceKm`; the rest follow in the usual order.
    */
-  listStores(params?: { q?: string; city?: string; near?: string }): Promise<StoreSummary[]>;
+  listStores(params?: {
+    q?: string;
+    city?: string;
+    near?: string;
+    /** Stores that say they repair jewelry or buy gold, silver or diamonds (#401). */
+    service?: JewelerServiceFilter;
+  }): Promise<StoreSummary[]>;
   /** GET /api/v1/stores/{slug} */
   getStore(slug: string): Promise<Store | null>;
   /** GET /api/v1/stores/{slug}/facts (#108): measured trust facts; null when the store is not public. */

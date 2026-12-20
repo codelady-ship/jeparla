@@ -17,6 +17,7 @@ import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
+import jakarta.persistence.EntityManager;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -32,7 +33,7 @@ class AccountDeletionServiceTests {
     private final AuditService audit = mock(AuditService.class);
     private final RateLimitService rateLimits = mock(RateLimitService.class);
     private final AccountDeletionService service = new AccountDeletionService(users, stores, encoder, audit,
-            rateLimits);
+            rateLimits, mock(EntityManager.class));
 
     private User user(RoleName roleName) {
         User user = new User("buyer@jeparla.test", null, encoder.encode("parol123"), "Alıcı");
@@ -61,6 +62,15 @@ class AccountDeletionServiceTests {
 
         assertThatThrownBy(() -> service.delete(ID, new DeleteAccountRequest("wrong")))
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("auth.wrong_password"));
+        verify(users, never()).delete(any(User.class));
+    }
+
+    @Test
+    void aBlockedAccountStays() {
+        user(RoleName.USER).setStatus(UserStatus.BLOCKED);
+
+        assertThatThrownBy(() -> service.delete(ID, new DeleteAccountRequest("parol123")))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("auth.account_blocked"));
         verify(users, never()).delete(any(User.class));
     }
 

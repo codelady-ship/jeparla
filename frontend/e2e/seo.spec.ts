@@ -29,6 +29,16 @@ const PAGES: { path: string; canonical: string; types: string[] }[] = [
     canonical: "/az/stores/ayzer-zerger",
     types: ["JewelryStore", "BreadcrumbList"],
   },
+  {
+    path: "/az/repair",
+    canonical: "/az/repair",
+    types: ["WebPage", "BreadcrumbList", "FAQPage", "ItemList"],
+  },
+  {
+    path: "/ru/repair?city=Bakı",
+    canonical: "/ru/repair",
+    types: ["WebPage", "BreadcrumbList", "FAQPage", "ItemList"],
+  },
   { path: "/az/search?q=qizil", canonical: "/az/search", types: ["ItemList"] },
   { path: "/en/prices", canonical: "/en/prices", types: ["WebPage", "BreadcrumbList"] },
 ];

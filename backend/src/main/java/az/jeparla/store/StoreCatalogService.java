@@ -44,23 +44,20 @@ public class StoreCatalogService {
     /**
      * {@code GET /stores}: every public store, oldest first, optionally of one city (exact) and
      * matching the words of {@code q} (each word starts a word of the name or city, Azerbaijani letters
-     * folded), like the frontend mock. Not paged: the store list is short.
-     */
-    public List<StoreSummaryDto> list(String q, String city) {
-        return list(q, city, null);
-    }
-
-    /**
-     * {@link #list(String, String)} nearest first when {@code near} is given (#116): stores with coordinates by
+     * folded), like the frontend mock, and only the stores that offer {@code service} (V81). Not paged: the store
+     * list is short.
+     *
+     * <p>Nearest first when {@code near} is given (#116): stores with coordinates by
      * their distance (ties: oldest first) with {@code distanceKm}, then the stores without coordinates in the
      * usual order. The buyer's point is used for this answer only: not stored, not logged, not cached.
      */
-    public List<StoreSummaryDto> list(String q, String city, GeoPoint near) {
+    public List<StoreSummaryDto> list(String q, String city, JewelerServiceFilter service, GeoPoint near) {
         List<String> words = SearchText.words(q, MAX_QUERY_WORDS);
         String cityFilter = city == null || city.isBlank() ? null : city.strip();
         Map<Long, Long> counts = products.listedCountsByStore();
         List<Store> found = stores.findAllPublic().stream()
                 .filter(store -> cityFilter == null || cityFilter.equals(store.getCity()))
+                .filter(store -> service == null || service.matches(store))
                 .filter(store -> SearchText.matches(SearchText.fold(store.getName() + " " + store.getCity()), words))
                 .toList();
         if (near == null) {

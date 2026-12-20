@@ -6,7 +6,8 @@ import type { AiModel } from "@/types/ai";
 import az from "../../../messages/az.json";
 import en from "../../../messages/en.json";
 import ru from "../../../messages/ru.json";
-import { modelFits, TryOnModelPicker } from "./try-on-model-picker";
+import { modelFits } from "@/lib/merchant/audience";
+import { TryOnModelPicker } from "./try-on-model-picker";
 
 const t = az.Merchant.form.tryOn;
 
@@ -67,6 +68,21 @@ describe("TryOnModelPicker (#315)", () => {
     expect(screen.getByRole("radio", { name: "Model 3" })).not.toBeChecked();
   });
 
+  it("picks the first fitting model when the image is made automatically, without a no-model choice", () => {
+    const { rerender } = renderIn(
+      <TryOnModelPicker models={MODELS} audience="UNISEX" value={null} onChange={() => {}} auto />,
+    );
+    expect(screen.getByRole("group", { name: t.legend })).toHaveAccessibleDescription(t.hintAuto);
+    expect(screen.queryByRole("radio", { name: t.none })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Model 1" })).toBeChecked();
+    rerender(
+      <NextIntlClientProvider locale="az" messages={az} timeZone="Asia/Baku">
+        <TryOnModelPicker models={MODELS} audience="UNISEX" value={2} onChange={() => {}} auto />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByRole("radio", { name: "Model 2" })).toBeChecked();
+  });
+
   it("shows nothing without a fitting model", () => {
     const { container } = renderIn(
       <TryOnModelPicker
@@ -82,7 +98,7 @@ describe("TryOnModelPicker (#315)", () => {
   it("has every text in az, en and ru", () => {
     for (const m of [az, en, ru]) {
       const o = m.Merchant.form.tryOn;
-      expect(o.legend && o.hint && o.none).toBeTruthy();
+      expect(o.legend && o.hint && o.hintAuto && o.none).toBeTruthy();
     }
   });
 });

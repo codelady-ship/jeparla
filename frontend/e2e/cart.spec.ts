@@ -72,6 +72,31 @@ test.describe("cart", () => {
 });
 
 test.describe("price targets", () => {
+  test("the opening hours line does not move the button (#436)", async ({ browser }) => {
+    /** Height from the top of the page to the button; `now` null: the server HTML alone. */
+    async function top(now: string | null) {
+      const { viewport, hasTouch, baseURL } = test.info().project.use;
+      const context = await browser.newContext({
+        viewport,
+        hasTouch,
+        baseURL,
+        reducedMotion: "reduce",
+        javaScriptEnabled: now !== null,
+      });
+      const page = await context.newPage();
+      if (now) await page.clock.setFixedTime(new Date(now));
+      await page.goto(PRODUCT);
+      if (now) await expect(page.getByText(/^(Mağaza indi|İndi) /).first()).toBeVisible();
+      const button = page.getByRole("button", { name: "Qiymət düşəndə xəbər ver" });
+      const y = await button.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      await context.close();
+      return Math.round(y);
+    }
+    const server = await top(null);
+    expect(await top("2026-12-19T18:00:00Z"), "closed until Monday").toBe(server);
+    expect(await top("2026-12-18T08:00:00Z"), "open").toBe(server);
+  });
+
   test("asks a guest to sign in", async ({ page }) => {
     await page.goto(PRODUCT);
     const open = page.getByRole("button", { name: "Qiymət düşəndə xəbər ver" });

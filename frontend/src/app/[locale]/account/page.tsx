@@ -9,11 +9,14 @@ import { IntlProvider } from "@/components/i18n/intl-provider";
 import { ReadAllButton } from "@/components/merchant/read-all-button";
 import { NotificationItems } from "@/components/notifications/notification-items";
 import { PriceAlertsManager } from "@/components/price-alerts/price-alerts-manager";
+import { MyPromoCard } from "@/components/promo/my-promo";
+import { PromoIntl } from "@/components/promo/promo-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import { alternates } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { USING_MOCK } from "@/lib/api";
 import { notifications } from "@/lib/api/account";
+import { myPromo } from "@/lib/api/promo";
 import { readSession } from "@/lib/auth/server";
 
 /** Private: nothing to index. */
@@ -33,8 +36,9 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Details({ locale }: { locale: (typeof routing.locales)[number] }) {
   const session = await readSession();
   if (!session) redirect(`/${locale}/login?next=/account`);
-  const [t, m] = await Promise.all([
+  const [t, tp, m] = await Promise.all([
     getTranslations({ locale, namespace: "Account" }),
+    getTranslations({ locale, namespace: "Promo.mine" }),
     getMessages({ locale }),
   ]);
   return (
@@ -51,6 +55,14 @@ async function Details({ locale }: { locale: (typeof routing.locales)[number] })
       >
         <PriceAlertsManager />
       </IntlProvider>
+      <section aria-labelledby="promo-title" className="flex flex-col gap-4">
+        <h2 id="promo-title" className="text-2xl">
+          {tp("title")}
+        </h2>
+        <Suspense fallback={<Skeleton className="h-40 w-full rounded-lg" />}>
+          <Promo name={session.name} />
+        </Suspense>
+      </section>
       <section aria-labelledby="notifications-title" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="notifications-title" className="text-2xl">
@@ -66,6 +78,20 @@ async function Details({ locale }: { locale: (typeof routing.locales)[number] })
         <DeleteAccount />
       </IntlProvider>
     </div>
+  );
+}
+
+/** The customer's promo code (#399); the rest of the page works without it. */
+async function Promo({ name }: { name: string }) {
+  const promo = await myPromo().catch(() => null);
+  if (!promo) {
+    const t = await getTranslations("Promo.errors");
+    return <p className="text-sm text-muted-foreground">{t("unavailable")}</p>;
+  }
+  return (
+    <PromoIntl>
+      <MyPromoCard promo={promo} name={name} />
+    </PromoIntl>
   );
 }
 

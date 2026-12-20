@@ -67,7 +67,8 @@ export default async function proxy(request: NextRequest, event?: NextFetchEvent
 
   if (area) {
     const session = decodeSession(request.cookies.get(SESSION_COOKIE)?.value);
-    const base = `/${locale ?? routing.defaultLocale}`;
+    // Without a language in the address: the chosen one, else the device's (as for public pages).
+    const base = `/${locale ?? requestedLocale(request)}`;
     if (!session) {
       const url = new URL(`${base}/login`, request.url);
       url.searchParams.set("next", rest + search);
@@ -108,6 +109,9 @@ export default async function proxy(request: NextRequest, event?: NextFetchEvent
   return intl(request);
 }
 
+const requestedLocale = (request: NextRequest) =>
+  shareLocale(request.cookies.get(LOCALE_COOKIE)?.value, request.headers.get("accept-language"));
+
 /** Store slug behind a share code; null for an unknown or replaced code, "error" when unreachable. */
 async function resolveShareCode(code: string): Promise<string | null | "error"> {
   if (USING_MOCK) return code === DEMO_SHARE_CODE ? DEMO_SHARE_SLUG : null;
@@ -130,10 +134,7 @@ async function resolveShareCode(code: string): Promise<string | null | "error"> 
  * backend cannot answer.
  */
 async function shareRedirect(request: NextRequest, code: string) {
-  const locale = shareLocale(
-    request.cookies.get(LOCALE_COOKIE)?.value,
-    request.headers.get("accept-language"),
-  );
+  const locale = requestedLocale(request);
   const slug = await resolveShareCode(code);
   if (slug === null)
     return NextResponse.rewrite(new URL(`/${locale}/404`, request.url), { status: 404 });
