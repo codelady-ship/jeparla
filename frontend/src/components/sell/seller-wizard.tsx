@@ -23,7 +23,7 @@ import {
 } from "@/lib/seller/schemas";
 import { ImageUpload } from "@/components/merchant/image-upload";
 import { DocUpload } from "./doc-upload";
-import { RadioGroupField, SelectField, TextField } from "./fields";
+import { PasswordField, RadioGroupField, SelectField, TextField } from "./fields";
 import { SellerDone } from "./seller-done";
 import { Stepper } from "./stepper";
 import { isMessage } from "@/lib/api/problem";
@@ -281,10 +281,11 @@ export function SellerWizard({
               error={err(errors.phone)}
               hint={t("hints.phone")}
             />
-            <TextField
+            <PasswordField
               id="s-password"
               label={t("fields.password")}
-              type="password"
+              showLabel={ta("showPassword")}
+              hideLabel={ta("hidePassword")}
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

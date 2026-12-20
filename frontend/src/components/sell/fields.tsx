@@ -3,6 +3,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { cn } from "cn";
 
 type Base = { id: string; label: string; error?: string; hint?: string; optional?: string };
@@ -54,6 +55,29 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
         className="h-11"
+        {...input}
+      />
+      <Messages id={id} error={error} hint={hint} />
+    </div>
+  );
+}
+
+/** A TextField for a password, with the eye button. */
+export function PasswordField({
+  id,
+  label,
+  error,
+  hint,
+  className,
+  ...input
+}: Base & Omit<ComponentProps<typeof PasswordInput>, "id">) {
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <FieldLabel id={id} label={label} />
+      <PasswordInput
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, error, hint)}
         {...input}
       />
       <Messages id={id} error={error} hint={hint} />

@@ -15,10 +15,10 @@ test.describe("seller sign-up wizard", () => {
     await page.goto("/az/sell");
     await page.getByLabel("Ad və soyad").fill("Əli Şükürov");
     await page.getByLabel("Mobil telefon").fill("050 123 45 67");
-    await page.getByLabel("Şifrə").fill("abc1");
+    await page.getByLabel("Şifrə", { exact: true }).fill("abc1");
     await next(page);
     await expect(page.getByText("Addım 1 / 4", { exact: true })).toBeVisible();
-    await expect(page.getByLabel("Şifrə")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByLabel("Şifrə", { exact: true })).toHaveAttribute("aria-invalid", "true");
   });
 
   test("a shared link cannot skip ahead", async ({ page }) => {
@@ -32,7 +32,7 @@ test.describe("seller sign-up wizard", () => {
     await page.getByLabel("Ad və soyad").fill("Əli Şükürov");
     // The API keeps every sign-up: a new phone, store name and tax id per run.
     await page.getByLabel("Mobil telefon").fill(`050 ${uniqueDigits(7)}`);
-    await page.getByLabel("Şifrə").fill(testPassword());
+    await page.getByLabel("Şifrə", { exact: true }).fill(testPassword());
     await next(page);
 
     await expect(page.getByRole("heading", { level: 2, name: "Mağaza" })).toBeVisible();
