@@ -136,6 +136,13 @@ for (const width of [360, 390, 430]) {
       expect(await sweep(page), "small controls on the stores page").toEqual([]);
     });
 
+    test("repair page: city, call and WhatsApp (#401)", async ({ page }) => {
+      await page.goto("/az/repair");
+      await expectTouchSized(page.locator('main a[href^="tel:"]'), 2);
+      await expectTouchSized(page.locator('main a[href^="https://wa.me/"]'), 2);
+      expect(await sweep(page), "small controls on the repair page").toEqual([]);
+    });
+
     test("store page: WhatsApp, phone and product search", async ({ page }) => {
       await page.goto(STORE);
       await expectTouchSized(page.getByRole("link", { name: "WhatsApp ilə yaz", exact: true }), 1);

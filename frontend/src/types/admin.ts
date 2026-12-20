@@ -1,4 +1,7 @@
 import type { Role } from "@/lib/auth/session";
+import type { MerchantDraft } from "@/lib/merchant/bulk";
+import type { MerchantProduct } from "./merchant";
+import type { PlanPeriod } from "@/lib/store-plan";
 import type {
   Category,
   CheckStatus,
@@ -23,6 +26,7 @@ export type AdminStore = {
   owner: string;
   /** Phone or email of the owner. */
   phone: string;
+  /** When the store joined. */
   submittedAt: IsoDate;
   status: StoreStatus;
   /** Reason of the last reject or block, shown to the seller. */
@@ -34,7 +38,7 @@ export type AdminStore = {
   geo?: { lat: string; lng: string } | null;
   /** When an admin placed a legal hold on the store's evidence (#138, #249); null without one, absent in the sample data. */
   legalHoldAt?: IsoDate | null;
-};
+} & PlanPeriod;
 
 export type ModerationItem = {
   id: number;
@@ -82,7 +86,38 @@ export type VerificationRequest = {
   note: string | null;
 };
 
+/** A store whose uploads wait for the Jeparla team (V79). */
+export type AdminIntake = {
+  storeId: number;
+  storeName: string;
+  storeStatus: StoreStatus;
+  sellerStatus: CheckStatus;
+  waitingSince: IsoDate;
+  lastUploadAt: IsoDate;
+  /** 24 hours after `waitingSince`. */
+  readyBy: IsoDate;
+  overdue: boolean;
+  /** Original photos that wait, the single ones among them; AI images are not counted. */
+  photos: number;
+  products: number;
+  singlePhotos: number;
+};
+
+export type AdminIntakeDetail = {
+  storeId: number;
+  storeName: string;
+  storeStatus: StoreStatus;
+  sellerStatus: CheckStatus;
+  /** Null when nothing waits any more. */
+  intake: AdminIntake | null;
+  products: MerchantProduct[];
+  /** Photos without a product yet, newest first; links live 15 minutes. */
+  singlePhotos: MerchantDraft[];
+};
+
 export type AdminOverview = {
+  /** Stores in the intake queue. */
+  intakeStores: number;
   pendingStores: number;
   productsInReview: number;
   pendingChecks: number;

@@ -2,8 +2,9 @@ import type { Session } from "@/lib/auth/session";
 import { API_BASE } from "./http";
 import { demoSellerOwns } from "./mock/merchant-demo";
 
-/** Cabinet pages of one product: /merchant/products/<id>/edit and .../ai-studio. */
-export const MERCHANT_PRODUCT_PAGE = /^\/merchant\/products\/([^/]+)\/(?:edit|ai-studio)\/?$/;
+/** Cabinet pages of one product: /merchant/products/<id>, .../edit and .../ai-studio. */
+export const MERCHANT_PRODUCT_PAGE =
+  /^\/merchant\/products\/(?!new\/?$)([^/]+)(?:\/(?:edit|ai-studio))?\/?$/;
 
 /**
  * Is product `id` one of the signed-in seller's own (#319)? Asked by the proxy before a

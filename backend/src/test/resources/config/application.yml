@@ -27,6 +27,12 @@ jeparla:
   # PriceDropJobTests run the price-drop job themselves.
   price-drops:
     cron: "-"
+  # StockNoticeJobTests run the stock-notice job themselves.
+  stock-notices:
+    cron: "-"
+  # StorePlanNoticeJobTests run the plan notices themselves.
+  store-plans:
+    cron: "-"
   # CampaignJobTests run the campaign job themselves.
   campaigns:
     cron: "-"

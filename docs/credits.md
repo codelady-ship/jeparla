@@ -196,6 +196,12 @@ AI Studio "Nümunələr" bölməsi (`frontend/public/demo/ai-models/model-{light
 şəklin kiçildilmiş nüsxəsi (480 px, sharp ilə). Yeni generasiya yoxdur, xərc yoxdur. Saytda həmişə
 "AI ilə yaradılmış nümunə" yazısı ilə göstərilir və satıcının məhsulunun nəticəsi kimi təqdim olunmur.
 
+## Şəkildən video: dərinlik modeli
+
+`docs/photo-clips.md`: Depth Anything V2 Small (Apache License 2.0), ONNX faylı
+`onnx-community/depth-anything-v2-small` (Hugging Face), commit və SHA-256 `DepthEstimator`-da sabitlənib. Repoda
+saxlanılmır. Model yalnız dərinliyi ölçür, piksel yaratmır. Video `ffmpeg` proqramı ilə yığılır.
+
 ## Loqo və ikonlar (#50)
 
 Loqo: **əl yazısı söz-nişan** (sahibin seçimi, 2026-11-22). Hərflər Great Vibes şriftindən

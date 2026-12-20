@@ -111,4 +111,9 @@ public class ImageUploadSlot extends LongIdEntity {
     public void attached(Instant now) {
         this.attachedAt = now;
     }
+
+    /** The uploaded file was refused and deleted (#398): the place of the upload is free again. */
+    void discarded(Instant now) {
+        this.discardedAt = now;
+    }
 }

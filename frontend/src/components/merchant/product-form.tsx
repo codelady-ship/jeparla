@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { DocUpload } from "@/components/sell/doc-upload";
@@ -26,6 +34,7 @@ import {
   pathErrors,
   stonesStep,
 } from "@/lib/merchant/schemas";
+import { doneKey, type DoneKey } from "@/lib/merchant/intake";
 import type { DocMeta } from "@/lib/seller/schemas";
 import type { AiModel } from "@/types/ai";
 import type { MetalType, ProductStatus, StockStatus, StoneType } from "@/types/api";
@@ -60,8 +69,17 @@ export type FinenessOption = Option & { metal: MetalType; fineness: number };
 /** What the save route answers; onModel only with a picked model (#315). */
 type SaveAnswer = {
   id?: number;
-  status: "DRAFT" | "IN_REVIEW";
+  status: ProductStatus;
+  /** A draft that goes to review by itself once the store is checked (V79). */
+  reviewRequested?: boolean;
   onModel?: "queued" | "not_started";
+};
+
+/** The save route's answer when the API refused photos (#398). */
+type PhotosRefusedAnswer = {
+  productId: number;
+  attached: Record<string, number>;
+  refused: Record<string, string>;
 };
 
 const STEP_KEYS = ["1", "2", "3", "4", "5"] as const;
@@ -77,8 +95,8 @@ const newKey = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(perfor
 /**
  * Product form in five short steps (PLAN 5.7, "simple like Vinted"). Every
  * change goes to a localStorage draft at once; the server only sees the product
- * when the merchant saves a draft or sends it to review. A seller that is not
- * approved yet never sees the review button (PLAN 5.9).
+ * when the merchant saves a draft or sends it to review. While the store is being checked the
+ * sent product stays a private draft (V79); a rejected seller has no review button (PLAN 5.9).
  */
 export function ProductForm({
   draftKey,
@@ -89,6 +107,7 @@ export function ProductForm({
   categories,
   finenesses,
   sellerApproved,
+  storeChecking = false,
   quotes,
   requireDocs = true,
   sellerKind = "PRECIOUS",
@@ -117,6 +136,8 @@ export function ProductForm({
   categories: CategoryOption[];
   finenesses: FinenessOption[];
   sellerApproved: boolean;
+  /** The store is still being checked: products may be sent and wait for it (V79). */
+  storeChecking?: boolean;
   /** Latest pure-metal gram price per metal, for the METAL_LINKED preview. */
   quotes: Partial<Record<MetalType, GramQuote>>;
   /**
@@ -143,8 +164,10 @@ export function ProductForm({
   const draft = useSyncExternalStore(store.subscribe, store.get, store.serverSnapshot);
   const [step, setStep] = useState<number | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Photos the API refused as blurry or too small (#398): its text by photo id.
+  const [refused, setRefused] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<"DRAFT" | "REVIEW" | null>(null);
-  const [done, setDone] = useState<"DRAFT" | "IN_REVIEW" | null>(null);
+  const [done, setDone] = useState<DoneKey | null>(null);
   // The saved product (#316): the done screen links to its AI Studio.
   const [savedId, setSavedId] = useState<number | null>(null);
   // With a picked model (#315): whether the on-model job started, for the saved screen.
@@ -161,6 +184,7 @@ export function ProductForm({
   }, [errors]);
 
   const current = step ?? firstOpenStep(draft.done);
+  const canSend = sellerApproved || storeChecking;
   const titles = STEP_KEYS.map((n) => t(`steps.${n}.title`));
 
   const lastStep = useRef(current);
@@ -293,22 +317,56 @@ export function ProductForm({
     )
       return fail({ form: "docsRequired" });
     setPending(intent);
-    const result = creating
+    const existingId = creating ? draft.productId : draftKey;
+    const result = !existingId
       ? await sendJson<SaveAnswer>("POST", "/api/merchant/products", { intent, product: withKind })
-      : await sendJson<SaveAnswer>("PUT", `/api/merchant/products/${draftKey}`, {
+      : await sendJson<SaveAnswer>("PUT", `/api/merchant/products/${existingId}`, {
           intent,
           product: withKind,
         });
     setPending(null);
     if (!result.ok) {
+      const photos = result.data as Partial<PhotosRefusedAnswer> | undefined;
+      if (photos?.refused && photos.productId) {
+        const { productId: id, attached = {} } = photos;
+        // The product and its good photos are saved: the next save goes on from there.
+        update((d) => ({
+          ...d,
+          ...(creating ? { productId: id } : {}),
+          input: {
+            ...d.input,
+            images: d.input.images.map((img) =>
+              attached[img.id] ? { ...img, id: `img${attached[img.id]}` } : img,
+            ),
+          },
+        }));
+        setRefused(photos.refused);
+        // Focus goes to the refused photo, not to the heading of the step.
+        lastStep.current = 1;
+        setStep(1);
+        return fail({});
+      }
+      if (result.status === 404 && creating && draft.productId)
+        // Deleted in the product list meanwhile: the next save creates it again, with all photos.
+        update((d) => ({
+          ...d,
+          productId: undefined,
+          input: {
+            ...d.input,
+            images: d.input.images.map((img) =>
+              img.url.startsWith("data:") ? { ...img, id: `new-${img.id}` } : img,
+            ),
+          },
+        }));
       const errs = result.errors;
       return fail(errs.form ? errs : { ...errs, form: "check" });
     }
     store.clear();
+    setRefused({});
     setStep(null);
     setSavedId(result.data.id ?? productId ?? null);
     setOnModelStart(result.data.onModel);
-    setDone(result.data.status);
+    setDone(doneKey(result.data.status, result.data.reviewRequested === true));
   }
 
   /** "Fill from text" (#329): only empty fields change; the panel lists what was kept. */
@@ -377,6 +435,7 @@ export function ProductForm({
               onChange={(images) => set({ images })}
               invalid={Boolean(errors.images)}
               describedBy={errors.images ? "images-error" : undefined}
+              refused={refused}
             />
             {errors.images && (
               <p id="images-error" className="text-sm text-destructive">
@@ -670,6 +729,19 @@ export function ProductForm({
               />
             )}
 
+            {/* A new tab: unsaved changes of this form stay. */}
+            {productId !== undefined && (
+              <Link
+                href={`/merchant/pricing?product=${productId}`}
+                target="_blank"
+                prefetch={false}
+                className="flex min-h-11 items-center gap-1 self-start link-underline text-sm"
+              >
+                {t("pricing.daily")}
+                <ExternalLink aria-hidden className="size-4" />
+              </Link>
+            )}
+
             <ol className="flex flex-col gap-4">
               {p.variants.map((v, i) => (
                 <li key={v.key}>
@@ -909,9 +981,9 @@ export function ProductForm({
             )}
             <div className="flex flex-col gap-2 rounded-lg bg-muted p-4 text-sm">
               <h3 className="font-sans font-semibold">{t("review.title")}</h3>
-              {sellerApproved ? (
+              {canSend ? (
                 <>
-                  <p>{t("review.ready")}</p>
+                  <p>{t(storeChecking ? "review.checking" : "review.ready")}</p>
                   {requireDocs &&
                     !fashion &&
                     p.docs.length === 0 &&
@@ -919,7 +991,10 @@ export function ProductForm({
                       <p className="text-muted-foreground">{t("review.docsNeeded")}</p>
                     )}
                   {productStatus === "APPROVED" && (
-                    <p className="text-muted-foreground">{t("review.liveNote")}</p>
+                    <>
+                      <p className="text-muted-foreground">{tm("view.rules.live")}</p>
+                      <p className="text-muted-foreground">{tm("view.rules.review")}</p>
+                    </>
                   )}
                 </>
               ) : (
@@ -943,7 +1018,7 @@ export function ProductForm({
               <>
                 <Button
                   type="button"
-                  variant={sellerApproved ? "outline" : "default"}
+                  variant={canSend ? "outline" : "default"}
                   size="lg"
                   className="h-11"
                   disabled={pending !== null}
@@ -952,7 +1027,7 @@ export function ProductForm({
                   {pending === "DRAFT" && <Loader2 aria-hidden className="animate-spin" />}
                   {t("saveDraft")}
                 </Button>
-                {sellerApproved && (
+                {canSend && (
                   <Button
                     type="button"
                     size="lg"

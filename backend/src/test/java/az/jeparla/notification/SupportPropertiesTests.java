@@ -62,6 +62,20 @@ class SupportPropertiesTests {
     }
 
     @Test
+    void thePhoneIsKeptInE164AndWrongOnesStopTheStart() {
+        SupportProperties phone = new SupportProperties("", "", "/help", SITE, " 0500000000 ");
+        assertThat(phone.phone()).isEqualTo("+994500000000");
+        assertThat(phone.phoneDisplay()).isEqualTo("+994 50 000 00 00");
+        SupportProperties none = new SupportProperties("", "", "/help", SITE);
+        assertThat(none.phone()).isEmpty();
+        assertThat(none.phoneDisplay()).isEmpty();
+        for (String wrong : new String[] {"123", "0123634374", "077363437", "+1 202 555 0101", "wa.me"}) {
+            assertThatThrownBy(() -> new SupportProperties("", "", "/help", SITE, wrong)).as(wrong)
+                    .hasMessageContaining("jeparla.support.phone");
+        }
+    }
+
+    @Test
     void languageOfALocale() {
         assertThat(Language.of(Locale.forLanguageTag("ru"))).isEqualTo(Language.RU);
         assertThat(Language.of(Locale.forLanguageTag("en-GB"))).isEqualTo(Language.EN);

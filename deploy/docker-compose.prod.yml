@@ -143,7 +143,7 @@ services:
         required: false
     environment:
       PORT: "8080"
-      # The JVM takes 75% of the container limit (Dockerfile JAVA_TOOL_OPTIONS).
+      # The JVM heap takes 50% of the container limit (JAVA_TOOL_OPTIONS below).
       JEPARLA_FRONTEND_ORIGIN: https://${SITE_DOMAIN}
       JEPARLA_JWT_SECRET: ${JEPARLA_JWT_SECRET:?set JEPARLA_JWT_SECRET in deploy/.env (openssl rand -hex 32)}
       JEPARLA_COOKIE_SECURE: "true"
@@ -161,6 +161,8 @@ services:
       JEPARLA_DB_PASSWORD: ${JEPARLA_DB_PASSWORD}
       JEPARLA_SUPPORT_EMAIL: ${JEPARLA_SUPPORT_EMAIL:-}
       JEPARLA_SUPPORT_URL: ${JEPARLA_SUPPORT_URL:-}
+      # Empty: the notices and the seller panel do not mention a number.
+      JEPARLA_SUPPORT_PHONE: ${JEPARLA_SUPPORT_PHONE:-}
       JEPARLA_PSEUDONYM_KEY: ${JEPARLA_PSEUDONYM_KEY:-}
       JEPARLA_DECLARATION_RETENTION_YEARS: ${JEPARLA_DECLARATION_RETENTION_YEARS:-7}
       JEPARLA_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
@@ -209,11 +211,15 @@ services:
       JEPARLA_AI_STUDIO_THREADS: ${JEPARLA_AI_STUDIO_THREADS:-2}
       JEPARLA_IMAGE_SEARCH_PROVIDER: ${JEPARLA_IMAGE_SEARCH_PROVIDER:-none}
       JEPARLA_IMAGE_SEARCH_THREADS: ${JEPARLA_IMAGE_SEARCH_THREADS:-2}
-      JAVA_TOOL_OPTIONS: ${JEPARLA_API_JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
+      # 15 second clips from product photos: free, on this VM's CPU, one at a time. On by default; the depth model
+      # (99 MB) works outside the Java heap, hence the memory limit and heap share below (1.5 GB heap, as before).
+      JEPARLA_CLIPS_ENABLED: ${JEPARLA_CLIPS_ENABLED:-true}
+      JEPARLA_CLIPS_THREADS: ${JEPARLA_CLIPS_THREADS:-1}
+      JAVA_TOOL_OPTIONS: ${JEPARLA_API_JAVA_OPTS:--XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError}
     volumes:
       - models-data:/var/lib/jeparla/models
     networks: [internal]
-    mem_limit: ${JEPARLA_API_MEM_LIMIT:-2g}
+    mem_limit: ${JEPARLA_API_MEM_LIMIT:-3g}
     healthcheck:
       # The runtime image has bash but no curl: a plain HTTP request over /dev/tcp.
       test:

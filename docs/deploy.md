@@ -149,6 +149,7 @@ nano deploy/.env                  # aşağıdakı cədvəl üzrə yoxlayın, Ctr
 | `JEPARLA_OPERATOR_NAME`, `JEPARLA_OPERATOR_TAX_ID`, `JEPARLA_OPERATOR_ADDRESS` | operatorun hüquqi adı, VÖEN-i və ünvanı (hüquqi səhifələrdə görünür, `docs/legal/analysis.md`). Boşdursa səhifədə "[sahibin məlumatı]" yazılır |
 | `COMPOSE_PROFILES` | `local-s3` (standart, şəkillər VM-də). R2-yə keçid: bölmə 13 |
 | `JEPARLA_SUPPORT_EMAIL` və ya `JEPARLA_SUPPORT_URL` | dəstək ünvanınız (məs. WhatsApp linki); saytın /help səhifəsində də görünür |
+| `JEPARLA_SUPPORT_PHONE` | kataloqu sürətləndirmək üçün WhatsApp nömrəsi (standart: boş); boş dəyər cümləni və düyməni gizlədir |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | indi boş; bölmə 14 |
 | `JEPARLA_INDEXNOW_KEY` | istəyə bağlı: `openssl rand -hex 16`. Həm API (dəyişən məhsul və mağaza səhifələrini IndexNow-a göndərir), həm sayt (`/<açar>.txt`) oxuyur. Boş: söndürülüb. Addımlar: `docs/geo-check.md` |
 | `JEPARLA_PUSH_VAPID_PUBLIC_KEY`, `JEPARLA_PUSH_VAPID_PRIVATE_KEY` | istəyə bağlı, pulsuz brauzer push (#365): bir dəfə `npx web-push generate-vapid-keys` (base64url cüt). Gizli açar yalnız `.env`-də. `JEPARLA_PUSH_SUBJECT` boşdursa `https://<SITE_DOMAIN>` olur (və ya `mailto:` ünvanı yazın). Boş: push söndürülüb, kabinetdə düymə görünmür |

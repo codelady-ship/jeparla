@@ -193,9 +193,10 @@ class ProductImportApiTests extends MerchantApiTestBase {
                         "{\"ids\": [" + first + ", " + second + "], \"status\": \"IN_REVIEW\"}")
                         .header("Accept-Language", "ru").with(seller.token()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].ok").value(Matchers.contains(false, false)))
-                .andExpect(jsonPath("$[0].code").value("merchant.seller_not_verified"))
-                .andExpect(jsonPath("$[0].message").value(Matchers.startsWith("Чтобы публиковать товары")));
+                .andExpect(jsonPath("$[*].ok").value(Matchers.contains(true, true)))
+                .andExpect(jsonPath("$[*].status").value(Matchers.contains("DRAFT", "DRAFT")));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM products WHERE store_id = ?"
+                + " AND review_requested_at IS NOT NULL", Long.class, seller.storeId())).isEqualTo(2);
         assertThat(jdbc.queryForList("SELECT status FROM products WHERE store_id = ?", String.class,
                 seller.storeId())).containsOnly("DRAFT");
     }

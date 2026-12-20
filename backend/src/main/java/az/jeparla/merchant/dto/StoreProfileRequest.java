@@ -38,6 +38,9 @@ import java.util.Set;
  * <p>{@code instagram} (#349): {@code @handle} or a profile link on instagram.com
  * ({@link az.jeparla.store.InstagramHandle}); anything else is 400 {@code merchant.instagram_invalid}. Absent keeps
  * the saved handle, empty clears it.
+ *
+ * <p>{@code jewelerServices} (V81): what the store buys and repairs and the public repair contact; absent keeps the
+ * saved ones.
  */
 public record StoreProfileRequest(
         @NotBlank @Size(min = 2, max = 80) String name,
@@ -57,7 +60,8 @@ public record StoreProfileRequest(
         @Size(max = 500) String returnPolicy,
         @Valid MadeToOrderDto madeToOrder,
         @Size(max = 200) @Pattern(regexp = LEGAL_NAME) String legalName,
-        @Size(max = InstagramHandle.MAX_INPUT) String instagram) {
+        @Size(max = InstagramHandle.MAX_INPUT) String instagram,
+        @Valid JewelerServicesForm jewelerServices) {
 
     /** Empty (clears it) or 2 to 200 characters that are not all spaces (V59). */
     public static final String LEGAL_NAME = "^$|^\\s*\\S.*\\S\\s*$";

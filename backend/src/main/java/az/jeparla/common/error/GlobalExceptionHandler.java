@@ -12,7 +12,9 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -152,6 +154,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleConflict(DataIntegrityViolationException ex, WebRequest request) {
         log.warn("Database constraint violated: {}", ex.getMostSpecificCause().getMessage());
         return handleApi(new ApiException(HttpStatus.CONFLICT, "conflict"), request);
+    }
+
+    /**
+     * Another request holds the same rows (#388): a lock wait that timed out or a deadlock is 409 {@code busy} (try
+     * again), a row that was removed meanwhile 409 {@code conflict} (reload). Nothing was saved.
+     */
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    public ResponseEntity<Object> handleConcurrency(ConcurrencyFailureException ex, WebRequest request) {
+        log.warn("Concurrent change: {}", ex.getMostSpecificCause().getMessage());
+        String code = ex instanceof PessimisticLockingFailureException ? "busy" : "conflict";
+        return handleApi(new ApiException(HttpStatus.CONFLICT, code), request);
     }
 
     /** Last resort: anything not handled above becomes a generic 500 without internal details. */

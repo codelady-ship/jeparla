@@ -127,7 +127,7 @@
       "editItem": "{name}: hədəfi dəyiş",
       "deleteItem": "{name}: hədəfi sil",
       "email": "E-poçtla da xəbər ver",
-      "emailHint": "Qiymət və mağaza bildirişlərinə aiddir. Söndürsəniz, onlar yalnız saytda görünəcək.",
+      "emailHint": "Qiymət, stok və mağaza bildirişlərinə aiddir. Söndürsəniz, onlar yalnız saytda görünəcək.",
       "storeNews": "Sevdiyiniz mağazaların yeni məhsulları",
       "storeNewsHint": "Seçilmişlərinizdə məhsulu olan mağaza yeni məhsul əlavə edəndə xəbər veririk, hər mağaza üzrə gündə ən çox bir dəfə.",
       "push": "Bu brauzerdə bildiriş göstər",
@@ -331,7 +331,8 @@
       "play": "Videonu oynat: {name}",
       "label": "{name}: qısa video, səssiz",
       "position": "Video, {n} / {total}",
-      "loading": "Video yüklənir"
+      "loading": "Video yüklənir",
+      "fromPhoto": "Şəkildən hazırlanıb"
     },
     "chooseVariant": "Ölçü və çəki seçin",
     "size": "Ölçü {size}",
@@ -651,6 +652,63 @@
       "newer": "Daha yeni",
       "older": "Daha köhnə",
       "pagination": "Paylaşım səhifələri"
+    },
+    "service": {
+      "label": "Xidmət",
+      "any": "Bütün mağazalar",
+      "repair": "Zərgərlik təmiri",
+      "buy": "Qızıl, gümüş, brilyant alışı",
+      "none": {
+        "repair": "Hələ heç bir mağaza təmir xidməti göstərmir",
+        "buy": "Hələ heç bir mağaza alış xidməti göstərmir"
+      },
+      "noneText": "Mağazalar bu xidməti profillərində özləri qeyd edir. Biri qeyd edən kimi burada görünəcək.",
+      "sellerLink": "Mağazanız var? Xidməti profilinizdə qeyd edin"
+    },
+    "jeweler": {
+      "repairs": "Təmir edir: {items} zərgərlik",
+      "buys": "Alır: {items}",
+      "repairsMaterial": {
+        "GOLD": "qızıl",
+        "SILVER": "gümüş",
+        "DIAMOND": "brilyantlı"
+      },
+      "buysMaterial": {
+        "GOLD": "qızıl",
+        "SILVER": "gümüş",
+        "DIAMOND": "brilyant"
+      },
+      "contact": "Təmir üçün əlaqə:",
+      "contactNamed": "Təmir üçün əlaqə, {name}:",
+      "call": "Zəng et",
+      "callOf": "Zəng et, təmir üçün: {store}",
+      "whatsapp": "WhatsApp",
+      "whatsappOf": "WhatsApp, təmir üçün: {store}",
+      "message": "Salam! Jeparla-da {store} mağazasını gördüm. Zərgərlik təmiri barədə sualım var.",
+      "note": "Bunu mağaza özü bəyan edib. Qiyməti və şərtləri mağazadan soruşun."
+    },
+    "repairPage": {
+      "crumb": "Zərgərlik təmiri",
+      "title": "Zərgər tapın: zərgərlik təmir edən mağazalar",
+      "description": "Qızıl, gümüş və brilyantlı zərgərliyi təmir edən mağazalar və zərgərin nömrəsi. Zəng edin və ya WhatsApp-da yazıb sualınızı verin.",
+      "intro": "Təmir etdiyini bildirən mağazalar və əlaqə nömrələri. Zəng edin və ya WhatsApp-da yazıb sualınızı birbaşa verin.",
+      "link": "Zərgər axtarırsınız? Təmir edən mağazalar",
+      "showAll": "Təmir edən bütün mağazalar",
+      "faqTitle": "Suallar və cavablar",
+      "faq": {
+        "contact": {
+          "q": "Zərgərlə necə əlaqə saxlayım?",
+          "a": "Mağazanın kartındakı nömrəyə zəng edin və ya WhatsApp düyməsi ilə yazın. Mağaza təmir üçün ayrıca nömrə verməyibsə, öz WhatsApp nömrəsi göstərilir. Siz birbaşa mağaza ilə danışırsınız, yazışma Jeparla-dan keçmir."
+        },
+        "price": {
+          "q": "Təmir neçəyə başa gəlir?",
+          "a": "Qiyməti və müddəti mağaza deyir, Jeparla onları təyin etmir. Əşyanı təhvil verməzdən əvvəl qiyməti, müddəti və əşyanın çəkisini yazılı razılaşdırın."
+        },
+        "checked": {
+          "q": "Jeparla təmir xidmətini yoxlayır?",
+          "a": "Xeyr. Xidməti mağaza özü bəyan edir. Mağazanın yoxlama nişanı satıcıya və sənədlərə aiddir, təmirin keyfiyyətinə yox."
+        }
+      }
     }
   },
   "About": {
@@ -1251,7 +1309,7 @@
       "next": {
         "review": "Jeparla komandası mağaza məlumatlarını yoxlayır və sizinlə əlaqə saxlayır.",
         "docs": "Kabinetdən təsdiq sənədlərini yükləyin: onlarsız yoxlama başlamır.",
-        "products": "Kabinetdə məhsullarınızı əlavə edin.",
+        "products": "Kabinetdə əvvəlcə ən çox satılan 30 məhsulunuzu əlavə edin.",
         "publish": "Təsdiqdən sonra məhsullar kataloqda yayımlanır."
       },
       "dashboard": "Kabinetə keç",
@@ -1378,6 +1436,7 @@
       "label": "Kabinet bölmələri",
       "dashboard": "Panel",
       "products": "Məhsullar",
+      "pricing": "Qiymət və endirim",
       "profile": "Mağaza profili",
       "documents": "Sənədlər",
       "notifications": "Bildirişlər",
@@ -1385,7 +1444,8 @@
       "import": "Toplu əlavə",
       "share": "Paylaş",
       "posts": "Paylaşımlar",
-      "interest": "Maraq"
+      "interest": "Maraq",
+      "promo": "Promo kodlar"
     },
     "demoNote": "Demo rejimi: statistika nümunədir və dəyişikliklər serverdə saxlanılmır. Qaralamalar bu brauzerdə qalır.",
     "status": {
@@ -1399,16 +1459,26 @@
     "seller": {
       "PENDING": {
         "title": "Mağazanız yoxlamadadır",
-        "text": "Məhsulları indi qaralama kimi hazırlaya bilərsiniz. Mağaza təsdiqlənəndən sonra onları yoxlamaya göndərə biləcəksiniz."
+        "text": "Məhsulları indi əlavə edib göndərə bilərsiniz. Mağaza təsdiqlənəndən sonra onlar özü yoxlamaya keçəcək; o vaxta qədər kataloqda görünmür."
       },
       "NONE": {
         "title": "Mağaza hələ yoxlanılmayıb",
-        "text": "Təsdiq sənədlərini yükləyin ki, yoxlama başlasın. O vaxta qədər məhsullar qaralama olaraq qalır."
+        "text": "Təsdiq sənədlərini yükləyin ki, yoxlama başlasın. Məhsulları indidən göndərə bilərsiniz; mağaza təsdiqlənənə qədər kataloqda görünmürlər."
       },
       "REJECTED": {
         "title": "Mağaza təsdiqlənmədi",
         "text": "Sənədləri yeniləyin və ya dəstək ilə əlaqə saxlayın. Məhsullar yayımlanmır."
       }
+    },
+    "intake": {
+      "title": "Kataloqunuz 24 saat ərzində hazır olacaq",
+      "overdueTitle": "Kataloqunuz gecikir",
+      "received": "Gözləyən şəkil: {photos}. İlk yükləmə: {since}.",
+      "readyBy": "Şəkilləri və məlumatları {until} tarixinə qədər yoxlayıb kataloqa hazırlayırıq.",
+      "overdueText": "24 saat {until} tarixində bitib. Yükləmələriniz hələ növbədədir, yenidən göndərmək lazım deyil.",
+      "private": "Mağaza və məhsul təsdiqlənənə qədər heç nə kataloqda görünmür.",
+      "speedUp": "30 şəkil bizdədir. Prosesi sürətləndirmək istəyirsinizsə, {phone} nömrəsinə WhatsApp ilə yalnız bunu yazın: “{text}”.",
+      "write": "WhatsApp ilə yaz"
     },
     "dashboard": {
       "title": "Panel",
@@ -1422,7 +1492,7 @@
       "viewAll": "Bütün məhsullar",
       "newProduct": "Yeni məhsul",
       "emptyTitle": "Hələ məhsul yoxdur",
-      "emptyText": "İlk məhsulu əlavə edin: şəkillər, əyar, çəki və qiymət. Bir neçə dəqiqə çəkir.",
+      "emptyText": "Ən çox satılan 30 məhsulunuzdan başlayın: şəkillər, əyar, çəki və qiymət. Bir məhsul bir neçə dəqiqə çəkir.",
       "draftTitle": "Yarımçıq məhsul",
       "draftText": "{name} adlı qaralama bu brauzerdə saxlanılıb.",
       "draftUntitled": "Adsız qaralama bu brauzerdə saxlanılıb.",
@@ -1446,8 +1516,8 @@
         "action": "Profili aç"
       },
       "product": {
-        "title": "İlk məhsulu əlavə edin",
-        "text": "Şəkil, ad, çəki və qiymət yazın; məhsul yoxlamadan sonra kataloqda görünür.",
+        "title": "Ən çox satılan 30 məhsuldan başlayın",
+        "text": "Şəkil, ad, çəki və qiymət yazın; məhsul yoxlamadan sonra kataloqda görünür. 30 rəqəmi məsləhətdir, limit deyil.",
         "action": "Məhsul əlavə et"
       },
       "share": {
@@ -1486,6 +1556,9 @@
       "bulkReview": "Göstərilən qaralamaları yoxlamaya göndər ({count})",
       "bulkReviewSelected": "Seçilmiş qaralamaları yoxlamaya göndər ({count})",
       "bulkSent": "{total} məhsuldan {done} yoxlamaya göndərildi.",
+      "requested": "Göndərilib, mağaza yoxlanılır",
+      "sentAt": "Göndərilib: {at}",
+      "bulkRequested": "{total} məhsuldan {done} göndərildi. Mağaza təsdiqlənəndən sonra yoxlamaya keçəcəklər.",
       "bulkFailed": "Toplu dəyişiklik alınmadı. Yenidən cəhd edin.",
       "select": {
         "col": "Seçim",
@@ -1551,6 +1624,38 @@
       },
       "aiWaiting": "Təsdiq gözləyir",
       "aiWaitingNamed": "{name}: AI nəticəsi təsdiq gözləyir, AI Studio-da baxın"
+    },
+    "view": {
+      "title": "Məhsula baxış",
+      "back": "Məhsullara qayıt",
+      "edit": "Redaktə et",
+      "entered": "Yüklədiyiniz məlumatlar",
+      "photos": "{count, plural, other {Şəkillər: #}}",
+      "noPhotos": "Şəkil əlavə olunmayıb.",
+      "photoAlt": "{name}, şəkil {n}",
+      "video": "Videoya bax",
+      "details": "Məlumatlar",
+      "nameIn": "Ad ({lang})",
+      "variants": "{count, plural, other {Variantlar: #}}",
+      "mm": "{value} mm",
+      "state": {
+        "inReview": "Məhsul yoxlamadadır.",
+        "waiting": "Göndərilib: {since}. 24 saat ərzində, {until} tarixinə qədər hazır olacaq.",
+        "overdue": "Göndərilib: {since}. 24 saat {until} tarixində bitib, məhsul hələ növbədədir.",
+        "requested": "Göndərilib: {since}. Mağazanız yoxlanılır; təsdiqlənəndən sonra məhsul özü yoxlamaya keçəcək.",
+        "draft": "Qaralamadır: yoxlamaya göndərənə qədər onu yalnız siz görürsünüz.",
+        "draftChecking": "Qaralamadır. Mağazanız yoxlanılır, yüklədiyiniz şəkilləri Jeparla komandası görür. Məlumatları tamamlayıb yoxlamaya göndərin.",
+        "live": "{since} tarixindən kataloqdadır.",
+        "liveNow": "Məhsul kataloqdadır.",
+        "returned": "Məhsul geri qaytarılıb. Düzəldib yenidən yoxlamaya göndərin.",
+        "inactive": "Məhsul kataloqda görünmür.",
+        "note": "Admin qeydi"
+      },
+      "rules": {
+        "title": "Təsdiqdən sonra redaktə",
+        "live": "Dərhal dəyişir, məhsul kataloqda qalır: qiymət, mövcudluq, variantın ölçüsü, kimin üçün olduğu, münasibət.",
+        "review": "Yenidən yoxlamaya gedir və təsdiqlənənə qədər kataloqda görünmür: şəkil və video, ad, təsvir, kateqoriya, metal, əyar, çəki, material, daşlar, mm ilə ölçülər, əsas xüsusiyyətlər, yeni variant."
+      }
     },
     "form": {
       "newTitle": "Yeni məhsul",
@@ -1641,6 +1746,7 @@
         "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
         "tooMany": "Ən çox {max} şəkil əlavə etmək olar.",
         "failed": "{name}: şəkli oxumaq alınmadı.",
+        "replace": "Başqa şəkil seç",
         "processing": "Şəkillər hazırlanır",
         "added": "{count, plural, one {# şəkil əlavə olundu} other {# şəkil əlavə olundu}}",
         "guide": {
@@ -1655,6 +1761,13 @@
           "small": "{name}: şəkil kiçikdir (qısa tərəfi 800 pikseldən az), məhsul səhifəsində bulanıq görünə bilər.",
           "dark": "{name}: şəkil qaranlıqdır. Daha işıqlı yerdə çəkməyi yoxlayın.",
           "blurry": "{name}: şəkil bulanıq görünür. Fokuslayıb yenidən çəkməyi yoxlayın."
+        },
+        "clip": {
+          "making": "Video hazırlanır",
+          "watch": "Videoya bax",
+          "watchFor": "Videoya bax: {name}",
+          "failed": "Video alınmadı, daha aydın şəkil yükləyin",
+          "note": "Hər şəkildən avtomatik 15 saniyəlik video hazırlanır. Bu pulsuzdur, videolar növbə ilə hazır olur."
         }
       },
       "variants": {
@@ -1678,9 +1791,9 @@
       },
       "review": {
         "title": "Göndərməzdən əvvəl",
-        "ready": "Yoxlamadan sonra məhsul kataloqda görünəcək. Admin sənədləri yoxlayır, adətən 1-2 iş günü.",
-        "docsNeeded": "Yoxlamaya göndərmək üçün ən azı bir sənəd lazımdır. Sənəd olmadan qaralama kimi saxlaya bilərsiniz.",
-        "liveNote": "Aktiv məhsulu dəyişsəniz, dəyişiklik yoxlamadan sonra görünəcək."
+        "ready": "Məhsulu 24 saat ərzində yoxlayırıq, təsdiqdən sonra kataloqda görünəcək.",
+        "checking": "Mağazanız hələ yoxlanılır. Məhsulu indi göndərin: mağaza təsdiqlənəndən sonra özü yoxlamaya keçəcək, o vaxta qədər kataloqda görünmür.",
+        "docsNeeded": "Yoxlamaya göndərmək üçün ən azı bir sənəd lazımdır. Sənəd olmadan qaralama kimi saxlaya bilərsiniz."
       },
       "done": {
         "DRAFT": {
@@ -1689,7 +1802,19 @@
         },
         "IN_REVIEW": {
           "title": "Məhsul yoxlamaya göndərildi",
-          "text": "Yoxlama bitəndə məhsul kataloqda görünəcək. Nəticəni məhsul siyahısında izləyin."
+          "text": "24 saat ərzində yoxlayırıq. Təsdiqdən sonra məhsul kataloqda görünəcək; nəticəni məhsul siyahısında izləyin."
+        },
+        "REQUESTED": {
+          "title": "Məhsul bizə çatdı",
+          "text": "Mağazanız yoxlanılır. Təsdiqlənəndən sonra məhsul özü yoxlamaya keçəcək; o vaxta qədər kataloqda görünmür."
+        },
+        "APPROVED": {
+          "title": "Dəyişiklik saxlanıldı",
+          "text": "Məhsul kataloqda qalır, yeni məlumat artıq görünür."
+        },
+        "KEPT": {
+          "title": "Dəyişiklik saxlanıldı",
+          "text": "Məhsulun statusu dəyişmədi və o, kataloqda görünmür."
         },
         "toList": "Məhsullara qayıt",
         "another": "Daha bir məhsul əlavə et"
@@ -1736,7 +1861,8 @@
           "note": "Qiymət hər iş günü yenidən hesablanır, alıcı onu son yenilənmə tarixi ilə görür."
         },
         "computed": "Hesablanmış qiymət",
-        "pending": "Məlumat tam deyil"
+        "pending": "Məlumat tam deyil",
+        "daily": "Gündəlik endirim və qiymət hədləri"
       },
       "audience": {
         "UNISEX": "Hamı üçün",
@@ -1955,7 +2081,27 @@
         "days": "Adətən neçə günə hazırlanır"
       },
       "legalNameHint": "Vergi qeydiyyatındakı kimi: şirkətin adı və ya fərdi sahibkarın adı və soyadı. Yazsanız, mağaza səhifəsində hüquqi forma və VÖEN ilə birlikdə görünür (\"Elektron ticarət haqqında\" Qanun, 5.3). Boş qoysanız, heç biri görünmür.",
-      "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir."
+      "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir.",
+      "jeweler": {
+        "title": "Alış və təmir",
+        "hint": "Yalnız həqiqətən göstərdiyiniz xidmətləri seçin. Mağaza səhifənizdə və mağazalar siyahısında sizin bəyanatınız kimi görünür.",
+        "repairs": {
+          "title": "Təmir edirik",
+          "GOLD": "Qızıl zərgərlik",
+          "SILVER": "Gümüş zərgərlik",
+          "DIAMOND": "Brilyantlı zərgərlik"
+        },
+        "buys": {
+          "title": "Müştəridən alırıq",
+          "GOLD": "Qızıl",
+          "SILVER": "Gümüş",
+          "DIAMOND": "Brilyant"
+        },
+        "public": "Diqqət: yazdığınız ad və nömrə saytda hamıya görünəcək və reklamda göstərilən səhifədə olacaq. Başqasının adını və nömrəsini yalnız onun razılığı ilə yazın.",
+        "contactName": "Təmir edən zərgərin adı",
+        "contactPhone": "Təmir üçün nömrə",
+        "contactPhoneHint": "WhatsApp olan mobil nömrə. Boş qoysanız, mağazanın WhatsApp nömrəsi göstərilir."
+      }
     },
     "errors": {
       "imagesRequired": "Ən azı bir şəkil əlavə edin.",
@@ -1986,7 +2132,9 @@
       "daysInvalid": "1 ilə 365 arasında tam gün sayı yazın.",
       "legalNameShort": "Qeydiyyatdakı ad ən az 2 simvol olar.",
       "legalNameLong": "Qeydiyyatdakı ad ən çox 200 simvol olar.",
-      "instagramInvalid": "@ad və ya instagram.com profil keçidi yazın."
+      "instagramInvalid": "@ad və ya instagram.com profil keçidi yazın.",
+      "contactNameShort": "Ad ən azı 2 simvol olmalıdır.",
+      "contactNameLong": "Ad ən çox 80 simvol olar."
     },
     "sampleOnly": "Bu bölmə yalnız real serverlə işləyir. Nümunə data rejimində sənəd yüklənmir və bildiriş yoxdur.",
     "documents": {
@@ -2284,7 +2432,13 @@
         "QR": "QR kod",
         "LINK": "Mənbəsiz link",
         "OTHER": "Digər"
-      }
+      },
+      "inactiveHidden": "Mağaza hazırda saytda göstərilmir: link müştərilər üçün açılmır.",
+      "sendWhatsapp": "WhatsApp ilə göndər",
+      "message": "{store} mağazasının kataloqu:",
+      "cardTitle": "Kataloqunuzu müştərilərə göndərin",
+      "cardMore": "QR kod və statistika",
+      "bioHint": "Instagram bio üçün: linki kopyalayın, Instagram-da «Profili redaktə et» açıb «Linklər» bölməsinə yapışdırın."
     },
     "imageFit": {
       "actionFor": "{name}: dizayna uyğunlaşdır",
@@ -2398,6 +2552,195 @@
       "privacy": "Alıcıların adı, telefonu və e-poçtu göstərilmir: yalnız saylar.",
       "demoData": "Nümunə data",
       "none": "Yoxdur"
+    },
+    "smartPricing": {
+      "title": "Qiymət və endirim",
+      "intro": "Qiymətləriniz bazarla birgə dəyişsin. Faizi, ən aşağı və ən yuxarı qiyməti, gündəlik endirimi özünüz seçirsiniz.",
+      "how": {
+        "title": "Necə işləyir",
+        "market": "Metala bağlı qiymət hər gün qızılın və ya gümüşün bazar qiymətindən hesablanır. Üstünə işçilik, daş və seçdiyiniz faiz gəlir.",
+        "limits": "Ən aşağı və ən yuxarı qiymət hədd kimidir: bazar nə qədər dəyişsə də, qiymət bu həddən çıxmır.",
+        "discount": "Gündəlik endirim qiyməti seçdiyiniz günlərdə azaldır və ən aşağı qiymətdə dayanır.",
+        "fashion": "Bijuteriyada metalın çəkisi hesablanmır, ona görə qiymət sabit qalır. Endirim orada da işləyir.",
+        "example": {
+          "title": "Bugünkü qiymətlə nümunə",
+          "piece": "{weight} çəkidə məmulat, {metal}, əyar {fineness}",
+          "gram": "1 qram təmiz metal",
+          "metalValue": "Məmulatdakı metalın dəyəri",
+          "markup": "Sizin faiziniz, {percent}%",
+          "price": "Satış qiyməti",
+          "source": "Metal qiyməti AMB-nin məzənnəsi ilə, {date}. Nümunədə işçilik və daş yoxdur.",
+          "none": "Bu gün üçün metal qiyməti hələ yoxdur. Gələndə burada nümunə görünəcək."
+        }
+      },
+      "products": {
+        "title": "Məhsulları seçin",
+        "search": "Məhsul axtarın",
+        "all": "{count, plural, one {Görünən # məhsulu seç} other {Görünən # məhsulu seç}}",
+        "selected": "{count} seçilib",
+        "clear": "Seçimi sil",
+        "none": "Uyğun məhsul yoxdur.",
+        "fashion": "Bijuteriya"
+      },
+      "rule": {
+        "title": "Faiz və qiymət hədləri",
+        "intro": "Seçdiyiniz məhsullara eyni qayda yazılır. Boş saxladığınız sahə dəyişmir.",
+        "fields": {
+          "markup": "Üstünə gələn faiz, %",
+          "minBelow": "Ən aşağı qiymət, −%",
+          "maxAbove": "Ən yuxarı qiymət, +%"
+        },
+        "hints": {
+          "markup": "Metal, işçilik və daşın cəminə əlavə olunur.",
+          "minBelow": "Bugünkü yeni qiymətdən ən çox neçə faiz aşağı düşə bilər.",
+          "maxAbove": "Bugünkü yeni qiymətdən ən çox neçə faiz yuxarı qalxa bilər."
+        },
+        "linkFixed": "Sabit qiymətli məhsulları da metala bağla",
+        "linkFixedHint": "Onların indiki qiyməti bazar qiymətindən hesablanan yeni qiymətlə əvəz olunur.",
+        "preview": "Yeni qiymətləri göstər",
+        "apply": "{count, plural, one {# məhsulda yadda saxla} other {# məhsulda yadda saxla}}",
+        "done": "{total} məhsuldan {done} yadda saxlanıldı",
+        "plan": {
+          "title": "Yeni qiymətlər",
+          "skipped": "{count, plural, one {# məhsul dəyişməyəcək} other {# məhsul dəyişməyəcək}}",
+          "note": "Hələ heç nə yadda saxlanmayıb. Sonrakı günlərdə qiymət metal qiyməti ilə birgə dəyişəcək.",
+          "weight": "{weight}, əyar {fineness}",
+          "size": "ölçü {size}",
+          "now": "İndi",
+          "new": "Yeni",
+          "metal": "Metal",
+          "labor": "İşçilik",
+          "stone": "Daş",
+          "markup": "Faiz, {percent}%",
+          "min": "Ən aşağı {price}",
+          "max": "Ən yuxarı {price}",
+          "clamped": {
+            "MIN": "Hesablanan qiymət həddən aşağıdır, ona görə ən aşağı qiymət götürülür.",
+            "MAX": "Hesablanan qiymət həddən yuxarıdır, ona görə ən yuxarı qiymət götürülür."
+          },
+          "wasFixed": "İndi sabit qiymətdir, metala bağlanacaq.",
+          "basis": "1 qram təmiz metal {price}, {date}"
+        }
+      },
+      "discount": {
+        "title": "Gündəlik endirim",
+        "intro": "Seçdiyiniz məhsullar müəyyən günlərdə ucuzlaşır. Ən aşağı qiyməti siz qoyursunuz, endirim bitəndə əvvəlki qiymət qayıdır.",
+        "defaultName": "Endirim {date}",
+        "kind": "Endirim necə işləsin?",
+        "kinds": {
+          "DAILY_DECREASE": {
+            "title": "Hər gün bir az da",
+            "text": "Endirim hər gün artır və ən aşağı qiymətdə dayanır."
+          },
+          "SPECIAL": {
+            "title": "Hər gün eyni",
+            "text": "Bütün günlərdə eyni endirim olur."
+          }
+        },
+        "type": "Endirim növü",
+        "types": {
+          "PERCENT": "Faizlə",
+          "AMOUNT": "Manatla"
+        },
+        "value": {
+          "DAILY": "Hər gün nə qədər, {unit}",
+          "SPECIAL": "Nə qədər, {unit}"
+        },
+        "floor": "Ən aşağı qiymət",
+        "floors": {
+          "METAL_PERCENT": {
+            "title": "Metalın dəyərindən asılı",
+            "text": "Qiymət metalın bugünkü dəyəri üstəgəl seçdiyiniz faizdən aşağı düşmür."
+          },
+          "FIXED": {
+            "title": "Dəqiq məbləğ",
+            "text": "Seçilən bütün məhsullar üçün eyni məbləğ."
+          }
+        },
+        "fashionFloor": "Seçimdə bijuteriya var. Orada metalın dəyəri olmadığı üçün ən aşağı qiymət məbləğlə yazılır və seçilən bütün məhsullara aiddir.",
+        "floorValue": {
+          "METAL_PERCENT": "Metalın üstünə ən azı, %",
+          "FIXED": "Ən aşağı qiymət, ₼"
+        },
+        "startsOn": "Başlanğıc",
+        "endsOn": "Son gün",
+        "endsOnHint": "Ən çox 90 gün.",
+        "name": "Ad",
+        "nameHint": "Yalnız siz görürsünüz.",
+        "preview": "Günlərin qiymətini göstər",
+        "start": "Endirimi başlat",
+        "schedule": "Endirimi planlaşdır",
+        "started": "Endirim başladı",
+        "planned": "Endirim planlaşdırıldı",
+        "plan": {
+          "title": "Günlər üzrə qiymət",
+          "note": "Plan bugünkü metal qiyməti ilə hesablanıb. Metala bağlı məhsulda sonrakı günlərin qiyməti bazarla birgə dəyişə bilər.",
+          "size": "ölçü {size}",
+          "own": "Öz qiyməti {price}",
+          "first": "İlk gün {price}",
+          "last": "Son gün {price}",
+          "floor": "Ən aşağı {price}",
+          "noFloor": "Ən aşağı qiymət hələ məlum deyil",
+          "caption": "{name}: günlər üzrə qiymət",
+          "day": "Gün",
+          "price": "Qiymət",
+          "atFloor": "ən aşağı qiymət"
+        }
+      },
+      "campaigns": {
+        "title": "Endirimləriniz",
+        "empty": "Hələ endirim yoxdur.",
+        "ended": "Bitmiş endirimlər ({count})",
+        "status": {
+          "RUNNING": "Davam edir",
+          "SCHEDULED": "Planlaşdırılıb",
+          "PAUSED": "Dayandırılıb",
+          "ENDED": "Bitib"
+        },
+        "terms": {
+          "daily": "Hər gün daha {amount} endirim.",
+          "same": "Hər gün {amount} endirim."
+        },
+        "floorMetal": "Ən aşağı qiymət: metalın dəyəri + {percent}%.",
+        "floorFixed": "Ən aşağı qiymət: {price}.",
+        "products": "{count, plural, one {# məhsul} other {# məhsul}}",
+        "pause": "Dayandır",
+        "pauseNamed": "{name}: dayandır",
+        "paused": "{name} dayandırıldı",
+        "resume": "Davam etdir",
+        "resumeNamed": "{name}: davam etdir",
+        "resumed": "{name} davam edir"
+      },
+      "errors": {
+        "numberInvalid": "Ədəd yazın, məsələn 12,5.",
+        "required": "Bu sahəni doldurun.",
+        "endBeforeStart": "Son gün başlanğıcdan əvvəl ola bilməz.",
+        "noProducts": "Yuxarıda ən azı bir məhsul seçin.",
+        "tooManyProducts": "Bir dəfəyə ən çox 100 məhsul seçin.",
+        "ruleEmpty": "Ən azı bir sahəni doldurun."
+      }
+    },
+    "plan": {
+      "title": "Planınız",
+      "name": {
+        "FREE": "Pulsuz",
+        "PREMIUM": "Premium"
+      },
+      "until": {
+        "FREE": "Pulsuz dövrünüz {date} tarixinədəkdir.",
+        "PREMIUM": "Premium planınız {date} tarixinədəkdir."
+      },
+      "ended": "Dövr {date} tarixində bitib. Bu, mağazanız üçün heç nəyi dəyişməyib.",
+      "ask": "Premium plan üçün sorğu göndər",
+      "askRenew": "Premium planı uzatmaq üçün sorğu göndər",
+      "askNote": "Bu yalnız sorğudur: heç nə ödənilmir və plan özü dəyişmir. Jeparla komandası sizinlə əlaqə saxlayacaq.",
+      "requested": "Sorğunuz göndərilib. Jeparla komandası sizinlə əlaqə saxlayacaq, plan hələlik dəyişmir.",
+      "failed": "Sorğu göndərilmədi. Bir az sonra yenidən cəhd edin.",
+      "goalTitle": "Ən çox satılan {goal} məhsulunuz",
+      "goalText": "Əvvəlcə mağazada ən çox satılan məhsulları əlavə edin ki, kataloqunuzu açan müştəri onları tapsın. Bu, məsləhətdir, limit deyil.",
+      "goalDone": "Əla, ən azı 30 məhsul kabinetdədir. İstədiyiniz qədər əlavə edə bilərsiniz.",
+      "goalCount": "{goal} məhsuldan {count} əlavə edilib",
+      "bulk": "Toplu əlavə et"
     }
   },
   "Admin": {
@@ -2421,6 +2764,7 @@
       "title": "İcmal",
       "intro": "Gözləyən işlər və platformanın vəziyyəti.",
       "queues": "Gözləyən işlər",
+      "intakeStores": "Yükləmə gözləyən mağaza",
       "pendingStores": "Mağaza müraciəti",
       "productsInReview": "Yoxlamada məhsul",
       "pendingChecks": "Sənəd yoxlaması",
@@ -2433,9 +2777,44 @@
       "openReports": "Açıq şikayətlər",
       "heldPrices": "Saxlanılan qiymətlər"
     },
+    "intake": {
+      "title": "Yükləmələr",
+      "intro": "Şəkil və məhsul yükləyən mağazalar. Hər yükləmə 24 saat ərzində hazırlanmalıdır.",
+      "empty": "Gözləyən yükləmə yoxdur.",
+      "nothing": "Bu mağazadan gözləyən yükləmə yoxdur.",
+      "count": "{count, plural, one {# mağaza gözləyir} other {# mağaza gözləyir}}",
+      "photos": "{count, plural, one {# şəkil} other {# şəkil}}",
+      "products": "{count, plural, one {# məhsul} other {# məhsul}}",
+      "single": "{count, plural, one {# şəkil hələ məhsulsuz} other {# şəkil hələ məhsulsuz}}",
+      "came": "Gəlib: {at}",
+      "last": "son yükləmə: {at}",
+      "readyBy": "Son vaxt: {at}",
+      "left": "{hours, plural, one {# saat qalıb} other {# saat qalıb}}",
+      "late": "{hours, plural, =0 {Gecikir: 1 saatdan az} one {# saat gecikir} other {# saat gecikir}}",
+      "storeState": "Mağaza: {status}",
+      "sellerState": "Satıcı yoxlaması: {status}",
+      "open": "Bax",
+      "openNamed": "{store}: yükləmələrə bax",
+      "back": "Yükləmələrə qayıt",
+      "checkFirst": "Məhsulları dərc etmək üçün əvvəl mağazanı təsdiqləyin və satıcını yoxlayın. Satıcının göndərdiyi məhsullar ondan sonra özü yoxlamaya keçir.",
+      "toStore": "Mağaza müraciəti",
+      "toChecks": "Satıcı yoxlaması",
+      "toProducts": "Məhsulların təsdiqi",
+      "productsTitle": "Məhsullar",
+      "singleTitle": "Məhsulsuz şəkillər",
+      "singleText": "Satıcı bu şəkilləri yükləyib, amma məhsul məlumatını hələ yazmayıb. Şəkil linkləri 15 dəqiqə işləyir.",
+      "singleAlt": "{store}, şəkil {n}",
+      "firstOnly": "İlk {shown} göstərilir, cəmi {total}.",
+      "photosDone": "Bu şəkillər hazırdır",
+      "photosDoneHint": "Şəkillər növbədən çıxır. Satıcıda qalır və heç nə dərc olunmur.",
+      "pagination": "Səhifələr",
+      "page": "Səhifə {page} / {total}",
+      "prev": "Əvvəlki",
+      "next": "Növbəti"
+    },
     "stores": {
       "title": "Mağazalar",
-      "intro": "Yeni satıcıların müraciətləri və mağazaların statusu.",
+      "intro": "Yeni satıcıların müraciətləri, mağazaların statusu və planı.",
       "search": "Mağaza, şəhər və ya sahib",
       "count": "{count, plural, =0 {Mağaza yoxdur} one {# mağaza} other {# mağaza}}",
       "colStore": "Mağaza",
@@ -2443,7 +2822,9 @@
       "products": "{count, plural, =0 {məhsul yoxdur} one {# məhsul} other {# məhsul}}",
       "mapCheck": "Xəritədə yoxla: {store}",
       "mapCheckShort": "Xəritədə yoxla",
-      "noMap": "Xəritədə yer qeyd olunmayıb"
+      "noMap": "Xəritədə yer qeyd olunmayıb",
+      "joined": "Qoşulub: {date}",
+      "colJoined": "Qoşulma tarixi"
     },
     "storeStatus": {
       "ALL": "Hamısı",
@@ -2591,7 +2972,8 @@
       "rateLimited": "Çox sorğu göndərildi. Bir az sonra yenidən cəhd edin.",
       "ownsStore": "Bu istifadəçinin mağazası var: əvvəlcə mağazanı başqasına keçirin və ya bloklayın.",
       "resetNotAllowed": "Bu hesab üçün link verilmir: e-poçtu təsdiqlənib, admindir və ya bloklanıb.",
-      "fourEyes": "Bu sorğunu siz açmısınız. Mağazanı dayandırmaq üçün qərarı başqa admin verməlidir (dörd göz qaydası)."
+      "fourEyes": "Bu sorğunu siz açmısınız. Mağazanı dayandırmaq üçün qərarı başqa admin verməlidir (dörd göz qaydası).",
+      "planEnd": "Tarix uyğun deyil: premium üçün bu gün və ya sonra, pulsuz plan üçün qoşulma tarixindən sonra, ən çoxu 5 il irəli."
     },
     "metal": {
       "GOLD": "Qızıl",
@@ -2847,7 +3229,16 @@
       "LEGAL_HOLD_PLACED": "Hüquqi saxlama qoyuldu",
       "LEGAL_HOLD_RELEASED": "Hüquqi saxlama götürüldü",
       "RETENTION_APPLIED": "Saxlama müddəti tətbiq olundu",
-      "ACCOUNT_DELETED": "İstifadəçi hesabını sildi"
+      "ACCOUNT_DELETED": "İstifadəçi hesabını sildi",
+      "CAMPAIGN_CREATED": "Endirim yaradıldı",
+      "CAMPAIGN_PAUSED": "Endirim dayandırıldı",
+      "CAMPAIGN_RESUMED": "Endirim davam etdirildi",
+      "INTAKE_PHOTOS_DONE": "Yüklənən şəkillər hazırlandı",
+      "STORE_PLAN_PREMIUM": "Premium plan verildi",
+      "STORE_PLAN_FREE": "Pulsuz plana keçirildi",
+      "STORE_PLAN_DATE_CHANGED": "Planın son günü dəyişdi",
+      "STORE_PLAN_REQUESTED": "Premium plan sorğusu göndərildi",
+      "STORE_PLAN_REQUEST_CLOSED": "Premium sorğusu bağlandı"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -3070,6 +3461,45 @@
       "next": "Növbəti",
       "page": "Səhifə {page} / {total}",
       "pagination": "Səhifələr"
+    },
+    "promo": {
+      "title": "Promo kodlar",
+      "intro": "Hansı müştərinin hansı mağazadan aldığı və mağazalar üzrə 3 aylıq hesabat."
+    },
+    "plan": {
+      "label": "Plan",
+      "name": {
+        "FREE": "Pulsuz",
+        "PREMIUM": "Premium"
+      },
+      "filter": {
+        "ALL": "Hamısı",
+        "FREE": "Pulsuz",
+        "PREMIUM": "Premium",
+        "ENDING": "Tezliklə bitir (7 gün)",
+        "ENDED": "Müddəti bitib",
+        "REQUESTED": "Premium sorğusu var"
+      },
+      "until": "{date} tarixinədək",
+      "daysLeft": "{days} gün qalıb",
+      "endsToday": "Bu gün bitir",
+      "endedAgo": "{days} gün əvvəl bitib",
+      "requestedOn": "Premium sorğusu: {date}",
+      "change": "Planı dəyiş",
+      "dialogTitle": "{name}: plan",
+      "dialogText": "Planı və son gününü seçin. Müddət bitəndə mağaza gizlədilmir və heç nə tutulmur, adminlərə bildiriş gəlir.",
+      "endsOn": "Son gün",
+      "extend": "Müddəti uzat",
+      "addMonths": "+{months} ay",
+      "note": "Qeyd (istəyə bağlı)",
+      "noteHint": "Yalnız audit jurnalında qalır, satıcı görmür.",
+      "save": "Yadda saxla",
+      "saved": "{name}: {plan}, {date} tarixinədək",
+      "requestNote": "Satıcı {date} tarixində premium plan istəyib. Yadda saxlayanda sorğu bağlanır."
+    },
+    "notifications": {
+      "title": "Bildirişlər",
+      "intro": "Mağazaların plan müddəti və premium sorğuları haqqında bildirişlər."
     }
   },
   "MetalPrices": {
@@ -3474,5 +3904,104 @@
     "retry": "Yenidən cəhd et",
     "settings": "Bildiriş ayarlarına keç",
     "home": "Ana səhifəyə qayıt"
+  },
+  "Promo": {
+    "mine": {
+      "title": "Promo kod",
+      "intro": "Jeparla-dan ilk alışınız üçün bir promo kod alın. Kod bir dəfə, bir mağazada, bir məhsul üçün keçir. Endirimi mağaza verir.",
+      "name": "Ad və soyad",
+      "phone": "Mobil nömrə",
+      "privacy": "Ad və nömrənizi yalnız Jeparla komandası görür. Mağaza yalnız kodu görür.",
+      "get": "Promo kod al",
+      "yourCode": "Promo kodunuz",
+      "usedIn": "{percent}% endirim, mağaza:",
+      "customerConfirmedAt": {
+        "yes": "Siz alışı təsdiqləmisiniz.",
+        "no": "Sizin təsdiqiniz gözlənilir."
+      },
+      "storeConfirmedAt": {
+        "yes": "Mağaza kodu daxil edib.",
+        "no": "Mağaza kodu hələ daxil etməyib."
+      },
+      "noStores": "Hazırda promo kod qəbul edən mağaza yoxdur.",
+      "store": "Hansı mağazadan aldınız?",
+      "choose": "Mağaza seçin",
+      "storeOption": "{name} ({percent}%)",
+      "rule": "Ödənişdən əvvəl kodu mağazaya göstərin. Məhsulu alandan sonra burada təsdiqləyin.",
+      "used": "İstifadə etdim",
+      "confirmTitle": "{name} mağazasından aldınız?",
+      "confirmText": "Yalnız məhsulu alanda təsdiqləyin, əks halda kod qüvvədən düşəcək. Təsdiqi geri götürmək olmur.",
+      "cancel": "Ləğv et",
+      "confirm": "Bəli, aldım"
+    },
+    "store": {
+      "title": "Promo kodlar",
+      "intro": "Jeparla müştərisi promo kodunu göstərəndə ona endirim edin və kodu burada daxil edin. Beləliklə Jeparla-dan neçə müştəri gəldiyi görünür.",
+      "noStore": "Promo kodlar üçün əvvəlcə mağaza müraciəti göndərin.",
+      "settings": "Endiriminiz",
+      "settingsHint": "Endirimin faizini özünüz təyin edirsiniz və onu mağaza ödəyir. Aktiv olanda mağazanız promo kod qəbul edən mağazalar arasında görünür.",
+      "enabled": "Promo kod qəbul edirəm",
+      "percent": "Endirim, %",
+      "save": "Yadda saxla",
+      "saved": "Yadda saxlanıldı.",
+      "enterTitle": "Müştərinin kodu",
+      "enterHint": "Kodu endirim etməzdən əvvəl daxil edin. Hər kod yalnız bir dəfə keçir.",
+      "code": "Promo kod",
+      "influencer": "İnfluenser kodu (varsa)",
+      "enter": "Kodu daxil et",
+      "entered": "{code} qəbul olundu. Endirimi edə bilərsiniz.",
+      "uses": "Daxil edilmiş kodlar",
+      "noUses": "Hələ kod daxil edilməyib.",
+      "viaInfluencer": "İnfluenser: {code}",
+      "useLine": "{percent}% endirim, {date}",
+      "customerYes": "Müştəri təsdiqləyib",
+      "customerNo": "Müştərinin təsdiqi gözlənilir"
+    },
+    "admin": {
+      "report": "Son 3 ay üzrə hesabat",
+      "reportHint": "Müştəri yalnız həm mağaza, həm də alıcı təsdiqləyəndə sayılır. Birtərəfli təsdiqlər ayrıca göstərilir.",
+      "period": "{from} - {to}",
+      "noStores": "Hələ promo kod qəbul edən mağaza yoxdur.",
+      "store": "Mağaza",
+      "confirmed": "Təsdiqlənmiş müştəri",
+      "storeOnly": "Yalnız mağaza",
+      "customerOnly": "Yalnız müştəri",
+      "viaInfluencer": "İnfluenserlə gələn",
+      "uses": "Satışlar",
+      "noUses": "Hələ promo kodla satış yoxdur.",
+      "customer": "Müştəri",
+      "code": "Kod",
+      "discount": "Endirim",
+      "influencer": "İnfluenser",
+      "storeConfirmed": "Mağaza təsdiqi",
+      "customerConfirmed": "Müştəri təsdiqi",
+      "notYet": "Hələ yoxdur",
+      "deleted": "Hesab silinib",
+      "none": "Yoxdur",
+      "percentValue": "{percent}%",
+      "pagination": "Səhifələr",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "influencers": "İnfluenser kodları",
+      "influencersHint": "İnfluenserin kodu müştərinin kodunu əvəz etmir: mağaza satışda hər ikisini daxil edir.",
+      "influencerName": "İnfluenserin adı",
+      "addInfluencer": "Kod yarat",
+      "noInfluencers": "Hələ influenser kodu yoxdur.",
+      "influencerSales": "{count} təsdiqlənmiş satış",
+      "turnOff": "Dayandır",
+      "turnOn": "Aktiv et",
+      "turnOffNamed": "{name} kodunu dayandır",
+      "turnOnNamed": "{name} kodunu aktiv et"
+    },
+    "note": {
+      "text": "Bu mağaza Jeparla promo kodu ilə ilk alışa {percent}% endirim edir.",
+      "link": "Promo kod al"
+    },
+    "errors": {
+      "unavailable": "Hazırda alınmadı. Bir az sonra yenidən yoxlayın.",
+      "sessionExpired": "Sessiya bitib. Yenidən daxil olun.",
+      "rateLimited": "Çox cəhd oldu. Bir az sonra yenidən yoxlayın.",
+      "server": "Xəta baş verdi. Yenidən yoxlayın."
+    }
   }
 }

@@ -29,5 +29,8 @@ public record StoreSummaryDto(
         @Schema(description = "schema.org openingHours", example = "Mo-Sa 10:00-20:00") String openingHours,
         @Schema(nullable = true) StoreDto.GeoDto geo,
         @Schema(description = "Kilometres from the near point, 0.1 km; only with ?near=", example = "2.4")
-        @JsonInclude(JsonInclude.Include.NON_NULL) String distanceKm) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) String distanceKm,
+        @Schema(description = "What the store says it buys and repairs (V81), with the repair contact; left out "
+                + "when none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices) {
 }

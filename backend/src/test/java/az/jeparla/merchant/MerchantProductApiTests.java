@@ -391,11 +391,19 @@ class MerchantProductApiTests extends MerchantApiTestBase {
     }
 
     @Test
-    void anUnverifiedSellerCannotSendProductsToReview() throws Exception {
+    void aProductOfAnUnverifiedSellerStaysADraftThatWaitsForTheStore() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         long productId = createProduct(seller, goldProduct(category(), fineness(Metal.GOLD), "700.00"));
+        String status = PRODUCTS + "/" + productId + "/status";
+        expectStatus(seller, status, "IN_REVIEW", 409, "merchant.images_required");
         attachPng(seller, productId);
-        expectStatus(seller, PRODUCTS + "/" + productId + "/status", "IN_REVIEW", 409, "merchant.seller_not_verified");
+        mvc.perform(json(patch(status), "{\"status\": \"IN_REVIEW\"}").with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.submittedAt").isEmpty())
+                .andExpect(jsonPath("$.reviewRequestedAt").isNotEmpty());
+        jdbc.update("UPDATE stores SET status = 'REJECTED' WHERE id = ?", seller.storeId());
+        expectStatus(seller, status, "IN_REVIEW", 409, "merchant.seller_not_verified");
     }
 
     @Test
