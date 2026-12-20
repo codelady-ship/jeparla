@@ -175,4 +175,19 @@ public abstract class MerchantApiTestBase {
         ImageIO.write(image, "png", out);
         return out.toByteArray();
     }
+
+    /** A photo whose only edges are 80 px wide: out of focus (#398). */
+    protected static byte[] softEdge() throws IOException {
+        BufferedImage image = new BufferedImage(800, 1000, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < 1000; y++) {
+            for (int x = 0; x < 800; x++) {
+                double distance = Math.hypot(x - 400, y - 500);
+                int grey = (int) Math.clamp(40 + (distance - 200) * 2.5, 40, 240);
+                image.setRGB(x, y, grey << 16 | grey << 8 | grey);
+            }
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return out.toByteArray();
+    }
 }

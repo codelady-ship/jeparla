@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -117,6 +118,13 @@ public class PriceDropStore {
                 Timestamp.from(since)));
     }
 
+    /** Buyers with a stock notice on the product since {@code since} (#360): one notice a day, price and stock together. */
+    public Set<Long> stockNoticeSince(long productId, Instant since) {
+        return new HashSet<>(jdbc.queryForList(
+                "SELECT user_id FROM stock_notices WHERE product_id = ? AND notified_at >= ?", Long.class, productId,
+                Timestamp.from(since)));
+    }
+
     /** Remembers the price the buyer was told about. */
     public void saveNotice(long userId, long productId, BigDecimal price, String currency, Instant now) {
         jdbc.update("""
@@ -126,6 +134,22 @@ public class PriceDropStore {
                     DO UPDATE SET price = EXCLUDED.price, currency = EXCLUDED.currency,
                                   notified_at = EXCLUDED.notified_at
                 """, userId, productId, price, currency, Timestamp.from(now));
+    }
+
+    /**
+     * The honest "old price" of a discount (#360): when a running campaign lowers this variant now, the lowest price
+     * any variant of the product had since {@code since} before its current one, in the variant's currency. Every
+     * earlier price is the {@code previous_price} of the change that replaced it. Empty without a discount.
+     */
+    public Optional<BigDecimal> lowestBeforeDiscount(long variantId, Instant since) {
+        return Optional.ofNullable(jdbc.queryForObject("""
+                SELECT min(h.previous_price)
+                FROM product_variants v
+                    JOIN product_variants other ON other.product_id = v.product_id
+                    JOIN price_history h ON h.variant_id = other.id
+                WHERE v.id = ? AND v.campaign_id IS NOT NULL AND v.base_price > v.price
+                  AND h.created_at >= ? AND h.currency = v.currency
+                """, BigDecimal.class, variantId, Timestamp.from(since)));
     }
 
     /** Up to {@code limit} targets that wait, after id {@code afterId}, by id. */

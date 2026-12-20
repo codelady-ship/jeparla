@@ -18,9 +18,12 @@ import {
 import { approxPrices } from "@/lib/currency";
 import { formatGrams, formatMm, formatPrice } from "@/lib/money";
 import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl/server";
+import { OTHER_STORES_ROWS, OtherStores } from "@/components/pdp/other-stores";
+import { goesWith, inOtherStores } from "@/lib/catalog/matching";
 import { RelatedGuides } from "@/components/guides/related-guides";
 import { IntlProvider } from "@/components/i18n/intl-provider";
 import type { Locale } from "@/i18n/routing";
+import { PromoNote } from "@/components/promo/promo-note";
 import { Reveal } from "@/components/motion/reveal";
 import { MetalPriceWidget } from "@/components/metal/metal-price-widget";
 import { ProductGrid } from "@/components/product/product-grid";
@@ -33,12 +36,13 @@ import { api } from "@/lib/api";
 import { breadcrumbs, isRealPrice, product as productLd } from "@/lib/seo/json-ld";
 import type { ReactNode } from "react";
 import { clipLength } from "@/lib/merchant/video";
+import { dayNames } from "@/lib/opening-hours";
 import { CONTACT_QUESTIONS, whatsappLink, type ContactQuestion } from "@/lib/whatsapp";
 import type { CheckStatus, Dimensions, Product, Store, StoreServiceKind } from "@/types/api";
 import { Gallery } from "./gallery";
 import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
-import { ReportDialog } from "./report-dialog";
+import { ReportButton } from "./report-button";
 import { TermHint } from "./term-hint";
 import { MetalSwitch } from "./metal-switch";
 import { VariantPanel, type VariantView } from "./variant-panel";
@@ -94,10 +98,17 @@ export async function ProductDetails({
   const category = categories.find((c) => c.id === p.categoryId);
   const parent = category?.parentId ? categories.find((c) => c.id === category.parentId) : null;
   const url = `${SITE_URL}/${locale}/products/${p.slug}`;
+  const elsewhere = inOtherStores(p, similar.content, 8);
+  const matching = goesWith(p, similar.content, categories, 4);
+  // A piece is shown once: the sections above already have the others.
+  const listedAbove = new Set(
+    [...(elsewhere.length > OTHER_STORES_ROWS ? elsewhere : []), ...matching].map((x) => x.id),
+  );
   const related = similar.content
     .filter(
       (x) =>
         x.id !== p.id &&
+        !listedAbove.has(x.id) &&
         (x.categoryId === p.categoryId ||
           (p.metal ? x.metal === p.metal : x.materialKind === p.materialKind)),
     )
@@ -259,6 +270,15 @@ export async function ProductDetails({
               alt: img.alt[locale],
               aiGenerated: img.aiGenerated,
               onModel: img.onModel === true,
+              clip: img.clipUrl
+                ? {
+                    url: img.clipUrl,
+                    contentType: "video/mp4",
+                    aiGenerated: img.aiGenerated,
+                    length: clipLength(15_000),
+                    fromPhoto: true,
+                  }
+                : undefined,
             })),
             // Hallmark and label shots after the product photos, each with its own badge (#106).
             ...evidence.map((e) => ({
@@ -284,13 +304,14 @@ export async function ProductDetails({
             ai: tp("aiImage"),
             position: t.raw("imagePosition") as string,
             onModel: { show: t("onModel.show"), back: t("onModel.back") },
-            video: p.video && {
+            video: (p.video || p.images.some((img) => img.clipUrl)) && {
               badge: t("video.badge"),
               ai: t("video.ai"),
               play: t("video.play", { name }),
               label: t("video.label", { name }),
               position: t.raw("video.position") as string,
               loading: t("video.loading"),
+              fromPhoto: t("video.fromPhoto"),
             },
           }}
         />
@@ -344,6 +365,7 @@ export async function ProductDetails({
                 closedTomorrow: t.raw("contact.closedTomorrow") as string,
                 closedOn: t.raw("contact.closedOn") as string,
                 closedHint: t("contact.closedHint"),
+                days: dayNames((d) => t(`contact.days.${d}`)),
               },
               metalLinkedNote: p.pricingMode === "METAL_LINKED" ? t("metalLinkedNote") : null,
               currency: rateDate
@@ -409,6 +431,8 @@ export async function ProductDetails({
             variants={variants.map((v) => ({ id: v.id, label: v.label }))}
             metalPrices={metalPrices}
           />
+
+          <OtherStores products={elsewhere} />
 
           <p className="text-sm leading-relaxed">{p.description[locale]}</p>
 
@@ -482,7 +506,7 @@ export async function ProductDetails({
             )}
           </section>
 
-          <ReportDialog
+          <ReportButton
             labels={{
               open: t("report.open"),
               title: t("report.title"),
@@ -618,6 +642,7 @@ export async function ProductDetails({
                 {store.address}
               </p>
               <p className="text-sm text-muted-foreground">{store.description[locale]}</p>
+              <PromoNote storeId={store.id} />
               {((store.services ?? []).length > 0 || store.returnPolicy) && (
                 <div className="mt-2 flex flex-col gap-2 border-t pt-3">
                   <h3 className="text-sm font-semibold">{t("services.title")}</h3>
@@ -650,6 +675,40 @@ export async function ProductDetails({
         {/* Bijouterie prices do not follow metal rates, so no metal price block (#128). */}
         {!fashion && <MetalPriceWidget className="lg:col-span-2" />}
       </div>
+
+      {elsewhere.length > OTHER_STORES_ROWS && (
+        <section
+          aria-labelledby="other-stores-all"
+          id="other-stores"
+          className="mt-16 scroll-mt-24"
+        >
+          <h2 id="other-stores-all" className="mb-6 text-2xl">
+            {t("otherStores.title")}
+          </h2>
+          <ProductGrid products={elsewhere} belowFold />
+        </section>
+      )}
+
+      {matching.length > 0 && (
+        <section aria-labelledby="matching" className="mt-16">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="matching" className="text-2xl">
+                {t("matching.title")}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("matching.text")}</p>
+            </div>
+            <Link
+              href={p.metal ? `/products?metal=${p.metal}` : "/products?kind=FASHION"}
+              prefetch={false}
+              className="touch-target relative link-underline text-sm font-medium"
+            >
+              {t("matching.all")}
+            </Link>
+          </div>
+          <ProductGrid products={matching} belowFold />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="similar" className="mt-16">

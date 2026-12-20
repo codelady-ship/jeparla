@@ -34,6 +34,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
@@ -115,6 +116,52 @@ class PriceDropServiceTests {
                 anyString(), eq(true));
         verify(store).saveNotice(1L, PRODUCT, new BigDecimal("95.00"), "AZN", NOW);
         verify(store).moveWatermark(101L, NOW);
+    }
+
+    @Test
+    void noPriceNoticeOnTheDayOfAStockNotice() {
+        when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
+                drop(101, "100.00", "95.00", NOW.minus(Duration.ofHours(1)))));
+        listed("95.00");
+        when(store.watchers(PRODUCT)).thenReturn(List.of(new Watcher(1L, new BigDecimal("100.00"), "AZN")));
+        when(store.stockNoticeSince(eq(PRODUCT), any())).thenReturn(Set.of(1L));
+
+        assertThat(service.dropBatch(NOW).notified()).isZero();
+        verify(store, never()).saveNotice(anyLong(), anyLong(), any(), any(), any());
+    }
+
+    @Test
+    void aCampaignBelowTheLowestPriceOfThirtyDaysIsADiscountToday() {
+        when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
+                drop(101, "97.00", "95.00", NOW.minus(Duration.ofHours(1)))));
+        listed("95.00");
+        when(store.watchers(PRODUCT)).thenReturn(List.of(new Watcher(1L, new BigDecimal("120.00"), "AZN")));
+        when(users.findAllById(any())).thenReturn(List.of(user(1L, UserStatus.ACTIVE)));
+        when(store.lowestBeforeDiscount(VARIANT, NOW.minus(Duration.ofDays(30))))
+                .thenReturn(Optional.of(new BigDecimal("97.00")));
+
+        assertThat(service.dropBatch(NOW).notified()).isOne();
+        // The real lowest price of 30 days, not the 120 the buyer once saw.
+        assertThat(bodyArgs(NotificationKind.PRICE_DISCOUNT_TODAY, Locale.ENGLISH))
+                .containsExactly("Gold ring", "95 ₼", "97 ₼");
+        verify(store).saveNotice(1L, PRODUCT, new BigDecimal("95.00"), "AZN", NOW);
+    }
+
+    @Test
+    void aCampaignPriceThatWasThisLowBeforeIsOnlyAPriceDrop() {
+        when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
+                drop(101, "130.00", "95.00", NOW.minus(Duration.ofHours(1)))));
+        listed("95.00");
+        when(store.watchers(PRODUCT)).thenReturn(List.of(new Watcher(1L, new BigDecimal("120.00"), "AZN")));
+        when(users.findAllById(any())).thenReturn(List.of(user(1L, UserStatus.ACTIVE)));
+        // Raised from 95 to 130 and "discounted" back to 95: no discount.
+        when(store.lowestBeforeDiscount(eq(VARIANT), any())).thenReturn(Optional.of(new BigDecimal("95.00")));
+
+        assertThat(service.dropBatch(NOW).notified()).isOne();
+        verify(notifications, never()).notify(any(), eq(NotificationKind.PRICE_DISCOUNT_TODAY), any(), any(), any(),
+                anyBoolean());
+        assertThat(bodyArgs(NotificationKind.PRICE_DROPPED, Locale.ENGLISH))
+                .containsExactly("Gold ring", "120 ₼", "95 ₼");
     }
 
     @Test

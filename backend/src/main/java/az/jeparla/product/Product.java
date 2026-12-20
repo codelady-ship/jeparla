@@ -169,6 +169,13 @@ public class Product extends TimestampedEntity {
     @Column(name = "submitted_at")
     private Instant submittedAt;
 
+    /**
+     * When the seller of a store that is still being checked sent this DRAFT to review (V79): it goes to review
+     * with this time once the store may submit. Null otherwise.
+     */
+    @Column(name = "review_requested_at")
+    private Instant reviewRequestedAt;
+
     @Column(name = "published_at")
     private Instant publishedAt;
 
@@ -264,13 +271,28 @@ public class Product extends TimestampedEntity {
         requireNotDeleted();
         this.status = ProductStatus.IN_REVIEW;
         this.submittedAt = now;
+        this.reviewRequestedAt = null;
         this.hiddenBySeller = false;
+    }
+
+    /**
+     * The seller sends the product to review while the store is still being checked: a private DRAFT that waits for
+     * the store. Asking again keeps the first time.
+     */
+    public void requestReview(Instant now) {
+        requireNotDeleted();
+        this.status = ProductStatus.DRAFT;
+        this.hiddenBySeller = false;
+        if (reviewRequestedAt == null) {
+            this.reviewRequestedAt = now;
+        }
     }
 
     /** Back to a private draft: the seller withdrew it from review, or edited a product hidden earlier. */
     public void backToDraft() {
         requireNotDeleted();
         this.status = ProductStatus.DRAFT;
+        this.reviewRequestedAt = null;
         this.hiddenBySeller = false;
     }
 
@@ -321,6 +343,7 @@ public class Product extends TimestampedEntity {
     /** "Deleting" a product: INACTIVE + {@code deleted_at}. Idempotent. */
     public void softDelete(Instant now) {
         this.status = ProductStatus.INACTIVE;
+        this.reviewRequestedAt = null;
         this.hiddenBySeller = false;
         if (deletedAt == null) {
             this.deletedAt = now;
@@ -628,6 +651,10 @@ public class Product extends TimestampedEntity {
 
     public Instant getSubmittedAt() {
         return submittedAt;
+    }
+
+    public Instant getReviewRequestedAt() {
+        return reviewRequestedAt;
     }
 
     public Instant getPublishedAt() {

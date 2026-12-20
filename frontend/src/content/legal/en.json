@@ -22,7 +22,7 @@
           "Account: email address or phone number, name, password hash (the password itself is never stored), language, whether the email is verified, and the last sign-in time. Purpose: to create the account and keep sign-in and the account secure.",
           "Sign-in session: a signed session token and the hash of a refresh token. Purpose: so you do not have to sign in on every page.",
           "Email verification and password reset links: only the hash of the link and its expiry. Purpose: the link works once and only for you.",
-          "Store details: the store's name, city, address, WhatsApp and phone number, social link, opening hours, map point, logo, legal form, VOEN (tax ID) and, if the seller gives it, the registered name. Purpose: to show the store in the catalog, to verify it and to tell buyers who sells (Law on Electronic Commerce). These details are public on the store page; the VOEN and legal form are shown only together with the registered name, once the seller gives it.",
+          "Store details: the store's name, city, address, WhatsApp and phone number, social link, opening hours, map point, logo, legal form, VOEN (tax ID) and, if the seller gives them, the registered name and the name and number of the repair contact. Purpose: to show the store in the catalog, to verify it and to tell buyers who sells (Law on Electronic Commerce). These details are public on the store page; the VOEN and legal form are shown only together with the registered name, once the seller gives it.",
           "Verification documents (registration, VOEN, assay document, lab report): the file, its SHA-256 hash and the review decision. Purpose: to verify the seller and the product details. Files stay in private storage; only the verification team opens them through a short-lived link, and every view is logged.",
           "Seller declaration: the text confirmed before every document upload, its version and language, the time, the IP address and the name and contact of the person who confirmed it. Purpose: to prove who submitted a document and under which declaration.",
           "Acceptance of the code of conduct and the Seller terms: the version of the code and of the terms, the date and the account that accepted them.",
@@ -31,7 +31,8 @@
           "Reports: the reason and text of a report about a product and, if you are signed in, your account. Reports can be sent without an account.",
           "WhatsApp button clicks: only a daily count per product. Who clicked is not stored.",
           "Abuse protection: counters per IP address or account (for example sign-in attempts). Each counter is deleted when its period ends; the longest is 30 days.",
-          "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted."
+          "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted.",
+          "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name."
         ]
       },
       "notCollected": {

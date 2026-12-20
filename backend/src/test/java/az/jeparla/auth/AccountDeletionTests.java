@@ -115,6 +115,24 @@ class AccountDeletionTests {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id = ?", Integer.class, id)).isOne();
     }
 
+    /** The access token outlives the block by up to 15 minutes; it must not free the email for a new account (#408). */
+    @Test
+    void aBlockedBuyerCannotDeleteWithAnOlderToken() throws Exception {
+        String email = uniqueEmail();
+        String token = accessToken(client.register("Bloklanan Alıcı", email, PASSWORD));
+        long id = userId(email);
+        jdbc.update("UPDATE users SET status = 'BLOCKED' WHERE id = ?", id);
+
+        deleteAccount(token, PASSWORD).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("auth.account_blocked"));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM users WHERE id = ?", String.class, id))
+                .isEqualTo("BLOCKED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'ACCOUNT_DELETED'"
+                + " AND target_id = ?", Integer.class, String.valueOf(id))).isZero();
+        assertThat(client.register("Yeni Ad", email, PASSWORD).getStatus()).isEqualTo(409);
+    }
+
     @Test
     void aGuestCannotDelete() throws Exception {
         mockMvc.perform(delete("/api/v1/auth/me").contentType(MediaType.APPLICATION_JSON)

@@ -46,6 +46,11 @@ public class FakeObjectStorage implements ObjectStorage {
         return published.containsKey(key);
     }
 
+    /** The public keys that start with {@code prefix}. */
+    public java.util.List<String> publicKeys(String prefix) {
+        return published.keySet().stream().filter(key -> key.startsWith(prefix)).sorted().toList();
+    }
+
     /** Whether {@code key} waits in the private staging area. */
     public boolean isStaged(String key) {
         return staged.containsKey(key);
@@ -150,6 +155,11 @@ public class FakeObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public Optional<byte[]> readPrivate(String key, int maxBytes) {
+        return Optional.ofNullable(privateObjects.get(key)).map(Stored::bytes).filter(b -> b.length <= maxBytes);
+    }
+
+    @Override
     public void putPrivate(String key, byte[] bytes, String contentType) {
         privateObjects.put(key, new Stored(bytes.clone(), contentType, etag(bytes)));
     }
@@ -161,6 +171,13 @@ public class FakeObjectStorage implements ObjectStorage {
             throw new IllegalStateException("No private object " + privateKey);
         }
         published.put(publicKey, stored);
+    }
+
+    @Override
+    public Optional<byte[]> readPublic(String key, int maxBytes) {
+        Stored stored = published.get(key);
+        return stored == null || stored.bytes().length > maxBytes ? Optional.empty()
+                : Optional.of(stored.bytes().clone());
     }
 
     /** Whether {@code key} is a checked document in the private bucket (never served publicly). */

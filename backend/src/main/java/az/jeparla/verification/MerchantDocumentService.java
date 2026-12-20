@@ -13,6 +13,7 @@ import az.jeparla.common.storage.ObjectStorage;
 import az.jeparla.common.storage.ObjectStorage.PresignedUpload;
 import az.jeparla.common.storage.ObjectStorage.StoredObject;
 import az.jeparla.common.storage.StagedUploadChangedException;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductAccess;
@@ -24,8 +25,6 @@ import az.jeparla.verification.dto.DocumentConfirmRequest;
 import az.jeparla.verification.dto.DocumentUploadDto;
 import az.jeparla.verification.dto.DocumentUploadRequest;
 import az.jeparla.verification.dto.MerchantDocumentDto;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.net.InetAddress;
 import java.time.Clock;
 import java.time.Duration;
@@ -108,13 +107,13 @@ public class MerchantDocumentService {
     private final ObjectStorage storage;
     private final AuditService audit;
     private final DocumentProperties properties;
-    private final EntityManager entityManager;
+    private final CatalogLocks locks;
     private final Clock clock;
 
     public MerchantDocumentService(StoreRepository stores, UserRepository users, ProductAccess productAccess,
             VerificationDocumentRepository documents, DocumentUploadSlotRepository slots,
             SellerDeclarationRepository declarations, VerificationChecks checks, DeclarationText declarationText,
-            ObjectStorage storage, AuditService audit, DocumentProperties properties, EntityManager entityManager,
+            ObjectStorage storage, AuditService audit, DocumentProperties properties, CatalogLocks locks,
             Clock clock) {
         this.stores = stores;
         this.users = users;
@@ -127,7 +126,7 @@ public class MerchantDocumentService {
         this.storage = storage;
         this.audit = audit;
         this.properties = properties;
-        this.entityManager = entityManager;
+        this.locks = locks;
         this.clock = clock;
     }
 
@@ -181,7 +180,7 @@ public class MerchantDocumentService {
         }
         String fileName = safeFileName(request.fileName());
         // Requests of one store take turns, so two at once cannot both take the last place.
-        entityManager.find(Store.class, store.getId(), LockModeType.PESSIMISTIC_WRITE);
+        lock(store);
         Instant now = clock.instant();
         if (slots.countOpen(store.getId(), now) >= properties.openUploadsPerStore()) {
             throw new ApiException(HttpStatus.CONFLICT, "verification.upload_limit");
@@ -216,7 +215,7 @@ public class MerchantDocumentService {
         if (!DeclarationText.VERSION.equals(request.declarationVersion())) {
             throw new ApiException(HttpStatus.CONFLICT, "verification.declaration_outdated");
         }
-        entityManager.find(Store.class, store.getId(), LockModeType.PESSIMISTIC_WRITE);
+        lock(store);
         String key = request.key().strip();
         Instant now = clock.instant();
         DocumentUploadSlot slot = slots.findByStorageKey(key)
@@ -226,6 +225,7 @@ public class MerchantDocumentService {
         Product product = null;
         if (slot.getProductId() != null) {
             product = productAccess.requireOwner(slot.getProductId());
+            locks.lock(product);
             if (product.isDeleted() || product.getMaterialKind() != MaterialKind.PRECIOUS) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "verification.not_precious");
             }
@@ -304,10 +304,21 @@ public class MerchantDocumentService {
 
     private Store ownWritableStore() {
         Store store = ownStore();
+        requireWritable(store);
+        return store;
+    }
+
+    private static void requireWritable(Store store) {
         if (store.getStatus() == StoreStatus.BLOCKED) {
             throw new ApiException(HttpStatus.FORBIDDEN, "merchant.store_blocked");
         }
-        return store;
+    }
+
+    /** Requests of one store take turns; what an admin decided while this one waited counts (#389). */
+    private void lock(Store store) {
+        locks.lock(store);
+        requireWritable(store);
+        requirePrecious(store);
     }
 
     /** Documents are asked only of precious-metal sellers (#128): a FASHION store has nothing to certify. */

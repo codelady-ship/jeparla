@@ -191,6 +191,13 @@ products/[id]/edit, profile. Şəkil yükləmə (drag & drop, telefondan), qiym�
 Mağaza müraciətləri, məhsul moderasiyası, istifadəçilər/rollar, kateqoriya və əyarlar,
 axtarış sinonimləri, şikayətlər, audit log, statistika, metal qiyməti monitorinqi.
 
+**Mağaza planları (#397, sahibin istəyi 2026-12-15):** hər mağaza qoşulduğu gündən bir təqvim ayı (Asia/Baku) `FREE`
+olur; `PREMIUM`-u və son günü admin verir. Siyahıda qoşulma tarixi, plan, qalan gün və satıcının premium sorğusu
+görünür. Adminlərə tətbiqdaxili bildiriş: bitməyə 7 gün qalanda və bitdiyi gün, hər biri bir dəfə. Dövr bitəndə heç nə
+gizlədilmir və tutulmur; ödəniş, qiymət və premium şərtləri hələ qərarlaşdırılmayıb. Satıcıya ilk növbədə ən çox
+satılan 30 məhsulu əlavə etmək məsləhət görülür (limit deyil). Müddət `StorePlanPeriod.FREE_MONTHS`, xəbərdarlıq günü
+`StorePlanNotices.DAYS_BEFORE`, məhsul sayı `PRODUCT_GOAL` ilə dəyişir.
+
 ### 5.9 Jeparla Verified (P0 əl ilə, P2 AI)
 Üç AYRI status: Satıcı təsdiqlənib / Sənədlər yoxlanılıb / Fiziki ekspertiza.
 Məhsul: DRAFT → IN_REVIEW → APPROVED | RETURNED. Sənədsiz məhsul yayımlanmır.

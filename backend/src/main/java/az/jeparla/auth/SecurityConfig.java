@@ -84,6 +84,8 @@ public class SecurityConfig {
             // The cart and price alerts of a user (#359): private, GET included.
             AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/cart", "/api/v1/cart/**"),
             AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/price-alerts", "/api/v1/price-alerts/**"),
+            // A customer's promo code (#399): private, GET included.
+            AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/promo", "/api/v1/promo/**"),
             // One-click unsubscribe from buyer emails (#365): no sign-in, the signed token names the user.
             AccessRule.of(HttpMethod.POST, Access.PUBLIC, "/api/v1/email/unsubscribe"),
             // Browser push subscriptions of a user (#365): private.
@@ -96,6 +98,8 @@ public class SecurityConfig {
                     "/api/v1/exchange-rates/**",
                     // Occasion collections (#115).
                     "/api/v1/collections",
+                    // Stores that take promo codes (#399).
+                    "/api/v1/promo-stores",
                     // A store's share link /s/{code} (#100).
                     "/api/v1/share/{code}"),
             // Guests may report a product or a store and are counted when they open WhatsApp (#37, #40) or

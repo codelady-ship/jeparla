@@ -3,6 +3,8 @@
 import { ChevronLeft, ChevronRight, Expand, UserRound } from "lucide-react";
 import Image from "next/image";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -13,9 +15,12 @@ import {
 } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "cn";
 import { VideoSlide, type GalleryVideo, type VideoLabels } from "./video-slide";
+
+// The full view is not in the first load of the product page (script budget).
+const loadZoom = () => import("./zoom-dialog");
+const ZoomDialog = lazy(() => loadZoom().then((m) => ({ default: m.ZoomDialog })));
 
 /** `badge` names a hallmark or label shot (#106); otherwise AI images carry the AI label. */
 export type GalleryImage = {
@@ -25,6 +30,8 @@ export type GalleryImage = {
   badge?: string;
   /** The product on an AI model (an approved try-on, V68): the only target of "Modeldə bax". */
   onModel?: boolean;
+  /** The clip made from this photo (V78): its own frame right after the photo. */
+  clip?: GalleryVideo;
 };
 
 type Labels = {
@@ -36,13 +43,15 @@ type Labels = {
   /** Raw template with {n} and {total}, filled in here (functions cannot cross to the client). */
   position: string;
   /** Only read when the product has a video (#117). */
-  video?: VideoLabels;
+  video?: VideoLabels | false | null;
   /** "On a model" jump (#315): only read when the photos include an AI on-model image. */
   onModel?: { show: string; back: string };
 };
 
-/** A frame of the gallery: a photo (with its number among the photos) or the video. */
-type Slide = { kind: "image"; img: GalleryImage; n: number } | { kind: "video" };
+/** A frame of the gallery: a photo (with its number among the photos) or a video. */
+type Slide =
+  | { kind: "image"; img: GalleryImage; n: number }
+  | { kind: "video"; video: GalleryVideo; poster: GalleryImage | null };
 
 const fill = (tpl: string, n: number, total: number) =>
   tpl.replace("{n}", String(n)).replace("{total}", String(total));
@@ -67,6 +76,7 @@ const roundButton =
  * A product with a short video (#117) shows it as the second frame, after the cover photo:
  * the cover is its poster and nothing of the video loads before the buyer presses play. The
  * full view stays photos only. Without a video the gallery is exactly the photo gallery.
+ * A clip made from a photo (V78) is a frame of the same kind right after that photo.
  */
 export function Gallery({
   productId,
@@ -83,11 +93,21 @@ export function Gallery({
   const [index, setIndex] = useState(0);
   const [shot, setShot] = useState(0);
   const [zoom, setZoom] = useState(false);
+  // Mounted from the first opening on, so closing keeps its animation and gives the focus back.
+  const [zoomUsed, setZoomUsed] = useState(false);
   const startX = useRef<number | null>(null);
   const total = images.length;
-  const videoLabels = video ? labels.video : undefined;
-  const slides: Slide[] = images.map((img, n) => ({ kind: "image", img, n }));
-  if (video && videoLabels) slides.splice(Math.min(1, slides.length), 0, { kind: "video" });
+  const videoLabels = labels.video;
+  const slides: Slide[] = images.flatMap((img, n): Slide[] => [
+    { kind: "image", img, n },
+    ...(img.clip && videoLabels ? [{ kind: "video" as const, video: img.clip, poster: img }] : []),
+  ]);
+  if (video && videoLabels)
+    slides.splice(Math.min(1, slides.length), 0, {
+      kind: "video",
+      video,
+      poster: images[0] ?? null,
+    });
   const frames = slides.length;
   // The hidden shots (opacity 0, same box) load after the page, not with the first
   // photo (#160); choosing a shot before that loads it at once.
@@ -101,6 +121,7 @@ export function Gallery({
   const open = (n: number) => {
     setRest(true);
     setShot(n);
+    setZoomUsed(true);
     setZoom(true);
   };
 
@@ -167,8 +188,6 @@ export function Gallery({
     index + 1,
     frames,
   );
-  const poster = images[0] ?? null;
-
   /** The label on a shot: hallmark or tag (#106), else the AI mark; none for a plain photo. */
   const badgeText = (img: GalleryImage) => img.badge || (img.aiGenerated ? labels.ai : null);
 
@@ -205,13 +224,17 @@ export function Gallery({
           );
           if (slide.kind === "video") {
             return (
-              video &&
               videoLabels && (
                 // `inert` keeps the play button of a hidden frame out of the tab order.
-                <div key="video" aria-hidden={i !== index} inert={i !== index} className={layer}>
+                <div
+                  key={slide.video.url}
+                  aria-hidden={i !== index}
+                  inert={i !== index}
+                  className={layer}
+                >
                   <VideoSlide
-                    video={video}
-                    poster={poster}
+                    video={slide.video}
+                    poster={slide.poster}
                     showPoster={rest}
                     sizes="100vw"
                     labels={videoLabels}
@@ -246,6 +269,8 @@ export function Gallery({
             <button
               type="button"
               onClick={() => open(current.n)}
+              onPointerDown={() => void loadZoom()}
+              onFocus={() => void loadZoom()}
               aria-label={labels.zoom}
               className={cn(roundButton, "absolute right-3 bottom-3")}
             >
@@ -297,7 +322,7 @@ export function Gallery({
                 >
                   {slides.map((slide, i) => (
                     <span
-                      key={slide.kind === "video" ? "video" : slide.img.url + slide.n}
+                      key={slide.kind === "video" ? slide.video.url : slide.img.url + slide.n}
                       className={cn(
                         "size-1.5 rounded-full bg-background shadow-sm transition-opacity duration-(--duration-base) motion-reduce:transition-none",
                         i === index ? "opacity-100" : "opacity-50",
@@ -326,11 +351,15 @@ export function Gallery({
         {slides.map((slide) => {
           if (slide.kind === "video") {
             return (
-              video &&
               videoLabels && (
-                <li key="video">
+                <li key={slide.video.url}>
                   <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-muted">
-                    <VideoSlide video={video} poster={poster} sizes="25vw" labels={videoLabels} />
+                    <VideoSlide
+                      video={slide.video}
+                      poster={slide.poster}
+                      sizes="25vw"
+                      labels={videoLabels}
+                    />
                   </div>
                 </li>
               )
@@ -354,6 +383,8 @@ export function Gallery({
                 type="button"
                 data-shot={n}
                 onClick={() => open(n)}
+                onPointerEnter={() => void loadZoom()}
+                onFocus={() => void loadZoom()}
                 onPointerMove={(e) => {
                   if (e.pointerType !== "mouse") return;
                   const r = e.currentTarget.getBoundingClientRect();
@@ -389,14 +420,15 @@ export function Gallery({
         })}
       </ul>
 
-      {zoomed && (
-        <Dialog open={zoom} onOpenChange={setZoom}>
-          <DialogContent
-            closeLabel={labels.close}
-            className="max-w-[min(92vw,56rem)] p-2 sm:max-w-[min(92vw,56rem)]"
+      {zoomed && zoomUsed && (
+        <Suspense fallback={null}>
+          <ZoomDialog
+            open={zoom}
+            onOpenChange={setZoom}
             onKeyDown={onKeyDown}
+            closeLabel={labels.close}
+            title={zoomed.alt}
           >
-            <DialogTitle className="sr-only">{zoomed.alt}</DialogTitle>
             {/* Pinch-zoom stays with the browser on touch screens. */}
             <div className="relative aspect-[4/5] max-h-[85vh] w-full touch-pinch-zoom overflow-auto">
               <Image
@@ -432,8 +464,8 @@ export function Gallery({
                 </button>
               </div>
             )}
-          </DialogContent>
-        </Dialog>
+          </ZoomDialog>
+        </Suspense>
       )}
     </div>
   );

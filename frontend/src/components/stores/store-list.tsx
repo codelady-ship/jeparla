@@ -1,4 +1,4 @@
-import { Search, Store } from "lucide-react";
+import { Search, Store, Wrench } from "lucide-react";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { FilterForm } from "@/components/catalog/filter-form";
 import { Reveal } from "@/components/motion/reveal";
@@ -11,26 +11,46 @@ import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 import type { SearchParams } from "@/lib/catalog/filters";
 import { normalizeNear } from "@/lib/geo/near";
+import { offersService, parseService, REPAIR_PATH } from "@/lib/stores/services";
+import { JewelerCard } from "./jeweler-card";
 import { NearMeButton } from "./near-me-button";
 import { StoreCard } from "./store-card";
 
 const field =
   "h-10 pointer-coarse:h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
-export async function StoreList({ searchParams }: { searchParams: Promise<SearchParams> }) {
+/**
+ * The store list with its filters. `repairPage`: the "find a jeweler" page (#401), the same list
+ * with the repair filter always on.
+ */
+export async function StoreList({
+  searchParams,
+  repairPage = false,
+}: {
+  searchParams: Promise<SearchParams>;
+  repairPage?: boolean;
+}) {
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) =>
     (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
   const q = one(sp.q)?.slice(0, 80);
   const city = one(sp.city)?.slice(0, 60);
   const near = normalizeNear(one(sp.near)) ?? undefined;
-  const [t, locale, messages, all, stores] = await Promise.all([
+  const service = repairPage ? "repair" : parseService(one(sp.service));
+  const filter = service && (service === "repair" ? "REPAIR" : "BUY");
+  const path = repairPage ? REPAIR_PATH : "/stores";
+  const [t, locale, messages, every, found] = await Promise.all([
     getTranslations("Stores"),
     getLocale(),
     getMessages(),
     api.listStores(),
-    api.listStores({ q, city, near }),
+    api.listStores({ q, city, near, service: filter }),
   ]);
+  // Checked here as well: an API without this filter yet would answer with every store.
+  const offering = filter ? every.filter((s) => offersService(s, filter)) : every;
+  const stores = filter ? found.filter((s) => offersService(s, filter)) : found;
+  const all = repairPage ? offering : every;
+  const none = service && offering.length === 0 ? service : null;
   const cities = [...new Set(all.map((s) => s.city))].sort((a, b) => a.localeCompare(b, locale));
 
   return (
@@ -38,14 +58,14 @@ export async function StoreList({ searchParams }: { searchParams: Promise<Search
       <JsonLd
         data={[
           itemList(
-            t("title"),
+            repairPage ? t("repairPage.title") : t("title"),
             stores.map((s) => ({ name: s.name, path: `/${locale}/stores/${s.slug}` })),
           ),
         ]}
       />
       {/* Choosing a city lists its stores at once: one step fewer than "choose, then Search" (#176). */}
       <FilterForm
-        action="/stores"
+        action={path}
         auto="select"
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
@@ -71,6 +91,16 @@ export async function StoreList({ searchParams }: { searchParams: Promise<Search
             ))}
           </select>
         </label>
+        {!repairPage && (
+          <label className="flex flex-col gap-1 text-sm">
+            {t("service.label")}
+            <select name="service" defaultValue={service ?? ""} className={field}>
+              <option value="">{t("service.any")}</option>
+              <option value="repair">{t("service.repair")}</option>
+              <option value="buy">{t("service.buy")}</option>
+            </select>
+          </label>
+        )}
         <Button type="submit" className="h-10 pointer-coarse:h-11">
           {t("search")}
         </Button>
@@ -85,8 +115,25 @@ export async function StoreList({ searchParams }: { searchParams: Promise<Search
           ),
         }}
       >
-        <NearMeButton q={q} city={city} near={near} />
+        <NearMeButton
+          path={path}
+          q={q}
+          city={city}
+          service={repairPage ? undefined : service}
+          near={near}
+        />
       </IntlProvider>
+
+      {!repairPage && (
+        <Link
+          href={REPAIR_PATH}
+          prefetch={false}
+          className="touch-target relative flex items-center gap-2 self-start link-underline text-sm font-medium"
+        >
+          <Wrench aria-hidden className="size-4 text-gold-text" />
+          {t("repairPage.link")}
+        </Link>
+      )}
 
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {t("count", { count: stores.length })}
@@ -95,16 +142,39 @@ export async function StoreList({ searchParams }: { searchParams: Promise<Search
       {stores.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
           <Store aria-hidden className="size-8 text-muted-foreground" />
-          <h2 className="text-xl">{t("emptyTitle")}</h2>
-          <p className="max-w-md text-sm text-muted-foreground">{t("emptyText")}</p>
+          <h2 className="text-xl">{none ? t(`service.none.${none}`) : t("emptyTitle")}</h2>
+          <p className="max-w-md text-sm text-muted-foreground">
+            {none ? t("service.noneText") : t("emptyText")}
+          </p>
+          {repairPage && !none && (
+            <Link
+              href={REPAIR_PATH}
+              className="touch-target relative link-underline text-sm font-medium"
+            >
+              {t("repairPage.showAll")}
+            </Link>
+          )}
           <Link href="/stores" className="touch-target relative link-underline text-sm font-medium">
             {t("showAll")}
           </Link>
+          {none && (
+            <Link
+              href="/merchant/profile"
+              prefetch={false}
+              className="touch-target relative link-underline text-sm font-medium"
+            >
+              {t("service.sellerLink")}
+            </Link>
+          )}
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stores.map((s, i) =>
-            i < 6 ? (
+            service ? (
+              <li key={s.id}>
+                <JewelerCard store={s} />
+              </li>
+            ) : i < 6 ? (
               <li key={s.id}>
                 <StoreCard store={s} />
               </li>

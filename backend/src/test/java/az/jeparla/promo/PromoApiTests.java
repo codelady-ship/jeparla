@@ -1,0 +1,195 @@
+package az.jeparla.promo;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import az.jeparla.merchant.MerchantApiTestBase;
+import az.jeparla.store.SellerKind;
+import az.jeparla.support.AuthIntegrationTest;
+import com.jayway.jsonpath.JsonPath;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
+
+/** Promo codes (#399): one use, in one store, both sides confirm, and only the admin sees the customer. */
+@AuthIntegrationTest
+class PromoApiTests extends MerchantApiTestBase {
+
+    private static final String PROMO = "/api/v1/promo";
+    private static final String STORE = "/api/v1/merchant/promo";
+    private static final String ADMIN = "/api/v1/admin/promo";
+    private static final AtomicInteger PHONE = new AtomicInteger(7_000_000);
+
+    private static JwtRequestPostProcessor admin(long userId) {
+        return jwt().jwt(token -> token.subject(String.valueOf(userId)))
+                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+    }
+
+    private static String nextPhone() {
+        return "+99450" + PHONE.incrementAndGet();
+    }
+
+    private static String person(String phone) {
+        return "{\"name\": \"Test Alıcı\", \"phone\": \"%s\"}".formatted(phone);
+    }
+
+    private String newCode(long buyer) throws Exception {
+        return JsonPath.read(body(mvc.perform(json(post(PROMO), person(nextPhone())).with(buyer(buyer)))
+                .andExpect(status().isOk()).andReturn()), "$.code");
+    }
+
+    private Seller openStore(int percent) throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        mvc.perform(json(put(STORE), "{\"percent\": %d, \"enabled\": true}".formatted(percent)).with(seller.token()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.percent").value(percent));
+        return seller;
+    }
+
+    private int enter(Seller seller, String code) throws Exception {
+        return mvc.perform(json(post(STORE + "/uses"), "{\"code\": \"%s\"}".formatted(code)).with(seller.token()))
+                .andReturn().getResponse().getStatus();
+    }
+
+    @Test
+    void eachRoleHasItsOwnPart() throws Exception {
+        long buyer = newBuyer();
+        mvc.perform(get("/api/v1/promo-stores")).andExpect(status().isOk());
+        mvc.perform(get(PROMO)).andExpect(status().isUnauthorized());
+        mvc.perform(get(STORE).with(buyer(buyer))).andExpect(status().isForbidden());
+        mvc.perform(get(ADMIN + "/uses").with(buyer(buyer))).andExpect(status().isForbidden());
+        mvc.perform(get(ADMIN + "/report").with(merchant(newMerchant()))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void oneCodePerAccountAndPhone() throws Exception {
+        long buyer = newBuyer();
+        String phone = nextPhone();
+        mvc.perform(json(post(PROMO), person("12")).with(buyer(buyer))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("promo.phone"));
+        String code = JsonPath.read(body(mvc.perform(json(post(PROMO), person(phone)).with(buyer(buyer)))
+                .andExpect(status().isOk()).andReturn()), "$.code");
+        mvc.perform(json(post(PROMO), person(nextPhone())).with(buyer(buyer))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(code));
+        mvc.perform(json(post(PROMO), person(phone)).with(buyer(newBuyer()))).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("promo.phone_used"));
+    }
+
+    /** The values of a refused row (name, phone, email) must not reach the log through the error text. */
+    @Test
+    void aRefusedRowIsNotRepeatedInTheErrorText() throws Exception {
+        long buyer = newBuyer();
+        String phone = nextPhone();
+        String insert = "INSERT INTO promo_codes (code, user_id, customer_name, customer_phone) VALUES (?, ?, ?, ?)";
+        assertThatThrownBy(() -> jdbc.update(insert, "JP-TESTTEST", buyer, "Ad", phone))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("promo_codes_name").hasMessageNotContaining(phone);
+
+        mvc.perform(json(post(PROMO), person(phone)).with(buyer(buyer))).andExpect(status().isOk());
+        assertThatThrownBy(() -> jdbc.update(insert, "JP-TESTTEST", newBuyer(), "Test Alıcı", phone))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("promo_codes_customer_phone_key").hasMessageNotContaining(phone);
+    }
+
+    @Test
+    void aNameOfSpacesAndOneLetterIsRefusedBeforeTheDatabase() throws Exception {
+        mvc.perform(json(post(PROMO), "{\"name\": \"A  \", \"phone\": \"%s\"}".formatted(nextPhone()))
+                .with(buyer(newBuyer()))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("name"));
+    }
+
+    @Test
+    void bothSidesConfirmOnceAndOnlyTheAdminSeesWho() throws Exception {
+        Seller seller = openStore(10);
+        Seller other = openStore(5);
+        long buyer = newBuyer();
+        String code = newCode(buyer);
+
+        mvc.perform(json(post(STORE + "/uses"), "{\"code\": \"%s\"}".formatted(code.toLowerCase())).with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.uses[0].code").value(code))
+                .andExpect(jsonPath("$.uses[0].customerName").doesNotExist())
+                .andExpect(jsonPath("$.uses[0].customerConfirmedAt").isEmpty());
+        assertThat(enter(seller, code)).as("the same code again").isEqualTo(409);
+        assertThat(enter(other, code)).as("the same code in another store").isEqualTo(409);
+        assertThat(enter(seller, "JP-22222222")).as("an unknown code").isEqualTo(404);
+
+        mvc.perform(json(post(PROMO + "/confirm"), "{\"storeId\": %d}".formatted(other.storeId())).with(buyer(buyer)))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("promo.other_store"));
+        String report = ADMIN + "/report";
+        String row = "$.stores[?(@.storeId == " + seller.storeId() + ")].";
+        JwtRequestPostProcessor admin = admin(newBuyer());
+        mvc.perform(get(report).with(admin)).andExpect(jsonPath(row + "confirmed").value(0))
+                .andExpect(jsonPath(row + "storeOnly").value(1));
+        mvc.perform(json(post(PROMO + "/confirm"), "{\"storeId\": %d}".formatted(seller.storeId())).with(buyer(buyer)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.use.percent").value(10))
+                .andExpect(jsonPath("$.use.customerConfirmedAt").isNotEmpty());
+        mvc.perform(get(report).with(admin)).andExpect(jsonPath(row + "confirmed").value(1))
+                .andExpect(jsonPath(row + "storeOnly").value(0));
+        String use = "$.content[?(@.code == '" + code + "')].";
+        mvc.perform(get(ADMIN + "/uses?size=100").with(admin))
+                .andExpect(jsonPath(use + "customerName").value("Test Alıcı"));
+
+        // The sale stays without a person after the account is deleted.
+        jdbc.update("DELETE FROM users WHERE id = ?", buyer);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM promo_uses WHERE code = ? AND code_id IS NULL",
+                Long.class, code)).isEqualTo(1);
+    }
+
+    @Test
+    void aStoreThatDidNotOptInTakesNoCode() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long buyer = newBuyer();
+        String code = newCode(buyer);
+        mvc.perform(json(post(STORE + "/uses"), "{\"code\": \"%s\"}".formatted(code)).with(seller.token()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("promo.not_enabled"));
+        mvc.perform(json(post(PROMO + "/confirm"), "{\"storeId\": %d}".formatted(seller.storeId())).with(buyer(buyer)))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("promo.store_closed"));
+    }
+
+    @Test
+    void twoStoresAtOnceGetOneUse() throws Exception {
+        Seller first = openStore(10);
+        Seller second = openStore(10);
+        String code = newCode(newBuyer());
+        try (ExecutorService threads = Executors.newFixedThreadPool(2)) {
+            List<Callable<Integer>> calls = List.of(() -> enter(first, code), () -> enter(second, code));
+            List<Integer> answers = new java.util.ArrayList<>();
+            for (Future<Integer> answer : threads.invokeAll(calls)) {
+                answers.add(answer.get());
+            }
+            assertThat(answers).containsExactlyInAnyOrder(200, 409);
+        }
+    }
+
+    @Test
+    void anInfluencerCodeIsASecondCodeOnTheSale() throws Exception {
+        JwtRequestPostProcessor admin = admin(newBuyer());
+        String influencer = body(mvc.perform(json(post(ADMIN + "/influencers"), "{\"name\": \"Test Bloger\"}")
+                .with(admin)).andExpect(status().isCreated()).andReturn());
+        String influencerCode = JsonPath.read(influencer, "$.code");
+        Number id = JsonPath.read(influencer, "$.id");
+        Seller seller = openStore(10);
+        assertThat(enter(seller, influencerCode)).as("not a customer's code").isEqualTo(404);
+        String both = "{\"code\": \"%s\", \"influencerCode\": \"%s\"}".formatted(newCode(newBuyer()), influencerCode);
+        mvc.perform(json(post(STORE + "/uses"), both).with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.uses[0].influencerCode").value(influencerCode));
+
+        mvc.perform(json(put(ADMIN + "/influencers/" + id), "{\"active\": false}").with(admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false));
+        String late = "{\"code\": \"%s\", \"influencerCode\": \"%s\"}".formatted(newCode(newBuyer()), influencerCode);
+        mvc.perform(json(post(STORE + "/uses"), late).with(seller.token())).andExpect(status().isNotFound());
+    }
+}

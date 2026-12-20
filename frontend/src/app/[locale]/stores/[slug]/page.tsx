@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { isVerified } from "@/components/product/product-card";
 import { ProductGridSkeleton } from "@/components/product/product-grid";
+import { StoreJewelerServices } from "@/components/stores/jeweler-services";
 import { StoreMonogram } from "@/components/stores/store-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ShareButton } from "@/components/share/share-button";
@@ -30,6 +31,7 @@ import { slugParams } from "@/lib/api/static-params";
 import { mapHref } from "@/lib/geo/map-link";
 import { formatOpeningHours } from "@/lib/opening-hours";
 import { instagramUrl } from "@/lib/merchant/posts";
+import { serviceLines } from "@/lib/stores/services";
 import { pickStoreTab, POSTS_PAGE_SIZE, postsPage } from "@/lib/stores/tabs";
 import type { SearchParams } from "@/lib/catalog/filters";
 import { breadcrumbs, jewelryStore } from "@/lib/seo/json-ld";
@@ -78,16 +80,19 @@ export default async function StorePage({
   const { slug } = await params;
   const store = await api.getStore(slug);
   if (!store) notFound();
-  const [t, tp, tv, locale, share, facts] = await Promise.all([
+  const [t, tp, tv, tj, format, locale, share, facts] = await Promise.all([
     getTranslations("Stores"),
     getTranslations("Product"),
     getTranslations("Verified"),
+    getTranslations("Stores.jeweler"),
+    getFormatter(),
     getLocale(),
     shareLabels(),
     // The facts are extra: the store page still works when they cannot be loaded.
     api.getStoreFacts(slug).catch(() => null),
   ]);
   const map = mapHref(store.geo, store.address);
+  const services = serviceLines(store.jewelerServices, tj, format);
   const checks = (["seller", "documents"] as const).filter(
     (k) => store.verification[k] === "VERIFIED",
   );
@@ -97,7 +102,7 @@ export default async function StorePage({
       <StoreVisit slug={store.slug} />
       <JsonLd
         data={[
-          jewelryStore(store, locale),
+          jewelryStore(store, locale, services),
           breadcrumbs([
             { name: t("title"), path: `/${locale}/stores` },
             { name: store.name, path: `/${locale}/stores/${store.slug}` },
@@ -147,6 +152,13 @@ export default async function StorePage({
             )}
             <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
             <StoreKindNote kind={store.sellerKind} />
+            {store.jewelerServices && (
+              <StoreJewelerServices
+                storeName={store.name}
+                services={store.jewelerServices}
+                className="mt-2 max-w-xl rounded-lg border p-4"
+              />
+            )}
             {store.instagram && (
               <a
                 href={instagramUrl(store.instagram)}

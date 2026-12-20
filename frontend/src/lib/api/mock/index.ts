@@ -2,6 +2,7 @@ import { haversineKm, parseNear, type LatLng } from "@/lib/geo/near";
 import { compareDecimal } from "@/lib/pricing";
 import { audienceMatches } from "@/lib/catalog/filters";
 import { matchesQuery } from "@/lib/search/normalize";
+import { offersService } from "@/lib/stores/services";
 import type { Category, Page, Product, ProductFilters, ProductSummary, Stone } from "@/types/api";
 import type { StoreFacts, StorePreview } from "@/types/share";
 import type { JeparlaApi } from "../types";
@@ -250,6 +251,9 @@ export const mockApi: JeparlaApi = {
   async listCollections() {
     return OCCASIONS;
   },
+  async listPromoStores() {
+    return [];
+  },
   async listFinenesses() {
     return FINENESSES;
   },
@@ -257,7 +261,8 @@ export const mockApi: JeparlaApi = {
     const found = STORES.filter(
       (s) =>
         (!params.city || s.city === params.city) &&
-        (!params.q || matchesQuery(`${s.name} ${s.city}`, params.q)),
+        (!params.q || matchesQuery(`${s.name} ${s.city}`, params.q)) &&
+        (!params.service || offersService(s, params.service)),
     ).map(
       ({
         description: _d,

@@ -40,7 +40,8 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Google Gemini image model as the AI Studio provider ({@code jeparla.ai.image-provider=gemini}, docs/ai-providers.md).
  * One {@code generateContent} call per requested output: the repository prompt, the product photo and the AI model's
- * reference photos go as inline images, the answer's first inline image is the result.
+ * reference photos go as inline images, the answer's first inline image that is not a
+ * thought (Gemini 3 models may return interim images marked so) is the result.
  *
  * <p>Input images are read only from our own public bucket (product photos and model reference photos); any other
  * URL is refused, so the provider never fetches an outside address. Only JPEG, PNG and WebP (by magic number) within
@@ -156,7 +157,8 @@ public class GeminiImageProvider implements ImageGenerationProvider {
         }
         return prompt + "\n\nInput images: the first image is the item. The next " + references
                 + " image(s) are reference photos of the AI-generated model: keep the same face, skin tone, hair"
-                + " and body proportions.";
+                + " and body proportions. Any jewelry in the reference photos is not the item: leave all of it out, the"
+                + " model wears only the item from the first image.";
     }
 
     private InputImage input(String url) {
@@ -195,7 +197,7 @@ public class GeminiImageProvider implements ImageGenerationProvider {
         return image(jobId, response.body());
     }
 
-    /** The first inline image of an answer, or the matching failure. */
+    /** The first final (not a thought) inline image of an answer, or the matching failure. */
     static byte[] image(long jobId, byte[] answer) {
         JsonNode root;
         try {
@@ -214,6 +216,9 @@ public class GeminiImageProvider implements ImageGenerationProvider {
                 finish = candidate.path("finishReason").asString("");
             }
             for (JsonNode part : candidate.path("content").path("parts")) {
+                if (part.path("thought").asBoolean(false)) {
+                    continue;
+                }
                 JsonNode inline = part.has("inlineData") ? part.get("inlineData") : part.path("inline_data");
                 String data = inline.path("data").asString("");
                 if (!data.isEmpty()) {

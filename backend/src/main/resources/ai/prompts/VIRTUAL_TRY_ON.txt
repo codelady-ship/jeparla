@@ -4,9 +4,10 @@ Keep the item identical: same shape, metal colour, stones, engraving, proportion
 body. Do not add, remove or redesign any part of the item. Do not add text, logos or watermarks.
 Framing: close crop on the body part that wears the item ({pose}); the item is the sharpest part of the image.
 Model: {audience}. If reference photos of an AI model are attached, use exactly that model: same face, skin tone,
-hair and body proportions. Without reference photos, create the model: an adult woman is about 25-40, with a
-natural, elegant look, light natural make-up and hair styled away from the item; an adult man is about 25-45,
-well-groomed, with a natural look.
+hair and body proportions, but leave out all jewelry they wear: the item is the only jewelry in the image.
+Without reference photos, create the model: an adult woman is about 25-40, with a natural, elegant look,
+light natural make-up and hair styled away from the item; an adult man is about 25-45, well-groomed, with a
+natural look.
 Clothing: simple and neutral (cream, beige, warm white or soft muted tones), no prints or logos; it never
 competes with the item.
 Expression and pose: calm, relaxed and natural; graceful hands and posture.
