@@ -136,6 +136,12 @@ public enum RateLimitPolicy {
      */
     PRODUCT_BULK_ACCOUNT("product-bulk-account", 60, Duration.ofHours(1)),
     /**
+     * Changes of the own store by one seller account (#413): profile, seller code, promo discount, posts and
+     * confirmed documents share the counter. Posts and documents hold the store's row lock and a pool connection
+     * while the files are checked, and each change writes an audit row, which is kept.
+     */
+    STORE_CHANGE_ACCOUNT("store-change-account", 60, Duration.ofMinutes(10)),
+    /**
      * Requests for the PREMIUM plan by one seller account (#397): each waits for the store's row lock with a pool
      * connection, also when a request is already open. A seller needs one.
      */

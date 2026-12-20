@@ -63,6 +63,7 @@ public class MerchantDocumentController {
             description = "400 verification.declaration_required without declarationAccepted: true; 409"
                     + " verification.declaration_outdated for another version. 201 with the PENDING document.")
     public ResponseEntity<MerchantDocumentDto> confirm(@Valid @RequestBody DocumentConfirmRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return ResponseEntity.status(HttpStatus.CREATED).body(documents.confirm(request));
     }
 }

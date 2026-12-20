@@ -1,5 +1,8 @@
 package az.jeparla.merchant;
 
+import az.jeparla.auth.CurrentUser;
+import az.jeparla.common.ratelimit.RateLimitPolicy;
+import az.jeparla.common.ratelimit.RateLimitService;
 import az.jeparla.merchant.dto.MerchantDashboardDto;
 import az.jeparla.merchant.dto.MerchantStoreDto;
 import az.jeparla.merchant.dto.StoreProfileRequest;
@@ -26,9 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class MerchantStoreController {
 
     private final MerchantStoreService stores;
+    private final RateLimitService rateLimits;
 
-    public MerchantStoreController(MerchantStoreService stores) {
+    public MerchantStoreController(MerchantStoreService stores, RateLimitService rateLimits) {
         this.stores = stores;
+        this.rateLimits = rateLimits;
     }
 
     @PostMapping("/stores")
@@ -50,6 +55,7 @@ public class MerchantStoreController {
     @PutMapping("/store")
     @Operation(summary = "Change the store profile")
     public MerchantStoreDto update(@Valid @RequestBody StoreProfileRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return stores.update(request);
     }
 
@@ -58,6 +64,7 @@ public class MerchantStoreController {
             description = "Records the acceptance of the current version (the yearly confirmation). Without a "
                     + "valid acceptance products cannot go to review (409 merchant.code_not_accepted).")
     public MerchantStoreDto acceptCode() {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return stores.acceptCode();
     }
 

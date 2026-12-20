@@ -42,6 +42,7 @@ public class MerchantPromoController {
     @Operation(summary = "Set the discount and whether the store takes codes",
             description = "The store pays the discount. 403 merchant.store_blocked.")
     public MerchantPromoDto save(@Valid @RequestBody PromoSettingsRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return promo.save(request);
     }
 
