@@ -1,5 +1,6 @@
 package az.jeparla.interest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
@@ -11,11 +12,18 @@ import az.jeparla.merchant.MerchantApiTestBase;
 import az.jeparla.product.Metal;
 import az.jeparla.store.Store;
 import az.jeparla.support.AuthIntegrationTest;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /** Most wanted products and site totals (#402): public, listed products only, hidden while there are few stores. */
 @AuthIntegrationTest
 class PublicInterestApiTests extends MerchantApiTestBase {
+
+    @Autowired
+    private InterestQueries queries;
 
     private long product() {
         return tx.execute(status -> {
@@ -35,6 +43,59 @@ class PublicInterestApiTests extends MerchantApiTestBase {
         jdbc.update("UPDATE products SET status = 'INACTIVE' WHERE id = ?", product);
         mvc.perform(get("/api/v1/products/most-wanted")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id", everyItem(not((int) product))));
+    }
+
+    /** Places of these products among all wanted ones; -1 when a product is not wanted. */
+    private List<Integer> places(long... products) {
+        LocalDate today = LocalDate.now(InterestService.BAKU);
+        List<Long> ids = queries.mostWanted(today.atStartOfDay(InterestService.BAKU).toInstant(), today,
+                PublicInterestService.MIN_BUYERS, 10_000);
+        return Arrays.stream(products).mapToObj(ids::indexOf).toList();
+    }
+
+    private void buyers(long product, int count) {
+        for (int i = 0; i < count; i++) {
+            jdbc.update("INSERT INTO favorites (user_id, product_id) VALUES (?, ?)", newBuyer(), product);
+        }
+    }
+
+    private void clicks(long product, int count) {
+        jdbc.update("INSERT INTO product_contact_clicks (product_id, day, clicks) VALUES (?, ?, ?)", product,
+                LocalDate.now(InterestService.BAKU), count);
+    }
+
+    @Test
+    void clicksNeverOutrankBuyers() {
+        long clicked = product();
+        long onlyClicked = product();
+        long saved = product();
+        long savedAndAsked = product();
+        buyers(clicked, 3);
+        clicks(clicked, 60);
+        clicks(onlyClicked, 60);
+        buyers(saved, 10);
+        buyers(savedAndAsked, 10);
+        clicks(savedAndAsked, 1);
+        List<Integer> places = places(savedAndAsked, saved, clicked, onlyClicked);
+        assertThat(places.subList(0, 3)).isSorted().doesNotContain(-1);
+        assertThat(places.get(3)).isEqualTo(-1);
+    }
+
+    @Test
+    void theSellerAndRepeatedActionsOfOneBuyerDoNotCount() {
+        long product = product();
+        buyers(product, 2);
+        assertThat(places(product)).containsExactly(-1);
+        long owner = jdbc.queryForObject("SELECT s.owner_id FROM stores s JOIN products p ON p.store_id = s.id"
+                + " WHERE p.id = ?", Long.class, product);
+        long buyer = jdbc.queryForObject("SELECT min(user_id) FROM favorites WHERE product_id = ?", Long.class,
+                product);
+        for (long user : new long[] {owner, buyer}) {
+            jdbc.update("INSERT INTO cart_items (user_id, product_id) VALUES (?, ?)", user, product);
+        }
+        assertThat(places(product)).containsExactly(-1);
+        buyers(product, 1);
+        assertThat(places(product).get(0)).isNotNegative();
     }
 
     @Test

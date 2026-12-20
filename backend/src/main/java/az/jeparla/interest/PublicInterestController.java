@@ -23,7 +23,8 @@ public class PublicInterestController {
 
     @GetMapping("/api/v1/products/most-wanted")
     @Operation(summary = "Up to 8 listed products with the most interest in the last 30 days",
-            description = "Saves, cart adds, WhatsApp clicks and price targets; no sales and no counts.")
+            description = "Ordered by different buyers who saved it, put it in the cart or set a price target "
+                    + "(at least 3, never the seller); WhatsApp clicks only break ties. No sales and no counts.")
     public ResponseEntity<List<ProductSummaryDto>> mostWanted() {
         return ResponseEntity.ok().cacheControl(CachePolicy.REFERENCE).body(interest.mostWanted());
     }
