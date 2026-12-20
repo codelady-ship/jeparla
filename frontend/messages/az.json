@@ -546,6 +546,14 @@
       "title": "Sizi maraqlandıra bilər",
       "text": "Eyni metaldan, başqa mağazalardan dəst ola biləcək məhsullar.",
       "all": "Hamısını gör"
+    },
+    "makeInGold": {
+      "title": "Oxşarını qızıldan hazırlatmaq istəyirsiniz?",
+      "text": "Bu məhsul bijuteriyadır, qızıl deyil. Qızıldan sifarişlə zərgərlik hazırladığını bildirən mağazaların zərgərinə yaza bilərsiniz.",
+      "sameStore": "bu məhsulun mağazası",
+      "message": "Salam! Jeparla-da bu bijuteriyanı bəyəndim: {product}. {url} Oxşarını qızıldan hazırlatmaq istəyirəm. Mümkündürmü? Qiyməti və müddəti necə olar?",
+      "note": "Xidməti mağaza özü bəyan edib. Əyarı, çəkini, qiyməti və müddəti əvvəlcədən yazılı razılaşdırın.",
+      "all": "Sifarişlə hazırlayan bütün mağazalar"
     }
   },
   "Stores": {
@@ -694,10 +702,12 @@
       "buy": "Qızıl, gümüş, brilyant alışı",
       "none": {
         "repair": "Hələ heç bir mağaza təmir xidməti göstərmir",
-        "buy": "Hələ heç bir mağaza alış xidməti göstərmir"
+        "buy": "Hələ heç bir mağaza alış xidməti göstərmir",
+        "make": "Hələ heç bir mağaza sifarişlə hazırlama göstərmir"
       },
       "noneText": "Mağazalar bu xidməti profillərində özləri qeyd edir. Biri qeyd edən kimi burada görünəcək.",
-      "sellerLink": "Mağazanız var? Xidməti profilinizdə qeyd edin"
+      "sellerLink": "Mağazanız var? Xidməti profilinizdə qeyd edin",
+      "make": "Sifarişlə hazırlama"
     },
     "jeweler": {
       "repairs": "Təmir edir: {items} zərgərlik",
@@ -712,14 +722,20 @@
         "SILVER": "gümüş",
         "DIAMOND": "brilyant"
       },
-      "contact": "Təmir üçün əlaqə:",
-      "contactNamed": "Təmir üçün əlaqə, {name}:",
+      "contact": "Zərgərlə əlaqə:",
+      "contactNamed": "Zərgərlə əlaqə, {name}:",
       "call": "Zəng et",
-      "callOf": "Zəng et, təmir üçün: {store}",
+      "callOf": "Zəng et, zərgər: {store}",
       "whatsapp": "WhatsApp",
-      "whatsappOf": "WhatsApp, təmir üçün: {store}",
-      "message": "Salam! Jeparla-da {store} mağazasını gördüm. Zərgərlik təmiri barədə sualım var.",
-      "note": "Bunu mağaza özü bəyan edib. Qiyməti və şərtləri mağazadan soruşun."
+      "whatsappOf": "WhatsApp, zərgər: {store}",
+      "message": "Salam! Jeparla-da {store} mağazasını gördüm. Zərgərə sualım var.",
+      "note": "Bunu mağaza özü bəyan edib. Qiyməti və şərtləri mağazadan soruşun.",
+      "makes": "Sifarişlə hazırlayır: {items} zərgərlik",
+      "makesMaterial": {
+        "GOLD": "qızıl",
+        "SILVER": "gümüş",
+        "DIAMOND": "brilyantlı"
+      }
     },
     "repairPage": {
       "crumb": "Zərgərlik təmiri",
@@ -2117,7 +2133,7 @@
       "legalNameHint": "Vergi qeydiyyatındakı kimi: şirkətin adı və ya fərdi sahibkarın adı və soyadı. Yazsanız, mağaza səhifəsində hüquqi forma və VÖEN ilə birlikdə görünür (\"Elektron ticarət haqqında\" Qanun, 5.3). Boş qoysanız, heç biri görünmür.",
       "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir.",
       "jeweler": {
-        "title": "Alış və təmir",
+        "title": "Təmir, sifariş və alış",
         "hint": "Yalnız həqiqətən göstərdiyiniz xidmətləri seçin. Mağaza səhifənizdə və mağazalar siyahısında sizin bəyanatınız kimi görünür.",
         "repairs": {
           "title": "Təmir edirik",
@@ -2132,9 +2148,16 @@
           "DIAMOND": "Brilyant"
         },
         "public": "Diqqət: yazdığınız ad və nömrə saytda hamıya görünəcək və reklamda göstərilən səhifədə olacaq. Başqasının adını və nömrəsini yalnız onun razılığı ilə yazın.",
-        "contactName": "Təmir edən zərgərin adı",
-        "contactPhone": "Təmir üçün nömrə",
-        "contactPhoneHint": "WhatsApp olan mobil nömrə. Boş qoysanız, mağazanın WhatsApp nömrəsi göstərilir."
+        "contactName": "Zərgərin adı",
+        "contactPhone": "Zərgərin nömrəsi",
+        "contactPhoneHint": "WhatsApp olan mobil nömrə. Boş qoysanız, mağazanın WhatsApp nömrəsi göstərilir.",
+        "makes": {
+          "title": "Sifarişlə hazırlayırıq",
+          "GOLD": "Qızıl zərgərlik",
+          "SILVER": "Gümüş zərgərlik",
+          "DIAMOND": "Brilyantlı zərgərlik"
+        },
+        "makesTaxId": "Bunu yalnız VÖEN-i olan mağaza seçə bilər. VÖEN əlavə etmək üçün dəstəyə yazın."
       }
     },
     "errors": {

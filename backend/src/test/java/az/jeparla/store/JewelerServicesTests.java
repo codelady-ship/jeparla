@@ -22,13 +22,13 @@ class JewelerServicesTests {
 
     @Test
     void theRepairNumberFallsBackToTheStoreWhatsApp() {
-        store.declareJewelerServices(Set.of(), Set.of(ServiceMaterial.DIAMOND, ServiceMaterial.GOLD), " Usta Elçin ",
-                null);
+        store.declareJewelerServices(Set.of(), Set.of(ServiceMaterial.DIAMOND, ServiceMaterial.GOLD), Set.of(),
+                " Usta Elçin ", null);
         assertThat(JewelerServicesDto.of(store)).isEqualTo(new JewelerServicesDto(List.of(),
-                List.of(ServiceMaterial.GOLD, ServiceMaterial.DIAMOND),
+                List.of(ServiceMaterial.GOLD, ServiceMaterial.DIAMOND), List.of(),
                 new RepairContactDto("Usta Elçin", "+994500000001")));
 
-        store.declareJewelerServices(Set.of(), Set.of(ServiceMaterial.GOLD), " ", "+994500000002");
+        store.declareJewelerServices(Set.of(), Set.of(ServiceMaterial.GOLD), Set.of(), " ", "+994500000002");
         assertThat(JewelerServicesDto.of(store).repairContact())
                 .isEqualTo(new RepairContactDto(null, "+994500000002"));
         assertThat(JewelerServiceFilter.REPAIR.matches(store)).isTrue();
@@ -37,13 +37,23 @@ class JewelerServicesTests {
 
     @Test
     void turningRepairOffForgetsTheContact() {
-        store.declareJewelerServices(Set.of(), Set.of(ServiceMaterial.GOLD), "Usta Elçin", "+994500000002");
-        store.declareJewelerServices(Set.of(ServiceMaterial.SILVER), Set.of(), "Usta Elçin", "+994500000002");
+        store.declareJewelerServices(Set.of(), Set.of(ServiceMaterial.GOLD), Set.of(), "Usta Elçin", "+994500000002");
+        store.declareJewelerServices(Set.of(ServiceMaterial.SILVER), Set.of(), Set.of(), "Usta Elçin", "+994500000002");
 
         assertThat(store.getRepairContactName()).isNull();
         assertThat(store.getRepairContactPhone()).isNull();
         assertThat(JewelerServicesDto.of(store))
-                .isEqualTo(new JewelerServicesDto(List.of(ServiceMaterial.SILVER), List.of(), null));
+                .isEqualTo(new JewelerServicesDto(List.of(ServiceMaterial.SILVER), List.of(), List.of(), null));
         assertThat(JewelerServiceFilter.BUY.matches(store)).isTrue();
+    }
+
+    @Test
+    void aStoreThatOnlyMakesJewelryKeepsTheContact() {
+        store.declareJewelerServices(Set.of(), Set.of(), Set.of(ServiceMaterial.GOLD), "Usta Elçin", "+994500000002");
+
+        assertThat(JewelerServicesDto.of(store)).isEqualTo(new JewelerServicesDto(List.of(), List.of(),
+                List.of(ServiceMaterial.GOLD), new RepairContactDto("Usta Elçin", "+994500000002")));
+        assertThat(JewelerServiceFilter.MAKE.matches(store)).isTrue();
+        assertThat(JewelerServiceFilter.REPAIR.matches(store)).isFalse();
     }
 }

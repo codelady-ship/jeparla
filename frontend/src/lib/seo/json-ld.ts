@@ -241,7 +241,7 @@ export function jewelryStore(
   s: Store,
   locale: Locale,
   /** What the store says it repairs and buys (#401), as the page shows it. No price: none is known. */
-  services: { repairs?: string; buys?: string } = {},
+  services: { repairs?: string; buys?: string; makes?: string } = {},
 ): Thing {
   const url = `${SITE_URL}/${locale}/stores/${s.slug}`;
   const hours = s.openingHours
@@ -259,6 +259,7 @@ export function jewelryStore(
   });
   const offers = [
     ...(services.repairs ? [service(services.repairs)] : []),
+    ...(services.makes ? [service(services.makes)] : []),
     ...(services.buys
       ? [
           {
@@ -296,7 +297,7 @@ export function jewelryStore(
     ...(repairContact && {
       contactPoint: {
         "@type": "ContactPoint",
-        contactType: "repair",
+        contactType: s.jewelerServices?.repairs.length ? "repair" : "custom orders",
         telephone: repairContact.phone,
       },
     }),

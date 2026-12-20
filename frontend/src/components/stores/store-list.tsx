@@ -37,7 +37,7 @@ export async function StoreList({
   const city = one(sp.city)?.slice(0, 60);
   const near = normalizeNear(one(sp.near)) ?? undefined;
   const service = repairPage ? "repair" : parseService(one(sp.service));
-  const filter = service && (service === "repair" ? "REPAIR" : "BUY");
+  const filter = service && ({ repair: "REPAIR", buy: "BUY", make: "MAKE" } as const)[service];
   const path = repairPage ? REPAIR_PATH : "/stores";
   const [t, locale, messages, every, found] = await Promise.all([
     getTranslations("Stores"),
@@ -97,6 +97,7 @@ export async function StoreList({
             <select name="service" defaultValue={service ?? ""} className={field}>
               <option value="">{t("service.any")}</option>
               <option value="repair">{t("service.repair")}</option>
+              <option value="make">{t("service.make")}</option>
               <option value="buy">{t("service.buy")}</option>
             </select>
           </label>
