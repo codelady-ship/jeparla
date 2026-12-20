@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AmbientVideo } from "@/components/media/ambient-video";
 import { VITRINE_STORES } from "@/components/media/stock-media";
+import { StoreLogos } from "@/components/stores/store-logos";
 import { StoreList } from "@/components/stores/store-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { alternates } from "@/i18n/alternates";
@@ -40,6 +41,7 @@ export default async function StoresPage({ searchParams }: PageProps<"/[locale]/
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{t("decorNote")}</p>
       </header>
+      <StoreLogos />
       <Suspense
         fallback={
           <ul

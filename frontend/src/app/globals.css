@@ -1160,3 +1160,30 @@
     );
   }
 }
+
+/* Store logos (#402): one copy of the row per loop, left to right. Paused in place by the button,
+   hover or focus; without motion the row scrolls by hand and has no second copy. */
+@keyframes logo-strip {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo-strip-track:has(.logo-strip-copy) {
+    animation: logo-strip 60s linear infinite;
+  }
+  .logo-strip[data-moving="false"] .logo-strip-track,
+  .logo-strip:hover .logo-strip-track,
+  .logo-strip:focus-within .logo-strip-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-strip-copy,
+  .logo-strip-toggle {
+    display: none;
+  }
+}
