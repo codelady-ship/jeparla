@@ -54,8 +54,8 @@ export async function OtherStores({ products }: { products: ProductSummary[] }) 
                   )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
-                  <span className="truncate font-medium">{p.name[locale]}</span>
-                  <span className="truncate text-muted-foreground">{p.store.name}</span>
+                  <span className="line-clamp-2 font-medium wrap-anywhere">{p.name[locale]}</span>
+                  <span className="wrap-anywhere text-muted-foreground">{p.store.name}</span>
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Icon aria-hidden className="size-3.5 shrink-0" />
                     {delivers ? t("delivery") : t("askDelivery")}
