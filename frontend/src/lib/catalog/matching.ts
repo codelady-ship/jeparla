@@ -7,7 +7,15 @@ import type { Category, ProductSummary } from "@/types/api";
  */
 type Piece = Pick<
   ProductSummary,
-  "id" | "categoryId" | "store" | "materialKind" | "material" | "metal" | "fineness" | "hasStones"
+  | "id"
+  | "categoryId"
+  | "store"
+  | "materialKind"
+  | "material"
+  | "metal"
+  | "fineness"
+  | "hasStones"
+  | "stockStatus"
 > & { priceFrom: { amount: string } };
 
 /** Order only, never shown or stored, so a plain number is enough here. */
@@ -18,6 +26,10 @@ const closeness = (a: Piece, b: Piece) => {
   const [low, high] = [price(a), price(b)].sort((x, y) => x - y);
   return high > 0 ? Math.max(0, 2 * (low / high) - 1) : 0;
 };
+
+/** Of another store and not out of stock. */
+const offered = (p: Piece, piece: Piece) =>
+  p.store.id !== piece.store.id && p.stockStatus !== "OUT_OF_STOCK";
 
 const sameMaterial = (a: Piece, b: Piece) =>
   a.materialKind === b.materialKind &&
@@ -39,7 +51,7 @@ export function inOtherStores<T extends Piece>(piece: Piece, all: T[], limit: nu
     piece,
     all.filter(
       (p) =>
-        p.store.id !== piece.store.id &&
+        offered(p, piece) &&
         p.categoryId === piece.categoryId &&
         sameMaterial(p, piece) &&
         closeness(p, piece) > 0,
@@ -66,7 +78,7 @@ export function goesWith<T extends Piece>(
     piece,
     all.filter(
       (p) =>
-        p.store.id !== piece.store.id &&
+        offered(p, piece) &&
         root(p.categoryId) !== own &&
         suggestAudience(p.categoryId, categories) === audience &&
         sameMaterial(p, piece),

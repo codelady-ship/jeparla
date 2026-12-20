@@ -42,7 +42,8 @@
           "\"Yaxınımdakı mağazalar\" üçün göndərilən yer yalnız həmin cavab üçün istifadə olunur, saxlanılmır.",
           "Şəkillə axtarışda göndərilən şəkil yalnız həmin sorğu üçün emal olunur, saxlanılmır və jurnala yazılmır.",
           "Seçilmişlər, müqayisə, son axtarışlar, tema və valyuta seçimi yalnız sizin brauzerinizdə qalır.",
-          "Ödəniş və bank kartı məlumatı: platformada ödəniş yoxdur."
+          "Ödəniş və bank kartı məlumatı: platformada ödəniş yoxdur.",
+          "Fərdi təkliflər: \"Sizin üçün\" bölməsi axtardığınız, baxdığınız, seçdiyiniz və səbətə atdığınız məhsullara görə yalnız brauzerinizdə hazırlanır. Məhsul kartlarını yükləmək üçün serverə yalnız məhsul nömrələri göndərilir, onlar saxlanılmır. Bölməni kataloqda söndürmək olar."
         ]
       },
       "legalBasis": {
@@ -355,7 +356,8 @@
           "Son axtarışlar.",
           "Gecə və ya gündüz teması və valyuta seçimi.",
           "Satıcı formasının yarımçıq qaralaması.",
-          "Tətbiqi quraşdırma təklifinin bağlanması."
+          "Tətbiqi quraşdırma təklifinin bağlanması.",
+          "Fərdi təkliflərin söndürülməsi."
         ]
       },
       "consent": {

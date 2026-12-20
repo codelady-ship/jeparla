@@ -16,7 +16,7 @@ export async function MostWanted() {
         {t("title")}
       </h2>
       <p className="mt-1 mb-6 max-w-2xl text-sm text-muted-foreground">{t("text")}</p>
-      <ProductGrid products={products} belowFold />
+      <ProductGrid products={products} belowFold morph={false} />
     </section>
   );
 }

@@ -42,7 +42,8 @@
           "The location sent for \"Stores near me\" is used only for that answer and is not stored.",
           "A photo sent to search by photo is processed only for that request; it is not stored or logged.",
           "Favorites, comparison, recent searches, theme and currency stay only in your browser.",
-          "Payment and bank card data: there are no payments on the platform."
+          "Payment and bank card data: there are no payments on the platform.",
+          "Personal suggestions: the \"For you\" section is worked out only in your browser from what you searched for, opened, saved and put in the cart. Only product numbers are sent to the server, to load the product cards, and they are not stored. You can turn the section off in the catalog."
         ]
       },
       "legalBasis": {
@@ -353,7 +354,8 @@
           "Recent searches.",
           "Dark or light theme and the currency.",
           "An unfinished draft of the seller form.",
-          "Dismissal of the install-app prompt."
+          "Dismissal of the install-app prompt.",
+          "Whether personal suggestions are off."
         ]
       },
       "consent": {

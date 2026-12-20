@@ -3939,6 +3939,13 @@
     "settings": "Bildiriş ayarlarına keç",
     "home": "Ana səhifəyə qayıt"
   },
+  "ForYou": {
+    "title": "Sizin üçün",
+    "text": "Axtardığınız, baxdığınız, seçdiyiniz və səbətə atdığınız məhsullara oxşar modellər. Seçim yalnız bu brauzerdə edilir.",
+    "turnOff": "Fərdi təklifləri söndür",
+    "turnOn": "Aktiv et",
+    "off": "Fərdi təkliflər söndürülüb."
+  },
   "Promo": {
     "mine": {
       "title": "Promo kod",

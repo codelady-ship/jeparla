@@ -3939,6 +3939,13 @@
     "settings": "Go to notification settings",
     "home": "Back to the home page"
   },
+  "ForYou": {
+    "title": "For you",
+    "text": "Pieces like those you searched for, opened, saved or put in the cart. They are chosen only in this browser.",
+    "turnOff": "Turn off suggestions",
+    "turnOn": "Turn on",
+    "off": "Personal suggestions are off."
+  },
   "Promo": {
     "mine": {
       "title": "Promo code",
