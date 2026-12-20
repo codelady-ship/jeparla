@@ -8,6 +8,7 @@ import {
   test,
   testPassword,
   uniqueDigits,
+  uniqueTaxId,
   waitForHydration,
 } from "./fixtures";
 
@@ -210,7 +211,7 @@ test.describe("usability: seller signs up and adds the first product", () => {
     await page.getByLabel("WhatsApp nömrəsi").fill("055 765 43 21");
     await page.getByLabel("Şəhər").selectOption({ label: "Gəncə" });
     await page.getByLabel("Ünvan").fill("Nizami küçəsi 12");
-    await page.getByLabel("VÖEN").fill(uniqueDigits(10));
+    await page.getByLabel("VÖEN").fill(uniqueTaxId());
     await page.getByRole("checkbox", { name: /Satıcı davranış kodeksini/ }).check();
     await f.tap("2 store", next);
 
@@ -277,9 +278,9 @@ test.describe("usability: seller cabinet", () => {
           city: "Gəncə",
           address: "Nizami küçəsi 12",
           social: "",
-          legalType: "COMPANY",
+          legalType: "SOLE_TRADER",
           sellerKind: "PRECIOUS",
-          taxId: uniqueDigits(10),
+          taxId: uniqueTaxId(),
           codeAccepted: true,
         },
         docs: { docs: [] },

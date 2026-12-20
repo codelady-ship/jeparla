@@ -72,7 +72,7 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
     @Test
     void invalidApplicationsAreRejectedWithTheField() throws Exception {
         long userId = newMerchant();
-        String badTaxId = storeJson("Ayzər", SellerKind.PRECIOUS).replace("1234567890", "12345");
+        String badTaxId = storeJson("Ayzər", SellerKind.PRECIOUS).replace("1234567802", "12345");
         mvc.perform(json(post(STORES), badTaxId).with(merchant(userId)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", Matchers.contains("taxId")));
@@ -91,23 +91,23 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
     void onlyABijouterieStoreMayApplyWithoutATaxId() throws Exception {
         for (SellerKind kind : new SellerKind[] {SellerKind.PRECIOUS, SellerKind.MIXED}) {
             long userId = newMerchant();
-            mvc.perform(json(post(STORES), storeJson("Ayzər", kind).replace("1234567890", "")).with(merchant(userId)))
+            mvc.perform(json(post(STORES), storeJson("Ayzər", kind).replace("1234567802", "")).with(merchant(userId)))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("merchant.tax_id_required"));
             mvc.perform(get("/api/v1/merchant/store").with(merchant(userId))).andExpect(status().isNotFound());
         }
 
         long userId = newMerchant();
-        String noTaxId = storeJson("Muncuq Evi", SellerKind.FASHION).replace(", \"taxId\": \"1234567890\"", "");
+        String noTaxId = storeJson("Muncuq Evi", SellerKind.FASHION).replace(", \"taxId\": \"1234567802\"", "");
         mvc.perform(json(post(STORES), noTaxId).with(merchant(userId)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sellerKind").value("FASHION"))
                 .andExpect(jsonPath("$.taxId").doesNotExist());
-        String blankTaxId = storeJson("Əl İşi", SellerKind.FASHION).replace("1234567890", "");
+        String blankTaxId = storeJson("Əl İşi", SellerKind.FASHION).replace("1234567802", "");
         mvc.perform(json(post(STORES), blankTaxId).with(merchant(newMerchant())))
                 .andExpect(status().isCreated());
         // A wrong VOEN is still wrong, also for bijouterie.
-        String badTaxId = storeJson("Əl İşi", SellerKind.FASHION).replace("1234567890", "12345");
+        String badTaxId = storeJson("Əl İşi", SellerKind.FASHION).replace("1234567802", "12345");
         mvc.perform(json(post(STORES), badTaxId).with(merchant(newMerchant())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", Matchers.contains("taxId")));
@@ -125,6 +125,82 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.code").value("merchant.makes_tax_id"));
         assertThat(jdbc.queryForObject("SELECT tax_id FROM stores WHERE owner_id = ?",
                 String.class, userId)).isNull();
+    }
+
+    private static String withTaxId(SellerKind kind, String taxId) {
+        return profileJson("Muncuq Evi", kind).replace("\"sellerKind\"", "\"taxId\": \"" + taxId + "\", \"sellerKind\"");
+    }
+
+    @Test
+    void anApplicationNeedsARealTaxIdOfItsLegalForm() throws Exception {
+        long userId = newMerchant();
+        String madeUp = storeJson("Ayzər", SellerKind.PRECIOUS).replace("1234567802", "1234567890");
+        mvc.perform(json(post(STORES), madeUp).with(merchant(userId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("merchant.tax_id_invalid"));
+        // A company's number from a sole trader.
+        String company = storeJson("Ayzər", SellerKind.PRECIOUS).replace("1234567802", "1234567801");
+        mvc.perform(json(post(STORES), company).with(merchant(userId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("merchant.tax_id_legal_type"));
+        mvc.perform(get("/api/v1/merchant/store").with(merchant(userId))).andExpect(status().isNotFound());
+    }
+
+    /** #469: the seller adds, changes and removes the VOEN; a number that cannot exist is refused. */
+    @Test
+    void theSellerAddsAndChangesTheTaxId() throws Exception {
+        long userId = newMerchant();
+        mvc.perform(json(post(STORES), storeJson("Muncuq Evi", SellerKind.FASHION).replace("1234567802", ""))
+                .with(merchant(userId))).andExpect(status().isCreated());
+        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.FASHION, "1234567890"))
+                        .with(merchant(userId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("merchant.tax_id_invalid"));
+        // The number and the switch to precious jewelry in one request; the legal form follows the number.
+        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.MIXED, "1234567801"))
+                        .with(merchant(userId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.taxId").value("1234567801"))
+                .andExpect(jsonPath("$.legalType").value("COMPANY"))
+                .andExpect(jsonPath("$.sellerKind").value("MIXED"));
+        assertThat(jdbc.queryForObject("SELECT tax_id_changed_at IS NOT NULL FROM stores WHERE owner_id = ?",
+                Boolean.class, userId)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT a.details->>'to' FROM audit_logs a JOIN stores s"
+                + " ON s.id::text = a.target_id AND a.target_type = 'STORE' WHERE s.owner_id = ?"
+                + " AND a.action = 'STORE_TAX_ID_CHANGED'", String.class, userId)).isEqualTo("1234567801");
+
+        // A precious-metal seller cannot drop it, a bijouterie seller can.
+        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.MIXED, "")).with(merchant(userId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("merchant.tax_id_required"));
+        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.FASHION, "")).with(merchant(userId)))
+                .andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT tax_id FROM stores WHERE owner_id = ?", String.class, userId)).isNull();
+    }
+
+    @Test
+    void aNewTaxIdSendsApprovedDocumentsBackToReview() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        jdbc.update("""
+                INSERT INTO verification_documents (store_id, check_kind, kind, storage_key, file_name, content_type,
+                                                    size_bytes, status, reviewed_at)
+                VALUES (?, 'DOCUMENTS', 'TAX_ID', ?, 'voen.pdf', 'application/pdf', 1000, 'VERIFIED', now())
+                """, seller.storeId(), "documents/t/" + UUID.randomUUID() + ".pdf");
+        jdbc.update("UPDATE stores SET documents_status = 'VERIFIED' WHERE id = ?", seller.storeId());
+
+        // The same number again changes nothing.
+        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.PRECIOUS, "1234567802"))
+                        .with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentsStatus").value("VERIFIED"));
+        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.PRECIOUS, "1234567801"))
+                        .with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentsStatus").value("PENDING"));
+        assertThat(jdbc.queryForObject("SELECT status FROM verification_documents WHERE store_id = ?", String.class,
+                seller.storeId())).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT documents_status FROM stores WHERE id = ?", String.class,
+                seller.storeId())).isEqualTo("PENDING");
     }
 
     @Test
@@ -165,7 +241,7 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Yeni Ad"))
                 .andExpect(jsonPath("$.sellerKind").value("MIXED"))
-                .andExpect(jsonPath("$.taxId").value("1234567890"))
+                .andExpect(jsonPath("$.taxId").value("1234567802"))
                 .andExpect(jsonPath("$.social").value("https://instagram.com/test"));
         mvc.perform(json(put("/api/v1/merchant/store"), profileJson("Y", SellerKind.MIXED)).with(seller.token()))
                 .andExpect(status().isBadRequest())

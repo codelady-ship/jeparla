@@ -102,7 +102,7 @@ describe("bijouterie (FASHION) products (#128)", () => {
       address: "Nizami küçəsi 5",
       social: "",
       legalType: "SOLE_TRADER",
-      taxId: "1234567890",
+      taxId: "1234567802",
       codeAccepted: true,
     };
     expect(storeStep.parse(store).sellerKind).toBe("PRECIOUS");

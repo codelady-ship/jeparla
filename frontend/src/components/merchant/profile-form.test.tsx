@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
@@ -21,10 +21,10 @@ const initial = {
   sellerKind: "FASHION",
 } as unknown as Parameters<typeof ProfileForm>[0]["initial"];
 
-function show(hasTaxId: boolean) {
+function show(taxId: string) {
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <ProfileForm initial={initial} hasTaxId={hasTaxId} />
+      <ProfileForm initial={{ ...initial, taxId }} />
     </NextIntlClientProvider>,
   );
   return within(screen.getByRole("group", { name: "We make to order" }));
@@ -32,7 +32,7 @@ function show(hasTaxId: boolean) {
 
 describe("ProfileForm, jewelry made to order (#464)", () => {
   it("is closed without a tax ID, and says why", () => {
-    const makes = show(false);
+    const makes = show("");
     expect(makes.getByLabelText("Gold jewelry")).toBeDisabled();
     expect(makes.getByText(/Only a store with a tax ID/)).toBeVisible();
     // Repairs stay open to every store.
@@ -41,8 +41,40 @@ describe("ProfileForm, jewelry made to order (#464)", () => {
   });
 
   it("is open with a tax ID", () => {
-    const makes = show(true);
+    const makes = show("1234567802");
     expect(makes.getByLabelText("Gold jewelry")).toBeEnabled();
     expect(makes.queryByText(/Only a store with a tax ID/)).toBeNull();
+  });
+});
+
+describe("ProfileForm, tax ID (#469)", () => {
+  const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  const type = (value: string) =>
+    fireEvent.change(screen.getByLabelText(/^Tax ID/), { target: { value } });
+
+  it("refuses a made-up number before anything is sent", () => {
+    const fetched = vi.spyOn(globalThis, "fetch");
+    show("");
+    type("1234567890");
+    save();
+    expect(screen.getByText(/This tax ID is not correct/)).toBeVisible();
+    expect(fetched).not.toHaveBeenCalled();
+    fetched.mockRestore();
+  });
+
+  it("opens jewelry to order as soon as a number is written", () => {
+    const makes = show("");
+    type("1234567802");
+    expect(makes.getByLabelText("Gold jewelry")).toBeEnabled();
+  });
+
+  it("sends an older number that did not change", () => {
+    const fetched = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json({}, { status: 500 }));
+    show("1234567890");
+    save();
+    expect(fetched).toHaveBeenCalledOnce();
+    fetched.mockRestore();
   });
 });

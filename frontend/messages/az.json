@@ -1291,7 +1291,7 @@
       "phone": "Məsələn 050 123 45 67. SMS təsdiqi sonra əlavə olunacaq.",
       "whatsapp": "Alıcılar bu nömrəyə yazacaq.",
       "social": "@ad və ya https:// ilə başlayan keçid.",
-      "taxId": "10 rəqəm.",
+      "taxId": "10 rəqəm, şəhadətnamədəki kimi. Sistem nömrəni yoxlayır.",
       "fineness": "Məmulatın üzərindəki damğadakı rəqəm, məsələn 585.",
       "photos": "İlk şəkil əsas şəkildir. Şəkillər qeydiyyatdan dərhal sonra məhsula yüklənir.",
       "photosFashion": "Şəkillər qeydiyyatdan dərhal sonra kabinetdə qaralama kimi saxlanılır; hər şəkildən bir məhsul yaradırsınız.",
@@ -1334,7 +1334,10 @@
       "addressShort": "Ünvanı tam yazın: küçə və bina.",
       "addressLong": "Ünvan çox uzundur.",
       "socialInvalid": "@ad və ya https:// ilə başlayan keçid yazın.",
-      "taxIdInvalid": "VÖEN 10 rəqəmdən ibarətdir.",
+      "taxIdInvalid": "Bu VÖEN düzgün deyil. 10 rəqəmi şəhadətnamədəki kimi yazın.",
+      "taxIdLegalType": "VÖEN seçdiyiniz hüquqi formaya uyğun deyil: hüquqi şəxsin VÖEN-i 1 ilə, fərdi sahibkarınkı 2 ilə bitir.",
+      "taxIdNeeded": "Qiymətli zərgərlik satan mağaza üçün VÖEN lazımdır.",
+      "taxIdMakes": "Sifarişlə zərgərlik hazırlayan mağaza üçün VÖEN lazımdır.",
       "productNameShort": "Məhsulun adı ən azı 3 simvol olmalıdır.",
       "decimalInvalid": "Müsbət ədəd yazın, məsələn 3,25.",
       "passwordLost": "Təhlükəsizlik üçün şifrə yadda saxlanmır. Onu yenidən yazın.",
@@ -2131,6 +2134,7 @@
         "days": "Adətən neçə günə hazırlanır"
       },
       "legalNameHint": "Vergi qeydiyyatındakı kimi: şirkətin adı və ya fərdi sahibkarın adı və soyadı. Yazsanız, mağaza səhifəsində hüquqi forma və VÖEN ilə birlikdə görünür (\"Elektron ticarət haqqında\" Qanun, 5.3). Boş qoysanız, heç biri görünmür.",
+      "taxIdHint": "10 rəqəm, vergi şəhadətnaməsindəki kimi. Sistem nömrəni yoxlayır. VÖEN-i dəyişsəniz, təsdiqlənmiş sənədləriniz yenidən yoxlanılır.",
       "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir.",
       "jeweler": {
         "title": "Təmir, sifariş və alış",
@@ -2157,7 +2161,7 @@
           "SILVER": "Gümüş zərgərlik",
           "DIAMOND": "Brilyantlı zərgərlik"
         },
-        "makesTaxId": "Bunu yalnız VÖEN-i olan mağaza seçə bilər. VÖEN əlavə etmək üçün dəstəyə yazın."
+        "makesTaxId": "Bunu yalnız VÖEN-i olan mağaza seçə bilər. Əvvəl yuxarıda VÖEN-i yazın."
       }
     },
     "errors": {
@@ -2881,7 +2885,12 @@
       "mapCheckShort": "Xəritədə yoxla",
       "noMap": "Xəritədə yer qeyd olunmayıb",
       "joined": "Qoşulub: {date}",
-      "colJoined": "Qoşulma tarixi"
+      "colJoined": "Qoşulma tarixi",
+      "colTaxId": "VÖEN",
+      "taxIdNone": "Yoxdur",
+      "taxIdWrong": "Nömrə düzgün deyil",
+      "taxIdChanged": "Dəyişib: {date}",
+      "taxRegister": "VÖEN-i vergi saytında yoxla"
     },
     "storeStatus": {
       "ALL": "Hamısı",
@@ -3234,6 +3243,7 @@
     "auditCode": {
       "STORE_CREATED": "Mağaza yaradıldı",
       "STORE_UPDATED": "Mağaza dəyişdirildi",
+      "STORE_TAX_ID_CHANGED": "VÖEN dəyişdirildi",
       "STORE_APPROVED": "Mağaza təsdiqləndi",
       "STORE_REJECTED": "Mağaza rədd edildi",
       "STORE_BLOCKED": "Mağaza bloklandı",

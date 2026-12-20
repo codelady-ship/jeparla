@@ -40,6 +40,7 @@ async function Profile() {
             services: store.services ?? [],
             returnPolicy: store.returnPolicy ?? "",
             legalName: store.legalName ?? "",
+            taxId: store.taxId ?? "",
             jewelerServices: store.jewelerServices,
             madeToOrder: {
               offered: store.madeToOrder?.offered ?? null,
@@ -47,7 +48,6 @@ async function Profile() {
             },
           }}
           geo={store.geo ?? null}
-          hasTaxId={Boolean(store.taxId) || store.sellerKind !== "FASHION"}
         />
       </MerchantIntl>
     </div>

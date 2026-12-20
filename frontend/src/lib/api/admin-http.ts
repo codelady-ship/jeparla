@@ -43,6 +43,7 @@ type BackendStore = {
   statusNote: string | null;
   sellerStatus: CheckStatus;
   taxId: string | null;
+  taxIdChangedAt?: string | null;
   ownerName: string;
   ownerContact: string | null;
   createdAt: string;
@@ -88,6 +89,8 @@ type BackendDocument = {
   rejectReason: string | null;
   reviewNote: string | null;
   createdAt: string;
+  /** The store's VOEN now (#469). */
+  taxId?: string | null;
 };
 
 type BackendAudit = {
@@ -190,6 +193,8 @@ export const toAdminStore = (s: BackendStore): AdminStore => ({
   address: s.address,
   geo: s.geo ?? null,
   legalHoldAt: s.legalHoldAt ?? null,
+  taxId: s.taxId,
+  taxIdChangedAt: s.taxIdChangedAt ?? null,
   plan: s.plan,
   planEndsOn: s.planEndsOn,
   planRequestedAt: s.planRequestedAt ?? null,
@@ -229,6 +234,7 @@ export const toVerification = (d: BackendDocument): VerificationRequest => ({
   store: { id: d.storeId, name: d.storeName, city: "" },
   check: KIND_OF[d.checkKind],
   product: d.productId ? { id: d.productId, name: d.productName ?? "" } : null,
+  taxId: d.checkKind === "DOCUMENTS" ? (d.taxId ?? null) : null,
   documents: [{ id: d.id, kind: d.kind, fileName: d.fileName, pages: null }],
   submittedAt: d.createdAt,
   status: CHECK_OF[d.status],

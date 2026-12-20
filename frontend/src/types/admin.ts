@@ -38,6 +38,9 @@ export type AdminStore = {
   geo?: { lat: string; lng: string } | null;
   /** When an admin placed a legal hold on the store's evidence (#138, #249); null without one, absent in the sample data. */
   legalHoldAt?: IsoDate | null;
+  /** VOEN, or null for a bijouterie store without one; when the seller last changed it (#469). */
+  taxId?: string | null;
+  taxIdChangedAt?: IsoDate | null;
 } & PlanPeriod;
 
 export type ModerationItem = {
@@ -80,6 +83,8 @@ export type VerificationRequest = {
   product?: { id: number; name: string } | null;
   /** Seller check: who the admin is checking (the API has no separate files for it). */
   owner?: { name: string; contact: string | null; taxId: string | null };
+  /** Store documents: the store's VOEN now, to compare with the file (#469). */
+  taxId?: string | null;
   documents: VerificationDocument[];
   submittedAt: IsoDate;
   status: CheckStatus;

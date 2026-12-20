@@ -186,6 +186,7 @@ function mockMerchantApi(session: Session): MerchantApi {
         instagram: "",
         description: DEMO_STORE.description.az,
         openingHours: "Mo-Fr 10:00-19:00; Sa 11:00-17:00",
+        taxId: "1234567802",
         sellerStatus: DEMO_STORE.verification.seller,
         ...demoPlan(24),
       };

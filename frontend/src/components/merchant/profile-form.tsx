@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { mapHref, type StoreGeo } from "@/lib/geo/map-link";
 import { sendJson } from "@/lib/merchant/client";
 import { formatWeek, invalidDays, parseWeek, WEEK, type WeekHours } from "@/lib/merchant/hours";
+import { isTaxId } from "@/lib/seller/tax-id";
 import { pathErrors, profileSchema, type ProfileInput } from "@/lib/merchant/schemas";
 import { notices } from "@/lib/notice";
 import { instagramField } from "@/lib/merchant/posts";
@@ -29,13 +30,10 @@ const NO_JEWELER: JewelerServicesForm = {
 export function ProfileForm({
   initial,
   geo: initialGeo = null,
-  hasTaxId = true,
 }: {
   initial: ProfileInput;
   /** The saved map point (#116), or null. */
   geo?: StoreGeo | null;
-  /** Without a VOEN the store cannot say that it makes precious jewelry (#464). */
-  hasTaxId?: boolean;
 }) {
   const t = useTranslations("Merchant.profile");
   const tm = useTranslations("Merchant");
@@ -44,6 +42,16 @@ export function ProfileForm({
   const [form, setForm] = useState(initial);
   const [geo, setGeo] = useState(initialGeo);
   const savedMap = mapHref(geo);
+  const [savedTaxId, setSavedTaxId] = useState(initial.taxId ?? "");
+  const taxId = form.taxId ?? "";
+  /** Without a VOEN the store cannot say that it makes precious jewelry (#464). */
+  const hasTaxId = taxId !== "";
+  const taxIdError = () => {
+    if (taxId === savedTaxId) return undefined;
+    if (taxId !== "") return isTaxId(taxId) ? undefined : "taxIdInvalid";
+    if (form.sellerKind !== "FASHION") return "taxIdNeeded";
+    return jeweler.makes.length > 0 ? "taxIdMakes" : undefined;
+  };
   const [week, setWeek] = useState<WeekHours>(() => parseWeek(initial.openingHours));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -97,6 +105,8 @@ export function ProfileForm({
     const body = { ...form, openingHours: formatWeek(week) };
     const r = profileSchema.safeParse(body);
     if (!r.success) return fail(pathErrors(r.error));
+    const badTaxId = taxIdError();
+    if (badTaxId) return fail({ taxId: badTaxId });
     if (badDays.length) return fail({ form: "hoursInvalid" });
     setPending(true);
     const result = await sendJson<{ profile: ProfileInput & { geo?: StoreGeo | null } }>(
@@ -110,6 +120,7 @@ export function ProfileForm({
     setErrors({});
     const { geo: savedGeo, ...profile } = result.data.profile;
     setForm({ ...profile, mapLink: "", instagram: instagramField(profile.instagram) });
+    setSavedTaxId(profile.taxId ?? "");
     if (savedGeo !== undefined) setGeo(savedGeo);
     notices.show(t("saved"));
   }
@@ -199,6 +210,19 @@ export function ProfileForm({
           onChange={(e) => set({ legalName: e.target.value })}
           error={err(errors.legalName)}
           hint={t("legalNameHint")}
+          className="sm:col-span-2"
+        />
+        <TextField
+          id="pr-tax-id"
+          label={ts("fields.taxId")}
+          optional={form.sellerKind === "FASHION" ? ts("optional") : undefined}
+          inputMode="numeric"
+          maxLength={10}
+          placeholder="1234567802"
+          value={taxId}
+          onChange={(e) => set({ taxId: e.target.value.replace(/\D/g, "") })}
+          error={err(errors.taxId)}
+          hint={t("taxIdHint")}
           className="sm:col-span-2"
         />
         <div className="sm:col-span-2">
@@ -329,7 +353,7 @@ export function ProfileForm({
                       id={`pr-${kind}-${m}`}
                       type="checkbox"
                       checked={jeweler[kind].includes(m)}
-                      disabled={kind === "makes" && !hasTaxId}
+                      disabled={kind === "makes" && !hasTaxId && !jeweler.makes.includes(m)}
                       onChange={(e) => toggleMaterial(kind, m, e.target.checked)}
                       className="size-5 shrink-0 accent-primary"
                     />
