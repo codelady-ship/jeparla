@@ -342,7 +342,12 @@ export const mockApi: JeparlaApi = {
       query: q,
       stores: stores.map(({ slug, name, city }) => ({ slug, name, city })),
       categories: categories.map(({ slug, name }) => ({ slug, name })),
-      products: products.map(({ slug, name, priceFrom }) => ({ slug, name, priceFrom })),
+      products: products.map(({ slug, name, priceFrom, materialKind }) => ({
+        slug,
+        name,
+        priceFrom,
+        materialKind,
+      })),
     };
   },
   async latestMetalPrices() {

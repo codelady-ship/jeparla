@@ -470,5 +470,5 @@ export type Suggestions = {
   query: string;
   stores: Pick<StoreSummary, "slug" | "name" | "city">[];
   categories: Pick<Category, "slug" | "name">[];
-  products: Pick<ProductSummary, "slug" | "name" | "priceFrom">[];
+  products: Pick<ProductSummary, "slug" | "name" | "priceFrom" | "materialKind">[];
 };

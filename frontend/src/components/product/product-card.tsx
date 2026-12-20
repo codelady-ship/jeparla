@@ -1,7 +1,8 @@
-import { Shapes, ShieldCheck, Sparkles, Video } from "lucide-react";
+import { ShieldCheck, Sparkles, Video } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ViewTransition } from "react";
+import { FashionBadge } from "@/components/product/fashion-badge";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import type { ProductSummary, Verification } from "@/types/api";
@@ -94,12 +95,7 @@ export function ProductCard({ product: p, preload = false, morph = true }: Props
               {t("verified")}
             </Badge>
           )}
-          {p.materialKind === "FASHION" && (
-            <Badge variant="secondary">
-              <Shapes aria-hidden />
-              {t("fashionBadge")}
-            </Badge>
-          )}
+          <FashionBadge product={p} label={t("fashionBadge")} />
           {main?.aiGenerated && (
             <Badge variant="secondary">
               <Sparkles aria-hidden />

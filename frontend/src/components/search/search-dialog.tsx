@@ -183,7 +183,13 @@ export default function SearchDialog({
           id: `p-${p.slug}`,
           group: "products" as const,
           label: p.name[locale],
-          sub: formatPrice(p.priceFrom.amount, locale),
+          // Bijouterie is named here too: the row has no photo or badge.
+          sub: [
+            p.materialKind === "FASHION" && labels.photo.fashionBadge,
+            formatPrice(p.priceFrom.amount, locale),
+          ]
+            .filter(Boolean)
+            .join(" · "),
           href: `/products/${p.slug}`,
         })),
       },

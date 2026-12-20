@@ -2,6 +2,7 @@ package az.jeparla.search.dto;
 
 import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.common.dto.MoneyDto;
+import az.jeparla.product.MaterialKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
@@ -28,8 +29,8 @@ public record SuggestionsDto(
     public record CategorySuggestion(String slug, LocalizedTextDto name) {
     }
 
-    /** {@code Pick<ProductSummary, "slug" | "name" | "priceFrom">}; priceFrom is the cheapest live variant. */
-    @Schema(name = "ProductSuggestion", requiredProperties = {"slug", "name", "priceFrom"})
-    public record ProductSuggestion(String slug, LocalizedTextDto name, MoneyDto priceFrom) {
+    /** {@code Pick<ProductSummary, "slug" | "name" | "priceFrom" | "materialKind">}; priceFrom is the cheapest live variant. */
+    @Schema(name = "ProductSuggestion", requiredProperties = {"slug", "name", "priceFrom", "materialKind"})
+    public record ProductSuggestion(String slug, LocalizedTextDto name, MoneyDto priceFrom, MaterialKind materialKind) {
     }
 }

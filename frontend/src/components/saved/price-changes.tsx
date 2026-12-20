@@ -3,6 +3,7 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
+import { FashionBadge } from "@/components/product/fashion-badge";
 import { markPricesSeen } from "@/lib/price-seen";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -32,6 +33,7 @@ function snapshot(): Record<string, SavedPrice> {
  */
 export function PriceChanges({ products }: { products: ProductSummary[] }) {
   const t = useTranslations("Saved.priceChanges");
+  const tp = useTranslations("Product");
   const locale = useLocale() as Locale;
   const saved = useSyncExternalStore(noop, snapshot, () => none);
   // The visitor sees every change here, so the header note (#112) goes quiet until a price moves again.
@@ -78,6 +80,7 @@ export function PriceChanges({ products }: { products: ProductSummary[] }) {
                   {" · "}
                   <strong className="font-semibold">{t(change.direction, { difference })}</strong>
                 </p>
+                <FashionBadge product={p} label={tp("fashionBadge")} />
                 <p className="text-muted-foreground">{t(`reason.${p.pricingMode}`)}</p>
               </div>
             </li>

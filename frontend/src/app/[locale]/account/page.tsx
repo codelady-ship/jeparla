@@ -51,7 +51,11 @@ async function Details({ locale }: { locale: (typeof routing.locales)[number] })
       </dl>
       <IntlProvider
         locale={locale}
-        messages={{ Account: m.Account, PriceAlerts: { errors: m.PriceAlerts.errors } }}
+        messages={{
+          Account: m.Account,
+          PriceAlerts: { errors: m.PriceAlerts.errors },
+          Product: { fashionBadge: m.Product.fashionBadge },
+        }}
       >
         <PriceAlertsManager />
       </IntlProvider>

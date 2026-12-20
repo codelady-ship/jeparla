@@ -89,8 +89,9 @@ final class SearchSql {
     /** {@code [slug, name_az, name_en, name_ru, price, currency]} of the best products (header suggestions). */
     String productSuggestions(int limit) {
         param("limit", limit);
-        return VISIBLE_CATEGORIES + "SELECT x.slug, x.name_az, x.name_en, x.name_ru, d.price, d.currency FROM ("
-                + scoredProducts("p.id, p.slug, p.name_az, p.name_en, p.name_ru") + ") x"
+        return VISIBLE_CATEGORIES + "SELECT x.slug, x.name_az, x.name_en, x.name_ru, d.price, d.currency,"
+                + " x.material_kind FROM ("
+                + scoredProducts("p.id, p.slug, p.name_az, p.name_en, p.name_ru, p.material_kind") + ") x"
                 + " JOIN LATERAL (SELECT v.price, v.currency FROM product_variants v"
                 + " WHERE v.product_id = x.id AND v.deleted_at IS NULL ORDER BY v.price, v.id LIMIT 1) d ON TRUE"
                 + where() + orderBy("x.id") + " LIMIT :limit";
