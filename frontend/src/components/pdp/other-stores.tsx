@@ -1,6 +1,7 @@
 import { Store as StoreIcon, Truck } from "lucide-react";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AiImageBadge } from "@/components/product/ai-image-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
@@ -18,8 +19,9 @@ export const OTHER_STORES_ROWS = 3;
 export async function OtherStores({ products }: { products: ProductSummary[] }) {
   if (products.length === 0) return null;
   const rows = products.slice(0, OTHER_STORES_ROWS);
-  const [t, locale, stores] = await Promise.all([
+  const [t, tp, locale, stores] = await Promise.all([
     getTranslations("Pdp.otherStores"),
+    getTranslations("Product"),
     getLocale(),
     Promise.all(rows.map((p) => api.getStore(p.store.slug).catch(() => null))),
   ]);
@@ -60,6 +62,7 @@ export async function OtherStores({ products }: { products: ProductSummary[] }) 
                     <Icon aria-hidden className="size-3.5 shrink-0" />
                     {delivers ? t("delivery") : t("askDelivery")}
                   </span>
+                  <AiImageBadge image={image} label={tp("aiImage")} />
                 </span>
                 <span className="shrink-0 text-sm font-semibold tabular-nums">
                   {formatPrice(p.priceFrom.amount, locale)}

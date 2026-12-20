@@ -15,6 +15,7 @@ const MIN_MOVING = 6;
 /**
  * Store logos that move slowly from left to right (#402). The second copy closes the loop and is
  * hidden from keyboards and screen readers. A button stops the movement, hover and focus pause it,
+ * a logo reached with the keyboard is scrolled into view,
  * and with reduced motion the row stands still and scrolls by hand (globals.css, .logo-strip).
  */
 export function LogoStrip({
@@ -70,7 +71,19 @@ export function LogoStrip({
           </Button>
         )}
       </div>
-      <div className="logo-strip overflow-x-auto" data-moving={moving && !paused}>
+      <div
+        className="logo-strip overflow-x-auto"
+        data-moving={moving && !paused}
+        onFocus={(e) => {
+          if (e.target.matches(":focus-visible")) {
+            e.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+        }}
+        onBlur={(e) => {
+          // The loop needs the row unscrolled, or its end would show an empty place.
+          if (moving && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.scrollLeft = 0;
+        }}
+      >
         <div className="logo-strip-track flex w-max py-1">
           {row(false)}
           {moving && row(true)}
