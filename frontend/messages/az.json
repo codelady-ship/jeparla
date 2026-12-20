@@ -94,6 +94,34 @@
     "sellers": "Satıcılar üçün",
     "cart": "Səbətim"
   },
+  "PasswordChange": {
+    "title": "Şifrə",
+    "intro": "Şifrənizi istədiyiniz vaxt dəyişə bilərsiniz. Onu sizdən başqa heç kim görmür, Jeparla komandası da.",
+    "button": "Şifrəni dəyiş",
+    "note": "Şifrə dəyişəndən sonra bütün cihazlarda hesabdan çıxış edilir. Yeni şifrə ilə yenidən daxil olun.",
+    "currentPassword": "Hazırkı şifrə",
+    "newPassword": "Yeni şifrə",
+    "confirm": "Yeni şifrəni təkrarlayın",
+    "submit": "Yadda saxla",
+    "cancel": "Ləğv et",
+    "done": "Şifrəniz dəyişdirildi. Yeni şifrə ilə daxil olun.",
+    "hint": "Ən azı {min} simvol, hərf və rəqəm olsun.",
+    "show": "Şifrəni göstər",
+    "hide": "Şifrəni gizlət",
+    "errors": {
+      "required": "Bu sahəni doldurun.",
+      "passwordShort": "Şifrə ən azı {min} simvol olmalıdır.",
+      "passwordLong": "Şifrə çox uzundur.",
+      "passwordLetter": "Şifrədə ən azı bir hərf olsun.",
+      "passwordDigit": "Şifrədə ən azı bir rəqəm olsun.",
+      "passwordMismatch": "Şifrələr eyni deyil.",
+      "sessionExpired": "Sessiyanın müddəti bitib. Yenidən daxil olun.",
+      "rateLimited": "Qısa müddətdə çox cəhd edilib. Bir az sonra yenidən cəhd edin.",
+      "network": "Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin.",
+      "server": "Nəsə alınmadı. Yenidən cəhd edin.",
+      "unavailable": "Hazırda şifrəni dəyişmək olmur. Bir az sonra yenidən yoxlayın."
+    }
+  },
   "Account": {
     "title": "Hesabım",
     "description": "Hesab məlumatları və hesabın silinməsi.",

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { ChangePassword } from "@/components/auth/change-password";
 import { MerchantIntl, merchantMetadata, StatusBadge } from "@/components/merchant/merchant-shell";
 import { ProfileForm } from "@/components/merchant/profile-form";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -51,6 +52,9 @@ async function Profile() {
           }}
           geo={store.geo ?? null}
         />
+        <div className="mt-6">
+          <ChangePassword />
+        </div>
       </MerchantIntl>
     </div>
   );

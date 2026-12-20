@@ -317,6 +317,7 @@ bərpa ünvanı da təsdiqləyir. Təsdiqlənməmiş ünvana bildiriş məktubla
 | --- | --- | --- |
 | `POST /api/v1/auth/password/forgot` `{email}` | hamı | **həmişə** `202`, boş gövdə, eyni başlıqlar |
 | `POST /api/v1/auth/password/reset` `{token, password}` | hamı | `204` + refresh cookie silinir; etibarsız link `400 auth.reset_token_invalid` |
+| `POST /api/v1/auth/me/password` `{currentPassword, newPassword}` (#491) | daxil olmuş | `204`, bütün sessiyalar bitir; hazırkı şifrə səhvdirsə `400 auth.wrong_password` |
 
 - Cavab hesabın varlığını açmır: naməlum e-poçt, bloklanmış hesab və hesab limitini keçmiş ünvan da eyni `202`-ni
   alır. Hesab olanda token, növbə və audit yazılır, olmayanda yox; bu fərqi cavab vaxtı göstərməsin deyə hər sorğu
@@ -325,7 +326,7 @@ bərpa ünvanı da təsdiqləyir. Təsdiqlənməmiş ünvana bildiriş məktubla
   hash, **bütün** refresh token ailələri ləğv olunur (`RefreshTokenService.revokeAllOf`: bütün cihazlar çıxır;
   access token ən gec 15 dəqiqədə bitir), digər bərpa linkləri bitir, link e-poçtla gəlibsə ünvan təsdiqlənir.
   Bloklanmış hesab bərpa ilə açılmır (`400`).
-- Audit: `PASSWORD_RESET_REQUESTED` (yalnız mövcud hesab üçün), `PASSWORD_RESET` (`{"via":"email"|"admin_link"}`),
+- Audit: `PASSWORD_RESET_REQUESTED` (yalnız mövcud hesab üçün), `PASSWORD_RESET` (`{"via":"email"|"admin_link"|"account"}`),
   `EMAIL_VERIFIED`; aktor hesabın özüdür (link kimin olduğunu sübut edir), IP ilə. Token və şifrə yazılmır.
 
 **Telefonla qeydiyyatdan keçmiş satıcı (e-poçtsuz).** Ona e-poçt göndərilə bilmir, SMS isə sahibin qərarını
@@ -377,6 +378,7 @@ Redis-də deyil (#151).
 | `image-upload-account` | 60 / saat | hər presign sorğusu | user id: `POST /merchant/products/{id}/images/uploads` (#154); limit yoxlaması sahiblikdən əvvəldir. Bundan əlavə mağaza üzrə 24 saatda 300 presign (429, `Retry-After` ən köhnə presign-in 24 saat tamam olmasına qədər) və məhsulda qoşulmuş şəkil + açıq yükləmə cəmi 8 (409 `merchant.image_limit`) |
 | `document-upload-account` | 20 / saat | hər sənəd presign sorğusu | user id: `POST /merchant/documents/uploads` (#40). Bundan əlavə mağaza üzrə 10 açıq yükləmə (409 `verification.upload_limit`) və 24 saatda 50 presign (429) |
 | `account-delete-account` | 5 / saat | hər hesab silmə cəhdi (şifrə yoxlanılır) | user id: `DELETE /auth/me` (#249) |
+| `password-change-account` | 5 / saat | hər şifrə dəyişmə cəhdi (hazırkı şifrə yoxlanılır) | user id: `POST /auth/me/password` (#491) |
 | `ai-job-account` | 30 / saat | hər AI Studio tapşırığı və təkrar cəhd | user id: `POST /merchant/ai/jobs`, `POST /merchant/ai/jobs/{id}/retry` (#55). Bundan əlavə mağaza üzrə gündə `JEPARLA_AI_DAILY_JOBS_PER_STORE` tapşırıq (429, `Retry-After` Bakı vaxtı ilə gecə yarısına qədər) və bütün mağazalar üçün aylıq sərt xərc limiti (503 `ai.cost_limit`) |
 | `campaign-preview-account` | 30 / dəq. | hər kampaniya önizləməsi | user id: `POST /merchant/campaigns/preview` (#360). Bundan əlavə bir önizləmədə ən çox 10 000 qiymət (variant x gün; 400 `merchant.campaign_preview_size`) |
 | `campaign-change-account` | 30 / saat | hər kampaniya yaratma, dayandırma və davam etdirmə | user id: `POST /merchant/campaigns`, `/{id}/pause`, `/{id}/resume` (#360), sayğac ortaqdır |

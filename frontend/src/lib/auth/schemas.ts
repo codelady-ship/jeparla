@@ -54,6 +54,15 @@ export const resetSchema = z
   .object({ password: newPassword, confirm: z.string().min(1, "required") })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "passwordMismatch" });
 
+/** The signed-in user's password change (#491, backend ChangePasswordRequest). */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: password,
+    newPassword,
+    confirm: z.string().min(1, "required"),
+  })
+  .refine((v) => v.newPassword === v.confirm, { path: ["confirm"], message: "passwordMismatch" });
+
 export type FieldErrors = Partial<Record<string, string>>;
 
 /** First error key per field, e.g. { email: "emailInvalid" }. */
