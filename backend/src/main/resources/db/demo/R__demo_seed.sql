@@ -143,6 +143,8 @@ BEGIN
     SET buys_gold            = TRUE,
         repairs_gold         = TRUE,
         repairs_diamond      = TRUE,
+        makes_gold           = TRUE,
+        makes_silver         = TRUE,
         repair_contact_name  = 'Nümunə Usta',
         repair_contact_phone = '+994500000011'
     WHERE id = 5;
