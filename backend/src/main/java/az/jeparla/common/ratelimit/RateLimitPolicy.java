@@ -102,6 +102,12 @@ public enum RateLimitPolicy {
      */
     PRODUCT_IMPORT_ACCOUNT("product-import-account", 20, Duration.ofDays(1)),
     /**
+     * Products created one by one by one seller account (#460): a seller fills a form for each, larger catalogs go through
+     * the import. Each writes product and variant rows and an audit row, which is kept, so a script cannot fill the
+     * database around the import limit.
+     */
+    PRODUCT_CREATE_ACCOUNT("product-create-account", 120, Duration.ofHours(1)),
+    /**
      * Presigned verification document uploads asked for by one seller account (#40): each lets the browser write
      * up to 10 MB into the private bucket. The open and daily limits per store apply as well.
      */

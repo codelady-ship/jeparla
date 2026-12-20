@@ -362,6 +362,7 @@ Redis-də deyil (#151).
 | `pricing-preview-account` | 30 / dəq. | hər qiymət qaydası önizləməsi | user id: `POST /merchant/pricing/preview` (#360) |
 | `pricing-change-account` | 60 / saat | hər toplu qiymət qaydası | user id: `POST /merchant/pricing/apply` (#360) |
 | `product-change-account` | 120 / dəq. | mövcud məhsulun hər dəyişikliyi | user id (#388): `/merchant/products/{id}` altında redaktə, status, silmə, variantlar, şəkil, əyar və birka şəkli, video, metal cütü; sayğac ortaqdır. Presign sorğuları `image-upload-account` ilə sayılır |
+| `product-create-account` | 120 / saat | tək-tək yaradılan hər məhsul, təkrarı da | user id (#460): `POST /merchant/products`. Cədvəl idxalı `product-import-account` ilə sayılır |
 | `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
 | `store-change-account` | 60 / 10 dəq. | öz mağazasının hər dəyişikliyi | user id (#413): `PUT /merchant/store`, `/store/code-acceptance`, `PUT /merchant/promo`, mağaza paylaşımı yaratma, sıralama, silmə, `POST /merchant/documents`; sayğac ortaqdır. Presign sorğuları öz limitləri ilə sayılır |
 | `plan-request-account` | 10 / saat | hər premium plan sorğusu, təkrarı da | user id: `POST /merchant/store/plan-request` (#397) |
