@@ -329,11 +329,6 @@
   :where(a:hover, a:focus-visible) > &::after {
     animation-play-state: paused;
   }
-  @media (prefers-reduced-motion: reduce) {
-    &::after {
-      animation: none;
-    }
-  }
 }
 
 /* A number that changed since the visitor's last visit (<ChangingValue>, #118): the old
@@ -377,6 +372,7 @@
     transition: none !important;
   }
   .img-zoom,
+  .blink-alert::after,
   .img-swap,
   .link-underline,
   .gallery-lens,
