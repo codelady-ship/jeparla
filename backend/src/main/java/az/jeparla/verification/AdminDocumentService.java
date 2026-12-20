@@ -103,7 +103,10 @@ public class AdminDocumentService {
         return new DocumentViewDto(download.url(), download.expiresAt());
     }
 
-    /** Approves, rejects or sends back a PENDING document (409 {@code verification.already_reviewed} otherwise). */
+    /**
+     * Approves, rejects or sends back a PENDING document (409 {@code verification.already_reviewed} otherwise).
+     * A store document is approved only for the VOEN the admin saw: 409 {@code verification.tax_id_changed}.
+     */
     @Transactional
     public AdminDocumentDto decide(UUID id, DocumentDecisionRequest request) {
         VerificationDocument document = find(id);
@@ -128,6 +131,9 @@ public class AdminDocumentService {
         }
         if (!approve && request.reason() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "verification.reason_required", "reason");
+        }
+        if (approve && product == null && !sawCurrentTaxId(request.taxId(), store, document)) {
+            throw new ApiException(HttpStatus.CONFLICT, "verification.tax_id_changed");
         }
         String note = request.note() == null || request.note().isBlank() ? null : request.note().strip();
         DocumentStatus decision = switch (request.decision()) {
@@ -180,6 +186,18 @@ public class AdminDocumentService {
             document.getFileName(),
             product != null ? product.getName().in(Language.of(locale)) : store.getName()}, note, SELLER_LINK);
         return AdminDocumentDto.of(document);
+    }
+
+    /**
+     * The seller may change the VOEN while the document waits (#469), and the approval would count for a number nobody
+     * compared. Without the number in the request, it must not have changed since the upload.
+     */
+    private static boolean sawCurrentTaxId(String seen, Store store, VerificationDocument document) {
+        if (seen != null) {
+            return seen.equals(store.getTaxId());
+        }
+        Instant changedAt = store.getTaxIdChangedAt();
+        return changedAt == null || changedAt.isBefore(document.getCreatedAt());
     }
 
     private VerificationDocument find(UUID id) {

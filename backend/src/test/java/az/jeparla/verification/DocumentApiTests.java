@@ -652,6 +652,30 @@ class DocumentApiTests extends MerchantApiTestBase {
                 .isEqualTo("APPROVED");
     }
 
+    /** The approval is for the VOEN the admin saw, also when the seller changes it while the decision waits (#469). */
+    @Test
+    void aDocumentIsNotApprovedForATaxIdTheAdminDidNotSee() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long adminId = newAdmin();
+        String id = uploadDocument(seller, taxIdUpload(PDF.length));
+        String url = "/api/v1/admin/documents/" + id + "/decision";
+        String seen = jdbc.queryForObject("SELECT tax_id FROM stores WHERE id = ?", String.class, seller.storeId());
+        String changed = "1234567801";
+        assertThat(seen).isNotEqualTo(changed);
+        String approveSeen = "{\"decision\": \"APPROVE\", \"taxId\": \"" + seen + "\"}";
+        assertThat(codeOfRequestDuring(json(post(url), approveSeen).with(admin(adminId)),
+                "UPDATE stores SET tax_id = ?, tax_id_changed_at = now() WHERE id = ?", changed, seller.storeId()))
+                .isEqualTo("verification.tax_id_changed");
+        // Without the number the API cannot tell what the admin compared.
+        mvc.perform(json(post(url), "{\"decision\": \"APPROVE\"}").with(admin(adminId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("verification.tax_id_changed"));
+        assertThat(documentsStatus(seller)).isEqualTo("PENDING");
+
+        decide(adminId, id, "{\"decision\": \"APPROVE\", \"taxId\": \"" + changed + "\"}");
+        assertThat(documentsStatus(seller)).isEqualTo("VERIFIED");
+    }
+
     @Test
     void aDocumentConfirmedWhileAnotherIsRejectedLeavesTheCheckPending() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, true);

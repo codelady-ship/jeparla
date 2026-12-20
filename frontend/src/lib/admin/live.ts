@@ -137,7 +137,12 @@ export function decideDocument(request: Request, id: string, d: Decision) {
   return call<{ status: DocumentStatus; reviewNote: string | null }>(
     request,
     `/admin/documents/${id}/decision`,
-    { decision, reason: decision === "APPROVE" ? null : d.code, note: reason(d) },
+    {
+      decision,
+      reason: decision === "APPROVE" ? null : d.code,
+      note: reason(d),
+      taxId: d.taxId ?? null,
+    },
     (doc) => ({ status: CHECK_OF[doc.status], note: doc.reviewNote }),
   );
 }

@@ -141,6 +141,7 @@ export function VerificationList({
               <DecisionButtons<CheckStatus>
                 endpoint={`/api/admin/verifications/${row.id}`}
                 name={row.store.name}
+                taxId={row.taxId ?? undefined}
                 actions={
                   // The API's seller check is verified or rejected; there is nothing to re-upload.
                   live && row.check === "seller"

@@ -51,7 +51,10 @@ export function DecisionButtons<S extends string>({
   codes,
   reasonAlways = false,
   templates = [],
+  taxId,
 }: {
+  /** The VOEN shown next to a store document, sent with the decision about it. */
+  taxId?: string;
   /** Ready reasons the admin can put into the reason field with one click (still editable). */
   templates?: readonly { label: string; text: string }[];
   endpoint: string;
@@ -98,6 +101,7 @@ export function DecisionButtons<S extends string>({
       action,
       reason,
       code: codes && NEEDS_REASON.has(action) ? code : undefined,
+      taxId,
     });
     if (!parsed.success) {
       setErrors({ reason: parsed.error.issues[0]?.message ?? "reasonRequired" });
