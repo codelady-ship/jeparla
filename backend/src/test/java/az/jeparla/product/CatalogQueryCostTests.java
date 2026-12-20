@@ -90,7 +90,9 @@ class CatalogQueryCostTests {
         assertThat(statements("/api/v1/categories")).isLessThanOrEqualTo(2);
         assertThat(statements("/api/v1/finenesses")).isOne();
         assertThat(statements("/api/v1/stores")).isLessThanOrEqualTo(3);
-        assertThat(statements("/api/v1/stores/ayzer-zerger")).isLessThanOrEqualTo(3);
+        // + the store's branches (#474), one statement however many there are
+        assertThat(statements("/api/v1/stores/semender-zerger")).isLessThanOrEqualTo(4);
+        assertThat(statements("/api/v1/stores/ayzer-zerger")).isLessThanOrEqualTo(4);
         assertThat(statements("/api/v1/metal-prices/latest")).isLessThanOrEqualTo(4);
     }
 

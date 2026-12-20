@@ -1,5 +1,8 @@
 package az.jeparla.store;
 
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.OrderColumn;
 import az.jeparla.auth.User;
 import az.jeparla.common.i18n.LocalizedText;
 import az.jeparla.common.persistence.Decimals;
@@ -155,6 +158,16 @@ public class Store extends TimestampedEntity {
     /** Public number for repairs and orders, E.164; null: the store's WhatsApp number is shown. */
     @Column(name = "repair_contact_phone")
     private String repairContactPhone;
+
+    /** Public name of the manager at the main address (#474, V85); null when not given. */
+    @Column(name = "contact_name")
+    private String contactName;
+
+    /** The store's other addresses in the seller's order (#474, V85). */
+    @ElementCollection
+    @CollectionTable(name = "store_branches", joinColumns = @JoinColumn(name = "store_id"))
+    @OrderColumn(name = "position")
+    private List<StoreBranch> branches = new ArrayList<>();
 
     /** Product page price breakdown (#104, V45): labor and markup as two lines instead of one. */
     @Column(name = "split_labor_markup", nullable = false)
@@ -540,6 +553,26 @@ public class Store extends TimestampedEntity {
         this.repairContactName = !hasJeweler || contactName == null || contactName.isBlank() ? null
                 : contactName.strip();
         this.repairContactPhone = hasJeweler ? contactPhone : null;
+    }
+
+    public String getContactName() {
+        return contactName;
+    }
+
+    public void setContactName(String contactName) {
+        this.contactName = contactName == null || contactName.isBlank() ? null : contactName.strip();
+    }
+
+    public List<StoreBranch> getBranches() {
+        return List.copyOf(branches);
+    }
+
+    /** Replaces the whole list; the same list is left alone, so saving the rest of the profile rewrites nothing. */
+    public void setBranches(List<StoreBranch> branches) {
+        if (!List.copyOf(this.branches).equals(branches)) {
+            this.branches.clear();
+            this.branches.addAll(branches);
+        }
     }
 
     public void setReturnPolicy(String returnPolicy) {

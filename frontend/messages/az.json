@@ -759,6 +759,16 @@
           "a": "Xeyr. Xidməti mağaza özü bəyan edir. Mağazanın yoxlama nişanı satıcıya və sənədlərə aiddir, təmirin keyfiyyətinə yox."
         }
       }
+    },
+    "branches": {
+      "main": "Əsas ünvan",
+      "branch": "Filial {n}",
+      "all": "Bütün ünvanlar ({count})",
+      "manager": "Menecer: {name}",
+      "call": "Zəng et",
+      "callOf": "Zəng et: {place}",
+      "whatsapp": "WhatsApp",
+      "whatsappOf": "WhatsApp: {place}"
     }
   },
   "About": {
@@ -2162,6 +2172,23 @@
           "DIAMOND": "Brilyantlı zərgərlik"
         },
         "makesTaxId": "Bunu yalnız VÖEN-i olan mağaza seçə bilər. Əvvəl yuxarıda VÖEN-i yazın."
+      },
+      "branches": {
+        "title": "Filiallar və menecerlər",
+        "intro": "Başqa ünvanlarınız varsa, əlavə edin. Mağaza səhifəsində ünvan hissəsi aşağı açılır və alıcı hər filialın ünvanını və nömrəsini görür.",
+        "public": "Diqqət: yazdığınız adlar və nömrələr saytda hamıya görünəcək. Başqasının adını və nömrəsini yalnız onun razılığı ilə yazın.",
+        "mainContact": "Əsas ünvandakı menecerin adı",
+        "mainContactHint": "Əsas ünvanda mağazanın WhatsApp nömrəsi göstərilir.",
+        "branch": "Filial {n}",
+        "name": "Filialın adı",
+        "contact": "Menecerin adı",
+        "phone": "Menecerin nömrəsi",
+        "hasWhatsapp": "Bu nömrədə WhatsApp var",
+        "test": "Nömrəni yoxla: {phone}",
+        "testMessage": "Salam! Jeparla-dakı filial nömrəsini yoxlayıram.",
+        "add": "Filial əlavə et",
+        "remove": "Sil",
+        "removeOf": "Filial {n}: sil"
       }
     },
     "errors": {

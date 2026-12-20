@@ -335,6 +335,49 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.services", Matchers.contains("RESIZE", "ENGRAVING")));
     }
 
+    /** #474: the store's other addresses, each with a number that can be called. */
+    @Test
+    void theOwnerListsTheBranches() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        Seller other = seller(SellerKind.PRECIOUS, true);
+        String slug = slugOf(seller);
+        String plain = profileJson("Test Zərgər", SellerKind.PRECIOUS);
+        String two = plain.replace("\"sellerKind\"", """
+                "contactName": " Aysel ", "branches": [
+                {"name": "Gənclik", "city": "Bakı", "address": "Fətəli Xan Xoyski 19", "contactName": " Murad ",
+                 "phone": "050 123 45 67", "hasWhatsapp": true},
+                {"name": "", "city": "Gəncə", "address": "Nizami küçəsi 12", "contactName": "",
+                 "phone": "+994551234567", "hasWhatsapp": false}], "sellerKind\"""");
+        mvc.perform(json(put("/api/v1/merchant/store"), two)).andExpect(status().isUnauthorized());
+        mvc.perform(json(put("/api/v1/merchant/store"), two).with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.contactName").value("Aysel"))
+                .andExpect(jsonPath("$.branches.length()").value(2))
+                .andExpect(jsonPath("$.branches[1].name").value(""));
+        // Absent keeps them.
+        mvc.perform(json(put("/api/v1/merchant/store"), plain).with(seller.token())).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.contactName").value("Aysel"))
+                .andExpect(jsonPath("$.branches[0].contactName").value("Murad"))
+                .andExpect(jsonPath("$.branches[0].phone").value("+994501234567"))
+                .andExpect(jsonPath("$.branches[0].hasWhatsapp").value(true))
+                .andExpect(jsonPath("$.branches[1].city").value("Gəncə"))
+                .andExpect(jsonPath("$.branches[1].name").value(Matchers.nullValue()));
+        // Only the seller's own store changes.
+        mvc.perform(get("/api/v1/stores/" + slugOf(other))).andExpect(jsonPath("$.branches").doesNotExist());
+
+        mvc.perform(json(put("/api/v1/merchant/store"), two.replace("050 123 45 67", "012 345 67 89"))
+                        .with(seller.token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("branches[0].phone"));
+        mvc.perform(json(put("/api/v1/merchant/store"), two.replace("050 123 45 67", "")).with(seller.token()))
+                .andExpect(status().isBadRequest());
+
+        String none = plain.replace("\"sellerKind\"", "\"contactName\": \"\", \"branches\": [], \"sellerKind\"");
+        mvc.perform(json(put("/api/v1/merchant/store"), none).with(seller.token())).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(jsonPath("$.branches").doesNotExist())
+                .andExpect(jsonPath("$.contactName").doesNotExist());
+    }
+
     @Test
     void theOwnerSaysWhatTheStoreBuysAndRepairs() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, true);

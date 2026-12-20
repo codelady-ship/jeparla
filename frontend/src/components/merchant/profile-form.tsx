@@ -3,6 +3,7 @@
 import { Copy, Loader2, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BranchesField } from "@/components/merchant/branches-field";
 import { RadioGroupField, SelectField, TextField } from "@/components/sell/fields";
 import { SERVICE_MATERIALS, STORE_SERVICES, type ServiceMaterial } from "@/types/api";
 import { SELLER_KINDS, type JewelerServicesForm, type SellerKind } from "@/types/merchant";
@@ -487,6 +488,13 @@ export function ProfileForm({
           hint={t("location.hint")}
         />
       </fieldset>
+
+      <BranchesField
+        contactName={form.contactName ?? ""}
+        branches={form.branches ?? []}
+        onChange={set}
+        error={(path) => err(errors[path])}
+      />
 
       <fieldset className="flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:p-6">
         <legend className="float-left mb-1 w-full font-heading text-xl">{t("hours.title")}</legend>

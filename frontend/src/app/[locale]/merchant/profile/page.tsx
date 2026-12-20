@@ -42,6 +42,8 @@ async function Profile() {
             legalName: store.legalName ?? "",
             taxId: store.taxId ?? "",
             jewelerServices: store.jewelerServices,
+            contactName: store.contactName ?? "",
+            branches: store.branches ?? [],
             madeToOrder: {
               offered: store.madeToOrder?.offered ?? null,
               days: store.madeToOrder?.days ?? null,

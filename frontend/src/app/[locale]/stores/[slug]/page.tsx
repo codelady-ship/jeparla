@@ -1,4 +1,5 @@
-import { AtSign, Clock, FileCheck2, MapPin, MessageCircle, Phone } from "lucide-react";
+import { AtSign, Clock, FileCheck2, MapPin, MessageCircle, Phone, User } from "lucide-react";
+import { StoreBranches } from "@/components/stores/store-branches";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
@@ -91,6 +92,8 @@ export default async function StorePage({
     // The facts are extra: the store page still works when they cannot be loaded.
     api.getStoreFacts(slug).catch(() => null),
   ]);
+  // A store without a second phone is called on its WhatsApp number, so the link always works.
+  const phone = store.phone || store.whatsapp;
   const map = mapHref(store.geo, store.address);
   const services = serviceLines(store.jewelerServices, tj, format);
   const checks = (["seller", "documents"] as const).filter(
@@ -182,25 +185,29 @@ export default async function StorePage({
           <h2 id="visit" className="text-xl">
             {t("visit")}
           </h2>
-          <p className="flex items-start gap-2 text-sm">
-            <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
-            <span>
-              {store.address}
-              {map && (
-                <>
-                  <br />
-                  <a
-                    href={map}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-underline font-medium"
-                  >
-                    {t("openMap")}
-                  </a>
-                </>
-              )}
-            </span>
-          </p>
+          {store.branches?.length ? (
+            <StoreBranches store={store} />
+          ) : (
+            <p className="flex items-start gap-2 text-sm">
+              <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
+              <span>
+                {store.address}
+                {map && (
+                  <>
+                    <br />
+                    <a
+                      href={map}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-underline font-medium"
+                    >
+                      {t("openMap")}
+                    </a>
+                  </>
+                )}
+              </span>
+            </p>
+          )}
           <div className="flex items-start gap-2 text-sm">
             <Clock aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
             <ul>
@@ -209,13 +216,18 @@ export default async function StorePage({
               ))}
             </ul>
           </div>
+          {store.contactName && !store.branches?.length && (
+            <p className="flex items-start gap-2 text-sm">
+              <User aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
+              <span className="min-w-0 break-words">
+                {t("branches.manager", { name: store.contactName })}
+              </span>
+            </p>
+          )}
           <p className="flex items-center gap-2 text-sm">
             <Phone aria-hidden className="size-4 shrink-0 text-gold-text" />
-            <a
-              href={`tel:${store.phone}`}
-              className="touch-target relative link-underline tabular-nums"
-            >
-              {store.phone}
+            <a href={`tel:${phone}`} className="touch-target relative link-underline tabular-nums">
+              {phone}
             </a>
           </p>
           <a

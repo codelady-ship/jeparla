@@ -138,6 +138,13 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   `verification.tax_id_changed`. Köhnə və yeni nömrə auditə yazılır (`STORE_TAX_ID_CHANGED`), vaxtı `stores.tax_id_changed_at`-dədir.
 - Testlər: `MerchantStoreApiTests`, `TaxIdTests`, `DocumentApiTests`.
 
+### Filiallar (#474)
+
+- `MERCHANT` öz mağazasının filiallarını və menecer adlarını profilində (`PUT /api/v1/merchant/store`) dəyişir; mağaza
+  token sahibininkidir. Ad və nömrələr hamıya açıqdır, bunu forma da yazır.
+- Filiallar yalnız təsdiqlənmiş mağazanın səhifəsində görünür. Mağaza silinəndə onlar da silinir (`ON DELETE CASCADE`).
+- Testlər: `MerchantStoreApiTests`.
+
 ### Mağaza planları (#397)
 
 - Planı (`FREE`, `PREMIUM`) və son gününü yalnız `ADMIN` dəyişir: `PUT /api/v1/admin/stores/{id}/plan`. Admin öz

@@ -69,6 +69,8 @@ public record MerchantStoreDto(
         boolean guideDismissed,
         String instagram,
         JewelerServicesForm jewelerServices,
+        String contactName,
+        List<StoreBranchForm> branches,
         StorePlan plan,
         LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt) {
 
@@ -83,7 +85,8 @@ public record MerchantStoreDto(
                 StoreDtos.geo(store), store.isSplitLaborMarkup(), store.getServices(),
                 nullToEmpty(store.getReturnPolicy()), MadeToOrderDto.of(store), nullToEmpty(store.getLegalName()),
                 store.getGuideDismissedAt() != null, nullToEmpty(store.getInstagram()),
-                JewelerServicesForm.of(store),
+                JewelerServicesForm.of(store), nullToEmpty(store.getContactName()),
+                store.getBranches().stream().map(StoreBranchForm::of).toList(),
                 store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
                 store.getPlanPeriod().getRequestedAt());
     }

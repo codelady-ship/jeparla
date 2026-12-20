@@ -41,7 +41,8 @@ public final class StoreDtos {
                 store.getWhatsapp(), orEmpty(store.getPhone()), orEmpty(store.getOpeningHours()), geo(store),
                 store.getCreatedAt().toString(), codeAcceptedOn(store), store.getServices(),
                 store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store), store.getInstagram(),
-                JewelerServicesDto.of(store));
+                JewelerServicesDto.of(store), store.getContactName(),
+                store.getBranches().stream().map(StoreBranchDto::of).toList());
     }
 
     /** The seller's legal identity (ET 5.3, #249), only when the seller gave the registered name. */

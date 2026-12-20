@@ -247,6 +247,29 @@ export const productSubmit = z.object({
 
 export const statusChange = z.object({ status: z.enum(["APPROVED", "INACTIVE"]) });
 
+/** Most branches one store may list (#474), as the backend StoreBranch.MAX. */
+export const MAX_BRANCHES = 30;
+
+/** A person's or branch's public name: empty, or 2 to 80 characters. */
+const shortName = z
+  .string()
+  .trim()
+  .max(80, "contactNameLong")
+  .refine((v) => v.length !== 1, "contactNameShort");
+
+const branchSchema = z.object({
+  name: shortName,
+  city: z.string().trim().min(1, "required"),
+  address: z.string().trim().min(5, "addressShort").max(200, "addressLong"),
+  contactName: shortName,
+  phone: z
+    .string()
+    .trim()
+    .min(1, "required")
+    .refine((v) => normalizePhone(v) !== null, "phoneInvalid"),
+  hasWhatsapp: z.boolean(),
+});
+
 export const profileSchema = z.object({
   name: z.string().trim().min(2, "storeNameShort").max(80, "nameLong"),
   whatsapp: z
@@ -312,6 +335,9 @@ export const profileSchema = z.object({
         .refine((v) => v === "" || normalizePhone(v) !== null, "phoneInvalid"),
     })
     .optional(),
+  /** The manager at the main address and the store's other addresses (#474), public; absent keeps them. */
+  contactName: shortName.optional(),
+  branches: z.array(branchSchema).max(MAX_BRANCHES).optional(),
   /** Made to order (#108): offered null = not declared; absent keeps the saved answer. */
   madeToOrder: z
     .object({
