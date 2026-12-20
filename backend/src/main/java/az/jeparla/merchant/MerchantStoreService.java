@@ -172,13 +172,14 @@ public class MerchantStoreService {
     public MerchantStoreDto update(StoreProfileRequest request) {
         Store store = merchantStores.ownWritable();
         SellerKind kind = request.sellerKind();
-        if (request.taxId() != null) {
-            // An admin may be deciding the store's documents (#389): the store row first, then its documents.
+        if (request.taxId() != null || request.branches() != null) {
+            // An admin may be deciding the store's documents (#389): the store row first, then its documents. Two saves
+            // of the branches at once would leave a gap in their positions, and the list could not be read (#487).
             locks.lock(store);
             MerchantStores.requireWritable(store);
-            if (!request.taxId().isEmpty()) {
-                changeTaxId(store, request.taxId());
-            }
+        }
+        if (request.taxId() != null && !request.taxId().isEmpty()) {
+            changeTaxId(store, request.taxId());
         }
         if (kind != store.getSellerKind()) {
             for (MaterialKind material : MaterialKind.values()) {
