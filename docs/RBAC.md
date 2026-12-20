@@ -479,5 +479,6 @@ Ona görə:
 ## Loglar
 
 Şifrələr, tokenlər və refresh cookie heç vaxt loglanmır (sorğu DTO-larının `toString`-i onları
-gizlədir; testlə yoxlanılır). Refresh tokenin təkrar istifadəsi yalnız user id və ailə id-si ilə
+gizlədir; testlə yoxlanılır). Baza rədd etdiyi sətrin dəyərlərini (e-poçt, telefon) xəta mətninə yazmır:
+`logServerErrorDetail: false`, PostgreSQL konteynerində `log_error_verbosity=terse`. Refresh tokenin təkrar istifadəsi yalnız user id və ailə id-si ilə
 `WARN` kimi yazılır.

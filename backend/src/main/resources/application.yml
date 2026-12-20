@@ -33,6 +33,10 @@ spring:
       # It is SearchSql.PREFILTER_THRESHOLD, a little below the 0.5 of the score, so the index finds every
       # typo match; the exact word_similarity check then runs on those rows only. Must stay <= 0.5.
       connection-init-sql: SET pg_trgm.word_similarity_threshold = 0.45
+      data-source-properties:
+        # A refused row is not repeated in the error text: PostgreSQL's detail holds its values (email, phone,
+        # password hash), and the text reaches the log. The constraint name stays.
+        logServerErrorDetail: false
   data:
     redis:
       # Rate-limit counters only (#34): search results are cached in the API (#151), so nothing else
