@@ -95,4 +95,15 @@ Faktlar (hansı məlumat saxlanılır, harada, nə qədər, provayderlər, cooki
 - Yeni provayder (məs. e-poçt, analitika) əlavə olunanda məxfilik siyasətindəki provayder siyahısı da yenilənməlidir.
 - Saxlama müddətləri məxfilik siyasətindədir. Bəyanatın IP-si və etiketi 7 ildən sonra avtomatik psevdonimləşdirilir
   (`DeclarationRetentionJob`, `JEPARLA_PSEUDONYM_KEY` lazımdır); sənədlər, şikayətlər və audit purge hələ əl ilədir.
+- Mağaza ilə əməkdaşlıq bitəndə menecerlərin və təmir əlaqəsinin adı və nömrəsi əl ilə silinir (#484), çünki mağaza
+  sətri bazadan silinmir. Legal hold olan mağazaya toxunmayın. `:id` mağazanın nömrəsidir, əvvəl mağazanı yoxlayın:
+
+  ```sql
+  BEGIN;
+  SELECT id, name, status, legal_hold_at FROM stores WHERE id = :id FOR UPDATE;
+  DELETE FROM store_branches WHERE store_id IN (SELECT id FROM stores WHERE id = :id AND legal_hold_at IS NULL);
+  UPDATE stores SET contact_name = NULL, repair_contact_name = NULL, repair_contact_phone = NULL
+  WHERE id = :id AND legal_hold_at IS NULL;
+  COMMIT;
+  ```
 - Məhkəmə işi və ya orqan sorğusu olanda mağazaya legal hold qoyun: `POST /api/v1/admin/stores/{id}/legal-hold`.
