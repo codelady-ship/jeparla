@@ -4,6 +4,7 @@ import { Camera, Crop, ImageOff, Loader2, Search, SlidersHorizontal, Upload } fr
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { FashionBadge } from "@/components/product/fashion-badge";
 import { Link } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/money";
 import {
@@ -531,9 +532,7 @@ export default function ImageSearchPanel({
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {formatPrice(p.priceFrom.amount, locale)}
                       </span>
-                      {p.materialKind === "FASHION" && (
-                        <span className="text-xs text-muted-foreground">{labels.fashionBadge}</span>
-                      )}
+                      <FashionBadge product={p} label={labels.fashionBadge} />
                     </Link>
                   </li>
                 );

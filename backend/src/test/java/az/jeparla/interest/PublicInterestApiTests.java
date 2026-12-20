@@ -35,9 +35,7 @@ class PublicInterestApiTests extends MerchantApiTestBase {
     @Test
     void aSavedProductIsWantedUntilItIsHidden() throws Exception {
         long product = product();
-        for (int i = 0; i < 12; i++) {
-            jdbc.update("INSERT INTO favorites (user_id, product_id) VALUES (?, ?)", newBuyer(), product);
-        }
+        buyers(product, 12);
         mvc.perform(get("/api/v1/products/most-wanted")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id", hasItem((int) product)));
         jdbc.update("UPDATE products SET status = 'INACTIVE' WHERE id = ?", product);
@@ -53,9 +51,16 @@ class PublicInterestApiTests extends MerchantApiTestBase {
         return Arrays.stream(products).mapToObj(ids::indexOf).toList();
     }
 
+    /** Buyers with a confirmed email who saved the product. */
     private void buyers(long product, int count) {
+        savedBy(product, count, true);
+    }
+
+    private void savedBy(long product, int count, boolean emailVerified) {
         for (int i = 0; i < count; i++) {
-            jdbc.update("INSERT INTO favorites (user_id, product_id) VALUES (?, ?)", newBuyer(), product);
+            long buyer = newBuyer();
+            jdbc.update("UPDATE users SET email_verified = ? WHERE id = ?", emailVerified, buyer);
+            jdbc.update("INSERT INTO favorites (user_id, product_id) VALUES (?, ?)", buyer, product);
         }
     }
 
@@ -79,6 +84,17 @@ class PublicInterestApiTests extends MerchantApiTestBase {
         List<Integer> places = places(savedAndAsked, saved, clicked, onlyClicked);
         assertThat(places.subList(0, 3)).isSorted().doesNotContain(-1);
         assertThat(places.get(3)).isEqualTo(-1);
+    }
+
+    /** One person can open many accounts with made-up addresses, so those are not buyers (#468). */
+    @Test
+    void accountsWithoutAConfirmedEmailDoNotCount() {
+        long product = product();
+        savedBy(product, 10, false);
+        buyers(product, 2);
+        assertThat(places(product)).containsExactly(-1);
+        buyers(product, 1);
+        assertThat(places(product).get(0)).isNotNegative();
     }
 
     @Test

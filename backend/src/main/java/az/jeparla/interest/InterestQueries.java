@@ -45,7 +45,8 @@ class InterestQueries {
 
     /**
      * The public order (#456): different buyers, one each however many ways they showed interest. The store's
-     * owner and accounts that are not active do not count. Contact clicks are anonymous, so one person can repeat
+     * owner and accounts that are not active or have not confirmed their email (#468: one person can open many of
+     * those) do not count. Contact clicks are anonymous, so one person can repeat
      * them: they only order products with the same number of buyers, by the days that had a click.
      */
     private static final String MOST_WANTED = """
@@ -58,7 +59,7 @@ class InterestQueries {
             ), wanted AS (
                 SELECT i.product_id, count(*) AS buyers
                 FROM interest i
-                JOIN users u ON u.id = i.user_id AND u.status = 'ACTIVE'
+                JOIN users u ON u.id = i.user_id AND u.status = 'ACTIVE' AND u.email_verified
                 JOIN products p ON p.id = i.product_id AND p.deleted_at IS NULL
                 JOIN stores s ON s.id = p.store_id AND s.owner_id <> i.user_id
                 GROUP BY i.product_id

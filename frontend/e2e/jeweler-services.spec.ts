@@ -51,7 +51,7 @@ test.describe("jeweler services", () => {
     await page.goto("/en/products?kind=FASHION");
     await page.getByRole("main").locator("a[href*='/products/']").first().click();
     const section = page.getByRole("region", { name: "Want a similar piece made in gold?" });
-    await expect(section.getByText("This piece is bijouterie, not gold.")).toBeVisible();
+    await expect(section.getByText("This piece is fashion jewelry, not gold.")).toBeVisible();
     await expect(section.getByRole("link", { name: /^WhatsApp/ }).first()).toHaveAttribute(
       "href",
       /^https:\/\/wa\.me\/994500000011\?text=.*products/,

@@ -29,6 +29,9 @@ class ProductImportApiTests extends MerchantApiTestBase {
         return post(IMPORT).contentType(new MediaType("text", "csv")).content(body);
     }
 
+    /** In every database since V61. A fixture fineness can be below 100, and the import takes 3 or 4 digits. */
+    private static final short GOLD_VALUE = 585;
+
     private String file(long categoryId, short goldValue) {
         return "Kateqoriya;Ad (az);Metal;Əyar;Çəki (q);Qiymət (AZN);Material\n"
                 + categoryId + ";Qızıl üzük Lalə;qızıl;" + goldValue + ";4,20;1 250,50;\n"
@@ -39,15 +42,11 @@ class ProductImportApiTests extends MerchantApiTestBase {
                 + "999999;Qızıl qolbaq;GOLD;" + goldValue + ";3.1;90;\n";
     }
 
-    private short goldValue(long finenessId) {
-        return jdbc.queryForObject("SELECT value FROM finenesses WHERE id = ?", Short.class, finenessId);
-    }
-
     @Test
     void validRowsBecomeDraftsAndBadRowsAreReportedInTheSellersLanguage() throws Exception {
         Seller seller = seller(SellerKind.MIXED, false);
         long categoryId = category();
-        String body = file(categoryId, goldValue(fineness(Metal.GOLD)));
+        String body = file(categoryId, GOLD_VALUE);
         String key = UUID.randomUUID().toString();
 
         mvc.perform(csv(body).header("Idempotency-Key", key).header("Accept-Language", "en")
@@ -106,7 +105,7 @@ class ProductImportApiTests extends MerchantApiTestBase {
     void anExcelWorkbookIsImportedLikeACsvFile() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         long categoryId = category();
-        short gold = goldValue(fineness(Metal.GOLD));
+        short gold = GOLD_VALUE;
         byte[] template = mvc.perform(get(IMPORT + "/template.xlsx").param("lang", "az").with(seller.token()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsByteArray();
