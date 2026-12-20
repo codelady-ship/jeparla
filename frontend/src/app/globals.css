@@ -1180,6 +1180,10 @@
   .logo-strip:focus-within .logo-strip-track {
     animation-play-state: paused;
   }
+  /* Keyboard focus (#455): the row stands at its start, so the focused logo can scroll into view. */
+  .logo-strip:has(:focus-visible) .logo-strip-track {
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-strip-copy,
