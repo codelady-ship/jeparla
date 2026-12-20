@@ -104,6 +104,11 @@ export const decisionSchema = z
     reason: z.string().trim().max(REASON_MAX, "reasonTooLong").optional().default(""),
     /** Why a document was refused, from DOCUMENT_REASONS (the API needs one). */
     code: z.string().optional(),
+    /** The store's VOEN the admin compared the document with; the API refuses when it has changed since. */
+    taxId: z
+      .string()
+      .regex(/^\d{10}$/)
+      .optional(),
   })
   .superRefine((v, ctx) => {
     if (NEEDS_REASON.has(v.action as AdminAction) && v.reason.length < REASON_MIN)

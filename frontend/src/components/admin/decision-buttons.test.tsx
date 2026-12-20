@@ -60,6 +60,34 @@ describe("DecisionButtons", () => {
     );
   });
 
+  it("sends the tax ID the admin compared the document with", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ status: "VERIFIED", note: null }), { status: 200 }),
+      );
+    vi.stubGlobal("fetch", fetch);
+    render(
+      <NextIntlClientProvider locale="az" messages={az}>
+        <DecisionButtons
+          endpoint="/api/admin/verifications/d1"
+          name="Günəş Zərgər"
+          actions={["approve"]}
+          taxId="1234567802"
+          onDone={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Təsdiqlə: Günəş Zərgər" }));
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("button", { name: "Təsdiqlə" }));
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
+      action: "approve",
+      taxId: "1234567802",
+    });
+  });
+
   it("shows a stale-data error from the server", async () => {
     vi.stubGlobal(
       "fetch",
