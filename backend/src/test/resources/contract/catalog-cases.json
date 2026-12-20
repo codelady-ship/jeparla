@@ -12258,6 +12258,7 @@
             "repairs": [
               "SILVER"
             ],
+            "makes": [],
             "repairContact": {
               "name": null,
               "phone": "+994500000002"
@@ -12318,6 +12319,10 @@
             "repairs": [
               "GOLD",
               "DIAMOND"
+            ],
+            "makes": [
+              "GOLD",
+              "SILVER"
             ],
             "repairContact": {
               "name": "Nümunə Usta",
@@ -12385,6 +12390,7 @@
             "repairs": [
               "SILVER"
             ],
+            "makes": [],
             "repairContact": {
               "name": null,
               "phone": "+994500000002"
@@ -12413,6 +12419,10 @@
             "repairs": [
               "GOLD",
               "DIAMOND"
+            ],
+            "makes": [
+              "GOLD",
+              "SILVER"
             ],
             "repairContact": {
               "name": "Nümunə Usta",
@@ -12467,6 +12477,10 @@
               "GOLD",
               "DIAMOND"
             ],
+            "makes": [
+              "GOLD",
+              "SILVER"
+            ],
             "repairContact": {
               "name": "Nümunə Usta",
               "phone": "+994500000011"
@@ -12501,6 +12515,7 @@
             "repairs": [
               "SILVER"
             ],
+            "makes": [],
             "repairContact": {
               "name": null,
               "phone": "+994500000002"
@@ -12529,6 +12544,10 @@
             "repairs": [
               "GOLD",
               "DIAMOND"
+            ],
+            "makes": [
+              "GOLD",
+              "SILVER"
             ],
             "repairContact": {
               "name": "Nümunə Usta",
@@ -12574,6 +12593,10 @@
           "repairs": [
             "GOLD",
             "DIAMOND"
+          ],
+          "makes": [
+            "GOLD",
+            "SILVER"
           ],
           "repairContact": {
             "name": "Nümunə Usta",
@@ -14863,6 +14886,10 @@
                 "GOLD",
                 "DIAMOND"
               ],
+              "makes": [
+                "GOLD",
+                "SILVER"
+              ],
               "repairContact": {
                 "name": "Nümunə Usta",
                 "phone": "+994500000011"
@@ -16348,6 +16375,7 @@
               "repairs": [
                 "SILVER"
               ],
+              "makes": [],
               "repairContact": {
                 "name": null,
                 "phone": "+994500000002"
@@ -16408,6 +16436,10 @@
               "repairs": [
                 "GOLD",
                 "DIAMOND"
+              ],
+              "makes": [
+                "GOLD",
+                "SILVER"
               ],
               "repairContact": {
                 "name": "Nümunə Usta",

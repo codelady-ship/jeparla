@@ -39,10 +39,26 @@ test.describe("jeweler services", () => {
     await page.goto("/en/stores/semender-zerger");
     await expect(page.getByText("Repairs gold and diamond jewelry")).toBeVisible();
     await expect(page.getByText("Buys gold", { exact: true })).toBeVisible();
-    await expect(page.getByText("Repair contact, Nümunə Usta:")).toBeVisible();
+    await expect(page.getByText("Jeweler's contact, Nümunə Usta:")).toBeVisible();
     await page.goto("/en/stores/ayzer-zerger");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText(/^(Repairs|Buys) /)).toHaveCount(0);
+  });
+
+  test("a bijouterie piece names a jeweler who makes gold jewelry, a gold piece does not", async ({
+    page,
+  }) => {
+    await page.goto("/en/products?kind=FASHION");
+    await page.getByRole("main").locator("a[href*='/products/']").first().click();
+    const section = page.getByRole("region", { name: "Want a similar piece made in gold?" });
+    await expect(section.getByText("This piece is bijouterie, not gold.")).toBeVisible();
+    await expect(section.getByRole("link", { name: /^WhatsApp/ }).first()).toHaveAttribute(
+      "href",
+      /^https:\/\/wa\.me\/994500000011\?text=.*products/,
+    );
+    await page.goto("/en/products/nisan-uzukleri-gold-585-1");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(section).toHaveCount(0);
   });
 
   test("the seller sets a repair contact and is told it is public", async ({ page }) => {
@@ -59,14 +75,14 @@ test.describe("jeweler services", () => {
     const repairs = page.getByRole("group", { name: "We repair" });
     const gold = repairs.getByLabel("Gold jewelry");
     await waitForHydration(gold);
-    await expect(page.getByLabel("Number for repairs")).toHaveCount(0);
+    await expect(page.getByLabel("Jeweler's number")).toHaveCount(0);
     await gold.check();
     await expect(page.getByText(/the name and number you enter will be public/)).toBeVisible();
-    await page.getByLabel("Number for repairs").fill("012 345");
+    await page.getByLabel("Jeweler's number").fill("012 345");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.locator("#pr-repair-phone-error")).toBeVisible();
-    await page.getByLabel("Number for repairs").fill("050 123 45 67");
+    await page.getByLabel("Jeweler's number").fill("050 123 45 67");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByLabel("Number for repairs")).toHaveValue("+994501234567");
+    await expect(page.getByLabel("Jeweler's number")).toHaveValue("+994501234567");
   });
 });

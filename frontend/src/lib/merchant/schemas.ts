@@ -291,6 +291,7 @@ export const profileSchema = z.object({
     .object({
       buys: z.array(z.enum(SERVICE_MATERIALS)),
       repairs: z.array(z.enum(SERVICE_MATERIALS)),
+      makes: z.array(z.enum(SERVICE_MATERIALS)).default([]),
       contactName: z
         .string()
         .trim()

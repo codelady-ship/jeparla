@@ -42,6 +42,7 @@ import type { CheckStatus, Dimensions, Product, Store, StoreServiceKind } from "
 import { Gallery } from "./gallery";
 import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
+import { MakeInGold } from "./make-in-gold";
 import { ReportButton } from "./report-button";
 import { TermHint } from "./term-hint";
 import { MetalSwitch } from "./metal-switch";
@@ -467,6 +468,8 @@ export async function ProductDetails({
               </div>
             </aside>
           )}
+
+          {fashion && <MakeInGold store={p.store} product={name} url={url} />}
 
           <section aria-labelledby="facts">
             <h2 id="facts" className="mb-3 text-xl">

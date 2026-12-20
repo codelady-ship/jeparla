@@ -138,11 +138,21 @@ public class Store extends TimestampedEntity {
     @Column(name = "repairs_diamond", nullable = false)
     private boolean repairsDiamond;
 
-    /** Public name of the person who repairs; null when not given. */
+    /** What the store says it makes to order (V83); only with a tax ID. */
+    @Column(name = "makes_gold", nullable = false)
+    private boolean makesGold;
+
+    @Column(name = "makes_silver", nullable = false)
+    private boolean makesSilver;
+
+    @Column(name = "makes_diamond", nullable = false)
+    private boolean makesDiamond;
+
+    /** Public name of the person who repairs or makes jewelry; null when not given. */
     @Column(name = "repair_contact_name")
     private String repairContactName;
 
-    /** Public number for repairs, E.164; null: the store's WhatsApp number is shown. */
+    /** Public number for repairs and orders, E.164; null: the store's WhatsApp number is shown. */
     @Column(name = "repair_contact_phone")
     private String repairContactPhone;
 
@@ -479,6 +489,11 @@ public class Store extends TimestampedEntity {
         return materials(repairsGold, repairsSilver, repairsDiamond);
     }
 
+    /** What the store makes to order, in a fixed order (V83). */
+    public List<ServiceMaterial> getMakes() {
+        return materials(makesGold, makesSilver, makesDiamond);
+    }
+
     private static List<ServiceMaterial> materials(boolean gold, boolean silver, boolean diamond) {
         List<ServiceMaterial> materials = new ArrayList<>();
         if (gold) {
@@ -502,23 +517,26 @@ public class Store extends TimestampedEntity {
     }
 
     /**
-     * What the store buys and repairs (V81). The contact, a person's name and number, is kept only while the store
-     * repairs something.
+     * What the store buys, repairs (V81) and makes to order (V83). The contact, a person's name and number, is kept
+     * only while the store repairs or makes something.
      *
      * @param contactPhone E.164 or null
      */
     public void declareJewelerServices(Collection<ServiceMaterial> buys, Collection<ServiceMaterial> repairs,
-            String contactName, String contactPhone) {
+            Collection<ServiceMaterial> makes, String contactName, String contactPhone) {
         this.buysGold = buys.contains(ServiceMaterial.GOLD);
         this.buysSilver = buys.contains(ServiceMaterial.SILVER);
         this.buysDiamond = buys.contains(ServiceMaterial.DIAMOND);
         this.repairsGold = repairs.contains(ServiceMaterial.GOLD);
         this.repairsSilver = repairs.contains(ServiceMaterial.SILVER);
         this.repairsDiamond = repairs.contains(ServiceMaterial.DIAMOND);
-        boolean offersRepair = !getRepairs().isEmpty();
-        this.repairContactName = !offersRepair || contactName == null || contactName.isBlank() ? null
+        this.makesGold = makes.contains(ServiceMaterial.GOLD);
+        this.makesSilver = makes.contains(ServiceMaterial.SILVER);
+        this.makesDiamond = makes.contains(ServiceMaterial.DIAMOND);
+        boolean hasJeweler = !getRepairs().isEmpty() || !getMakes().isEmpty();
+        this.repairContactName = !hasJeweler || contactName == null || contactName.isBlank() ? null
                 : contactName.strip();
-        this.repairContactPhone = offersRepair ? contactPhone : null;
+        this.repairContactPhone = hasJeweler ? contactPhone : null;
     }
 
     public void setReturnPolicy(String returnPolicy) {

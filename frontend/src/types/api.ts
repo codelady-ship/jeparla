@@ -111,20 +111,22 @@ export type StoreSummary = {
   jewelerServices?: JewelerServices;
 };
 
-/** What a store buys from people or repairs (#401), in the order it is shown. */
+/** What a store buys from people, repairs (#401) or makes to order (#464), in the order it is shown. */
 export const SERVICE_MATERIALS = ["GOLD", "SILVER", "DIAMOND"] as const;
 export type ServiceMaterial = (typeof SERVICE_MATERIALS)[number];
 
 export type JewelerServices = {
   buys: ServiceMaterial[];
   repairs: ServiceMaterial[];
-  /** Whom to ask about a repair; null when the store repairs nothing. The phone (E.164) is the
-   * repair number, or the store's WhatsApp number when it gave no separate one. */
+  /** What it makes to order (#464); absent from an older API. */
+  makes?: ServiceMaterial[];
+  /** Whom to ask about a repair or an order; null when the store does neither. The phone (E.164) is the
+   * jeweler's number, or the store's WhatsApp number when it gave no separate one. */
   repairContact: { name: string | null; phone: string } | null;
 };
 
 /** GET /api/v1/stores?service= (#401). */
-export type JewelerServiceFilter = "REPAIR" | "BUY";
+export type JewelerServiceFilter = "REPAIR" | "BUY" | "MAKE";
 
 export type Store = StoreSummary & {
   description: LocalizedText;

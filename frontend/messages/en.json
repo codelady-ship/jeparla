@@ -546,6 +546,14 @@
       "title": "You may also like",
       "text": "Pieces in the same metal from other stores that may go with this one.",
       "all": "See all"
+    },
+    "makeInGold": {
+      "title": "Want a similar piece made in gold?",
+      "text": "This piece is bijouterie, not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
+      "sameStore": "the store of this piece",
+      "message": "Hello! I like this bijouterie piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
+      "note": "The store itself states this service. Agree on the fineness, weight, price and time in writing first.",
+      "all": "All stores that make jewelry to order"
     }
   },
   "Stores": {
@@ -694,10 +702,12 @@
       "buy": "Buys gold, silver, diamonds",
       "none": {
         "repair": "No store offers repairs yet",
-        "buy": "No store buys gold, silver or diamonds yet"
+        "buy": "No store buys gold, silver or diamonds yet",
+        "make": "No store makes jewelry to order yet"
       },
       "noneText": "Stores add this service to their profile themselves. As soon as one does, it appears here.",
-      "sellerLink": "Have a store? Add the service to your profile"
+      "sellerLink": "Have a store? Add the service to your profile",
+      "make": "Makes jewelry to order"
     },
     "jeweler": {
       "repairs": "Repairs {items} jewelry",
@@ -712,14 +722,20 @@
         "SILVER": "silver",
         "DIAMOND": "diamonds"
       },
-      "contact": "Repair contact:",
-      "contactNamed": "Repair contact, {name}:",
+      "contact": "Jeweler's contact:",
+      "contactNamed": "Jeweler's contact, {name}:",
       "call": "Call",
-      "callOf": "Call about a repair: {store}",
+      "callOf": "Call the jeweler: {store}",
       "whatsapp": "WhatsApp",
-      "whatsappOf": "WhatsApp about a repair: {store}",
-      "message": "Hello! I found {store} on Jeparla. I have a question about a jewelry repair.",
-      "note": "Stated by the store itself. Ask the store about the price and terms."
+      "whatsappOf": "WhatsApp the jeweler: {store}",
+      "message": "Hello! I found {store} on Jeparla. I have a question for the jeweler.",
+      "note": "Stated by the store itself. Ask the store about the price and terms.",
+      "makes": "Makes {items} jewelry to order",
+      "makesMaterial": {
+        "GOLD": "gold",
+        "SILVER": "silver",
+        "DIAMOND": "diamond"
+      }
     },
     "repairPage": {
       "crumb": "Jewelry repair",
@@ -2117,7 +2133,7 @@
       "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown.",
       "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it.",
       "jeweler": {
-        "title": "Buying and repairs",
+        "title": "Repairs, orders and buying",
         "hint": "Choose only the services you really offer. They appear on your store page and in the store list as your own statement.",
         "repairs": {
           "title": "We repair",
@@ -2132,9 +2148,16 @@
           "DIAMOND": "Diamonds"
         },
         "public": "Please note: the name and number you enter will be public on the site, on a page shown in advertising. Enter another person's name and number only with their consent.",
-        "contactName": "Repair jeweler's name",
-        "contactPhone": "Number for repairs",
-        "contactPhoneHint": "A mobile number with WhatsApp. Left empty, the store's WhatsApp number is shown."
+        "contactName": "Jeweler's name",
+        "contactPhone": "Jeweler's number",
+        "contactPhoneHint": "A mobile number with WhatsApp. Left empty, the store's WhatsApp number is shown.",
+        "makes": {
+          "title": "We make to order",
+          "GOLD": "Gold jewelry",
+          "SILVER": "Silver jewelry",
+          "DIAMOND": "Diamond jewelry"
+        },
+        "makesTaxId": "Only a store with a tax ID (VOEN) can choose this. Contact support to add the tax ID."
       }
     },
     "errors": {

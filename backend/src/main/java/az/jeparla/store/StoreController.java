@@ -51,8 +51,8 @@ public class StoreController {
             @Parameter(description = "Buyer's position \"latitude,longitude\" for nearest first with distanceKm (#116);"
                     + " used for this answer only, never stored or logged, and the answer is not cached")
             @RequestParam(required = false) @Size(max = 64) String near,
-            @Parameter(description = "Only stores that say they repair jewelry (REPAIR) or buy gold, silver or "
-                    + "diamonds (BUY)")
+            @Parameter(description = "Only stores that say they repair jewelry (REPAIR), buy gold, silver or "
+                    + "diamonds (BUY) or make jewelry to order (MAKE)")
             @RequestParam(required = false) JewelerServiceFilter service) {
         if (near == null || near.isBlank()) {
             return ResponseEntity.ok().cacheControl(CachePolicy.CATALOG).body(stores.list(q, city, service, null));

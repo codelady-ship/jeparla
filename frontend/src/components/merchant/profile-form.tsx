@@ -20,6 +20,7 @@ import { isMessage } from "@/lib/api/problem";
 const NO_JEWELER: JewelerServicesForm = {
   buys: [],
   repairs: [],
+  makes: [],
   contactName: "",
   contactPhone: "",
 };
@@ -28,10 +29,13 @@ const NO_JEWELER: JewelerServicesForm = {
 export function ProfileForm({
   initial,
   geo: initialGeo = null,
+  hasTaxId = true,
 }: {
   initial: ProfileInput;
   /** The saved map point (#116), or null. */
   geo?: StoreGeo | null;
+  /** Without a VOEN the store cannot say that it makes precious jewelry (#464). */
+  hasTaxId?: boolean;
 }) {
   const t = useTranslations("Merchant.profile");
   const tm = useTranslations("Merchant");
@@ -65,16 +69,20 @@ export function ProfileForm({
   };
   const set = (patch: Partial<ProfileInput>) => setForm((f) => ({ ...f, ...patch }));
   const offered = form.madeToOrder?.offered ?? null;
-  const jeweler = form.jewelerServices ?? NO_JEWELER;
-  const toggleMaterial = (kind: "buys" | "repairs", material: ServiceMaterial, on: boolean) => {
+  const jeweler = { ...NO_JEWELER, ...form.jewelerServices };
+  const hasJeweler = jeweler.repairs.length > 0 || jeweler.makes.length > 0;
+  const toggleMaterial = (
+    kind: "buys" | "repairs" | "makes",
+    material: ServiceMaterial,
+    on: boolean,
+  ) => {
     const next = {
       ...jeweler,
       [kind]: SERVICE_MATERIALS.filter((m) => (m === material ? on : jeweler[kind].includes(m))),
     };
-    // Without a repair there is no repair contact: the API forgets it too.
-    set({
-      jewelerServices: next.repairs.length ? next : { ...next, contactName: "", contactPhone: "" },
-    });
+    // Without a repair or an order there is no jeweler's contact: the API forgets it too.
+    const keep = next.repairs.length > 0 || next.makes.length > 0;
+    set({ jewelerServices: keep ? next : { ...next, contactName: "", contactPhone: "" } });
   };
   const setDay = (i: number, patch: Partial<WeekHours[number]>) =>
     setWeek((w) => w.map((d, j) => (j === i ? { ...d, ...patch } : d)));
@@ -300,8 +308,8 @@ export function ProfileForm({
         <fieldset className="flex min-w-0 flex-col gap-4 sm:col-span-2">
           <legend className="mb-1 text-sm font-medium">{t("jeweler.title")}</legend>
           <p className="text-xs text-muted-foreground">{t("jeweler.hint")}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {(["repairs", "buys"] as const).map((kind) => (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(["repairs", "makes", "buys"] as const).map((kind) => (
               <div
                 key={kind}
                 role="group"
@@ -321,16 +329,20 @@ export function ProfileForm({
                       id={`pr-${kind}-${m}`}
                       type="checkbox"
                       checked={jeweler[kind].includes(m)}
+                      disabled={kind === "makes" && !hasTaxId}
                       onChange={(e) => toggleMaterial(kind, m, e.target.checked)}
                       className="size-5 shrink-0 accent-primary"
                     />
                     {t(`jeweler.${kind}.${m}`)}
                   </label>
                 ))}
+                {kind === "makes" && !hasTaxId && (
+                  <p className="text-xs text-muted-foreground">{t("jeweler.makesTaxId")}</p>
+                )}
               </div>
             ))}
           </div>
-          {jeweler.repairs.length > 0 && (
+          {hasJeweler && (
             <div className="flex flex-col gap-3">
               <p className="rounded-md border p-3 text-sm">{t("jeweler.public")}</p>
               <div className="grid gap-4 sm:grid-cols-2">

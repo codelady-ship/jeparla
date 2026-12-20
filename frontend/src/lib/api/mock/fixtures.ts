@@ -655,11 +655,13 @@ Object.assign(STORES[0], {
 STORES[1].jewelerServices = {
   buys: [],
   repairs: ["SILVER"],
+  makes: [],
   repairContact: { name: null, phone: STORES[1].whatsapp },
 };
 STORES[4].jewelerServices = {
   buys: ["GOLD"],
   repairs: ["GOLD", "DIAMOND"],
+  makes: ["GOLD", "SILVER"],
   repairContact: { name: "Nümunə Usta", phone: "+994500000011" },
 };
 
