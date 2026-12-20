@@ -25,6 +25,14 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   partialPrefetching: false,
+  images: {
+    // Photos uploaded by stores are served from the public bucket (S3_DOMAIN in deploy/.env);
+    // the image optimizer refuses every host that is not listed here.
+    remotePatterns: [
+      { protocol: "https", hostname: "s3.jeparla.duckdns.org", pathname: "/jeparla-public/**" },
+      { protocol: "http", hostname: "localhost", port: "9000", pathname: "/jeparla-public/**" },
+    ],
+  },
   // Pages opened from a link with a one-time token (#131): the URL never leaves in a Referer.
   async headers() {
     const tokenPages = ["reset-password", "verify-email"].map((page) => ({
