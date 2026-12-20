@@ -44,6 +44,12 @@ export type AdminStore = {
   /** No admin has confirmed the changed VOEN (#478), and the number it replaced (null: none). */
   taxIdNeedsCheck?: boolean;
   taxIdBefore?: string | null;
+  /** The owner account id, for an admin password-reset link (#491). */
+  ownerId?: number;
+  /** Whether the owner has a verified email; a phone-only seller needs an admin reset link (#491). */
+  ownerEmailVerified?: boolean;
+  /** When the owner last set their password (#491); the password itself is never shown. */
+  passwordChangedAt?: IsoDate;
 } & PlanPeriod;
 
 export type ModerationItem = {

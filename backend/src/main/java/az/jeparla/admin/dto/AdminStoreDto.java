@@ -15,6 +15,9 @@ import java.time.LocalDate;
 /**
  * A store in the admin panel (#40): marketplace status and the separate Jeparla Verified checks.
  *
+ * @param ownerId      the owner account id, for an admin password-reset link (#491)
+ * @param ownerEmailVerified whether the owner has a verified email; a phone-only seller needs an admin reset link
+ * @param passwordChangedAt when the owner last set their password (#491); the password itself is never exposed
  * @param productCount the store's products that are not deleted, in any status (a real count: 0 means none)
  * @param whatsapp     the store's WhatsApp number, E.164
  * @param phone        the store's phone, E.164, or null
@@ -32,12 +35,12 @@ import java.time.LocalDate;
  */
 @Schema(name = "AdminStore", requiredProperties = {
         "id", "slug", "name", "city", "sellerKind", "legalType", "taxId", "status", "sellerStatus", "documentsStatus",
-        "ownerName", "createdAt", "productCount", "whatsapp", "address", "geo",
-        "plan", "planEndsOn"})
+        "ownerId", "ownerName", "ownerEmailVerified", "passwordChangedAt", "createdAt", "productCount", "whatsapp",
+        "address", "geo", "plan", "planEndsOn"})
 public record AdminStoreDto(long id, String slug, String name, String city, SellerKind sellerKind,
         LegalType legalType, @Schema(nullable = true) String taxId, StoreStatus status, String statusNote,
-        CheckStatus sellerStatus, CheckStatus documentsStatus, String ownerName, String ownerContact,
-        Instant createdAt, Instant approvedAt,
+        CheckStatus sellerStatus, CheckStatus documentsStatus, long ownerId, String ownerName, String ownerContact,
+        boolean ownerEmailVerified, Instant passwordChangedAt, Instant createdAt, Instant approvedAt,
         long productCount, String whatsapp, @Schema(nullable = true) String phone, String address,
         @Schema(nullable = true) StoreDto.GeoDto geo, @Schema(nullable = true) Instant legalHoldAt,
         StorePlan plan, LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt,
@@ -48,7 +51,8 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
         String contact = store.getOwner().getEmail() != null ? store.getOwner().getEmail() : store.getOwner().getPhone();
         return new AdminStoreDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), store.getSellerKind(),
                 store.getLegalType(), store.getTaxId(), store.getStatus(), store.getStatusNote(),
-                store.getSellerStatus(), store.getDocumentsStatus(), store.getOwner().getDisplayName(), contact,
+                store.getSellerStatus(), store.getDocumentsStatus(), store.getOwner().getId(), store.getOwner().getDisplayName(),
+                contact, store.getOwner().isEmailVerified(), store.getOwner().getPasswordChangedAt(),
                 store.getCreatedAt(), store.getApprovedAt(), productCount, store.getWhatsapp(), store.getPhone(),
                 store.getAddress(), StoreDtos.geo(store), store.getLegalHoldAt(),
                 store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),

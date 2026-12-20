@@ -23,6 +23,7 @@ import { DecisionButtons } from "./decision-buttons";
 import { LegalHoldButton } from "./legal-hold-button";
 import { EmptyFiltered, FilterSelect, ListToolbar, syncParam, useListFilter } from "./list-toolbar";
 import { PlanButton } from "./plan-button";
+import { ResetLinkButton } from "./reset-link-button";
 import { TaxIdCheckMark } from "./tax-id-check";
 
 type Filter = (typeof STORE_FILTERS)[number];
@@ -98,6 +99,9 @@ export function StoresList({
             setRows((all) => all.map((r) => (r.id === row.id ? { ...r, legalHoldAt } : r)))
           }
         />
+        {row.ownerId != null && row.ownerEmailVerified === false && (
+          <ResetLinkButton id={row.ownerId} name={row.name} phone={row.phone || null} />
+        )}
       </div>
     );
   }
@@ -156,6 +160,11 @@ export function StoresList({
                     <p className="text-xs text-muted-foreground tabular-nums">
                       {t("stores.joined", { date: shortDate(row.submittedAt) })}
                     </p>
+                    {row.passwordChangedAt && (
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        {t("stores.passwordChanged", { date: shortDate(row.passwordChangedAt) })}
+                      </p>
+                    )}
                     <MapCheck row={row} />
                     <div className="flex items-baseline gap-2 text-xs">
                       <span className="text-muted-foreground">{t("stores.colTaxId")}</span>
@@ -183,6 +192,9 @@ export function StoresList({
                   </th>
                   <th scope="col" className="p-3 font-medium">
                     {t("stores.colJoined")}
+                  </th>
+                  <th scope="col" className="p-3 font-medium">
+                    {t("stores.colPassword")}
                   </th>
                   <th scope="col" className="p-3 font-medium">
                     {t("stores.colTaxId")}
@@ -223,6 +235,9 @@ export function StoresList({
                     </td>
                     <td className="p-3 whitespace-nowrap tabular-nums">
                       {shortDate(row.submittedAt)}
+                    </td>
+                    <td className="p-3 whitespace-nowrap text-muted-foreground tabular-nums">
+                      {row.passwordChangedAt ? shortDate(row.passwordChangedAt) : "—"}
                     </td>
                     <td className="p-3">
                       <TaxIdState row={row} onChecked={checked} />
