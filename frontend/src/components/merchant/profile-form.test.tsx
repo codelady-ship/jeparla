@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
@@ -102,5 +102,25 @@ describe("ProfileForm, branches (#474)", () => {
 
     fireEvent.click(branch.getByRole("button", { name: "Branch 1: remove" }));
     expect(screen.queryByRole("group", { name: "Branch 1" })).toBeNull();
+  });
+});
+
+describe("ProfileForm, saved twice (#477)", () => {
+  it("saves again when the API answers a null tax ID", async () => {
+    const fetched = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () =>
+        Response.json({ profile: { ...initial, instagram: "", taxId: null } }),
+      );
+    const saved = () => fetched.mock.calls.filter(([url]) => url === "/api/merchant/profile");
+    show("");
+    fetched.mockClear();
+    const button = screen.getByRole("button", { name: "Save" });
+    fireEvent.click(button);
+    await waitFor(() => expect(saved()).toHaveLength(1));
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    await waitFor(() => expect(saved()).toHaveLength(2));
+    fetched.mockRestore();
   });
 });
