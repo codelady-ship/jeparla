@@ -78,3 +78,29 @@ describe("ProfileForm, tax ID (#469)", () => {
     fetched.mockRestore();
   });
 });
+
+describe("ProfileForm, branches (#474)", () => {
+  it("refuses a branch without a real mobile number and offers to test a real one", () => {
+    const fetched = vi.spyOn(globalThis, "fetch");
+    show("");
+    fireEvent.click(screen.getByRole("button", { name: "Add a branch" }));
+    const branch = within(screen.getByRole("group", { name: "Branch 1" }));
+    const phone = branch.getByLabelText("Manager's number");
+    fireEvent.change(branch.getByLabelText("City"), { target: { value: "Bakı" } });
+    fireEvent.change(branch.getByLabelText("Address"), { target: { value: "Nizami 12" } });
+    fireEvent.change(phone, { target: { value: "012 345 67 89" } });
+    expect(branch.queryByRole("link")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(phone).toBeInvalid();
+    expect(fetched).not.toHaveBeenCalled();
+
+    fireEvent.change(phone, { target: { value: "050 123 45 67" } });
+    const test = branch.getByRole("link", { name: /Test the number/ });
+    expect(test).toHaveAttribute("href", expect.stringContaining("wa.me/994501234567"));
+    fireEvent.click(branch.getByLabelText("This number has WhatsApp"));
+    expect(test).toHaveAttribute("href", "tel:+994501234567");
+
+    fireEvent.click(branch.getByRole("button", { name: "Branch 1: remove" }));
+    expect(screen.queryByRole("group", { name: "Branch 1" })).toBeNull();
+  });
+});

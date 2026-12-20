@@ -759,6 +759,16 @@
           "a": "No. The store states the service itself. A store's verified badge is about the seller and the documents, not about the quality of repairs."
         }
       }
+    },
+    "branches": {
+      "main": "Main address",
+      "branch": "Branch {n}",
+      "all": "All addresses ({count})",
+      "manager": "Manager: {name}",
+      "call": "Call",
+      "callOf": "Call: {place}",
+      "whatsapp": "WhatsApp",
+      "whatsappOf": "WhatsApp: {place}"
     }
   },
   "About": {
@@ -2162,6 +2172,23 @@
           "DIAMOND": "Diamond jewelry"
         },
         "makesTaxId": "Only a store with a tax ID (VOEN) can choose this. Add the tax ID above first."
+      },
+      "branches": {
+        "title": "Branches and managers",
+        "intro": "Add your other addresses, if you have any. The address part of your store page opens to show buyers each branch's address and number.",
+        "public": "Note: the names and numbers you write here are visible to everyone on the site. Add another person's name and number only with their consent.",
+        "mainContact": "Manager at the main address",
+        "mainContactHint": "The main address shows the store's WhatsApp number.",
+        "branch": "Branch {n}",
+        "name": "Branch name",
+        "contact": "Manager's name",
+        "phone": "Manager's number",
+        "hasWhatsapp": "This number has WhatsApp",
+        "test": "Test the number: {phone}",
+        "testMessage": "Hello! I am testing the branch number on Jeparla.",
+        "add": "Add a branch",
+        "remove": "Remove",
+        "removeOf": "Branch {n}: remove"
       }
     },
     "errors": {

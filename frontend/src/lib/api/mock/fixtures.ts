@@ -665,6 +665,27 @@ STORES[4].jewelerServices = {
   repairContact: { name: "Nümunə Usta", phone: "+994500000011" },
 };
 
+// The same store has two branches (#474); the second has no names and no WhatsApp.
+STORES[4].contactName = "Nümunə Menecer";
+STORES[4].branches = [
+  {
+    name: "Nümunə filial",
+    city: "Bakı",
+    address: "Nümunə küçəsi 12",
+    contactName: "Nümunə Filial Meneceri",
+    phone: "+994500000021",
+    hasWhatsapp: true,
+  },
+  {
+    name: null,
+    city: "Gəncə",
+    address: "Nümunə prospekti 34",
+    contactName: null,
+    phone: "+994500000022",
+    hasWhatsapp: false,
+  },
+];
+
 export const CATEGORIES: Category[] = CAT_SEEDS.map(([id, slug, parentId, az, en, ru]) => ({
   id,
   slug,

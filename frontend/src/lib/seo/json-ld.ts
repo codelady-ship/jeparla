@@ -301,6 +301,20 @@ export function jewelryStore(
         telephone: repairContact.phone,
       },
     }),
+    // The store's other addresses (#474); the managers' names stay on the page.
+    ...(s.branches?.length && {
+      subOrganization: s.branches.map((b) => ({
+        "@type": "JewelryStore",
+        name: b.name ?? `${s.name}, ${b.city}`,
+        telephone: b.phone,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: b.address,
+          addressLocality: b.city,
+          addressCountry: "AZ",
+        },
+      })),
+    }),
     currenciesAccepted: "AZN",
     parentOrganization: { "@id": ORG_ID },
   };

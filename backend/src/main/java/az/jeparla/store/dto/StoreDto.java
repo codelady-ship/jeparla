@@ -55,7 +55,12 @@ public record StoreDto(
         @JsonInclude(JsonInclude.Include.NON_NULL) String instagram,
         @Schema(description = "What the store says it buys and repairs (V81), with the repair contact: its own "
                 + "statement, not a Jeparla guarantee; left out when none", nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices,
+        @Schema(description = "Public name of the manager at the main address (#474); left out when none",
+                nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_NULL) String contactName,
+        @Schema(description = "The store's other addresses in its own order (#474); left out when none")
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<StoreBranchDto> branches) {
 
     /** Who sells: the registered name the seller wrote, the legal form and the VOEN of the store (V3, V59). */
     @Schema(name = "SellerIdentity", requiredProperties = {"legalName", "legalType", "taxId"})

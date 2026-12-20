@@ -1,5 +1,7 @@
 package az.jeparla.merchant.dto;
 
+import az.jeparla.store.StoreBranch;
+import java.util.List;
 import az.jeparla.auth.AzMobilePhone;
 import az.jeparla.store.InstagramHandle;
 import az.jeparla.store.SellerKind;
@@ -44,6 +46,9 @@ import java.util.Set;
  *
  * <p>{@code jewelerServices} (V81): what the store buys and repairs and the public repair contact; absent keeps the
  * saved ones.
+ *
+ * <p>{@code contactName} and {@code branches} (#474): the manager at the main address and the store's other addresses,
+ * all public; absent keeps them, an empty text or list clears them.
  */
 public record StoreProfileRequest(
         @NotBlank @Size(min = 2, max = 80) String name,
@@ -65,7 +70,9 @@ public record StoreProfileRequest(
         @Size(max = 200) @Pattern(regexp = LEGAL_NAME) String legalName,
         @Size(max = InstagramHandle.MAX_INPUT) String instagram,
         @Valid JewelerServicesForm jewelerServices,
-        @Pattern(regexp = "^([0-9]{10})?$") String taxId) {
+        @Pattern(regexp = "^([0-9]{10})?$") String taxId,
+        @Size(max = 80) @Pattern(regexp = LEGAL_NAME) String contactName,
+        @Size(max = StoreBranch.MAX) List<@NotNull @Valid StoreBranchForm> branches) {
 
     /** Empty (clears it) or 2 to 200 characters that are not all spaces (V59). */
     public static final String LEGAL_NAME = "^$|^\\s*\\S.*\\S\\s*$";

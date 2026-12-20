@@ -147,6 +147,22 @@ export type Store = StoreSummary & {
   seller?: SellerIdentity;
   /** The store's Instagram handle without "@" (#349); absent when the seller gave none. */
   instagram?: string;
+  /** Public name of the manager at the main address (#474); absent when none. */
+  contactName?: string;
+  /** The store's other addresses (#474); absent when none. */
+  branches?: StoreBranch[];
+};
+
+/** Another address of a store (#474), with the person who answers there. */
+export type StoreBranch = {
+  name: string | null;
+  city: string;
+  address: string;
+  contactName: string | null;
+  /** E.164. */
+  phone: string;
+  /** The number also answers on WhatsApp. */
+  hasWhatsapp: boolean;
 };
 
 /** One photo or the video of a store post (#349). */

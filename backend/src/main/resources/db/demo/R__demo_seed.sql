@@ -146,8 +146,14 @@ BEGIN
         makes_gold           = TRUE,
         makes_silver         = TRUE,
         repair_contact_name  = 'Nümunə Usta',
-        repair_contact_phone = '+994500000011'
+        repair_contact_phone = '+994500000011',
+        contact_name         = 'Nümunə Menecer'
     WHERE id = 5;
+
+    -- The same store has two branches (#474), as in fixtures.ts.
+    INSERT INTO store_branches (store_id, position, name, city, address, contact_name, phone, has_whatsapp)
+    VALUES (5, 0, 'Nümunə filial', 'Bakı', 'Nümunə küçəsi 12', 'Nümunə Filial Meneceri', '+994500000021', TRUE),
+           (5, 1, NULL, 'Gəncə', 'Nümunə prospekti 34', NULL, '+994500000022', FALSE);
 
     -- Store 6 sells the bijouterie product 60 next to its precious ones (#128).
     UPDATE stores SET seller_kind = 'MIXED' WHERE id = 6;

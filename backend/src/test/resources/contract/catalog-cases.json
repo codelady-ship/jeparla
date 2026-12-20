@@ -12586,6 +12586,25 @@
         "openingHours": "Mo-Sa 10:00-20:00",
         "geo": null,
         "createdAt": "2026-09-01T09:00:00+04:00",
+        "contactName": "Nümunə Menecer",
+        "branches": [
+          {
+            "name": "Nümunə filial",
+            "city": "Bakı",
+            "address": "Nümunə küçəsi 12",
+            "contactName": "Nümunə Filial Meneceri",
+            "phone": "+994500000021",
+            "hasWhatsapp": true
+          },
+          {
+            "name": null,
+            "city": "Gəncə",
+            "address": "Nümunə prospekti 34",
+            "contactName": null,
+            "phone": "+994500000022",
+            "hasWhatsapp": false
+          }
+        ],
         "jewelerServices": {
           "buys": [
             "GOLD"

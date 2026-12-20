@@ -10,6 +10,7 @@ import az.jeparla.common.i18n.LocalizedText;
 import az.jeparla.merchant.dto.JewelerServicesForm;
 import az.jeparla.merchant.dto.MerchantDashboardDto;
 import az.jeparla.merchant.dto.MerchantStoreDto;
+import az.jeparla.merchant.dto.StoreBranchForm;
 import az.jeparla.merchant.dto.StoreProfileRequest;
 import az.jeparla.merchant.dto.StoreRequest;
 import az.jeparla.product.CatalogLocks;
@@ -215,6 +216,12 @@ public class MerchantStoreService {
             store.setInstagram(request.instagram().isBlank() ? null : InstagramHandle.parse(request.instagram())
                     .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "merchant.instagram_invalid",
                             "instagram")));
+        }
+        if (request.contactName() != null) {
+            store.setContactName(request.contactName());
+        }
+        if (request.branches() != null) {
+            store.setBranches(request.branches().stream().map(StoreBranchForm::toBranch).toList());
         }
         if (request.madeToOrder() != null) {
             store.declareMadeToOrder(request.madeToOrder().offered(), request.madeToOrder().days());

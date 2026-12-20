@@ -24,6 +24,8 @@ export async function PUT(request: Request) {
     const { contactPhone } = profile.jewelerServices;
     profile.jewelerServices.contactPhone = normalizePhone(contactPhone) ?? "";
   }
+  for (const branch of profile.branches ?? [])
+    branch.phone = normalizePhone(branch.phone) ?? branch.phone;
   if (USING_MOCK) return Response.json({ profile: { ...profile, whatsapp } });
   try {
     const locale = requestLocale(request);

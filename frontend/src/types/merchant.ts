@@ -35,6 +35,16 @@ export type JewelerServicesForm = {
   contactPhone: string;
 };
 
+/** One branch in the profile form (#474); an empty name means none. */
+export type StoreBranchForm = {
+  name: string;
+  city: string;
+  address: string;
+  contactName: string;
+  phone: string;
+  hasWhatsapp: boolean;
+};
+
 export type MerchantStore = {
   id: number;
   /** Backend only: VOEN; null for a bijouterie store without one (#317). */
@@ -69,6 +79,9 @@ export type MerchantStore = {
   legalName?: string;
   /** Backend only (#401): what the store buys and repairs, with the public repair contact. */
   jewelerServices?: JewelerServicesForm;
+  /** Backend only (#474): the manager at the main address and the store's other addresses. */
+  contactName?: string;
+  branches?: StoreBranchForm[];
   /** Backend only: seller code of conduct version to accept (#107) and the last acceptance. */
   codeVersion?: number;
   codeAcceptedAt?: string | null;
