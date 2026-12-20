@@ -73,15 +73,10 @@ class AuthInjectionTests {
     @Test
     void recoveryTokensAreNeverSql() throws Exception {
         for (String token : List.of("' OR 1=1 --", "' OR '1'='1", "x' UNION SELECT id FROM users --")) {
-            for (String path : List.of("/api/v1/auth/password/reset", "/api/v1/auth/email/verify")) {
-                MockHttpServletResponse response = mockMvc.perform(post(path).with(from(nextIp()))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"" + token + "\",\"password\":\"yeniParol456\"}"))
-                        .andReturn().getResponse();
-                assertThat(response.getStatus()).as("%s %s", path, token).isBetween(400, 499);
-            }
-            assertThat(client().refresh(token.replaceAll("[ ;]", "")).getStatus()).as("refresh %s", token)
-                    .isEqualTo(401);
+            assertTokenRefused("/api/v1/auth/password/reset",
+                    "{\"token\":\"" + token + "\",\"password\":\"yeniParol456\"}");
+            assertTokenRefused("/api/v1/auth/email/verify", "{\"token\":\"" + token + "\"}");
+            assertThat(client().refresh(token).getStatus()).as("refresh %s", token).isEqualTo(401);
         }
         assertVictimUntouched();
     }
@@ -93,13 +88,20 @@ class AuthInjectionTests {
 
         assertThat(client().register(name, email, PASSWORD).getStatus()).isEqualTo(201);
 
-        assertThat(jdbc.queryForObject("SELECT name FROM users WHERE email = ?", String.class, email)).isEqualTo(name);
+        assertThat(jdbc.queryForObject("SELECT display_name FROM users WHERE email = ?", String.class, email))
+                .isEqualTo(name);
         assertVictimUntouched();
     }
 
     private AuthTestClient client() {
         // A new address each time, so the answers come from the password check and not from the rate limit.
         return new AuthTestClient(mockMvc);
+    }
+
+    private void assertTokenRefused(String path, String body) throws Exception {
+        MockHttpServletResponse response = mockMvc.perform(post(path).with(from(nextIp()))
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
+        assertThat(response.getStatus()).as("%s %s", path, body).isBetween(400, 499);
     }
 
     private static void assertRefused(String payload, MockHttpServletResponse response) throws Exception {
@@ -110,7 +112,7 @@ class AuthInjectionTests {
     }
 
     private Map<String, Object> account() {
-        return jdbc.queryForMap("SELECT id, name, email, password_hash, status, email_verified FROM users"
+        return jdbc.queryForMap("SELECT id, display_name, email, password_hash, status, email_verified FROM users"
                 + " WHERE email = ?", victim);
     }
 
