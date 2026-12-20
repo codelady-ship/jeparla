@@ -15,6 +15,8 @@ import az.jeparla.support.AuthIntegrationTest;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
@@ -421,6 +423,44 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         mvc.perform(json(put("/api/v1/merchant/store"), none).with(seller.token())).andExpect(status().isOk());
         mvc.perform(get("/api/v1/stores/" + slug)).andExpect(jsonPath("$.branches").doesNotExist())
                 .andExpect(jsonPath("$.contactName").doesNotExist());
+    }
+
+    /** Two saves at once: the list that stays has no gap, with which the store could not be read any more. */
+    @Test
+    void branchesSavedWhileTheListGetsShorterKeepNoGap() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        mvc.perform(json(put("/api/v1/merchant/store"), withBranches("Test Zərgər", 3)).with(seller.token()))
+                .andExpect(status().isOk());
+
+        // Another save leaves one branch, not committed yet: this one, without a tax ID, adds a fourth meanwhile.
+        CompletableFuture<Integer> longer = tx.execute(status -> {
+            jdbc.update("UPDATE stores SET updated_at = now() WHERE id = ?", seller.storeId());
+            jdbc.update("DELETE FROM store_branches WHERE store_id = ? AND position > 0", seller.storeId());
+            CompletableFuture<Integer> request = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return mvc.perform(json(put("/api/v1/merchant/store"), withBranches("Yeni Ad", 4))
+                            .with(seller.token())).andReturn().getResponse().getStatus();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            awaitOneWaiting();
+            return request;
+        });
+
+        assertThat(longer.get(30, TimeUnit.SECONDS)).isEqualTo(200);
+        assertThat(jdbc.queryForList("SELECT position FROM store_branches WHERE store_id = ? ORDER BY position",
+                Integer.class, seller.storeId())).containsExactly(0, 1, 2, 3);
+        mvc.perform(get("/api/v1/stores/" + slugOf(seller))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.branches.length()").value(4));
+    }
+
+    private static String withBranches(String name, int count) {
+        String branches = IntStream.rangeClosed(1, count).mapToObj(n -> """
+                {"name": "Filial %d", "city": "Bakı", "address": "Nümunə küçəsi %d", "phone": "+994500000021",
+                 "hasWhatsapp": true}""".formatted(n, n)).collect(Collectors.joining(","));
+        return profileJson(name, SellerKind.PRECIOUS).replace("\"sellerKind\"",
+                "\"branches\": [" + branches + "], \"sellerKind\"");
     }
 
     @Test
