@@ -531,7 +531,7 @@
       "title": "Similar pieces in other stores",
       "note": "Not the same product: close in type, metal and price.",
       "delivery": "The store offers delivery",
-      "pickup": "Pick up in store, ask about delivery",
+      "askDelivery": "Ask the store about delivery",
       "all": "See all stores"
     },
     "matching": {

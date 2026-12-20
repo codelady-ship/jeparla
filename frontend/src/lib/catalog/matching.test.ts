@@ -3,10 +3,12 @@ import type { ProductSummary } from "@/types/api";
 import { goesWith, inOtherStores } from "./matching";
 
 const CATEGORIES = [
-  { id: 1, parentId: null },
-  { id: 2, parentId: null },
-  { id: 3, parentId: null },
-  { id: 11, parentId: 1 },
+  { id: 1, slug: "uzukler", parentId: null },
+  { id: 2, slug: "sirgalar", parentId: null },
+  { id: 3, slug: "zencirler", parentId: null },
+  { id: 4, slug: "usaq-zergerliyi", parentId: null },
+  { id: 11, slug: "nisan-uzukleri", parentId: 1 },
+  { id: 41, slug: "usaq-sirgalari", parentId: 4 },
 ];
 
 const piece = (id: number, categoryId: number, storeId: number, extra: object = {}) =>
@@ -53,6 +55,10 @@ describe("goesWith", () => {
       piece(7, 3, 3, { metal: "SILVER" }),
     ];
     expect(ids(goesWith(ring, all, CATEGORIES, 4))).toEqual([2, 4, 3]);
+  });
+
+  it("does not offer children's pieces with an adult's ring", () => {
+    expect(ids(goesWith(ring, [piece(2, 41, 2), piece(3, 2, 2)], CATEGORIES, 4))).toEqual([3]);
   });
 
   it("does not mix bijouterie materials", () => {

@@ -531,7 +531,7 @@
       "title": "Oxşar məhsullar digər mağazalarda",
       "note": "Eyni məhsul deyil: növü, metalı və qiyməti yaxın olanlardır.",
       "delivery": "Mağaza çatdırılma təklif edir",
-      "pickup": "Mağazadan götürmək, çatdırılmanı soruşun",
+      "askDelivery": "Çatdırılmanı mağazadan soruşun",
       "all": "Bütün mağazalarda bax"
     },
     "matching": {

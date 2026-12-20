@@ -1,3 +1,4 @@
+import { suggestAudience } from "@/lib/merchant/audience";
 import type { Category, ProductSummary } from "@/types/api";
 
 /**
@@ -49,20 +50,26 @@ export function inOtherStores<T extends Piece>(piece: Piece, all: T[], limit: nu
 /**
  * Pieces of other stores that may go with this one: the same metal, another kind of piece
  * (earrings for a ring). One of each kind first, so the row is a set and not four chains.
+ * Men's and children's pieces are left out of other pages: a child's earrings are no set with a ring.
  */
 export function goesWith<T extends Piece>(
   piece: Piece,
   all: T[],
-  categories: Pick<Category, "id" | "parentId">[],
+  categories: Pick<Category, "id" | "parentId" | "slug">[],
   limit: number,
 ): T[] {
   const root = (id: number) => categories.find((c) => c.id === id)?.parentId ?? id;
   const own = root(piece.categoryId);
+  const audience = suggestAudience(piece.categoryId, categories);
   const rows = new Map<number, number>();
   return ranked(
     piece,
     all.filter(
-      (p) => p.store.id !== piece.store.id && root(p.categoryId) !== own && sameMaterial(p, piece),
+      (p) =>
+        p.store.id !== piece.store.id &&
+        root(p.categoryId) !== own &&
+        suggestAudience(p.categoryId, categories) === audience &&
+        sameMaterial(p, piece),
     ),
   )
     .map((p) => {

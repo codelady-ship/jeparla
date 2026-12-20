@@ -58,7 +58,7 @@ export async function OtherStores({ products }: { products: ProductSummary[] }) 
                   <span className="truncate text-muted-foreground">{p.store.name}</span>
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Icon aria-hidden className="size-3.5 shrink-0" />
-                    {delivers ? t("delivery") : t("pickup")}
+                    {delivers ? t("delivery") : t("askDelivery")}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-semibold tabular-nums">
