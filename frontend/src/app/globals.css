@@ -372,7 +372,6 @@
     transition: none !important;
   }
   .img-zoom,
-  .blink-alert::after,
   .img-swap,
   .link-underline,
   .gallery-lens,
@@ -383,6 +382,7 @@
   .press-icon {
     transform: none !important;
   }
+  .blink-alert::after,
   .value-in {
     animation: none !important;
   }

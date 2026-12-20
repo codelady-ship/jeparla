@@ -23,6 +23,7 @@ describe("micro-animations", () => {
     for (const cls of [".img-swap", ".press-icon", ".value-in", ".value-out", ".blink-alert"]) {
       expect(reduced).toContain(cls);
     }
+    expect(reduced).toMatch(/\.blink-alert::after,\s*\.value-in \{\s*animation: none/);
   });
 
   it("animates only opacity and transform", () => {
