@@ -42,6 +42,19 @@ class SqlConcatenationTests {
     private static final Pattern VALUE_BEFORE = Pattern.compile(
             "(?<![\\w.])[a-z]\\w*(?:\\.\\w+|\\([^()\"\\n]*\\))*\\s*\\+\\s*\"['%)\\s]*" + KEYWORD);
 
+    private static final String SQL_TEXT =
+            "(?:\"\"\"(?:(?!\"\"\")[\\s\\S])*?" + KEYWORD + "(?:(?!\"\"\")[\\s\\S])*\"\"\"|\"[^\"\\n]*" + KEYWORD + "[^\"\\n]*\")";
+    /** Arguments up to the first one that starts with a small letter; constants are fine. */
+    private static final String ARGUMENTS = "\\((?:\\s*[A-Z][A-Z0-9_]*\\s*,)*\\s*" + VARIABLE;
+    /** {@code "... WHERE x = '%s'".formatted(value)}. */
+    private static final Pattern FORMATTED = Pattern.compile(SQL_TEXT + "\\s*\\)?\\s*\\.formatted" + ARGUMENTS);
+    /** {@code String.format("... WHERE x = '%s'", value)}. */
+    private static final Pattern FORMAT = Pattern.compile("String\\.format\\(\\s*" + SQL_TEXT
+            + "(?:\\s*,\\s*[A-Z][A-Z0-9_]*)*\\s*,\\s*" + VARIABLE);
+    /** {@code sql.append("... WHERE x = ").append(value)}, also as two statements. */
+    private static final Pattern APPENDED = Pattern.compile(
+            "\\.append\\(\\s*" + SQL_TEXT + "\\s*\\)(?:\\s*;\\s*\\w+)?\\s*\\.append\\(\\s*" + VARIABLE);
+
     @Test
     void sqlIsNeverJoinedWithAVariable() throws IOException {
         Map<String, String> found = new TreeMap<>();
@@ -73,7 +86,14 @@ class SqlConcatenationTests {
         assertThat(joined("\"select u from User u where u.email = \" + request.login()")).isNotNull();
         assertThat(joined("sql = sql + \" AND city = 'x'\"")).isNotNull();
         assertThat(joined("\"\"\"\n  SELECT 1 WHERE id =\n  \"\"\" + id")).isNotNull();
+        assertThat(joined("\"SELECT id FROM users WHERE email = '%s'\".formatted(email)")).isNotNull();
+        assertThat(joined("\"\"\"\n  SELECT id FROM %s\n  WHERE email = '%s'\n  \"\"\".formatted(TABLE, email)")).isNotNull();
+        assertThat(joined("String.format(\"SELECT id FROM users WHERE email = '%s'\", email)")).isNotNull();
+        assertThat(joined("sql.append(\" WHERE email = '\").append(email)")).isNotNull();
+        assertThat(joined("sql.append(\" WHERE email = '\");\n  sql.append(email);")).isNotNull();
 
+        assertThat(joined("\"DELETE FROM %s WHERE at < ?\".formatted(TABLE)")).isNull();
+        assertThat(joined("sql.append(\" WHERE \").append(PUBLIC)")).isNull();
         assertThat(joined("jdbc.query(\"SELECT id FROM users WHERE email = ?\", mapper, email)")).isNull();
         assertThat(joined("jdbc.query(WAITING + \" GROUP BY s.id LIMIT ? OFFSET ?\", mapper)")).isNull();
         assertThat(joined("\"select p from Product p where p.slug = :slug and \" + PUBLIC")).isNull();
@@ -84,7 +104,7 @@ class SqlConcatenationTests {
         String code = source.lines()
                 .filter(line -> !line.strip().startsWith("*") && !line.strip().startsWith("//"))
                 .reduce("", (a, b) -> a + b + "\n");
-        for (Pattern pattern : new Pattern[] {VALUE_AFTER, VALUE_BEFORE}) {
+        for (Pattern pattern : new Pattern[] {VALUE_AFTER, VALUE_BEFORE, FORMATTED, FORMAT, APPENDED}) {
             Matcher matcher = pattern.matcher(code);
             if (matcher.find()) {
                 return matcher.group().strip();
