@@ -363,7 +363,16 @@
       "closedToday": "Mağaza indi bağlıdır. Açılır: bu gün, {time}",
       "closedTomorrow": "Mağaza indi bağlıdır. Açılır: sabah, {time}",
       "closedOn": "Mağaza indi bağlıdır. Açılır: {day}, {time}",
-      "closedHint": "Mesajı indi də yaza bilərsiniz."
+      "closedHint": "Mesajı indi də yaza bilərsiniz.",
+      "days": {
+        "Mo": "bazar ertəsi",
+        "Tu": "çərşənbə axşamı",
+        "We": "çərşənbə",
+        "Th": "cümə axşamı",
+        "Fr": "cümə",
+        "Sa": "şənbə",
+        "Su": "bazar"
+      }
     },
     "factsTitle": "Əsas məlumatlar",
     "facts": {
