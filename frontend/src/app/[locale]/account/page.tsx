@@ -4,6 +4,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { ChangePassword } from "@/components/auth/change-password";
 import { DeleteAccount } from "@/components/auth/delete-account";
 import { IntlProvider } from "@/components/i18n/intl-provider";
 import { ReadAllButton } from "@/components/merchant/read-all-button";
@@ -78,6 +79,9 @@ async function Details({ locale }: { locale: (typeof routing.locales)[number] })
           <Notifications />
         </Suspense>
       </section>
+      <IntlProvider locale={locale} messages={{ PasswordChange: m.PasswordChange }}>
+        <ChangePassword />
+      </IntlProvider>
       <IntlProvider locale={locale} messages={{ Account: m.Account }}>
         <DeleteAccount />
       </IntlProvider>

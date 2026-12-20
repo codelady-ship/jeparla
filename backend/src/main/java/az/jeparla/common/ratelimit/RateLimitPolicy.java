@@ -156,7 +156,9 @@ public enum RateLimitPolicy {
      * Self-service account deletions tried by one signed-in account (#249): each checks the password, so this
      * stops a left-open session from being used to guess it.
      */
-    ACCOUNT_DELETE_ACCOUNT("account-delete-account", 5, Duration.ofHours(1));
+    ACCOUNT_DELETE_ACCOUNT("account-delete-account", 5, Duration.ofHours(1)),
+    /** Password changes tried by one signed-in account (#491), for the same reason as the deletions. */
+    PASSWORD_CHANGE_ACCOUNT("password-change-account", 5, Duration.ofHours(1));
 
     private final String id;
     private final int defaultLimit;

@@ -76,6 +76,7 @@ export async function MerchantIntl({ children }: { children: ReactNode }) {
         Pdp: m.Pdp,
         Sell: m.Sell,
         Auth: m.Auth,
+        PasswordChange: m.PasswordChange,
       }}
     >
       {children}

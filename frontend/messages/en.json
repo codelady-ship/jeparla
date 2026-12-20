@@ -94,6 +94,34 @@
     "sellers": "For sellers",
     "cart": "My cart"
   },
+  "PasswordChange": {
+    "title": "Password",
+    "intro": "You can change your password at any time. Nobody else can see it, including the Jeparla team.",
+    "button": "Change password",
+    "note": "After the change you are signed out on every device. Sign in again with the new password.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirm": "Repeat the new password",
+    "submit": "Save",
+    "cancel": "Cancel",
+    "done": "Your password was changed. Sign in with the new one.",
+    "hint": "At least {min} characters, with a letter and a digit.",
+    "show": "Show password",
+    "hide": "Hide password",
+    "errors": {
+      "required": "Please fill in this field.",
+      "passwordShort": "The password needs at least {min} characters.",
+      "passwordLong": "The password is too long.",
+      "passwordLetter": "Add at least one letter.",
+      "passwordDigit": "Add at least one digit.",
+      "passwordMismatch": "The passwords do not match.",
+      "sessionExpired": "Your session has expired. Sign in again.",
+      "rateLimited": "Too many attempts in a short time. Try again a little later.",
+      "network": "Could not connect. Check your internet and try again.",
+      "server": "Something went wrong. Please try again.",
+      "unavailable": "The password cannot be changed right now. Try again later."
+    }
+  },
   "Account": {
     "title": "My account",
     "description": "Account details and account deletion.",
