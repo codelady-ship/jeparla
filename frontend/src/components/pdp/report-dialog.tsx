@@ -12,7 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-type Labels = {
+export type ReportLabels = {
   open: string;
   title: string;
   text: string;
@@ -26,9 +26,16 @@ type Labels = {
 };
 
 /** Complaint form UI. Submitting is disabled until the moderation API exists. */
-export function ReportDialog({ labels }: { labels: Labels }) {
+export function ReportDialog({
+  labels,
+  defaultOpen = false,
+}: {
+  labels: ReportLabels;
+  /** Opened at once: the lazy button mounts the dialog only after the first press. */
+  defaultOpen?: boolean;
+}) {
   return (
-    <Dialog>
+    <Dialog defaultOpen={defaultOpen}>
       <DialogTrigger
         render={
           <Button

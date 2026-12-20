@@ -237,7 +237,12 @@ export function product(p: Product, locale: Locale): Thing {
 }
 
 /** The store's own facts only; a field the store has not filled is left out. */
-export function jewelryStore(s: Store, locale: Locale): Thing {
+export function jewelryStore(
+  s: Store,
+  locale: Locale,
+  /** What the store says it repairs and buys (#401), as the page shows it. No price: none is known. */
+  services: { repairs?: string; buys?: string } = {},
+): Thing {
   const url = `${SITE_URL}/${locale}/stores/${s.slug}`;
   const hours = s.openingHours
     .split(/[;,]/)
@@ -247,6 +252,22 @@ export function jewelryStore(s: Store, locale: Locale): Thing {
   const street = text(s.address);
   const city = text(s.city);
   const phone = text(s.phone);
+  const repairContact = s.jewelerServices?.repairContact;
+  const service = (name: string) => ({
+    "@type": "Offer",
+    itemOffered: { "@type": "Service", name },
+  });
+  const offers = [
+    ...(services.repairs ? [service(services.repairs)] : []),
+    ...(services.buys
+      ? [
+          {
+            ...service(services.buys),
+            businessFunction: "http://purl.org/goodrelations/v1#Buy",
+          },
+        ]
+      : []),
+  ];
   return {
     "@type": "JewelryStore",
     "@id": `${url}#store`,
@@ -270,6 +291,15 @@ export function jewelryStore(s: Store, locale: Locale): Thing {
       geo: { "@type": "GeoCoordinates", latitude: s.geo.lat, longitude: s.geo.lng },
     }),
     ...(hours.length > 0 && { openingHours: hours }),
+    ...(offers.length > 0 && { makesOffer: offers }),
+    // The number only: the jeweler's name stays on the page.
+    ...(repairContact && {
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "repair",
+        telephone: repairContact.phone,
+      },
+    }),
     currenciesAccepted: "AZN",
     parentOrganization: { "@id": ORG_ID },
   };

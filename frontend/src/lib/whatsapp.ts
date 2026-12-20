@@ -13,3 +13,7 @@ export function whatsappLink(phoneE164: string, message: string): string {
  */
 export const CONTACT_QUESTIONS = ["GENERAL", "AVAILABILITY", "SIZE", "VISIT", "PRICE"] as const;
 export type ContactQuestion = (typeof CONTACT_QUESTIONS)[number];
+
+/** Opens WhatsApp with a text and a link and lets the sender pick who gets it (no phone number). */
+export const shareToWhatsapp = (text: string, url: string) =>
+  `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;

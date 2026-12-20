@@ -7,7 +7,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Iterator;
+import java.util.Locale;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
@@ -25,6 +27,18 @@ public final class ImageDecoder {
         // In the Spring Boot jar the WebP reader is in a nested jar: register it explicitly.
         ImageIO.scanForPlugins();
     }
+
+    /**
+     * Pixel limit of {@link #decodeReduced} for a format whose decoder holds the whole picture whatever size is asked
+     * for: WebP and a JPEG in several scans. Enough for a 12-megapixel phone photo.
+     */
+    static final long MAX_WHOLE_PIXELS = 16_000_000L;
+
+    /**
+     * Most scans of a JPEG. The decoder goes over the whole picture once per scan, and a scan can be a few bytes long, so
+     * a small file could keep a thread busy for hours. Encoders write about 10, at most 18.
+     */
+    static final int MAX_SCANS = 20;
 
     private ImageDecoder() {
     }
@@ -44,12 +58,105 @@ public final class ImageDecoder {
                 if (pixels <= 0 || pixels > MAX_PIXELS) {
                     throw new IOException("Image is too large: " + reader.getWidth(0) + "x" + reader.getHeight(0));
                 }
+                JpegScans.of(bytes).requireFew();
                 raw = reader.read(0);
             } finally {
                 reader.dispose();
             }
         }
         return orient(toRgb(raw), exifOrientation(bytes));
+    }
+
+    /**
+     * A small copy of the photo for measuring it: the longest side is at most {@code 2 * maxSide}, as opaque RGB and
+     * without the EXIF turn. Rows and columns are skipped while reading, so a 12000 x 12000 baseline JPEG or PNG needs
+     * memory for the small copy only. A larger WebP or JPEG in several scans than {@link #MAX_WHOLE_PIXELS} is refused: its
+     * decoder keeps all of it in memory.
+     */
+    public static BufferedImage decodeReduced(byte[] bytes, int maxSide) throws IOException {
+        try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) {
+                throw new IOException("Unsupported image format");
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(in, true, true);
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                String format = reader.getFormatName().toLowerCase(Locale.ROOT);
+                JpegScans scans = JpegScans.of(bytes);
+                scans.requireFew();
+                boolean rowByRow = format.equals("png") || (format.startsWith("jp") && !scans.wholeInMemory());
+                if (width <= 0 || height <= 0 || (!rowByRow && (long) width * height > MAX_WHOLE_PIXELS)) {
+                    throw new IOException("Image is too large to measure: " + width + "x" + height);
+                }
+                int step = Math.max(1, Math.ceilDiv(Math.max(width, height), 2 * maxSide));
+                ImageReadParam param = reader.getDefaultReadParam();
+                param.setSourceSubsampling(step, step, 0, 0);
+                return toRgb(reader.read(0, param));
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    /**
+     * How the picture of a JPEG is split into scans.
+     *
+     * @param count         scans of the picture, 0 when the file is not a JPEG
+     * @param wholeInMemory the decoder keeps all of it in memory: it is progressive, or a scan has only some of its
+     *                      colour components
+     */
+    record JpegScans(int count, boolean wholeInMemory) {
+
+        /**
+         * Finds the markers the way the decoder (libjpeg) does: bytes between segments are skipped, so a stray byte
+         * cannot hide a marker. Embedded thumbnails are inside a segment and do not count.
+         */
+        static JpegScans of(byte[] b) {
+            if (b.length < 4 || (b[0] & 0xFF) != 0xFF || (b[1] & 0xFF) != 0xD8) {
+                return new JpegScans(0, false);
+            }
+            int count = 0;
+            int components = 0;
+            boolean whole = false;
+            int pos = 2;
+            while (pos + 1 < b.length) {
+                int marker = b[pos + 1] & 0xFF;
+                if ((b[pos] & 0xFF) != 0xFF || marker == 0xFF) {
+                    pos++;
+                    continue;
+                }
+                pos += 2;
+                if (marker == 0xD9 && count > 0) {
+                    break;
+                }
+                if (marker <= 0x01 || (marker >= 0xD0 && marker <= 0xD9)) {
+                    // Picture data (a stuffed zero) or a marker without a segment.
+                    continue;
+                }
+                if (pos + 2 > b.length) {
+                    break;
+                }
+                int length = ((b[pos] & 0xFF) << 8) | (b[pos + 1] & 0xFF);
+                if (marker == 0xDA) {
+                    count++;
+                    whole |= length < 3 || pos + 2 >= b.length || (b[pos + 2] & 0xFF) != components;
+                } else if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC) {
+                    components = length < 8 || pos + 7 >= b.length ? 0 : b[pos + 7] & 0xFF;
+                    whole |= (marker & 3) == 2;
+                }
+                pos += Math.max(2, length);
+            }
+            return new JpegScans(count, whole);
+        }
+
+        void requireFew() throws IOException {
+            if (count > MAX_SCANS) {
+                throw new IOException("JPEG has too many scans: " + count);
+            }
+        }
     }
 
     /** Copy as opaque RGB; transparent pixels become white. */

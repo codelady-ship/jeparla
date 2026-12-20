@@ -102,12 +102,14 @@ public class MerchantBulkController {
     @PostMapping("/bulk-status")
     @Operation(summary = "Change the status of up to 100 own products, each on its own (e.g. drafts to review)")
     public List<BulkStatusResultDto> bulkStatus(@Valid @RequestBody BulkStatusRequest request) {
+        rateLimits.check(RateLimitPolicy.PRODUCT_BULK_ACCOUNT, "user:" + CurrentUser.id());
         return bulk.changeStatus(request.ids(), request.status());
     }
 
     @PostMapping("/bulk-pricing")
     @Operation(summary = "Change the price mode and/or labour per gram of up to 100 own products, each on its own")
     public List<BulkStatusResultDto> bulkPricing(@Valid @RequestBody BulkPricingRequest request) {
+        rateLimits.check(RateLimitPolicy.PRODUCT_BULK_ACCOUNT, "user:" + CurrentUser.id());
         return bulk.changePricing(request.ids(), request.pricingMode(), request.laborPerGram());
     }
 }

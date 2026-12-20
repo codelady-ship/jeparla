@@ -1,6 +1,9 @@
 package az.jeparla.pricing;
 
+import az.jeparla.campaign.Campaign;
+import az.jeparla.campaign.CampaignPrices;
 import az.jeparla.product.Metal;
+import az.jeparla.product.PricingMode;
 import az.jeparla.product.ProductVariant;
 import az.jeparla.product.ProductVariantRepository;
 import java.math.BigDecimal;
@@ -25,6 +28,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       (variant_id, metal_snapshot_id)} is the last guard).</li>
  *   <li>A changed price writes a {@code price_history} row (reason METAL_PRICE, the quote, the previous
  *       price); an unchanged one only moves the variant to the new quote and its "price updated" time.</li>
+ *   <li>A variant in a campaign (#360) gets the new seller's price and the campaign price on top of it, in one
+ *       history row.</li>
+ *   <li>The variants are locked before they are read, so an edit of the seller is never overwritten (#379); one the
+ *       seller meanwhile made FIXED or of another metal is skipped.</li>
  *   <li>Batches of {@code batch-size} variants per transaction. A variant whose price cannot be computed
  *       is counted as failed and keeps its last price; if a batch fails in the database, its variants
  *       are retried one per transaction, so one bad row never blocks the others.</li>
@@ -60,16 +67,18 @@ public class RepricingService {
     private final ProductVariantRepository variants;
     private final MetalPriceSnapshotRepository snapshots;
     private final PriceHistoryRepository history;
+    private final CampaignPrices campaigns;
     private final TransactionTemplate transactions;
     private final MetalPriceProperties properties;
     private final Clock clock;
 
     public RepricingService(ProductVariantRepository variants, MetalPriceSnapshotRepository snapshots,
-            PriceHistoryRepository history, PlatformTransactionManager transactionManager,
+            PriceHistoryRepository history, CampaignPrices campaigns, PlatformTransactionManager transactionManager,
             MetalPriceProperties properties, Clock clock) {
         this.variants = variants;
         this.snapshots = snapshots;
         this.history = history;
+        this.campaigns = campaigns;
         this.transactions = new TransactionTemplate(transactionManager);
         this.properties = properties;
         this.clock = clock;
@@ -98,7 +107,7 @@ public class RepricingService {
                 MetalPriceSnapshot snapshot = snapshots.getReferenceById(snapshotId);
                 Instant now = clock.instant();
                 Result result = Result.EMPTY;
-                for (ProductVariant variant : variants.findWithFinenessByIdIn(batch)) {
+                for (ProductVariant variant : variants.findLiveByIdInForUpdate(batch)) {
                     result = result.plus(count(repriceOne(variant, snapshot, now)));
                 }
                 return result;
@@ -118,7 +127,7 @@ public class RepricingService {
         try {
             return Objects.requireNonNull(transactions.execute(status -> {
                 MetalPriceSnapshot snapshot = snapshots.getReferenceById(snapshotId);
-                return variants.findWithFinenessByIdIn(List.of(variantId)).stream()
+                return variants.findLiveByIdInForUpdate(List.of(variantId)).stream()
                         .map(variant -> count(repriceOne(variant, snapshot, clock.instant())))
                         .reduce(Result.EMPTY, Result::plus);
             }));
@@ -129,18 +138,26 @@ public class RepricingService {
     }
 
     private VariantOutcome repriceOne(ProductVariant variant, MetalPriceSnapshot snapshot, Instant now) {
+        if (variant.getPricingMode() != PricingMode.METAL_LINKED
+                || variant.getFineness().getMetal() != snapshot.getMetal()) {
+            return VariantOutcome.SKIPPED;
+        }
         MetalPriceSnapshot current = variant.getMetalSnapshot();
         if (current != null && Objects.equals(current.getId(), snapshot.getId())) {
             return VariantOutcome.SKIPPED;
         }
+        Campaign campaign = variant.getCampaign();
+        BigDecimal sellerPrice;
         BigDecimal price;
         try {
             if (!variant.getCurrency().equals(snapshot.getCurrency())) {
                 throw new IllegalStateException("variant currency " + variant.getCurrency()
                         + " differs from the quote currency " + snapshot.getCurrency());
             }
-            price = PricingEngine.price(variant.getWeightGrams(), variant.getFineness().getValue(),
+            sellerPrice = PricingEngine.price(variant.getWeightGrams(), variant.getFineness().getValue(),
                     snapshot.getPricePerGram(), ruleOf(variant));
+            price = campaign == null ? sellerPrice
+                    : campaigns.price(campaign, variant, sellerPrice, snapshot.getPricePerGram(), now);
         } catch (RuntimeException e) {
             log.error("Variant {} ({}) cannot be priced from quote {}: {}; it keeps its last price", variant.getId(),
                     variant.getSku(), snapshot.getId(), e.getMessage());
@@ -152,7 +169,10 @@ public class RepricingService {
             history.save(new PriceHistory(variant, price, previous, variant.getCurrency(), PriceChangeReason.METAL_PRICE,
                     snapshot, null));
         }
-        variant.applyMetalPrice(price, snapshot, now);
+        variant.applyMetalPrice(sellerPrice, snapshot, now);
+        if (campaign != null) {
+            variant.applyCampaignPrice(campaign, price, now);
+        }
         return changed ? VariantOutcome.UPDATED : VariantOutcome.UNCHANGED;
     }
 

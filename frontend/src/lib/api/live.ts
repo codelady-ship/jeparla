@@ -59,6 +59,7 @@ export const liveApi: JeparlaApi = {
   getProduct: (slug) => cachedOrNull(`/products/${enc(slug)}`),
   listCategories: () => cached("/categories", undefined, "catalog"),
   listCollections: () => cached("/collections", undefined, "catalog"),
+  listPromoStores: () => cached("/promo-stores", undefined, "catalog"),
   listFinenesses: () => cached("/finenesses", undefined, "catalog"),
   listStores: (params = {}) => cached("/stores", params, "catalog"),
   getStore: (slug) => cachedOrNull(`/stores/${enc(slug)}`),

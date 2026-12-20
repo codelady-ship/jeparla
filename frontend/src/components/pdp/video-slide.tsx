@@ -12,6 +12,8 @@ export type GalleryVideo = {
   contentType: string;
   aiGenerated: boolean;
   length: string;
+  /** Made by us from the photo before it, not filmed (V78): says so. */
+  fromPhoto?: boolean;
 };
 
 export type VideoLabels = {
@@ -22,6 +24,7 @@ export type VideoLabels = {
   /** Raw template with {n} and {total}. */
   position: string;
   loading: string;
+  fromPhoto: string;
 };
 
 const VideoPlayer = dynamic(() => import("./video-player").then((m) => m.VideoPlayer), {
@@ -99,6 +102,7 @@ export function VideoSlide({
           {labels.badge}
           <span className="tabular-nums">{video.length}</span>
         </Badge>
+        {video.fromPhoto && <Badge variant="secondary">{labels.fromPhoto}</Badge>}
         {video.aiGenerated && (
           <Badge variant="secondary">
             <Sparkles aria-hidden />

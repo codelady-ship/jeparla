@@ -651,6 +651,18 @@ Object.assign(STORES[0], {
   madeToOrder: { offered: true, days: 10 },
 } satisfies Partial<Store>);
 
+// Two demo stores repair jewelry (#401); the first gives no repair contact, so its WhatsApp is shown.
+STORES[1].jewelerServices = {
+  buys: [],
+  repairs: ["SILVER"],
+  repairContact: { name: null, phone: STORES[1].whatsapp },
+};
+STORES[4].jewelerServices = {
+  buys: ["GOLD"],
+  repairs: ["GOLD", "DIAMOND"],
+  repairContact: { name: "Nümunə Usta", phone: "+994500000011" },
+};
+
 export const CATEGORIES: Category[] = CAT_SEEDS.map(([id, slug, parentId, az, en, ru]) => ({
   id,
   slug,

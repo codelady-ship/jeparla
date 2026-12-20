@@ -11,17 +11,20 @@ import az.jeparla.pricealert.PriceDropStore.Notice;
 import az.jeparla.pricealert.PriceDropStore.PendingAlert;
 import az.jeparla.pricealert.PriceDropStore.Watcher;
 import az.jeparla.product.ProductCatalogService;
+import az.jeparla.product.StockStatus;
 import az.jeparla.product.dto.ProductSummaryDto;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -36,8 +39,9 @@ import org.springframework.stereotype.Service;
  *       who saved it or have it in the cart are told when today's cheapest listed price is below the lowest price
  *       they are known to have seen: the price saved with their row or the price of their last notice. Without
  *       either, the previous price of the variant that is now the cheapest stands in, when it dropped in this
- *       batch. At most one such notice per buyer and product in {@link #DEDUPE}, and none right after the buyer's
- *       target on it was reached.</li>
+ *       batch. At most one notice per buyer and product on a day in Baku (stock notices count), and none on the day the buyer's
+ *       target on it was reached. When a running campaign lowered the price below the lowest one of the last 30
+ *       days, the same notice says "on discount today" (#360).</li>
  *   <li><b>Target reached</b>: every waiting target at or above today's cheapest listed price (same currency) is
  *       notified once and marked; setting the target again makes it wait again.</li>
  * </ul>
@@ -48,14 +52,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class PriceDropService {
 
-    /** At most one price-drop notice per buyer and product in this time. */
-    static final Duration DEDUPE = Duration.ofHours(24);
-
     /**
      * History rows younger than this wait for the next run: ids are taken when a row is written, not when its
      * transaction commits, so a row written in a longer transaction may get a lower id than one already visible.
      */
     static final Duration SETTLE = Duration.ofMinutes(5);
+
+    /** An "old price" is the lowest real price of this time (#360). */
+    static final Duration OLD_PRICE_WINDOW = Duration.ofDays(30);
 
     /** Rows of one batch. */
     static final int BATCH = 500;
@@ -126,11 +130,14 @@ public class PriceDropService {
         String currency = product.priceFrom().currency();
         BigDecimal fallback = previousByVariant.get(product.defaultVariantId());
         Map<Long, Notice> notices = store.notices(product.id());
-        Set<Long> targetReached = store.targetReachedSince(product.id(), now.minus(DEDUPE));
+        // By the day, not 24 hours: a run a moment earlier than yesterday's must not skip today's notice (#381).
+        Instant today = LocalDate.ofInstant(now, PriceDropJob.ZONE).atStartOfDay(PriceDropJob.ZONE).toInstant();
+        Set<Long> targetReached = store.targetReachedSince(product.id(), today);
+        Set<Long> stockToday = store.stockNoticeSince(product.id(), today);
         Map<Long, BigDecimal> toNotify = new LinkedHashMap<>();
         for (Watcher watcher : store.watchers(product.id())) {
             Notice notice = notices.get(watcher.userId());
-            if (notice != null && notice.notifiedAt().isAfter(now.minus(DEDUPE))) {
+            if (notice != null && !notice.notifiedAt().isBefore(today) || stockToday.contains(watcher.userId())) {
                 continue;
             }
             BigDecimal seen = lowestSeen(watcher, notice, currency, fallback);
@@ -147,21 +154,42 @@ public class PriceDropService {
         if (toNotify.isEmpty()) {
             return 0;
         }
+        Optional<BigDecimal> lowest = discountedFrom(product, current, now);
         Set<Long> noEmail = emailDisabled(toNotify.keySet());
         int notified = 0;
         for (User user : users.findAllById(toNotify.keySet())) {
             if (user.getStatus() != UserStatus.ACTIVE) {
                 continue;
             }
-            String was = money(toNotify.get(user.getId()), currency);
             String nowPrice = money(current, currency);
-            notifications.notify(user, NotificationKind.PRICE_DROPPED,
-                    locale -> new Object[] {name(product.name(), locale), was, nowPrice}, null, link(product),
-                    wantsEmail(user, noEmail));
+            if (lowest.isPresent()) {
+                String before = money(lowest.get(), currency);
+                notifications.notify(user, NotificationKind.PRICE_DISCOUNT_TODAY,
+                        locale -> new Object[] {name(product.name(), locale), nowPrice, before}, null, link(product),
+                        wantsEmail(user, noEmail));
+            } else {
+                String was = money(toNotify.get(user.getId()), currency);
+                notifications.notify(user, NotificationKind.PRICE_DROPPED,
+                        locale -> new Object[] {name(product.name(), locale), was, nowPrice}, null, link(product),
+                        wantsEmail(user, noEmail));
+            }
             store.saveNotice(user.getId(), product.id(), current, currency, now);
             notified++;
         }
         return notified;
+    }
+
+    /**
+     * The lowest price of the last {@link #OLD_PRICE_WINDOW} when today's price is a real discount: a running
+     * campaign made it lower than that. Otherwise (no campaign, the price was this low before, or nothing to buy) it
+     * is an ordinary price drop.
+     */
+    private Optional<BigDecimal> discountedFrom(ProductSummaryDto product, BigDecimal current, Instant now) {
+        if (product.stockStatus() == StockStatus.OUT_OF_STOCK) {
+            return Optional.empty();
+        }
+        return store.lowestBeforeDiscount(product.defaultVariantId(), now.minus(OLD_PRICE_WINDOW))
+                .filter(lowest -> current.compareTo(lowest) < 0);
     }
 
     /**

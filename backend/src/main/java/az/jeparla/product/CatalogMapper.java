@@ -18,6 +18,7 @@ import az.jeparla.store.Store;
 import az.jeparla.store.dto.StoreRefDto;
 import az.jeparla.verification.CheckStatus;
 import az.jeparla.verification.dto.VerificationDto;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -42,8 +43,7 @@ public class CatalogMapper {
         ProductVariant cheapest = product.cheapestVariant()
                 .orElseThrow(() -> new IllegalStateException("Product " + product.getId() + " has no live variant"));
         Store store = product.getStore();
-        StockStatus stock = product.getVariants().stream().map(ProductVariant::getStockStatus)
-                .min(AVAILABILITY).orElse(StockStatus.OUT_OF_STOCK);
+        StockStatus stock = availability(product.getVariants().stream().map(ProductVariant::getStockStatus).toList());
         return new ProductSummaryDto(
                 product.getId(),
                 product.getSlug(),
@@ -110,12 +110,17 @@ public class CatalogMapper {
         return product.getImages().stream()
                 .map(image -> new ProductImageDto(imageUrls.url(image.getStorageKey()),
                         LocalizedTextDto.of(image.getAlt(), product.getName()), image.getWidth(), image.getHeight(),
-                        image.isAiGenerated(), image.isOnModel()))
+                        image.isAiGenerated(), image.isOnModel(), imageUrls.url(image.getClipKey())))
                 .toList();
     }
 
     private static List<StoneDto> stones(Product product) {
         return product.getStones().stream().map(StoneDto::of).toList();
+    }
+
+    /** A product's availability from its live variants: the best one; OUT_OF_STOCK without variants. */
+    public static StockStatus availability(Collection<StockStatus> variants) {
+        return variants.stream().min(AVAILABILITY).orElse(StockStatus.OUT_OF_STOCK);
     }
 
     private static int rank(StockStatus status) {

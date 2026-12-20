@@ -15,6 +15,7 @@ import {
   type EvidenceInput,
   type MerchantProduct,
   type ProductAudience,
+  type ProductImageInput,
   type ProductInput,
 } from "@/types/merchant";
 import { suggestAudience } from "./audience";
@@ -46,13 +47,25 @@ export type BackendVariant = {
   stockStatus: StockStatus;
 };
 
-export type BackendImage = { id: number; url: string; sortOrder: number };
+export type BackendImage = {
+  id: number;
+  url: string;
+  sortOrder: number;
+  aiGenerated?: boolean;
+  /** The clip made from the photo (V78); null or absent while automatic clips are off. */
+  clipStatus?: NonNullable<ProductImageInput["clip"]>["status"] | null;
+  clipUrl?: string | null;
+};
 
 export type BackendProduct = {
   id: number;
   slug: string;
   status: ProductStatus;
   reviewNote: string | null;
+  submittedAt?: string | null;
+  /** A DRAFT sent to review while the store is being checked (V79). */
+  reviewRequestedAt?: string | null;
+  publishedAt?: string | null;
   materialKind: "PRECIOUS" | "FASHION";
   categoryId: number;
   name: { az: string; en: string | null; ru: string | null };
@@ -113,7 +126,12 @@ export function toProductInput(p: BackendProduct, categories: Category[]): Produ
   return {
     images: [...p.images]
       .sort((a, b) => a.sortOrder - b.sortOrder)
-      .map((img) => ({ id: storedImageId(img.id), url: img.url, name: img.url })),
+      .map((img) => ({
+        id: storedImageId(img.id),
+        url: img.url,
+        name: img.url,
+        ...(img.clipStatus && { clip: { status: img.clipStatus, url: img.clipUrl ?? null } }),
+      })),
     name: p.name.az,
     category: categories.find((c) => c.id === p.categoryId)?.slug ?? "",
     audience: p.audience ?? suggestAudience(p.categoryId, categories),
@@ -171,6 +189,12 @@ export const toMerchantProduct = (p: BackendProduct, categories: Category[]): Me
   status: p.status,
   input: toProductInput(p, categories),
   video: p.video ?? null,
+  submittedAt: p.submittedAt ?? null,
+  reviewRequestedAt: p.reviewRequestedAt ?? null,
+  publishedAt: p.publishedAt ?? null,
+  reviewNote: p.reviewNote,
+  otherNames: { en: p.name.en, ru: p.name.ru },
+  aiImageUrls: p.images.filter((img) => img.aiGenerated).map((img) => img.url),
 });
 
 const blank = (v: string) => (v.trim() === "" ? null : v.trim());

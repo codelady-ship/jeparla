@@ -137,6 +137,16 @@ BEGIN
         made_to_order_days = 10
     WHERE id = 1;
 
+    -- Two demo stores repair jewelry (#401), as in fixtures.ts: one without a repair contact of its own.
+    UPDATE stores SET repairs_silver = TRUE WHERE id = 2;
+    UPDATE stores
+    SET buys_gold            = TRUE,
+        repairs_gold         = TRUE,
+        repairs_diamond      = TRUE,
+        repair_contact_name  = 'Nümunə Usta',
+        repair_contact_phone = '+994500000011'
+    WHERE id = 5;
+
     -- Store 6 sells the bijouterie product 60 next to its precious ones (#128).
     UPDATE stores SET seller_kind = 'MIXED' WHERE id = 6;
 

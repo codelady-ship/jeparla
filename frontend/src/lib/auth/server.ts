@@ -1,3 +1,4 @@
+import { LOCALE_COOKIE, shareLocale } from "@/lib/share-link";
 import { cookies } from "next/headers";
 import { USING_MOCK } from "@/lib/api";
 import {
@@ -50,7 +51,7 @@ export const DEMO_AUTH = USING_MOCK;
 
 /**
  * The site language of a route handler call, for the backend's error texts: the page that
- * sent it (Referer), else the next-intl cookie, else Azerbaijani.
+ * sent it (Referer), else the language cookie, the device's language, then Azerbaijani.
  */
 export function requestLocale(request: Request): string {
   const locales = ["az", "en", "ru"];
@@ -60,8 +61,12 @@ export function requestLocale(request: Request): string {
   } catch {
     // no or bad Referer
   }
-  const cookie = request.headers.get("cookie")?.match(/(?:^|;\s*)NEXT_LOCALE=(\w+)/)?.[1];
-  return cookie && locales.includes(cookie) ? cookie : "az";
+  const cookie = request.headers
+    .get("cookie")
+    ?.split(/;\s*/)
+    .find((c) => c.startsWith(`${LOCALE_COOKIE}=`))
+    ?.slice(LOCALE_COOKIE.length + 1);
+  return shareLocale(cookie, request.headers.get("accept-language"));
 }
 
 export function unavailable() {

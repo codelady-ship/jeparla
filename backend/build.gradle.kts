@@ -110,6 +110,15 @@ tasks.register<JavaExec>("studioLook") {
     maxHeapSize = "2g"
 }
 
+// The automatic product clip on local photos: ProductClipCli explains the arguments.
+tasks.register<JavaExec>("productClip") {
+    group = "application"
+    description = "Makes the automatic 15 second clip (#400) from local photos"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "az.jeparla.clip.ProductClipCli"
+    maxHeapSize = "2g"
+}
+
 tasks.bootJar {
     archiveFileName = "jeparla-backend.jar"
 }

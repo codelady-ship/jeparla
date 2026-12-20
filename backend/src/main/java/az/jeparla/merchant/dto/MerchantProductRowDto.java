@@ -9,9 +9,11 @@ import java.time.Instant;
 /**
  * One row of /merchant/products ({@code MerchantProductRow} in frontend/src/types/merchant.ts).
  *
- * @param priceFrom     the cheapest live variant price, or null without variants
+ * @param priceFrom     the seller's lowest live variant price without a campaign, or null without variants
  * @param views         null: product views are not counted yet (see {@link MerchantDashboardDto})
  * @param aiReviewCount AI Studio results of this product that wait for the seller's approval (#316)
+ * @param submittedAt   when it last went to review, or null
+ * @param reviewRequestedAt a DRAFT sent to review while the store is being checked (V79), or null
  */
 @Schema(name = "MerchantProductRow")
 public record MerchantProductRowDto(
@@ -27,5 +29,7 @@ public record MerchantProductRowDto(
         @Schema(nullable = true) Long views,
         Instant updatedAt,
         @Schema(nullable = true) String reviewNote,
-        int aiReviewCount) {
+        int aiReviewCount,
+        @Schema(nullable = true) Instant submittedAt,
+        @Schema(nullable = true) Instant reviewRequestedAt) {
 }
