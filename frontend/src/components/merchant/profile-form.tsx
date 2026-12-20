@@ -119,7 +119,13 @@ export function ProfileForm({
       return fail(result.errors.form ? result.errors : { ...result.errors, form: "check" });
     setErrors({});
     const { geo: savedGeo, ...profile } = result.data.profile;
-    setForm({ ...profile, mapLink: "", instagram: instagramField(profile.instagram) });
+    setForm({
+      ...profile,
+      mapLink: "",
+      instagram: instagramField(profile.instagram),
+      // The API answers null for a store without a number; the form keeps text (#477).
+      taxId: profile.taxId ?? "",
+    });
     setSavedTaxId(profile.taxId ?? "");
     if (savedGeo !== undefined) setGeo(savedGeo);
     notices.show(t("saved"));
