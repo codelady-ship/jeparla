@@ -44,6 +44,8 @@ export interface AdminApi {
   overview(): Promise<AdminOverview>;
   stores(): Promise<AdminStore[]>;
   store(id: number): Promise<AdminStore | null>;
+  /** GET /admin/stores/tax-id-checks (#478): how many changed VOENs no admin has confirmed. */
+  taxIdChecks(): Promise<number>;
   products(): Promise<ModerationItem[]>;
   product(id: number): Promise<ModerationItem | null>;
   verifications(): Promise<VerificationRequest[]>;
@@ -95,6 +97,8 @@ const APPLICATIONS: Omit<AdminStore, keyof PlanPeriod>[] = [
     // Sample numbers: one is missing, one was changed and one is from before the check (#469).
     taxId: i === 2 ? null : i === 3 ? "1234567890" : "1234567802",
     taxIdChangedAt: i === 1 ? "2026-11-05T10:00:00+04:00" : null,
+    taxIdNeedsCheck: i === 1,
+    taxIdBefore: i === 1 ? "1234567801" : null,
   })),
   {
     id: 7,
@@ -528,6 +532,9 @@ const mockAdminApi: AdminApi = {
   },
   async stores() {
     return APPLICATIONS.map(withPlan);
+  },
+  async taxIdChecks() {
+    return APPLICATIONS.filter((s) => s.taxIdNeedsCheck).length;
   },
   async store(id) {
     const store = APPLICATIONS.find((s) => s.id === id);

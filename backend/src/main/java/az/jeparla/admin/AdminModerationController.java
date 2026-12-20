@@ -6,6 +6,7 @@ import az.jeparla.admin.dto.AuditLogDto;
 import az.jeparla.admin.dto.ProductDecisionRequest;
 import az.jeparla.admin.dto.SellerCheckRequest;
 import az.jeparla.admin.dto.StoreStatusRequest;
+import az.jeparla.admin.dto.TaxIdCheckRequest;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.product.ProductStatus;
 import az.jeparla.store.StoreStatus;
@@ -55,6 +56,21 @@ public class AdminModerationController {
     @Operation(summary = "Approve, reject (reason) or block (reason) a store; the seller is notified")
     public AdminStoreDto storeStatus(@PathVariable long id, @Valid @RequestBody StoreStatusRequest request) {
         return moderation.changeStoreStatus(id, request);
+    }
+
+    @GetMapping("/stores/tax-id-checks")
+    @Operation(summary = "Stores whose seller changed the VOEN and no admin has confirmed the new one, oldest first")
+    public PageDto<AdminStoreDto> taxIdChecks(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return moderation.taxIdChecks(page, size);
+    }
+
+    @PostMapping("/stores/{id}/tax-id-check")
+    @Operation(summary = "Confirm the VOEN the seller changed",
+            description = "The body names the number that was looked up: 409 when the seller has changed it again. "
+                    + "A number without an open check is a no-op.")
+    public AdminStoreDto confirmTaxId(@PathVariable long id, @Valid @RequestBody TaxIdCheckRequest request) {
+        return moderation.confirmTaxId(id, request);
     }
 
     @PostMapping("/stores/{id}/seller-check")

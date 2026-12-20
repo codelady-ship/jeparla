@@ -194,6 +194,14 @@ public class Store extends TimestampedEntity {
     @Column(name = "tax_id_changed_at")
     private Instant taxIdChangedAt;
 
+    /** When an admin confirmed the changed VOEN (#478, V86); null after a change: not looked at yet. */
+    @Column(name = "tax_id_checked_at")
+    private Instant taxIdCheckedAt;
+
+    /** The VOEN before the open change; null when there was none. */
+    @Column(name = "tax_id_before")
+    private String taxIdBefore;
+
     /** Registered name of the seller for the store page (ET 5.3, V59), or null when not provided. */
     @Column(name = "legal_name")
     private String legalName;
@@ -636,6 +644,11 @@ public class Store extends TimestampedEntity {
 
     /** A new VOEN, or null to remove it (a bijouterie store). The legal form follows the number (#469). */
     public void changeTaxId(String taxId, Instant now) {
+        // Two changes before an admin looks: the number to compare with is still the first one.
+        if (taxIdChangedAt == null || taxIdCheckedAt != null) {
+            this.taxIdBefore = this.taxId;
+        }
+        this.taxIdCheckedAt = null;
         this.taxId = taxId;
         this.taxIdChangedAt = now;
         if (taxId != null) {
@@ -646,6 +659,19 @@ public class Store extends TimestampedEntity {
     /** When the seller last added, changed or removed the VOEN; null: still the one of the application. */
     public Instant getTaxIdChangedAt() {
         return taxIdChangedAt;
+    }
+
+    /** The seller changed the VOEN and no admin has confirmed the new one (#478). */
+    public boolean needsTaxIdCheck() {
+        return taxId != null && taxIdChangedAt != null && taxIdCheckedAt == null;
+    }
+
+    public void confirmTaxId(Instant now) {
+        this.taxIdCheckedAt = now;
+    }
+
+    public String getTaxIdBefore() {
+        return taxIdBefore;
     }
 
     public String getLegalName() {

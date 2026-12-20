@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { TaxIdCheckCount } from "@/components/admin/tax-id-check-count";
 import { UnreadCount } from "@/components/notifications/unread-count";
 import { USING_MOCK } from "@/lib/api";
 
@@ -32,6 +33,11 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             notifications: t("notifications.title"),
           }}
           badges={{
+            stores: (
+              <Suspense fallback={null}>
+                <TaxIdCheckCount />
+              </Suspense>
+            ),
             notifications: (
               <Suspense fallback={null}>
                 <UnreadCount />

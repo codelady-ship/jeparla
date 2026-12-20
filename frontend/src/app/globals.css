@@ -306,6 +306,36 @@
   }
 }
 
+/* Something an admin has to look at (#478): a red ring around the mark blinks, the text itself stays
+   readable. Pointing at it or focusing it stops the blinking; none with reduced motion. */
+@keyframes blink-alert {
+  50% {
+    opacity: 0;
+  }
+}
+@utility blink-alert {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 3px solid var(--destructive);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: blink-alert 1s ease-in-out infinite;
+  }
+  &:hover::after,
+  &:focus-visible::after,
+  :where(a:hover, a:focus-visible) > &::after {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
 /* A number that changed since the visitor's last visit (<ChangingValue>, #118): the old
    value lifts away and the new one settles in. Two stacked layers, opacity and
    transform only; no counting animation. */
