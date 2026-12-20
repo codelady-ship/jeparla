@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
@@ -75,6 +75,26 @@ describe("ProfileForm, tax ID (#469)", () => {
     show("1234567890");
     save();
     expect(fetched).toHaveBeenCalledOnce();
+    fetched.mockRestore();
+  });
+});
+
+describe("ProfileForm, saved twice (#477)", () => {
+  it("saves again when the API answers a null tax ID", async () => {
+    const fetched = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () =>
+        Response.json({ profile: { ...initial, instagram: "", taxId: null } }),
+      );
+    const saved = () => fetched.mock.calls.filter(([url]) => url === "/api/merchant/profile");
+    show("");
+    fetched.mockClear();
+    const button = screen.getByRole("button", { name: "Save" });
+    fireEvent.click(button);
+    await waitFor(() => expect(saved()).toHaveLength(1));
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    await waitFor(() => expect(saved()).toHaveLength(2));
     fetched.mockRestore();
   });
 });
