@@ -31,7 +31,8 @@ services:
       JEPARLA_DB_PASSWORD: ${JEPARLA_DB_PASSWORD:?set JEPARLA_DB_PASSWORD in deploy/.env}
       TZ: UTC
       PGTZ: UTC
-    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50"]
+    # terse: a refused row's values (email, phone, password hash) stay out of the container log.
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50", "-c", "log_error_verbosity=terse"]
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ../docker/postgres/10-jeparla-roles.sh:/docker-entrypoint-initdb.d/10-jeparla-roles.sh:ro

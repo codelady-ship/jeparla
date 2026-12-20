@@ -1,6 +1,7 @@
 package az.jeparla.promo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,6 +20,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 
@@ -83,6 +85,29 @@ class PromoApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.code").value(code));
         mvc.perform(json(post(PROMO), person(phone)).with(buyer(newBuyer()))).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("promo.phone_used"));
+    }
+
+    /** The values of a refused row (name, phone, email) must not reach the log through the error text. */
+    @Test
+    void aRefusedRowIsNotRepeatedInTheErrorText() throws Exception {
+        long buyer = newBuyer();
+        String phone = nextPhone();
+        String insert = "INSERT INTO promo_codes (code, user_id, customer_name, customer_phone) VALUES (?, ?, ?, ?)";
+        assertThatThrownBy(() -> jdbc.update(insert, "JP-TESTTEST", buyer, "Ad", phone))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("promo_codes_name").hasMessageNotContaining(phone);
+
+        mvc.perform(json(post(PROMO), person(phone)).with(buyer(buyer))).andExpect(status().isOk());
+        assertThatThrownBy(() -> jdbc.update(insert, "JP-TESTTEST", newBuyer(), "Test Alıcı", phone))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("promo_codes_customer_phone_key").hasMessageNotContaining(phone);
+    }
+
+    @Test
+    void aNameOfSpacesAndOneLetterIsRefusedBeforeTheDatabase() throws Exception {
+        mvc.perform(json(post(PROMO), "{\"name\": \"A  \", \"phone\": \"%s\"}".formatted(nextPhone()))
+                .with(buyer(newBuyer()))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("name"));
     }
 
     @Test
