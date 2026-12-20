@@ -65,6 +65,7 @@ public class MerchantPostController {
                     + "post_photo_size, post_video_size, post_video_duration, post_poster; 409 merchant.post_quota, "
                     + "post_video_quota.")
     public ResponseEntity<StorePostDto> create(@Valid @RequestBody StorePostRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         Published result = posts.create(request);
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.post());
     }
@@ -74,6 +75,7 @@ public class MerchantPostController {
             description = "Every media id of the post exactly once (400 merchant.post_order). 403 for another "
                     + "store's post, 404 for a missing one.")
     public StorePostDto reorder(@PathVariable long id, @Valid @RequestBody PostMediaOrderRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return posts.reorder(id, request);
     }
 
@@ -81,6 +83,7 @@ public class MerchantPostController {
     @Operation(summary = "Delete a post and its files",
             description = "204 deleted; 403 for another store's post, 404 for a missing one.")
     public ResponseEntity<Void> delete(@PathVariable long id) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         posts.delete(id);
         return ResponseEntity.noContent().build();
     }
