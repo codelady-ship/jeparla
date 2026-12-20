@@ -41,6 +41,10 @@ export interface JeparlaApi {
   listCategories(): Promise<Category[]>;
   /** GET /api/v1/collections (#115): shown occasion collections in the admin order. */
   listCollections(): Promise<OccasionCollection[]>;
+  /** GET /api/v1/products/most-wanted (#402): most saves, cart adds and WhatsApp clicks in 30 days. */
+  listMostWanted(): Promise<ProductSummary[]>;
+  /** GET /api/v1/site-stats (#402): real totals; null below 10 approved stores. */
+  getSiteStats(): Promise<{ stores: number | null; customers: number | null }>;
   /** GET /api/v1/promo-stores (#399): stores that take the Jeparla promo code. */
   listPromoStores(): Promise<PromoStore[]>;
   /** GET /api/v1/finenesses */

@@ -98,6 +98,8 @@ public class SecurityConfig {
                     "/api/v1/exchange-rates/**",
                     // Occasion collections (#115).
                     "/api/v1/collections",
+                    // Real totals of the site (#402).
+                    "/api/v1/site-stats",
                     // Stores that take promo codes (#399).
                     "/api/v1/promo-stores",
                     // A store's share link /s/{code} (#100).
