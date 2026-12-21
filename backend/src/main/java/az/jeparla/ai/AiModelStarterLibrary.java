@@ -24,27 +24,53 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Starter set of the AI model library (#315): three AI-made women (not real people, docs/credits.md) whose
- * reference photos ship in {@code resources/ai/models/}. Soon after the start, an <b>empty</b> library gets them, with
- * the photos in the public bucket under the same keys as the admin's uploads.
+ * Starter sets of the AI model library: AI-made people (not real people, docs/credits.md) whose reference photos
+ * ship in {@code resources/ai/models/}, with the photos in the public bucket under the same keys as the admin's
+ * uploads. The first set (#315), the three women of the home page hero, goes only into an <b>empty</b> library. The
+ * second (#498: three women, three men and a girl, ten models in all) is added once to any library that has no
+ * model of its origin yet.
  *
- * <p>A model is never deleted, only deactivated, so "no row at all" means the library was never used: whatever the
- * admin renames, deactivates or removes afterwards is never restored or overwritten, and a library the admin filled
- * first is left alone. When the storage or the database is not ready, everything is rolled back and tried again.
+ * <p>A model is never deleted, only deactivated, so "no row at all" (or no row of the set's origin) means the set
+ * was never added: whatever the admin renames, deactivates or removes afterwards is never restored or overwritten.
+ * A set does not take the default of an audience that already has one. When the storage or the database is not
+ * ready, everything is rolled back and tried again.
  */
 @Component
 public class AiModelStarterLibrary {
 
-    /** A model of the starter set and its photo. */
-    record Starter(String name, SkinTone skinTone, ModelStyle style, String file) {
+    /** A model of a starter set and its photo. */
+    record Starter(String name, Audience audience, SkinTone skinTone, ModelStyle style, String file) {
     }
 
-    static final List<Starter> STARTERS = List.of(
-            new Starter("Aylin", SkinTone.LIGHT, ModelStyle.CLASSIC, "starter-light.jpg"),
-            new Starter("Nərmin", SkinTone.MEDIUM, ModelStyle.EVENING, "starter-medium.jpg"),
-            new Starter("Səbinə", SkinTone.DARK, ModelStyle.MINIMAL, "starter-dark.jpg"));
+    /** A set of starters made with one tool on one day; {@code onlyIntoEmpty} for the first set. */
+    record StarterSet(String origin, boolean onlyIntoEmpty, List<Starter> starters) {
+    }
 
     static final String ORIGIN = "Vheer, Text to Image, 2026-11-08";
+
+    static final String SECOND_ORIGIN = "Vheer, Text to Image, 2026-12-21";
+
+    static final List<StarterSet> SETS = List.of(
+            new StarterSet(ORIGIN, true, List.of(
+                    new Starter("Aylin", Audience.WOMEN, SkinTone.LIGHT, ModelStyle.CLASSIC, "starter-light.jpg"),
+                    new Starter("Nərmin", Audience.WOMEN, SkinTone.MEDIUM, ModelStyle.EVENING, "starter-medium.jpg"),
+                    new Starter("Səbinə", Audience.WOMEN, SkinTone.DARK, ModelStyle.MINIMAL, "starter-dark.jpg"))),
+            new StarterSet(SECOND_ORIGIN, false, List.of(
+                    new Starter("Lalə", Audience.WOMEN, SkinTone.MEDIUM_LIGHT, ModelStyle.CLASSIC,
+                            "starter-women-medium-light.jpg"),
+                    new Starter("Zəhra", Audience.WOMEN, SkinTone.MEDIUM_DARK, ModelStyle.CASUAL,
+                            "starter-women-medium-dark.jpg"),
+                    new Starter("Gülnar", Audience.WOMEN, SkinTone.LIGHT, ModelStyle.EVENING,
+                            "starter-women-light-evening.jpg"),
+                    new Starter("Tural", Audience.MEN, SkinTone.MEDIUM_LIGHT, ModelStyle.CLASSIC,
+                            "starter-men-medium-light.jpg"),
+                    new Starter("Murad", Audience.MEN, SkinTone.LIGHT, ModelStyle.CASUAL, "starter-men-light.jpg"),
+                    new Starter("Elvin", Audience.MEN, SkinTone.DARK, ModelStyle.MINIMAL, "starter-men-dark.jpg"),
+                    new Starter("Aysu", Audience.KIDS, SkinTone.MEDIUM, ModelStyle.CASUAL,
+                            "starter-kids-medium.jpg"))));
+
+    /** Every starter of every set. */
+    static final List<Starter> STARTERS = SETS.stream().flatMap(set -> set.starters().stream()).toList();
 
     /** Advisory lock key: instances that start together fill the library once. */
     private static final long LOCK = 0x41495F4D4F444CL;
@@ -85,20 +111,28 @@ public class AiModelStarterLibrary {
         }
     }
 
-    /** Adds the starter models when the library has no model at all; whether it did. */
+    /** Adds every starter set the library is missing; whether it added any. */
     boolean fillIfEmpty() {
         List<String> published = new ArrayList<>();
         try {
             return Boolean.TRUE.equals(tx.execute(status -> {
                 jdbc.queryForList("SELECT pg_advisory_xact_lock(?)", LOCK);
-                if (models.count() > 0) {
-                    return false;
+                long existing = models.count();
+                boolean empty = existing == 0;
+                boolean added = false;
+                int index = (int) existing;
+                for (StarterSet set : SETS) {
+                    boolean missing = set.onlyIntoEmpty() ? empty : !models.existsByOrigin(set.origin());
+                    if (!missing) {
+                        continue;
+                    }
+                    for (Starter starter : set.starters()) {
+                        add(starter, set.origin(), index++, published);
+                    }
+                    log.info("Added {} starter AI models ({})", set.starters().size(), set.origin());
+                    added = true;
                 }
-                for (int i = 0; i < STARTERS.size(); i++) {
-                    add(STARTERS.get(i), i, published);
-                }
-                log.info("Added {} starter AI models to the empty library", STARTERS.size());
-                return true;
+                return added;
             }));
         } catch (RuntimeException e) {
             published.forEach(this::deletePublic);
@@ -106,14 +140,15 @@ public class AiModelStarterLibrary {
         }
     }
 
-    private void add(Starter starter, int index, List<String> published) {
+    private void add(Starter starter, String origin, int index, List<String> published) {
         byte[] photo = photo(starter);
         ImageInfo info = ImageProbe.probe(photo)
                 .orElseThrow(() -> new IllegalStateException("Not an image: " + starter.file()));
         Instant now = clock.instant();
-        AiModel model = models.save(new AiModel(starter.name(), Audience.WOMEN, starter.skinTone(), starter.style(),
-                ORIGIN, (index + 1) * 10, now));
-        model.setDefault(index == 0, now);
+        boolean firstOfAudience = !models.hasDefault(starter.audience());
+        AiModel model = models.save(new AiModel(starter.name(), starter.audience(), starter.skinTone(),
+                starter.style(), origin, (index + 1) * 10, now));
+        model.setDefault(firstOfAudience, now);
         models.flush();
         String key = "ai-models/" + model.getId() + "/" + UUID.randomUUID() + "."
                 + AiStudioService.extension(info.contentType());

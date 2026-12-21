@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
-/** The starter models without a database (#315): the shipped photos, and when the library is left alone. */
+/** The starter models without a database (#315, #498): the shipped photos, and when the library is left alone. */
 class AiModelStarterLibraryTests {
 
     private final AiModelRepository models = mock(AiModelRepository.class);
@@ -45,7 +45,7 @@ class AiModelStarterLibraryTests {
 
     @Test
     void everyStarterHasAPortraitPhotoTheProviderAccepts() {
-        assertThat(AiModelStarterLibrary.STARTERS).hasSize(3);
+        assertThat(AiModelStarterLibrary.STARTERS).hasSize(10);
         for (AiModelStarterLibrary.Starter starter : AiModelStarterLibrary.STARTERS) {
             var info = ImageProbe.probe(AiModelStarterLibrary.photo(starter)).orElseThrow();
             assertThat(info.contentType()).isEqualTo("image/jpeg");
@@ -55,11 +55,20 @@ class AiModelStarterLibraryTests {
     }
 
     @Test
-    void aLibraryWithAnyModelIsLeftAlone() {
+    void aLibraryWithEverySetIsLeftAlone() {
         when(models.count()).thenReturn(1L);
+        when(models.existsByOrigin(AiModelStarterLibrary.SECOND_ORIGIN)).thenReturn(true);
         assertThat(library(true).fillIfEmpty()).isFalse();
         verify(models, never()).save(any());
         verifyNoInteractions(storage);
+    }
+
+    @Test
+    void aUsedLibraryGetsOnlyTheSecondSet() {
+        when(models.count()).thenReturn(3L);
+        assertThat(library(true).fillIfEmpty()).isTrue();
+        verify(models, times(7)).save(any());
+        verify(models, never()).existsByOrigin(AiModelStarterLibrary.ORIGIN);
     }
 
     @Test
@@ -75,8 +84,8 @@ class AiModelStarterLibraryTests {
         doNothing().when(storage).putPrivate(anyString(), any(), anyString());
         doNothing().when(storage).publishPrivate(anyString(), anyString());
         library.scheduled();
-        // One in the first, broken run and three in the last one.
-        verify(storage, times(4)).deletePrivate(anyString());
+        // One in the first, broken run and ten in the last one.
+        verify(storage, times(11)).deletePrivate(anyString());
         // Done: a further run does not even look.
         library.scheduled();
         verify(models, times(3)).count();
@@ -92,6 +101,6 @@ class AiModelStarterLibraryTests {
     @Test
     void thePhotoIsStoredAsJpeg() {
         library(true).fillIfEmpty();
-        verify(storage, times(3)).putPrivate(anyString(), any(), eq("image/jpeg"));
+        verify(storage, times(10)).putPrivate(anyString(), any(), eq("image/jpeg"));
     }
 }

@@ -69,9 +69,19 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
         assertThat(starters.fillIfEmpty()).isTrue();
         JwtRequestPostProcessor admin = admin();
         Seller seller = seller(SellerKind.FASHION, false);
-        MvcResult offered = mvc.perform(get("/api/v1/merchant/ai/models").with(seller.token()))
+        mvc.perform(get("/api/v1/merchant/ai/models").with(seller.token()))
+                .andExpect(jsonPath("$.length()").value(10));
+        mvc.perform(get("/api/v1/merchant/ai/models").param("audience", "MEN").with(seller.token()))
+                .andExpect(jsonPath("$[*].name", Matchers.contains("Tural", "Murad", "Elvin")))
+                .andExpect(jsonPath("$[0].isDefault").value(true));
+        mvc.perform(get("/api/v1/merchant/ai/models").param("audience", "KIDS").with(seller.token()))
+                .andExpect(jsonPath("$[*].name", Matchers.contains("Aysu")))
+                .andExpect(jsonPath("$[0].isDefault").value(true));
+        MvcResult offered = mvc.perform(get("/api/v1/merchant/ai/models").param("audience", "WOMEN")
+                        .with(seller.token()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].name", Matchers.contains("Aylin", "Nərmin", "Səbinə")))
+                .andExpect(jsonPath("$[*].name",
+                        Matchers.contains("Aylin", "Nərmin", "Səbinə", "Lalə", "Zəhra", "Gülnar")))
                 .andExpect(jsonPath("$[*].audience", Matchers.everyItem(Matchers.is("WOMEN"))))
                 .andExpect(jsonPath("$[0].isDefault").value(true))
                 .andExpect(jsonPath("$[1].isDefault").value(false))
@@ -87,9 +97,18 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
         mvc.perform(json(put("/api/v1/admin/ai-models/" + first), modelJson("Yeni ad", "WOMEN", false)).with(admin))
                 .andExpect(status().isOk());
         assertThat(starters.fillIfEmpty()).isFalse();
-        mvc.perform(get("/api/v1/merchant/ai/models").with(seller.token()))
-                .andExpect(jsonPath("$[*].name", Matchers.contains("Nərmin", "Səbinə")));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_models", Integer.class)).isEqualTo(3);
+        mvc.perform(get("/api/v1/merchant/ai/models").param("audience", "WOMEN").with(seller.token()))
+                .andExpect(jsonPath("$[*].name", Matchers.contains("Nərmin", "Səbinə", "Lalə", "Zəhra", "Gülnar")));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_models", Integer.class)).isEqualTo(10);
+
+        // A library that has only the first set (#498) gets the second once. Aylin, the women's default, was
+        // deactivated above, so the first woman of the set becomes it.
+        jdbc.update("DELETE FROM ai_models WHERE origin = ?", AiModelStarterLibrary.SECOND_ORIGIN);
+        assertThat(starters.fillIfEmpty()).isTrue();
+        assertThat(starters.fillIfEmpty()).isFalse();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_models", Integer.class)).isEqualTo(10);
+        assertThat(jdbc.queryForList("SELECT name FROM ai_models WHERE is_default ORDER BY audience", String.class))
+                .containsExactly("Aysu", "Tural", "Lalə");
         jdbc.update("DELETE FROM ai_models");
     }
 
