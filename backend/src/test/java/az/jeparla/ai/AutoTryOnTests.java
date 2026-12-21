@@ -26,7 +26,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 
-/** The on-model job after the first photo (#121), with the model the seller picked at upload (#315). */
+/**
+ * The on-model job after the first photo (#121), with the model the seller picked at upload (#315) or the store's
+ * models (#496).
+ */
 class AutoTryOnTests {
 
     private final AiStudioService studio = mock(AiStudioService.class);
@@ -99,5 +102,38 @@ class AutoTryOnTests {
         ArgumentCaptor<UUID> keys = ArgumentCaptor.forClass(UUID.class);
         verify(studio, org.mockito.Mockito.times(2)).create(any(), keys.capture());
         assertThat(keys.getAllValues().get(0)).isEqualTo(keys.getAllValues().get(1));
+    }
+
+    @Test
+    void theStoresModelsEachGetAJobEvenWithAutomaticTryOnOff() {
+        when(studio.storeModelsFor(5L)).thenReturn(List.of(8L, 9L));
+
+        autoTryOn(false, true).onFirstOriginalPhoto(new FirstOriginalPhotoAttached(5, 50, null));
+
+        ArgumentCaptor<UUID> keys = ArgumentCaptor.forClass(UUID.class);
+        verify(studio).create(eq(new AiJobRequest(5L, 50L, AiJobKind.VIRTUAL_TRY_ON, 8L)), keys.capture());
+        verify(studio).create(eq(new AiJobRequest(5L, 50L, AiJobKind.VIRTUAL_TRY_ON, 9L)), keys.capture());
+        assertThat(keys.getAllValues().get(0)).isNotEqualTo(keys.getAllValues().get(1));
+    }
+
+    @Test
+    void aRefusedFirstStoreModelStillQueuesTheSecond() {
+        when(studio.storeModelsFor(5L)).thenReturn(List.of(8L, 9L));
+        when(studio.create(eq(new AiJobRequest(5L, 50L, AiJobKind.VIRTUAL_TRY_ON, 8L)), any()))
+                .thenThrow(new ApiException(HttpStatus.BAD_REQUEST, "ai.model_inactive"));
+
+        autoTryOn(false, true).onFirstOriginalPhoto(new FirstOriginalPhotoAttached(5, 50, null));
+
+        verify(studio).create(eq(new AiJobRequest(5L, 50L, AiJobKind.VIRTUAL_TRY_ON, 9L)), any(UUID.class));
+    }
+
+    @Test
+    void aPickAtUploadIsTheOnlyJob() {
+        when(studio.storeModelsFor(5L)).thenReturn(List.of(8L, 9L));
+
+        autoTryOn(true, true).onFirstOriginalPhoto(new FirstOriginalPhotoAttached(5, 50, 7L));
+
+        verify(studio).create(eq(new AiJobRequest(5L, 50L, AiJobKind.VIRTUAL_TRY_ON, 7L)), any(UUID.class));
+        verify(studio, never()).storeModelsFor(5L);
     }
 }

@@ -5,6 +5,7 @@ import az.jeparla.ai.dto.AiModelDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.product.FirstOriginalPhotoAttached;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * the seller's own request, so ownership, quota, budget, the model (active, fitting audience) and the provider are
  * checked as for a job the seller starts; when any of them says no, nothing is queued and the photo
  * upload is unaffected. The result still waits for the seller's approval.
+ *
+ * <p>With no pick at upload, the models the store picked (#496, at most two) come next: one job on each of them
+ * that fits the product's audience, also with the automatic try-on off, since the store asked for them. Each job
+ * is queued in its own transaction, so a full quota for the second leaves the first in place.
  */
 @Component
 class AutoTryOn {
@@ -42,20 +47,44 @@ class AutoTryOn {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void onFirstOriginalPhoto(FirstOriginalPhotoAttached event) {
-        boolean picked = event.tryOnModelId() != null;
-        if (!(picked || properties.autoTryOn()) || !studio.status().configured()) {
+        if (!studio.status().configured()) {
             return;
         }
+        if (event.tryOnModelId() != null) {
+            queue(event, event.tryOnModelId(), "auto-try-on:" + event.imageId());
+            return;
+        }
+        List<Long> storeModels = storeModels(event);
+        if (!storeModels.isEmpty()) {
+            for (Long modelId : storeModels) {
+                queue(event, modelId, "store-try-on:" + event.imageId() + ":" + modelId);
+            }
+            return;
+        }
+        if (properties.autoTryOn()) {
+            queue(event, null, "auto-try-on:" + event.imageId());
+        }
+    }
+
+    private List<Long> storeModels(FirstOriginalPhotoAttached event) {
+        try {
+            return tx.execute(status -> studio.storeModelsFor(event.productId()));
+        } catch (ApiException e) {
+            log.info("Store AI models of product {} not read: {}", event.productId(), e.getMessage());
+            return List.of();
+        }
+    }
+
+    /** One job; {@code modelId} null takes the first library model that fits. A fixed key per photo and model. */
+    private void queue(FirstOriginalPhotoAttached event, Long picked, String key) {
         try {
             tx.executeWithoutResult(status -> {
-                Long modelId = picked ? event.tryOnModelId()
+                Long modelId = picked != null ? picked
                         : studio.models(null, event.productId()).stream().findFirst().map(AiModelDto::id)
                                 .orElse(null);
-                // A fixed key per photo: a repeated event never queues a second job.
-                UUID key = UUID.nameUUIDFromBytes(
-                        ("auto-try-on:" + event.imageId()).getBytes(StandardCharsets.UTF_8));
+                // A repeated event never queues a second job for the same photo and model.
                 studio.create(new AiJobRequest(event.productId(), event.imageId(), AiJobKind.VIRTUAL_TRY_ON,
-                        modelId), key);
+                        modelId), UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)));
             });
         } catch (ApiException e) {
             // Also the quota (RateLimitExceededException is an ApiException), the budget and a missing provider.

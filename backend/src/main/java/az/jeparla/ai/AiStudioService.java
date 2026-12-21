@@ -21,9 +21,12 @@ import az.jeparla.merchant.MerchantImageService;
 import az.jeparla.merchant.MerchantProducts;
 import az.jeparla.product.Audience;
 import az.jeparla.product.AudienceRules;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductImage;
+import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
+import az.jeparla.store.StoreStatus;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -31,6 +34,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -74,11 +78,13 @@ public class AiStudioService {
     private final AiProperties properties;
     private final Clock clock;
     private final AiModelCatalog modelCatalog;
+    private final StoreTryOnModels storeModels;
+    private final CatalogLocks locks;
 
     public AiStudioService(MerchantProducts products, AiJobRepository jobs, AiAssetRepository assets,
             AiApprovalRepository approvals, AiUsage usage, ImageGenerationProviders providers, ObjectStorage storage,
             StoreRepository stores, AuditService audit, AiProperties properties, Clock clock,
-            AiModelCatalog modelCatalog) {
+            AiModelCatalog modelCatalog, StoreTryOnModels storeModels, CatalogLocks locks) {
         this.products = products;
         this.jobs = jobs;
         this.assets = assets;
@@ -91,6 +97,8 @@ public class AiStudioService {
         this.properties = properties;
         this.clock = clock;
         this.modelCatalog = modelCatalog;
+        this.storeModels = storeModels;
+        this.locks = locks;
     }
 
     /** Whether AI Studio is on, and the quota of the seller's store today. */
@@ -158,6 +166,63 @@ public class AiStudioService {
         Audience product = products.owned(productId).getAudience();
         return modelCatalog.selectable(audience).stream()
                 .filter(model -> AudienceRules.fits(product, model.audience())).toList();
+    }
+
+    /**
+     * The AI models the seller's store picked (#496), in order; a model the admin deactivated since is left out.
+     * 404 {@code merchant.no_store} before the seller has a store.
+     */
+    @Transactional(readOnly = true)
+    public List<AiModelDto> storeModels() {
+        return pickedModels(ownStore().getId());
+    }
+
+    /**
+     * Replaces the store's AI models (#496): at most {@value StoreTryOnModels#MAX}, no model twice (400
+     * {@code ai.store_models}), each offered by the library (400 {@code ai.model_inactive}). A BLOCKED store is
+     * read-only (403 {@code merchant.store_blocked}).
+     */
+    @Transactional
+    public List<AiModelDto> updateStoreModels(List<Long> modelIds) {
+        Store store = ownStore();
+        locks.lock(store);
+        if (store.getStatus() == StoreStatus.BLOCKED) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "merchant.store_blocked");
+        }
+        if (modelIds.size() > StoreTryOnModels.MAX || new HashSet<>(modelIds).size() != modelIds.size()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "ai.store_models", "modelIds");
+        }
+        List<Long> offered = modelCatalog.selectable(null).stream().map(AiModelDto::id).toList();
+        if (!offered.containsAll(modelIds)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "ai.model_inactive", "modelIds");
+        }
+        storeModels.replace(store.getId(), modelIds);
+        audit.record("AI_STORE_MODELS_CHANGED", AuditTargetType.STORE, store.getId(), store.getName(), null,
+                "{\"modelIds\":" + modelIds + "}");
+        return pickedModels(store.getId());
+    }
+
+    /**
+     * The store's picked models that fit the audience of the seller's own product (#496), in the store's order:
+     * the models its first photo is made into on-model images on. Empty when the store picked none.
+     */
+    @Transactional(readOnly = true)
+    public List<Long> storeModelsFor(long productId) {
+        Product product = products.owned(productId);
+        return pickedModels(product.getStore().getId()).stream()
+                .filter(model -> AudienceRules.fits(product.getAudience(), model.audience()))
+                .map(AiModelDto::id).toList();
+    }
+
+    private List<AiModelDto> pickedModels(long storeId) {
+        Map<Long, AiModelDto> offered = modelCatalog.selectable(null).stream()
+                .collect(Collectors.toMap(AiModelDto::id, model -> model));
+        return storeModels.of(storeId).stream().filter(offered::containsKey).map(offered::get).toList();
+    }
+
+    private Store ownStore() {
+        return stores.findByOwnerId(CurrentUser.id())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "merchant.no_store"));
     }
 
     /** The product's jobs, newest first (at most 50). */

@@ -5,6 +5,7 @@ import az.jeparla.ai.dto.AiJobDto;
 import az.jeparla.ai.dto.AiJobRequest;
 import az.jeparla.ai.dto.AiModelDto;
 import az.jeparla.ai.dto.AiStatusDto;
+import az.jeparla.ai.dto.StoreModelsRequest;
 import az.jeparla.auth.CurrentUser;
 import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -58,6 +60,20 @@ public class AiStudioController {
     public List<AiModelDto> models(@RequestParam(required = false) Audience audience,
             @RequestParam(required = false) Long productId) {
         return studio.models(audience, productId);
+    }
+
+    @GetMapping("/store-models")
+    @Operation(summary = "The store's AI models (#496): the first photo of a product becomes an on-model image on each")
+    public List<AiModelDto> storeModels() {
+        return studio.storeModels();
+    }
+
+    @PutMapping("/store-models")
+    @Operation(summary = "Pick the store's AI models (at most two, in order; an empty list clears them)",
+            description = "400 ai.store_models for more than two or a model twice, 400 ai.model_inactive for a model"
+                    + " the library does not offer.")
+    public List<AiModelDto> updateStoreModels(@Valid @RequestBody StoreModelsRequest request) {
+        return studio.updateStoreModels(request.modelIds());
     }
 
     @GetMapping("/jobs")

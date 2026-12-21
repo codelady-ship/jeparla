@@ -161,6 +161,12 @@ sakit premium görünüş. Kişi zərgərliyi kişi modeldə, uşaq zərgərliyi
 - Avtomatik başlatma: `JEPARLA_AI_AUTO_TRY_ON=true` olanda məhsulun ilk orijinal şəkli əlavə edilən kimi
   `VIRTUAL_TRY_ON` tapşırığı növbəyə düşür (uyğun ilk model ilə). Default `false`. Provayder, limit və ya büdcə
   imkan vermirsə heç nə növbəyə düşmür və şəkil yükləməsi pozulmur; nəticə yenə satıcının təsdiqini gözləyir.
+- Mağazanın modelləri (#496, `V88__store_try_on_models.sql`): satıcı `/merchant/profile`-da kitabxanadan ən çox 2
+  model seçir (`GET/PUT /api/v1/merchant/ai/store-models`, `{"modelIds": [..]}`; çox və ya təkrar model
+  `400 ai.store_models`, təklif olunmayan model `400 ai.model_inactive`, BLOCKED mağaza `403`). Yükləmədə model
+  seçilməyibsə, ilk orijinal şəkil məhsulun auditoriyasına uyğun gələn hər seçilmiş modeldə ayrıca `VIRTUAL_TRY_ON`
+  tapşırığı olur, `JEPARLA_AI_AUTO_TRY_ON` söndürülü olsa da. Yükləmədə seçilən model yeganə tapşırıqdır. Hər
+  tapşırıq gündəlik kvota və aylıq büdcədən ayrıca sayılır: 2 model bir şəkil üçün 2 qat xərc deməkdir.
 
 ### Studiya görünüşü (#119)
 
