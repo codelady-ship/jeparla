@@ -1,6 +1,6 @@
 plugins {
     java
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -19,11 +19,11 @@ repositories {
 }
 
 // springdoc-openapi 3.x targets Spring Boot 4; 3.2.0 is built against Boot 4.1.2.
-val springdocVersion = "3.2.1"
+val springdocVersion = "3.3.0"
 // ShedLock 7.x targets Spring Framework 7 / Boot 4.
 val shedlockVersion = "7.12.0"
 // AWS SDK v2 for S3-compatible storage (Cloudflare R2, MinIO locally): presigned uploads and object checks (#39).
-val awsSdkVersion = "2.60.4"
+val awsSdkVersion = "2.61.3"
 // QR code of the store share link as SVG (#100): Nayuki's encoder, MIT, one 38 KB jar without dependencies.
 val qrcodegenVersion = "1.8.0"
 
@@ -59,14 +59,14 @@ dependencies {
     // Email outbox (#131): plain-text mail through any SMTP relay (provider in docs/deploy.md, keys in env only).
     implementation("org.springframework.boot:spring-boot-starter-mail")
     // Error tracking (#56): Sentry Free. Off unless SENTRY_DSN is set (env only); no personal data is sent.
-    implementation("io.sentry:sentry-spring-boot-4-starter:8.68.0")
+    implementation("io.sentry:sentry-spring-boot-4-starter:8.69.0")
     // Store share link QR code, rendered as SVG on the server so the frontend ships no QR library (#100).
     implementation("io.nayuki:qrcodegen:$qrcodegenVersion")
     // Catalog PDF import (#129): only embedded images and text are read; PDFBox runs no JavaScript or actions.
     implementation("org.apache.pdfbox:pdfbox:3.0.8")
     // Excel (.xlsx) product import and template (#109): Apache POI, Apache-2.0. Only cell values are read; formulas
     // are not evaluated, macros and external links are ignored, and zip bombs are refused (XlsxTable).
-    implementation("org.apache.poi:poi-ooxml:6.0.0")
+    implementation("org.apache.poi:poi-ooxml:6.0.1")
     // Local image models on the API's CPU (#119 studio look, #163 search by photo): ONNX Runtime, MIT. The jar
     // carries the native CPU library for linux-aarch64 (the Oracle ARM VM) and x64. Model files are not in the
     // repository: they are downloaded on first start from a pinned URL and checked by SHA-256 (OnnxModelFile).
