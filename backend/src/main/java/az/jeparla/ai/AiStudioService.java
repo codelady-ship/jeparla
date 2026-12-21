@@ -52,7 +52,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * AI Studio for sellers (#55, PLAN 5.12, 5.13). A job is made from one original photo of the seller's own
  * product; the provider runs later in {@link AiJobWorker}. Nothing generated is public until the seller approves
  * one result: then it is copied to the public bucket as a <b>new</b> product photo with {@code aiGenerated=true}
- * (the "AI ilə yaradılıb" badge), after the original photos, and an APPROVED product goes back to review. The
+ * (no buyer mark, #503), after the original photos (the seller may reorder, #507), and an APPROVED product goes back to review. The
  * original photo is never changed.
  *
  * <p>Limits: the rate-limit policy {@code ai-job-account} per seller (controller), {@link

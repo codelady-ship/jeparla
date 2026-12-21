@@ -198,7 +198,7 @@ kitabxanaya da); adminin dəyişiklikləri geri qaytarılmır, artıq əsas mode
 Nümunə data (yalnız `NEXT_PUBLIC_USE_MOCK=true`, #318): admin kitabxanası hero-dakı üç AI modelini
 göstərir (Aylin, Nərmin, Səbinə; Vheer, "Text to Image", 2026-11-08; mənbə `video/source/models/m0..2.jpg`,
 sharp ilə 600x750 WebP: `frontend/public/demo/models/model-0..2.webp`). `model-0` bir demo gümüş boyunbağı
-məhsulunda "AI ilə yaradılıb" nişanlı model üzərində şəkil kimi də görünür. Yeni generasiya edilməyib, xərc yoxdur.
+məhsulunda model üzərində şəkil kimi də görünür (bazada `aiGenerated`, alıcıya nişan yoxdur, #503). Yeni generasiya edilməyib, xərc yoxdur.
 
 Bu üç model başlanğıc dəstidir (#315): hero-dakı eyni AI modellər, `video/source/models/m0..2.jpg`-in dəyişməmiş
 nüsxələri (`backend/src/main/resources/ai/models/`, 832x1248). Boş kitabxanaya API özü əlavə edir

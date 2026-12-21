@@ -31,7 +31,7 @@ public class AiAsset extends CreatedEntity {
     @Column(name = "product_image_id")
     private Long productImageId;
 
-    /** Made by a generative provider (#119, V44): the product photo it becomes carries the AI label. */
+    /** Made by a generative provider (#119, V44): the product photo it becomes is stored with aiGenerated=true. */
     @Column(name = "ai_generated", nullable = false, updatable = false)
     private boolean aiGenerated = true;
 

@@ -87,7 +87,7 @@ Qaydalar:
    "hamısı orijinal", "saxta yoxdur", "son şans", "yalnız bu gün" (əgər doğru deyilsə).
 5. Rəy və rəqəm: saxta rəy, uydurma müştəri, uydurma "X mağaza qoşuldu" yoxdur. Real rəy yalnız
    yazılı icazə ilə və dəyişdirilmədən.
-6. AI: AI ilə yaradılmış məhsul şəkli işarələnir (CLAUDE.md). Hero AI vizualı sosial şəbəkədə
+6. AI: AI ilə yaradılmış məhsul şəkli bazada qeyd olunur, alıcıya nişan göstərilmir (sahibin qərarı, #503; AI video nişanlı qalır). Hero AI vizualı sosial şəbəkədə
    platformanın AI etiketi ilə dərc olunur (bax 6).
 7. Hörmət: "siz" müraciəti; ru-da "вы". Zarafat yox, emosional təzyiq yox.
 8. Emoji yoxdur (layihə qaydası), ikonlar yalnız lucide üslubunda xətt ikonları.
