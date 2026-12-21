@@ -143,7 +143,9 @@ sakit premium görünüş. Kişi zərgərliyi kişi modeldə, uşaq zərgərliyi
   söndürür. Şəkillər repodadır (`backend/src/main/resources/ai/models/`), yeni generasiya yoxdur.
 - Başlanğıc modellərin istinad şəkillərində öz zinətləri var: prompt onları nəticəyə köçürməməyi tələb edir. Zinətsiz
   istinad şəkli daha etibarlıdır; olanda admin paneldən əvəz edin.
-- Kişi və uşaq modeli yoxdur: kişi məhsulunda model promptla yaranır, uşaq məhsulunda ayrıca uşaq promptu işləyir.
+- İkinci dəst (#498): 3 qadın, 3 kişi və 1 uşaq (qız) modeli, hero-dakı 3 xanımla cəmi 10. Bu mənşəli
+  (`Vheer, Text to Image, 2026-12-21`) heç bir model yoxdursa, boş olmayan kitabxanaya da bir dəfə əlavə olunur; kişi
+  və uşaq auditoriyasında ilk model əsas olur, əsas modeli olan auditoriyada dəyişmir.
 
 ### Model üzərində şəkil (#121)
 
