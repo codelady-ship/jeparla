@@ -26,6 +26,7 @@ import type {
 } from "@/types/api";
 import { cn } from "cn";
 import { PhotoCrop } from "./photo-crop";
+import { SHOW_AI_IMAGE_LABEL } from "@/lib/ai-label";
 
 export type PhotoSearchLabels = {
   title: string;
@@ -522,7 +523,7 @@ export default function ImageSearchPanel({
                             className="object-cover"
                           />
                         )}
-                        {image?.aiGenerated && (
+                        {SHOW_AI_IMAGE_LABEL && image?.aiGenerated && (
                           <span className="absolute top-1 left-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
                             {labels.aiBadge}
                           </span>

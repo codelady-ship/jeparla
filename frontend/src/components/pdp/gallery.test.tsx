@@ -33,10 +33,10 @@ describe("Gallery", () => {
   });
 
   // A visible badge starts the button name (WCAG 2.5.3, axe label-content-name-mismatch).
-  it("labels AI images in the grid", () => {
+  it("shows AI images like any photo, without a mark (owner decision, #503)", () => {
     render(<Gallery productId={1} images={images} labels={labels} />);
-    const second = screen.getByRole("button", { name: "AI şəkli. Şəkli böyüt: Şəkil 2 / 3" });
-    expect(within(second).getByText("AI şəkli")).toBeInTheDocument();
+    const second = screen.getByRole("button", { name: "Şəkli böyüt: Şəkil 2 / 3" });
+    expect(within(second).queryByText("AI şəkli")).not.toBeInTheDocument();
   });
 
   it("names a hallmark shot with its own badge (#106)", () => {
@@ -52,7 +52,7 @@ describe("Gallery", () => {
 
   it("opens the full view at the clicked photo and moves with the arrow keys", async () => {
     render(<Gallery productId={1} images={images} labels={labels} />);
-    fireEvent.click(screen.getByRole("button", { name: "AI şəkli. Şəkli böyüt: Şəkil 2 / 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Şəkli böyüt: Şəkil 2 / 3" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Şəkil 2 / 3")).toBeInTheDocument();
     fireEvent.keyDown(dialog, { key: "ArrowRight" });
@@ -87,9 +87,7 @@ describe("Gallery", () => {
       const desktop = buttons("Modeldə bax")[1];
       expect(desktop.closest("li")).toBe(screen.getAllByRole("listitem")[0]);
       fireEvent.click(desktop);
-      expect(
-        screen.getByRole("button", { name: "AI şəkli. Şəkli böyüt: Şəkil 2 / 3" }),
-      ).toHaveFocus();
+      expect(screen.getByRole("button", { name: "Şəkli böyüt: Şəkil 2 / 3" })).toHaveFocus();
     });
 
     // Review of #336: a long label (ru on a 390px phone) is capped and truncated, never over the AI label.

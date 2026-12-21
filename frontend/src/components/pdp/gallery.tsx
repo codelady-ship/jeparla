@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
 import { VideoSlide, type GalleryVideo, type VideoLabels } from "./video-slide";
+import { SHOW_AI_IMAGE_LABEL } from "@/lib/ai-label";
 
 // The full view is not in the first load of the product page (script budget).
 const loadZoom = () => import("./zoom-dialog");
@@ -189,7 +190,8 @@ export function Gallery({
     frames,
   );
   /** The label on a shot: hallmark or tag (#106), else the AI mark; none for a plain photo. */
-  const badgeText = (img: GalleryImage) => img.badge || (img.aiGenerated ? labels.ai : null);
+  const badgeText = (img: GalleryImage) =>
+    img.badge || (SHOW_AI_IMAGE_LABEL && img.aiGenerated ? labels.ai : null);
 
   const aiBadge = (img: GalleryImage) => {
     const text = badgeText(img);
