@@ -6,7 +6,6 @@ import {
   Camera,
   Clapperboard,
   ImagePlus,
-  Sparkles,
   Loader2,
   TriangleAlert,
   Undo2,
@@ -278,12 +277,6 @@ export function ImageUpload({
                   {i === 0 && (
                     <span className="absolute top-1 left-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
                       {t("cover")}
-                    </span>
-                  )}
-                  {img.aiGenerated && (
-                    <span className="absolute right-1 bottom-1 inline-flex items-center gap-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
-                      <Sparkles aria-hidden className="size-3" />
-                      {t("aiBadge")}
                     </span>
                   )}
                 </div>
