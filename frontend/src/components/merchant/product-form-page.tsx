@@ -150,7 +150,8 @@ export async function ProductFormPage({
           sellerKind={store.sellerKind ?? "PRECIOUS"}
           occasions={occasions.map((o) => ({ value: String(o.id), label: o.name[locale] }))}
           autoTryOn={ai.configured && ai.autoTryOn === true}
-          tryOnModels={tryOnModels}
+          tryOnModels={tryOnModels.models}
+          storeModelIds={tryOnModels.store}
         />
         {product && siblings && (
           <MetalSiblingPicker
@@ -169,12 +170,19 @@ export async function ProductFormPage({
   );
 }
 
-/** Library models for the upload picker (#315); none when AI Studio is off or unreachable. */
+/**
+ * Library models for the upload picker (#315) and the store's own models (#496); none when AI
+ * Studio is off or unreachable.
+ */
 async function tryOnChoices(session: Parameters<typeof aiStudioApi>[0]) {
   const ai = aiStudioApi(session);
   const status = await ai.status().catch(() => null);
-  if (!status?.configured) return [];
-  return ai.models().catch(() => []);
+  if (!status?.configured) return { models: [], store: [] };
+  const [models, store] = await Promise.all([
+    ai.models().catch(() => []),
+    ai.storeModels().catch(() => []),
+  ]);
+  return { models, store: store.map((m) => m.id) };
 }
 
 export function ProductFormSkeleton() {
