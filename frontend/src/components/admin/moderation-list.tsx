@@ -3,7 +3,7 @@
 import { CheckCheck, ExternalLink, Loader2, Sparkles, Video } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { StatusBadge } from "@/components/merchant/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,20 @@ export function ModerationList({
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [confirming, setConfirming] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
-  const [failed, setFailed] = useState<string[]>([]);
+  const [failed, setFailed] = useState<{ id: number; name: string }[]>([]);
+  // Focus follows the bulk controls (#510): to "Yes" when the question opens, back to the
+  // approve button when it closes or the approval ends.
+  const approveRef = useRef<HTMLButtonElement>(null);
+  const yesRef = useRef<HTMLButtonElement>(null);
+  const backToApprove = useRef(false);
+  const questionId = useId();
+  useEffect(() => {
+    if (confirming) yesRef.current?.focus();
+    else if (!bulkBusy && backToApprove.current) {
+      backToApprove.current = false;
+      approveRef.current?.focus();
+    }
+  }, [confirming, bulkBusy]);
   const filter = useListFilter<Filter>(initialQuery, initialStatus, "IN_REVIEW");
   const shown = filterList(
     rows,
@@ -75,8 +88,9 @@ export function ModerationList({
   async function approvePicked() {
     setBulkBusy(true);
     setConfirming(false);
+    backToApprove.current = true;
     const ok: number[] = [];
-    const bad: string[] = [];
+    const bad: { id: number; name: string }[] = [];
     for (const row of chosen) {
       const result = await sendJson<{ status: ProductStatus; note: string | null }>(
         "PATCH",
@@ -84,7 +98,7 @@ export function ModerationList({
         { action: "approve" },
       );
       if (result.ok) ok.push(row.id);
-      else bad.push(row.name[locale]);
+      else bad.push({ id: row.id, name: row.name[locale] });
     }
     setRows((all) =>
       all.map((r) => (ok.includes(r.id) ? { ...r, status: "APPROVED", note: null } : r)),
@@ -153,20 +167,38 @@ export function ModerationList({
           </label>
           <div className="flex flex-wrap items-center gap-2">
             {confirming ? (
-              <>
-                <span className="text-sm">
+              <div
+                role="group"
+                aria-labelledby={questionId}
+                className="flex flex-wrap items-center gap-2"
+              >
+                <span id={questionId} className="text-sm">
                   {t("products.bulk.confirm", { count: chosen.length })}
                 </span>
-                <Button type="button" onClick={approvePicked}>
+                <Button
+                  ref={yesRef}
+                  type="button"
+                  aria-describedby={questionId}
+                  onClick={approvePicked}
+                >
                   {t("products.bulk.yes")}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    backToApprove.current = true;
+                    setConfirming(false);
+                  }}
+                >
                   {t("products.bulk.cancel")}
                 </Button>
-              </>
+              </div>
             ) : (
               <Button
+                ref={approveRef}
                 type="button"
+                aria-busy={bulkBusy}
                 disabled={chosen.length === 0 || bulkBusy}
                 onClick={() => setConfirming(true)}
               >
@@ -187,8 +219,8 @@ export function ModerationList({
             {t("products.bulk.failed", { count: failed.length })}
           </p>
           <ul className="mt-1 list-disc pl-5">
-            {failed.map((name) => (
-              <li key={name}>{name}</li>
+            {failed.map((f) => (
+              <li key={f.id}>{f.name}</li>
             ))}
           </ul>
         </div>
@@ -270,7 +302,10 @@ export function ModerationList({
                   {row.note && <Note label={t("note")} text={row.note} />}
                 </div>
               </div>
-              {actions(row)}
+              {/* The row's own decisions wait while a bulk approval runs (#510). */}
+              <fieldset disabled={bulkBusy} className="contents">
+                {actions(row)}
+              </fieldset>
             </li>
           ))}
         </ul>
