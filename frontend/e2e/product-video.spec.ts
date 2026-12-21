@@ -43,13 +43,21 @@ async function countPlayback(page: Page) {
     );
 }
 
-/** Brings the video frame into view: on a phone it is the second frame of the swipe carousel. */
+/** Brings the video frame into view: on a phone it is the third frame of the swipe carousel (#512). */
 async function showVideoFrame(page: Page) {
   if (!isPhone(page)) return;
   const carousel = page.locator("[aria-roledescription=carousel]");
   await waitForHydration(carousel);
-  await carousel.dispatchEvent("pointerdown", { pointerType: "touch", clientX: 300, clientY: 300 });
-  await carousel.dispatchEvent("pointerup", { pointerType: "touch", clientX: 100, clientY: 300 });
+  const play = page.getByRole("button", { name: PLAY });
+  for (let i = 0; i < 3 && !(await play.isVisible()); i++) {
+    await carousel.dispatchEvent("pointerdown", {
+      pointerType: "touch",
+      clientX: 300,
+      clientY: 300,
+    });
+    await carousel.dispatchEvent("pointerup", { pointerType: "touch", clientX: 100, clientY: 300 });
+    await page.waitForTimeout(400);
+  }
 }
 
 test.describe("product video", () => {

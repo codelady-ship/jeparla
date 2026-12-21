@@ -133,7 +133,7 @@ describe("VideoSlide", () => {
 });
 
 describe("Gallery with a video", () => {
-  it("puts the video frame after the cover photo, in the carousel and in the grid", () => {
+  it("puts the video frame after the first two photos, in the carousel and in the grid (#512)", () => {
     const { container } = render(
       <Gallery productId={1} images={images} video={video} labels={labels} />,
     );
@@ -144,7 +144,7 @@ describe("Gallery with a video", () => {
     ).toHaveLength(2);
     const cells = [...container.querySelectorAll("ul > li")];
     expect(cells).toHaveLength(3);
-    expect(within(cells[1] as HTMLElement).getByText("Video")).toBeInTheDocument();
+    expect(within(cells[2] as HTMLElement).getByText("Video")).toBeInTheDocument();
     // The photos keep their own numbering in the full view.
     expect(screen.getByRole("button", { name: "Şəkli böyüt: Şəkil 2 / 2" })).toBeInTheDocument();
     expect(container.querySelector("video")).toBeNull();
@@ -156,7 +156,8 @@ describe("Gallery with a video", () => {
     );
     const carousel = container.querySelector<HTMLElement>("[aria-roledescription=carousel]")!;
     fireEvent.click(within(carousel).getByRole("button", { name: "Növbəti şəkil" }));
-    expect(within(carousel).getByText("Video, 2 / 3")).toBeInTheDocument();
+    fireEvent.click(within(carousel).getByRole("button", { name: "Növbəti şəkil" }));
+    expect(within(carousel).getByText("Video, 3 / 3")).toBeInTheDocument();
     // The enlarge button belongs to photos.
     expect(within(carousel).queryByRole("button", { name: "Şəkli böyüt" })).toBeNull();
 
@@ -165,7 +166,7 @@ describe("Gallery with a video", () => {
     pause.mockClear();
     fireEvent.click(within(carousel).getByRole("button", { name: "Növbəti şəkil" }));
     expect(pause).toHaveBeenCalled();
-    expect(within(carousel).getByText("Şəkil 3 / 3")).toBeInTheDocument();
+    expect(within(carousel).getByText("Şəkil 1 / 3")).toBeInTheDocument();
   });
 
   it("puts the clip of a photo right after that photo, with its own poster and an honest label", () => {

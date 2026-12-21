@@ -74,11 +74,25 @@ const roundButton =
  *   touch, Escape closes and focus returns. Large files load only when it opens.
  * The first photo shares its view-transition name with the product card (morph).
  *
- * A product with a short video (#117) shows it as the second frame, after the cover photo:
- * the cover is its poster and nothing of the video loads before the buyer presses play. The
+ * A product with a short video (#117) shows it as the third frame, after the first two photos
+ * (owner decision 2026-12-21, #512; the second frame when there is one photo): the cover is its
+ * poster and nothing of the video loads before the buyer presses play. The
  * full view stays photos only. Without a video the gallery is exactly the photo gallery.
  * A clip made from a photo (V78) is a frame of the same kind right after that photo.
  */
+/** Where the product video goes: right after the second photo (and its clip), or after the first. */
+function afterSecondPhoto(slides: Slide[]) {
+  const photos = slides.filter((s) => s.kind === "image").length;
+  const wanted = Math.min(2, photos);
+  let seen = 0;
+  for (let i = 0; i < slides.length; i++) {
+    if (slides[i].kind === "image") seen++;
+    if (seen === wanted && slides[i + 1]?.kind !== "video") return i + 1;
+    if (seen > wanted) return i;
+  }
+  return slides.length;
+}
+
 export function Gallery({
   productId,
   images,
@@ -104,7 +118,7 @@ export function Gallery({
     ...(img.clip && videoLabels ? [{ kind: "video" as const, video: img.clip, poster: img }] : []),
   ]);
   if (video && videoLabels)
-    slides.splice(Math.min(1, slides.length), 0, {
+    slides.splice(afterSecondPhoto(slides), 0, {
       kind: "video",
       video,
       poster: images[0] ?? null,
