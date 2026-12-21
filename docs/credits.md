@@ -182,6 +182,18 @@ Modellər pullu generasiya ilə yaradıldığı üçün xərc sahibin təsdiqi i
 | Aylin (`starter-light.jpg`) | Qadın | Açıq | Klassik | Vheer, "Text to Image", 2026-11-08 |
 | Nərmin (`starter-medium.jpg`) | Qadın | Orta | Axşam | Vheer, "Text to Image", 2026-11-08 |
 | Səbinə (`starter-dark.jpg`) | Qadın | Tünd | Minimal | Vheer, "Text to Image", 2026-11-08 |
+| Lalə (`starter-women-medium-light.jpg`) | Qadın | Orta-açıq | Klassik | Vheer, "Text to Image", 2026-12-21 |
+| Zəhra (`starter-women-medium-dark.jpg`) | Qadın | Orta-tünd | Gündəlik | Vheer, "Text to Image", 2026-12-21 |
+| Gülnar (`starter-women-light-evening.jpg`) | Qadın | Açıq | Axşam | Vheer, "Text to Image", 2026-12-21 |
+| Tural (`starter-men-medium-light.jpg`) | Kişi | Orta-açıq | Klassik | Vheer, "Text to Image", 2026-12-21 |
+| Murad (`starter-men-light.jpg`) | Kişi | Açıq | Gündəlik | Vheer, "Text to Image", 2026-12-21 |
+| Elvin (`starter-men-dark.jpg`) | Kişi | Tünd | Minimal | Vheer, "Text to Image", 2026-12-21 |
+| Aysu (`starter-kids-medium.jpg`) | Uşaq (qız) | Orta | Gündəlik | Vheer, "Text to Image", 2026-12-21 |
+
+İkinci dəst (#498, sahibin qərarı 2026-12-21: hero-dakı 3 xanımla cəmi 10 model). Vheer "Text to Image" (pulsuz,
+qonaq rejimi, 2:3, 680x1024), zinətsiz, krem fonda bel hissəsindən yuxarı portret; sharp ilə 832x1248-ə böyüdülüb
+(lanczos3, JPEG). Real insan deyil. API onları bir dəfə əlavə edir: bu mənşəli model yoxdursa (boş olmayan
+kitabxanaya da); adminin dəyişiklikləri geri qaytarılmır, artıq əsas modeli olan auditoriyanın əsas modeli dəyişmir.
 
 Nümunə data (yalnız `NEXT_PUBLIC_USE_MOCK=true`, #318): admin kitabxanası hero-dakı üç AI modelini
 göstərir (Aylin, Nərmin, Səbinə; Vheer, "Text to Image", 2026-11-08; mənbə `video/source/models/m0..2.jpg`,
