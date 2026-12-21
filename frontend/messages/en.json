@@ -1861,7 +1861,9 @@
           "watchFor": "Watch the video: {name}",
           "failed": "No video, please upload a clearer photo",
           "note": "A 15 second video is made from every photo automatically. It is free; the videos are made one after another."
-        }
+        },
+        "aiLabel": "These photos were made or changed with AI (buyers see an \"AI-generated\" label). Tick this before you choose the photos.",
+        "aiBadge": "AI"
       },
       "variants": {
         "title": "Variant {n}",

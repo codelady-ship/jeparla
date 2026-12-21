@@ -142,6 +142,8 @@ export async function saveProduct(
     await attach(img.id, "/images", {
       key: upload.key,
       ...(img.id.startsWith(FITTED_PREFIX) ? { processed: true } : {}),
+      // An AI photo is labelled "AI ilə yaradılıb" in the catalog (CLAUDE.md, #501).
+      ...(img.aiGenerated ? { aiGenerated: true } : {}),
     });
   }
   if (Object.keys(refused).length > 0) throw new PhotosRefused(saved.id, attachedIds, refused);

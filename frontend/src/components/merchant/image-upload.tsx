@@ -6,6 +6,7 @@ import {
   Camera,
   Clapperboard,
   ImagePlus,
+  Sparkles,
   Loader2,
   TriangleAlert,
   Undo2,
@@ -68,6 +69,8 @@ export function ImageUpload({
   const [problems, setProblems] = useState<string[]>([]);
   const [hints, setHints] = useState<string[]>([]);
   const [status, setStatus] = useState("");
+  // The seller marks AI photos before choosing them (#501), as for the video.
+  const [ai, setAi] = useState(false);
   const tf = useTranslations("Merchant.imageFit");
   const [fitting, setFitting] = useState<Fitting | null>(null);
   /** Number of the current fit run: a result of an older run (dialog closed or reopened) is dropped. */
@@ -149,6 +152,7 @@ export function ImageUpload({
             id: `${Date.now().toString(36)}-${next.length}`,
             url: await downscale(f),
             name: f.name.slice(0, 200),
+            ...(ai && { aiGenerated: true }),
           });
           added++;
           // Quality hints (#119) only warn: the seller may keep the photo.
@@ -184,6 +188,16 @@ export function ImageUpload({
           ))}
         </ol>
       </details>
+      <label htmlFor={`${id}-ai`} className="flex items-start gap-3 text-sm">
+        <input
+          id={`${id}-ai`}
+          type="checkbox"
+          checked={ai}
+          onChange={(e) => setAi(e.target.checked)}
+          className="mt-0.5 size-5 shrink-0 accent-primary"
+        />
+        <span>{t("aiLabel")}</span>
+      </label>
       <label
         htmlFor={id}
         onDragOver={(e) => {
@@ -264,6 +278,12 @@ export function ImageUpload({
                   {i === 0 && (
                     <span className="absolute top-1 left-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
                       {t("cover")}
+                    </span>
+                  )}
+                  {img.aiGenerated && (
+                    <span className="absolute right-1 bottom-1 inline-flex items-center gap-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
+                      <Sparkles aria-hidden className="size-3" />
+                      {t("aiBadge")}
                     </span>
                   )}
                 </div>

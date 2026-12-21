@@ -54,6 +54,13 @@ describe("saveProduct: refused photos (#398)", () => {
     });
   });
 
+  it("sends the AI mark of a photo (#501)", async () => {
+    const ai = { ...photo("c"), aiGenerated: true };
+    const input = { ...EMPTY_INPUT, images: [photo("a"), photo("b"), ai] };
+    await saveProduct("DRAFT", input, null, "en").catch(() => undefined);
+    expect(attachBodies.map((b) => b.aiGenerated)).toEqual([undefined, undefined, true]);
+  });
+
   it("passes every other error on", async () => {
     vi.mocked(userFetch).mockRejectedValue(new ApiError(409, "/x", "merchant.image_limit", "Full"));
     const error = await saveProduct("DRAFT", EMPTY_INPUT, null, "en").catch((e: unknown) => e);
