@@ -1,15 +1,17 @@
 "use client";
 
-import { ExternalLink, Sparkles, Video } from "lucide-react";
+import { CheckCheck, ExternalLink, Loader2, Sparkles, Video } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { StatusBadge } from "@/components/merchant/status-badge";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { PRODUCT_ACTIONS } from "@/lib/admin/decisions";
 import { filterList, PRODUCT_FILTERS, shortDate } from "@/lib/admin/filter";
+import { sendJson } from "@/lib/merchant/client";
 import { formatPrice } from "@/lib/money";
 import { notices } from "@/lib/notice";
 import type { ProductStatus } from "@/types/api";
@@ -34,6 +36,11 @@ export function ModerationList({
   const ts = useTranslations("Merchant.status");
   const locale = useLocale() as Locale;
   const [rows, setRows] = useState(initial);
+  // Bulk approval (#505): the admin picks products in review and approves them in one go.
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [confirming, setConfirming] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [failed, setFailed] = useState<string[]>([]);
   const filter = useListFilter<Filter>(initialQuery, initialStatus, "IN_REVIEW");
   const shown = filterList(
     rows,
@@ -41,6 +48,52 @@ export function ModerationList({
     filter.status,
     (r) => `${r.name.az} ${r.name.en} ${r.name.ru} ${r.store.name}`,
   );
+
+  const reviewable = shown.filter((r) => r.status === "IN_REVIEW");
+  const chosen = reviewable.filter((r) => picked.has(r.id));
+  const allPicked = reviewable.length > 0 && chosen.length === reviewable.length;
+
+  function toggle(id: number) {
+    setConfirming(false);
+    setPicked((now) => {
+      const next = new Set(now);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    setConfirming(false);
+    setPicked(allPicked ? new Set() : new Set(reviewable.map((r) => r.id)));
+  }
+
+  /**
+   * One request per product, one after another: each still goes through every check of the API
+   * (store approved, declaration, certificate) and is audited and notified on its own.
+   */
+  async function approvePicked() {
+    setBulkBusy(true);
+    setConfirming(false);
+    const ok: number[] = [];
+    const bad: string[] = [];
+    for (const row of chosen) {
+      const result = await sendJson<{ status: ProductStatus; note: string | null }>(
+        "PATCH",
+        `/api/admin/products/${row.id}`,
+        { action: "approve" },
+      );
+      if (result.ok) ok.push(row.id);
+      else bad.push(row.name[locale]);
+    }
+    setRows((all) =>
+      all.map((r) => (ok.includes(r.id) ? { ...r, status: "APPROVED", note: null } : r)),
+    );
+    setPicked(new Set());
+    setFailed(bad);
+    setBulkBusy(false);
+    notices.show(t("products.bulk.done", { count: ok.length }));
+  }
 
   function actions(row: ModerationItem) {
     const name = row.name[locale];
@@ -86,6 +139,61 @@ export function ModerationList({
         {t("products.count", { count: shown.length })}
       </p>
 
+      {reviewable.length > 1 && (
+        <div className="flex flex-col gap-3 rounded-lg border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
+          <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={allPicked}
+              onChange={toggleAll}
+              disabled={bulkBusy}
+              className="size-5 accent-primary"
+            />
+            {t("products.bulk.all", { count: reviewable.length })}
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            {confirming ? (
+              <>
+                <span className="text-sm">
+                  {t("products.bulk.confirm", { count: chosen.length })}
+                </span>
+                <Button type="button" onClick={approvePicked}>
+                  {t("products.bulk.yes")}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
+                  {t("products.bulk.cancel")}
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                disabled={chosen.length === 0 || bulkBusy}
+                onClick={() => setConfirming(true)}
+              >
+                {bulkBusy ? (
+                  <Loader2 aria-hidden className="animate-spin" />
+                ) : (
+                  <CheckCheck aria-hidden />
+                )}
+                {t("products.bulk.approve", { count: chosen.length })}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+      {failed.length > 0 && (
+        <div role="alert" className="rounded-lg border border-destructive p-3 text-sm">
+          <p className="font-medium text-destructive">
+            {t("products.bulk.failed", { count: failed.length })}
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {failed.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {shown.length === 0 ? (
         <EmptyFiltered
           text={
@@ -104,6 +212,16 @@ export function ModerationList({
               className="flex flex-col gap-3 rounded-lg border bg-card p-3 md:flex-row md:items-center md:gap-4"
             >
               <div className="flex min-w-0 flex-1 gap-3">
+                {reviewable.length > 1 && row.status === "IN_REVIEW" && (
+                  <input
+                    type="checkbox"
+                    checked={picked.has(row.id)}
+                    onChange={() => toggle(row.id)}
+                    disabled={bulkBusy}
+                    aria-label={t("products.bulk.pick", { name: row.name[locale] })}
+                    className="mt-1 size-5 shrink-0 accent-primary"
+                  />
+                )}
                 {row.imageUrl ? (
                   <Image
                     src={row.imageUrl}

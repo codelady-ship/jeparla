@@ -2997,6 +2997,16 @@
       "hallmarkMismatch": {
         "label": "Damğa şəkli uyğun deyil",
         "text": "Damğa və ya etiket şəklindəki əyar və ya çəki məhsulun məlumatı ilə uyğun gəlmir. Məlumatı düzəldin və ya oxunaqlı yeni şəkil əlavə edin."
+      },
+      "bulk": {
+        "all": "Hamısını seç ({count})",
+        "pick": "Seç: {name}",
+        "approve": "Seçilənləri təsdiqlə ({count})",
+        "confirm": "{count, plural, one {# məhsul} other {# məhsul}} saytda görünəcək. Təsdiqləyirsiniz?",
+        "yes": "Bəli, təsdiqlə",
+        "cancel": "Ləğv et",
+        "done": "{count, plural, =0 {Heç bir məhsul təsdiqlənmədi} one {# məhsul təsdiqləndi} other {# məhsul təsdiqləndi}}",
+        "failed": "{count, plural, one {# məhsul təsdiqlənmədi} other {# məhsul təsdiqlənmədi}}. Onları tək-tək açıb səbəbinə baxın:"
       }
     },
     "checks": {
