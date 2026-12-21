@@ -26,7 +26,7 @@ Tam tələblər: [docs/PLAN.md](./docs/PLAN.md). Backlog: [BACKLOG.md](./BACKLOG
 - **Clean-room:** istinad saytlarının (Mejuri, Tiffany, Swarovski və s.) kodu, şəkli, videosu,
   loqosu, mətni, şrifti və imza rəngi götürülmür. Ekran görüntüləri yalnız
   `docs/research/screens/`-də və `.gitignore`-dadır.
-- **Dürüstlük:** saxta rəy, saxta rəqəm, "100% zəmanət" yoxdur. AI ilə yaradılmış məhsul şəkli işarələnir;
+- **Dürüstlük:** saxta rəy, saxta rəqəm, "100% zəmanət" yoxdur. AI ilə yaradılmış məhsul şəkli bazada `aiGenerated` kimi saxlanılır, amma alıcıya nişan göstərilmir (sahibin qərarı, 2026-12-21, #503; `frontend/src/lib/ai-label.ts`); AI video nişanlı qalır;
   hero kampaniya vizualının AI mənşəyi yalnız `docs/credits.md`-də qeyd olunur (sahibin qərarı).
 - **Təhlükəsizlik:** rol və sahiblik backend-də yoxlanılır; sirlər yalnız env-də; açar repoda yoxdur.
 

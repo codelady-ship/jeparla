@@ -66,7 +66,7 @@ describe("ProductCard", () => {
     expect(screen.queryByText(az.Product.verified)).not.toBeInTheDocument();
   });
 
-  it("labels AI images and stock status", () => {
+  it("shows stock status and no AI mark on an AI photo (#503)", () => {
     renderIn(
       <ProductCard
         product={{
@@ -76,7 +76,7 @@ describe("ProductCard", () => {
         }}
       />,
     );
-    expect(screen.getByText(az.Product.aiImage)).toBeInTheDocument();
+    expect(screen.queryByText(az.Product.aiImage)).not.toBeInTheDocument();
     expect(screen.getByText(az.Product.stock.OUT_OF_STOCK)).toBeInTheDocument();
   });
 

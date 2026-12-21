@@ -6,9 +6,12 @@ import ru from "../../../messages/ru.json";
 import { AiImageBadge } from "./ai-image-badge";
 
 describe("AiImageBadge", () => {
-  it.each([az, en, ru])("names an AI-made photo", (m) => {
-    render(<AiImageBadge image={{ aiGenerated: true }} label={m.Product.aiImage} />);
-    expect(screen.getByText(m.Product.aiImage)).toBeVisible();
+  it.each([az, en, ru])("says nothing about an AI-made photo while the mark is off (#503)", (m) => {
+    const { container } = render(
+      <AiImageBadge image={{ aiGenerated: true }} label={m.Product.aiImage} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText(m.Product.aiImage)).not.toBeInTheDocument();
   });
 
   it("says nothing about a real photo or without a photo", () => {

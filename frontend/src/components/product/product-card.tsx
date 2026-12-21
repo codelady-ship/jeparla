@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import type { ProductSummary, Verification } from "@/types/api";
 import { ProductActions } from "./product-actions";
 import { formatPrice, formatGrams } from "@/lib/money";
+import { SHOW_AI_IMAGE_LABEL } from "@/lib/ai-label";
 
 export const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
 
@@ -96,7 +97,7 @@ export function ProductCard({ product: p, preload = false, morph = true }: Props
             </Badge>
           )}
           <FashionBadge product={p} label={t("fashionBadge")} />
-          {main?.aiGenerated && (
+          {SHOW_AI_IMAGE_LABEL && main?.aiGenerated && (
             <Badge variant="secondary">
               <Sparkles aria-hidden />
               {t("aiImage")}
