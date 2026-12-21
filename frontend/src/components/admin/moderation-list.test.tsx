@@ -59,6 +59,21 @@ describe("ModerationList bulk approval (#505)", () => {
     );
   });
 
+  it("moves focus to the confirmation and back to the approve button (#510)", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    renderList();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: b.all.replace("{count}", "3") }));
+    const approve = screen.getByRole("button", { name: b.approve.replace("{count}", "3") });
+    fireEvent.click(approve);
+    expect(screen.getByRole("button", { name: b.yes })).toHaveFocus();
+    expect(screen.getByRole("group", { name: /saytda görünəcək/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: b.cancel }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: b.approve.replace("{count}", "3") })).toHaveFocus(),
+    );
+  });
+
   it("approves only the products the admin picked", async () => {
     const fetch = vi.fn(async () => Response.json({ status: "APPROVED", note: null }));
     vi.stubGlobal("fetch", fetch);
