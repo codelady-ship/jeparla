@@ -127,7 +127,7 @@ Kataloq bir premium mağaza kimi görünməlidir: bütün məhsul şəkilləri e
 - **Format:** WebP (AVIF olarsa daha yaxşı), ən uzun tərəf 2000 px-dən çox deyil; LCP şəkli `priority`.
 - **Dürüstlük:** "Studiya görünüşü" (AI Studio `STUDIO_LOOK`) yalnız fonu silir, mərkəzləyir və kölgə əlavə
   edir; əşyanın forması, rəngi və daşları dəyişmir, ona görə nişansız dərc olunur. Generativ dəyişiklik
-  (AI fotosessiya, model üzərində) həmişə "AI ilə yaradılıb" nişanı ilə. Orijinal şəkil həmişə qalır.
+  (AI fotosessiya, model üzərində) `aiGenerated` kimi saxlanılır, alıcıya nişan göstərilmir (#503). Orijinal şəkil həmişə qalır.
 - **Satıcı bələdçisi:** məhsul formasının şəkil addımında "Telefonla yaxşı şəkil: 5 addım" (işıq, fon, bucaq,
   fokus, miqyas) və hər şəkil üçün xəbərdarlıq: qısa tərəf 800 px-dən az, çox qaranlıq, bulanıq
   (`lib/merchant/photo-quality.ts`). Xəbərdarlıq bloklamır, satıcı qərar verir.

@@ -42,7 +42,7 @@ const STATUS_VARIANT: Record<
 /**
  * AI Studio of one product (#55): choose an original photo and what to make, then
  * review the result. Nothing is published without "Approve"; an approved image
- * becomes an extra photo marked "AI ilə yaradılıb", the original stays first.
+ * becomes an extra photo with aiGenerated=true (no buyer mark, #503); the original stays.
  * Without a provider the form is shown disabled with the reason; the model library
  * stays visible to look at (#315). The "Samples" section shows AI-generated model
  * photos, always labelled as samples, never as a result of the seller's product.

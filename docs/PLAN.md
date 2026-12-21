@@ -233,7 +233,7 @@ Qonaq: localStorage; hesablı: DB; girişdən sonra birləşdirmə. Müqayisə 2
 Asinxron job API (create, status, result, approve, retry, delete), statuslar
 QUEUED → PROCESSING → REVIEW_REQUIRED → APPROVED | FAILED | CANCELLED,
 cədvəllər ai_jobs, ai_assets, ai_job_attempts, ai_approvals, ai_usage. Orijinal şəkil dəyişmir,
-mağaza təsdiqi olmadan dərc yoxdur, "AI ilə yaradılıb" nişanı. İlk issue: 20–30 real
+mağaza təsdiqi olmadan dərc yoxdur; `aiGenerated` saxlanılır, alıcıya nişan göstərilmir (#503). İlk issue: 20–30 real
 məhsulla pilot (provayder müqayisəsi, şəkil başına xərc və müddət).
 
 ### 5.13 Təhlükəsizlik və xərc (P0)

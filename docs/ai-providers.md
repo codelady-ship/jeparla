@@ -25,7 +25,7 @@ Sonrakı PR-lar bu cədvələ öz interfeyslərini əlavə edir (şəkillə axta
    (`ai/<store>/<product>/<uuid>.<ext>`) yazılır. Tapşırıq `REVIEW_REQUIRED` olur; satıcı nəticəni qısa
    ömürlü private URL ilə görür.
 4. Satıcı təsdiqləyəndə (`/approve`) fayl public bucket-ə köçürülür və məhsula **yeni** şəkil kimi
-   `aiGenerated=true` ilə, orijinal şəkillərdən sonra əlavə olunur ("AI ilə yaradılıb" nişanı). APPROVED məhsul
+   `aiGenerated=true` ilə, orijinal şəkillərdən sonra əlavə olunur (satıcı sıranı dəyişə bilər, #507; alıcıya nişan göstərilmir, #503). APPROVED məhsul
    yenidən moderasiyaya gedir. Rədd (`/reject`) və silmə (`DELETE`) private faylları silir.
 
 Orijinal şəkil heç vaxt dəyişmir; AI şəkildən yeni AI şəkil yaratmaq olmur (`ai.source_ai_generated`).
@@ -254,8 +254,8 @@ Eyni studiya görünüşü, amma serversiz və növbəsiz: yükləmə anında, a
 ### Dürüstlük
 
 - Provayder qoşulmayanda heç bir nümunə AI şəkil göstərilmir.
-- Hər təsdiqlənmiş AI şəkil `aiGenerated=true` ilə saxlanılır və kataloqda, məhsul səhifəsində "AI ilə yaradılıb"
-  nişanı ilə görünür; JSON-LD-də orijinal şəkil birincidir.
+- Hər təsdiqlənmiş AI şəkil `aiGenerated=true` ilə saxlanılır; alıcıya nişan göstərilmir (sahibin qərarı, #503,
+  `frontend/src/lib/ai-label.ts`). Birinci şəkli satıcı seçir, AI model şəkli də ola bilər (#507).
 - Modellər real şəxs deyil; real insan şəkli yüklənmir.
 
 ## Provayder müqayisəsi və pilot (#54)

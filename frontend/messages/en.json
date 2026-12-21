@@ -1458,7 +1458,7 @@
     },
     "ai": {
       "title": "On-model photos with AI",
-      "text": "From your product photo, AI creates a new image that shows the piece on a model. You see the result first: if you approve it, it is added to the product and buyers see it with a \"Made with AI\" label. Your original photo stays as it is.",
+      "text": "From your product photo, AI creates a new image that shows the piece on a model. You see the result first: if you approve it, it is added to the product. Your original photo stays as it is.",
       "note": "This works when the AI service is switched on; when it is not, the cabinet says so."
     },
     "howTitle": "How it works",
@@ -2416,9 +2416,9 @@
         "text": "Once an image service is connected you can create new images here. Nothing is generated now and the original photos stay as they are."
       },
       "rules": {
-        "original": "The original photo never changes and always stays first.",
+        "original": "The original photo never changes and stays with the product; you choose the order of the photos.",
         "approval": "No result is published until you approve it.",
-        "badge": "Every approved AI image shows the \"AI-generated\" badge.",
+        "badge": "We keep an internal note that an image is AI-made; buyers see it like any other photo.",
         "studioLook": "\"Clean background\" does not redraw the item, it only cleans up the background: such a photo is published without the \"Made with AI\" label. The original photo stays."
       },
       "sourceLegend": "Original photo",

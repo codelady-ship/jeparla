@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 /**
  * Attaches an uploaded file to the product ({@code POST /api/v1/merchant/products/{id}/images}).
  *
- * @param aiGenerated  the photo was generated or edited with AI: it is labelled in the catalog (CLAUDE.md); optional, false when absent
+ * @param aiGenerated  the photo was generated or edited with AI: stored as an internal note, buyers see no mark (#503); optional, false when absent
  * @param processed    the photo was cut out and framed by our own "fit to design" tool on the seller's device; optional.
  *                     Like an AI photo it is not checked for sharpness (#398)
  * @param tryOnModelId optional AI model the seller picked: when this becomes the product's first original photo,

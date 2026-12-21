@@ -28,7 +28,7 @@ import java.util.function.UnaryOperator;
  * @param weightGrams      its weight, decimal string, or null
  * @param variantCount     live variants
  * @param imageUrl         URL of the first photo, or null
- * @param imageAiGenerated whether that photo is AI-generated (shown with a label), or null without a photo
+ * @param imageAiGenerated whether that photo is AI-generated (the moderator checks it; buyers see no mark, #503), or null without a photo
  * @param videoUrl         URL of the short video (#117) the moderator watches before approving, or null
  * @param hasAiImage       whether any photo of the product is AI-generated (#318): an approved AI photo comes after
  *                         the original, so the first photo alone does not tell the moderator

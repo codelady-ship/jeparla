@@ -1458,7 +1458,7 @@
     },
     "ai": {
       "title": "AI ilə model üzərində şəkil",
-      "text": "Məhsul şəklinizdən AI zərgərliyi model üzərində göstərən yeni şəkil yaradır. Nəticəni əvvəlcə siz görürsünüz: təsdiqləsəniz, şəkil məhsula əlavə olunur və alıcıya \"AI ilə yaradılıb\" nişanı ilə göstərilir. Orijinal şəkliniz dəyişmir.",
+      "text": "Məhsul şəklinizdən AI zərgərliyi model üzərində göstərən yeni şəkil yaradır. Nəticəni əvvəlcə siz görürsünüz: təsdiqləsəniz, şəkil məhsula əlavə olunur. Orijinal şəkliniz dəyişmir.",
       "note": "Bu imkan AI xidməti qoşulu olanda işləyir; qoşulu deyilsə, kabinet bunu açıq deyir."
     },
     "howTitle": "Necə işləyir",
@@ -2416,9 +2416,9 @@
         "text": "Şəkil yaradan xidmət qoşulanda burada yeni şəkillər yarada biləcəksiniz. İndi heç bir şəkil yaradılmır, orijinal şəkillər olduğu kimi qalır."
       },
       "rules": {
-        "original": "Orijinal şəkil dəyişmir və həmişə birinci qalır.",
+        "original": "Orijinal şəkil dəyişmir və məhsulda qalır; şəkillərin sırasını siz seçirsiniz.",
         "approval": "Siz təsdiqləməyincə heç bir nəticə dərc olunmur.",
-        "badge": "Təsdiqlənmiş hər AI şəkildə \"AI ilə yaradılıb\" nişanı görünür.",
+        "badge": "AI şəkil bizdə daxili qeyd kimi işarələnir; alıcı onu adi şəkil kimi görür.",
         "studioLook": "\"Fonu təmizlə\" əşyanı yenidən çəkmir, yalnız fonu təmizləyir: belə şəkil \"AI ilə yaradılıb\" nişanı olmadan dərc olunur. Orijinal şəkil də qalır."
       },
       "sourceLegend": "Orijinal şəkil",
