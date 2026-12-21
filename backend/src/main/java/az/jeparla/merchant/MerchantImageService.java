@@ -551,8 +551,8 @@ public class MerchantImageService {
     }
 
     /**
-     * New photo order: every image id exactly once, the cover first. The cover is an original photo whenever the
-     * product has one (#121): an AI image first is 400 {@code merchant.image_order_ai_first}.
+     * New photo order: every image id exactly once, the cover first. Any photo may be the cover, an AI on-model
+     * image too (owner decision 2026-12-21, #507; it replaced the "original first" rule of #121).
      */
     @Transactional
     public MerchantProductDto reorder(long productId, ImageOrderRequest request) {
@@ -561,11 +561,6 @@ public class MerchantImageService {
         List<Long> current = product.getImages().stream().map(ProductImage::getId).toList();
         if (ids.size() != current.size() || !new HashSet<>(ids).equals(new HashSet<>(current))) {
             throw invalid("merchant.image_order", "imageIds");
-        }
-        boolean aiFirst = product.getImages().stream()
-                .anyMatch(image -> image.getId().equals(ids.get(0)) && image.isAiGenerated());
-        if (aiFirst && originals(product) > 0) {
-            throw invalid("merchant.image_order_ai_first", "imageIds");
         }
         for (ProductImage image : product.getImages()) {
             image.setSortOrder(ids.indexOf(image.getId()));

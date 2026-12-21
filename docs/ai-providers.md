@@ -158,7 +158,7 @@ sakit premium görünüş. Kişi zərgərliyi kişi modeldə, uşaq zərgərliyi
 - Poza kateqoriyadan gəlir (üzük: əl, sırğa: qulaq, boyunbağı/zəncir/asqı: boyun, qolbaq: bilək, dəst və broş:
   yarım portret) və prompt parametrinə düşür. KIDS məhsul üçün ayrıca prompt var
   (`VIRTUAL_TRY_ON_KIDS.txt`: sadə, yaşa uyğun geyim, makiyaj və "yetkin" üslub yoxdur, yaxın kəsim).
-- Qalereya qaydası: orijinal şəkil varsa birinci həmişə orijinaldır (`400 merchant.image_order_ai_first`);
+- Qalereya qaydası: istənilən şəkil, AI model şəkli də, birinci ola bilər (sahibin qərarı 2026-12-21, #507);
   AI şəkillər qalanda son orijinal silinmir (`409 merchant.last_original`).
 - Avtomatik başlatma: `JEPARLA_AI_AUTO_TRY_ON=true` olanda məhsulun ilk orijinal şəkli əlavə edilən kimi
   `VIRTUAL_TRY_ON` tapşırığı növbəyə düşür (uyğun ilk model ilə). Default `false`. Provayder, limit və ya büdcə

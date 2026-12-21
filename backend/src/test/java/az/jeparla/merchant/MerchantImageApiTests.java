@@ -224,6 +224,13 @@ class MerchantImageApiTests extends MerchantApiTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.images[0].id").value((int) second))
                 .andExpect(jsonPath("$.images[1].id").value((int) cover));
+        // An AI on-model image may be the cover before the original (owner decision, #507).
+        jdbc.update("UPDATE product_images SET ai_generated = TRUE WHERE id = ?", second);
+        mvc.perform(json(put(base + "/images/order"), "{\"imageIds\": [%d, %d]}".formatted(second, cover))
+                        .with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.images[0].id").value((int) second));
+        jdbc.update("UPDATE product_images SET ai_generated = FALSE WHERE id = ?", second);
         mvc.perform(json(put(base + "/images/order"), "{\"imageIds\": [%d]}".formatted(second)).with(seller.token()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("merchant.image_order"));
