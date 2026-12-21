@@ -21,7 +21,15 @@ const STONES = ["DIAMOND", "RUBY", "SAPPHIRE", "EMERALD", "PEARL", "CUBIC_ZIRCON
 
 export const imagesStep = z.object({
   images: z
-    .array(z.object({ id: z.string(), url: z.string().min(1), name: z.string().max(200) }))
+    .array(
+      z.object({
+        id: z.string(),
+        url: z.string().min(1),
+        name: z.string().max(200),
+        /** Made or changed with AI: labelled in the catalog (CLAUDE.md, #501). */
+        aiGenerated: z.boolean().optional(),
+      }),
+    )
     .min(1, "imagesRequired")
     .max(MAX_IMAGES, "imagesTooMany"),
   /** AI model picked for an on-model image (#315); the API checks it is active and fits. */

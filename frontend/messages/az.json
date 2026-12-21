@@ -1861,7 +1861,8 @@
           "watchFor": "Videoya bax: {name}",
           "failed": "Video alınmadı, daha aydın şəkil yükləyin",
           "note": "Hər şəkildən avtomatik 15 saniyəlik video hazırlanır. Bu pulsuzdur, videolar növbə ilə hazır olur."
-        }
+        },
+        "aiLabel": "Bu şəkillər AI ilə yaradılıb və ya dəyişdirilib (daxili qeyd, alıcıya göstərilmir). Şəkilləri seçməzdən əvvəl işarələyin."
       },
       "variants": {
         "title": "Variant {n}",

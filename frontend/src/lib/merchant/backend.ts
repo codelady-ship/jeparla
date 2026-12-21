@@ -130,6 +130,7 @@ export function toProductInput(p: BackendProduct, categories: Category[]): Produ
         id: storedImageId(img.id),
         url: img.url,
         name: img.url,
+        ...(img.aiGenerated && { aiGenerated: true }),
         ...(img.clipStatus && { clip: { status: img.clipStatus, url: img.clipUrl ?? null } }),
       })),
     name: p.name.az,
