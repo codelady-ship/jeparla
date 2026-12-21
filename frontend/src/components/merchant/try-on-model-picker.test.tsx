@@ -102,3 +102,25 @@ describe("TryOnModelPicker (#315)", () => {
     }
   });
 });
+
+describe("TryOnModelPicker with the store's models (#496)", () => {
+  it("starts on the store's models even with the automatic image, and names them", () => {
+    const onChange = vi.fn();
+    renderIn(
+      <TryOnModelPicker
+        models={[model(1, "WOMEN"), model(4, "WOMEN")]}
+        audience="WOMEN"
+        value={null}
+        onChange={onChange}
+        auto
+        storeModels={[model(1, "WOMEN"), model(4, "WOMEN")]}
+      />,
+    );
+    expect(screen.getByRole("radio", { name: t.store })).toBeChecked();
+    expect(screen.getByRole("group", { name: t.legend })).toHaveAccessibleDescription(
+      t.hintStore.replace("{names}", "Model 1, Model 4"),
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Model 4" }));
+    expect(onChange).toHaveBeenCalledWith(4);
+  });
+});

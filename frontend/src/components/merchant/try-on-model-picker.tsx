@@ -13,7 +13,9 @@ import type { ProductAudience } from "@/types/merchant";
  * it is published only after the seller approves it in AI Studio. Only models that fit the
  * product's audience are offered; a pick that stops fitting counts as none. With `auto` (the API
  * makes the image of a first photo by itself, #121) "no model" is not offered, because it would not
- * stop the image: the first fitting model is picked until the seller takes another.
+ * stop the image: the first fitting model is picked until the seller takes another. With the
+ * store's own models (#496) the first option is "store models" instead: no pick, and the API
+ * makes an image on each of them.
  */
 export function TryOnModelPicker({
   models,
@@ -21,17 +23,26 @@ export function TryOnModelPicker({
   value,
   onChange,
   auto = false,
+  storeModels = [],
 }: {
   models: AiModel[];
   audience: ProductAudience;
   value: number | null;
   onChange: (id: number | null) => void;
   auto?: boolean;
+  /** The store's own models that fit the product (#496). */
+  storeModels?: AiModel[];
 }) {
   const t = useTranslations("Merchant.form.tryOn");
   const offered = models.filter((m) => modelFits(audience, m.audience));
   if (offered.length === 0) return null;
-  const picked = offered.some((m) => m.id === value) ? value : auto ? offered[0].id : null;
+  const store = storeModels.length > 0;
+  const picked = offered.some((m) => m.id === value)
+    ? value
+    : auto && !store
+      ? offered[0].id
+      : null;
+  const names = storeModels.map((m) => m.name).join(", ");
 
   const option = (id: number | null, body: ReactNode, key: string) => (
     <label
@@ -54,14 +65,14 @@ export function TryOnModelPicker({
     <fieldset className="flex flex-col gap-2" aria-describedby="try-on-hint">
       <legend className="mb-1 font-semibold">{t("legend")}</legend>
       <p id="try-on-hint" className="text-sm text-muted-foreground">
-        {t(auto ? "hintAuto" : "hint")}
+        {store ? t("hintStore", { names }) : t(auto ? "hintAuto" : "hint")}
       </p>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-        {!auto &&
+        {(store || !auto) &&
           option(
             null,
             <span className="flex aspect-[4/5] items-center justify-center rounded-md bg-muted p-2 text-center text-sm">
-              {t("none")}
+              {store ? t("store") : t("none")}
             </span>,
             "none",
           )}

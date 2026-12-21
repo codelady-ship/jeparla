@@ -2099,7 +2099,9 @@
         "legend": "Model üzərində göstər",
         "hint": "Model seçsəniz, məhsulu yadda saxlayanda ilk şəkildən bu modelin üzərində AI şəkli hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
         "hintAuto": "Məhsulu yadda saxlayanda ilk şəkildən seçilmiş modelin üzərində AI şəkli avtomatik hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
-        "none": "Modelsiz"
+        "none": "Modelsiz",
+        "store": "Mağaza modelləri",
+        "hintStore": "Model seçməsəniz, ilk şəkildən mağazanızın modellərinin ({names}) hər birinin üzərində AI şəkli hazırlanır. Yalnız bir model istəyirsinizsə, onu seçin."
       }
     },
     "profile": {
@@ -2219,6 +2221,18 @@
         "add": "Filial əlavə et",
         "remove": "Sil",
         "removeOf": "Filial {n}: sil"
+      },
+      "storeModels": {
+        "title": "Mağazanın modelləri",
+        "hint": "Kitabxanadan {max} modelə qədər seçin. Hər yeni məhsulun ilk şəklindən seçdiyiniz hər modelin üzərində AI şəkli hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
+        "count": "Seçilib: {count} / {max}",
+        "save": "Modelləri yadda saxla",
+        "saved": "Mağazanın modelləri yadda saxlandı.",
+        "errors": {
+          "store_models": "Ən çox 2 fərqli model seçin.",
+          "model_inactive": "Seçilən model artıq təklif olunmur. Başqa model seçin.",
+          "server": "Alınmadı. Bir az sonra yenidən cəhd edin."
+        }
       }
     },
     "errors": {
@@ -2467,7 +2481,8 @@
           "quota": "Bugünkü limit dolub. Sabah yenidən cəhd edin.",
           "model_inactive": "Bu model artıq təklif olunmur. Başqa model seçin.",
           "model_kind": "Model yalnız \"model üzərində\" şəkil üçün seçilir.",
-          "model_mismatch": "Bu model məhsulun auditoriyasına uyğun deyil: uşaq zərgərliyi yalnız uşaq modeldə göstərilir."
+          "model_mismatch": "Bu model məhsulun auditoriyasına uyğun deyil: uşaq zərgərliyi yalnız uşaq modeldə göstərilir.",
+          "store_models": "Ən çox 2 fərqli model seçin."
         }
       },
       "modelLegend": "AI model",

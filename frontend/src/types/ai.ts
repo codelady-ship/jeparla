@@ -77,6 +77,7 @@ export const AI_ERROR_CODES = [
   "ai.model_inactive",
   "ai.model_kind",
   "ai.model_mismatch",
+  "ai.store_models",
 ] as const;
 
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];

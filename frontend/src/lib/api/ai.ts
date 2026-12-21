@@ -22,6 +22,8 @@ export interface AiStudioApi {
   status(): Promise<AiStatus>;
   jobs(productId: number): Promise<AiJob[]>;
   models(filter?: { productId?: number; audience?: ModelAudience }): Promise<AiModel[]>;
+  /** The store's own AI models (#496), at most two: a product's first photo is made on each. */
+  storeModels(): Promise<AiModel[]>;
 }
 
 export const NOT_CONFIGURED: AiStatus = {
@@ -36,6 +38,7 @@ export const NOT_CONFIGURED: AiStatus = {
 const sampleAiStudioApi: AiStudioApi = {
   status: async () => NOT_CONFIGURED,
   jobs: async () => [],
+  storeModels: async () => [],
   models: async ({ productId, audience } = {}) => {
     const product = PRODUCTS.find((p) => p.id === productId);
     const worn = suggestAudience(product?.categoryId, CATEGORIES);
@@ -49,6 +52,7 @@ const httpAiStudioApi: AiStudioApi = {
   status: () => userFetch<AiStatus>("/merchant/ai/status"),
   jobs: (productId) => userFetch<AiJob[]>("/merchant/ai/jobs", { query: { productId } }),
   models: (filter = {}) => userFetch<AiModel[]>("/merchant/ai/models", { query: filter }),
+  storeModels: () => userFetch<AiModel[]>("/merchant/ai/store-models"),
 };
 
 export function aiStudioApi(session: Session): AiStudioApi {

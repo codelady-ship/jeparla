@@ -3,15 +3,21 @@ import { Suspense } from "react";
 import { ChangePassword } from "@/components/auth/change-password";
 import { MerchantIntl, merchantMetadata, StatusBadge } from "@/components/merchant/merchant-shell";
 import { ProfileForm } from "@/components/merchant/profile-form";
+import { StoreModelsCard } from "@/components/merchant/store-models-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { aiStudioApi } from "@/lib/api/ai";
 import { instagramField } from "@/lib/merchant/posts";
 import { merchantContext } from "@/lib/merchant/server";
 
 export const generateMetadata = () => merchantMetadata("profile");
 
 async function Profile() {
-  const { api } = await merchantContext();
-  const [store, t] = await Promise.all([api.store(), getTranslations("Merchant.profile")]);
+  const { session, api } = await merchantContext();
+  const [store, t, models] = await Promise.all([
+    api.store(),
+    getTranslations("Merchant.profile"),
+    storeModelChoices(session),
+  ]);
   const verified = store.sellerStatus === "VERIFIED";
   return (
     <div className="flex flex-col gap-6">
@@ -52,12 +58,32 @@ async function Profile() {
           }}
           geo={store.geo ?? null}
         />
+        {models && (
+          <div className="mt-6">
+            <StoreModelsCard models={models.offered} initial={models.picked} />
+          </div>
+        )}
         <div className="mt-6">
           <ChangePassword />
         </div>
       </MerchantIntl>
     </div>
   );
+}
+
+/**
+ * The library and the store's own models (#496); null while AI Studio has no provider or the
+ * library is empty or unreachable, and then the card is left out.
+ */
+async function storeModelChoices(session: Parameters<typeof aiStudioApi>[0]) {
+  const ai = aiStudioApi(session);
+  const status = await ai.status().catch(() => null);
+  if (!status?.configured) return null;
+  const [offered, picked] = await Promise.all([
+    ai.models().catch(() => []),
+    ai.storeModels().catch(() => []),
+  ]);
+  return offered.length > 0 ? { offered, picked: picked.map((m) => m.id) } : null;
 }
 
 export default async function MerchantProfilePage() {

@@ -167,4 +167,47 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ai.model_inactive"));
     }
+
+    @Test
+    void aStorePicksUpToTwoOfferedModels() throws Exception {
+        JwtRequestPostProcessor admin = admin();
+        long first = createModel(admin, "Lalə");
+        long second = createModel(admin, "Fidan");
+        long third = createModel(admin, "Günay");
+        long empty = createModel(admin, "Ülviyyə");
+        attachPhoto(admin, first);
+        attachPhoto(admin, second);
+        attachPhoto(admin, third);
+        Seller seller = seller(SellerKind.FASHION, false);
+        String pick = "{\"modelIds\": %s}";
+
+        mvc.perform(get("/api/v1/merchant/ai/store-models").with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(json(put("/api/v1/merchant/ai/store-models"), pick.formatted("[" + second + ", " + first + "]"))
+                        .with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", Matchers.contains((int) second, (int) first)));
+        mvc.perform(json(put("/api/v1/merchant/ai/store-models"),
+                        pick.formatted("[" + first + ", " + second + ", " + third + "]")).with(seller.token()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(json(put("/api/v1/merchant/ai/store-models"), pick.formatted("[" + first + ", " + first + "]"))
+                        .with(seller.token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ai.store_models"));
+        mvc.perform(json(put("/api/v1/merchant/ai/store-models"), pick.formatted("[" + empty + "]"))
+                        .with(seller.token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ai.model_inactive"));
+
+        // Another store has its own choice; a deactivated model leaves the store's list.
+        Seller other = seller(SellerKind.FASHION, false);
+        mvc.perform(get("/api/v1/merchant/ai/store-models").with(other.token()))
+                .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(json(put("/api/v1/admin/ai-models/" + second), modelJson("Fidan", "WOMEN", false)).with(admin))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/merchant/ai/store-models").with(seller.token()))
+                .andExpect(jsonPath("$[*].id", Matchers.contains((int) first)));
+        mvc.perform(get("/api/v1/merchant/ai/store-models").with(admin)).andExpect(status().isForbidden());
+    }
 }

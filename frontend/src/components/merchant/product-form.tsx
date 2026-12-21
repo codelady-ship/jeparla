@@ -114,6 +114,7 @@ export function ProductForm({
   occasions = [],
   autoTryOn = false,
   tryOnModels = [],
+  storeModelIds = [],
 }: {
   /** The first photo of a new product queues an on-model image by itself (#121, #316). */
   autoTryOn?: boolean;
@@ -122,6 +123,8 @@ export function ProductForm({
    * is empty, and then no picker is shown.
    */
   tryOnModels?: AiModel[];
+  /** The store's own models (#496): with no pick at upload the API uses each that fits. */
+  storeModelIds?: number[];
   /** Shown occasion collections (#115) the seller can tag the product with; value = id. */
   occasions?: Option[];
   /** What the store sells (#128): FASHION stores add bijouterie, MIXED stores choose per new product. */
@@ -250,10 +253,15 @@ export function ProductForm({
   const fittingModels = tryOnModels.filter((m) => modelFits(p.audience, m.audience));
   // Before the first photo the seller picks a model (#315).
   const offerModels = (creating || (initial?.images.length ?? 0) === 0) && fittingModels.length > 0;
-  // With the automatic on-model image (#121) the first model is the pick, as the picker shows.
+  // The store's own models (#496): with no pick the API makes an image on each that fits.
+  const storeModels = fittingModels.filter((m) => storeModelIds.includes(m.id));
+  // With the automatic on-model image (#121) and no store models the first model is the pick,
+  // as the picker shows.
   const pickedModel =
     fittingModels.find((m) => m.id === p.tryOnModelId) ??
-    (autoTryOn && offerModels && p.images.length > 0 ? fittingModels[0] : undefined);
+    (autoTryOn && storeModels.length === 0 && offerModels && p.images.length > 0
+      ? fittingModels[0]
+      : undefined);
   const withKind = { ...p, materialKind: kind, tryOnModelId: pickedModel?.id ?? null };
   const update = (fn: (d: ProductDraft) => ProductDraft) => store.update(fn);
   const set = (patch: Partial<ProductInput>) =>
@@ -452,6 +460,7 @@ export function ProductForm({
                   value={p.tryOnModelId ?? null}
                   onChange={(tryOnModelId) => set({ tryOnModelId })}
                   auto={autoTryOn}
+                  storeModels={storeModels}
                 />
               </div>
             ) : (
