@@ -2997,6 +2997,16 @@
       "hallmarkMismatch": {
         "label": "Hallmark photo does not match",
         "text": "The fineness or weight on the hallmark or label photo does not match the product data. Correct the data or add a new, readable photo."
+      },
+      "bulk": {
+        "all": "Select all ({count})",
+        "pick": "Select: {name}",
+        "approve": "Approve selected ({count})",
+        "confirm": "{count, plural, one {# product} other {# products}} will appear on the site. Approve?",
+        "yes": "Yes, approve",
+        "cancel": "Cancel",
+        "done": "{count, plural, =0 {No product was approved} one {# product approved} other {# products approved}}",
+        "failed": "{count, plural, one {# product was not approved} other {# products were not approved}}. Open them one by one to see why:"
       }
     },
     "checks": {
