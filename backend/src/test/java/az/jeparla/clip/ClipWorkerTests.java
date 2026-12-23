@@ -92,8 +92,9 @@ class ClipWorkerTests extends MerchantApiTestBase {
         long id = attachPng(seller, productId);
         jdbc.update("UPDATE product_images SET sort_order = ?, ai_generated = ?, on_model = ? WHERE id = ?", order, ai,
                 onModel, id);
-        storage.put(jdbc.queryForObject("SELECT storage_key FROM product_images WHERE id = ?", String.class, id),
-                new byte[] {(byte) mark}, "image/png");
+        storage.putPrivate("clips/photo", new byte[] {(byte) mark}, "image/png");
+        storage.publishPrivate("clips/photo",
+                jdbc.queryForObject("SELECT storage_key FROM product_images WHERE id = ?", String.class, id));
         return id;
     }
 
