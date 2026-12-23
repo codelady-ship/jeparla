@@ -1,14 +1,13 @@
-import type { DocMeta, ProductStep, SignupPhoto, StoreStep } from "./schemas";
+import type { ProductStep, SignupPhoto, StoreStep } from "./schemas";
 
 /**
  * Wizard draft in localStorage so Back, refresh and a closed tab lose nothing.
- * The password and the documents themselves are never stored: only the file names. Step 4
+ * The password and the documents are never stored: both live in memory only. Step 4
  * photos are kept as small downscaled JPEGs (at most PHOTO_MAX_COUNT) until they are sent.
  */
 export type SellerDraft = {
   account: { name: string; phone: string };
   store: StoreStep;
-  docs: DocMeta[];
   product: ProductStep;
   /** Step 4 photos (#317): of the first product, or photo drafts for the cabinet. */
   photos: SignupPhoto[];
@@ -16,11 +15,19 @@ export type SellerDraft = {
   photosSaved: number | null;
   /** Steps the seller finished (1-4); the stepper shows them green. */
   done: number[];
+  /** How many documents the API kept from the last screen (#535). */
+  docsSent: number;
   /** Set when step 4 was skipped on purpose. */
   productSkipped: boolean;
   /** The first product's draft id when the API created it (the done screen links to it). */
   productId: number | null;
-  /** Sent successfully: /sell shows the congratulations screen. */
+  /** The account exists but the application is not complete (#533): send the rest again. */
+  accountCreated: boolean;
+  /** The API kept the store; only the first product is left to send or skip. */
+  storeSaved: boolean;
+  /** Idempotency key of the first product, the same on every try. */
+  productKey: string | null;
+  /** Everything the seller sent was saved: /sell shows the congratulations screen. */
   submitted: boolean;
 };
 
@@ -37,13 +44,16 @@ export const EMPTY_DRAFT: SellerDraft = Object.freeze({
     taxId: "",
     codeAccepted: false,
   },
-  docs: [],
   product: { productName: "", category: "", fineness: "", weight: "", price: "" },
   photos: [],
   photosSaved: null,
   done: [],
+  docsSent: 0,
   productSkipped: false,
   productId: null,
+  accountCreated: false,
+  storeSaved: false,
+  productKey: null,
   submitted: false,
 }) as SellerDraft;
 
@@ -62,7 +72,6 @@ function read(): SellerDraft {
       account: { ...EMPTY_DRAFT.account, ...parsed.account },
       store: { ...EMPTY_DRAFT.store, ...parsed.store },
       product: { ...EMPTY_DRAFT.product, ...parsed.product },
-      docs: Array.isArray(parsed.docs) ? parsed.docs : [],
       photos: Array.isArray(parsed.photos) ? parsed.photos : [],
       done: Array.isArray(parsed.done) ? parsed.done.filter((n) => n >= 1 && n <= 4) : [],
     };

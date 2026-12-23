@@ -15,6 +15,7 @@ import {
 } from "@/components/merchant/merchant-shell";
 import { PlanCard } from "@/components/merchant/plan-card";
 import { SellerGuide } from "@/components/merchant/seller-guide";
+import { StoreApplication } from "@/components/merchant/store-application";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,7 +25,7 @@ import { USING_MOCK } from "@/lib/api";
 import { formatDecimal } from "@/lib/money";
 import { codeState } from "@/lib/merchant/code";
 import { aiStudioHref } from "@/lib/merchant/on-model";
-import { merchantContext } from "@/lib/merchant/server";
+import { hasNoStore, merchantContext } from "@/lib/merchant/server";
 import { CONTACT_QUESTIONS } from "@/lib/whatsapp";
 import type { ProductStatus } from "@/types/api";
 
@@ -35,7 +36,9 @@ const ORDER: ProductStatus[] = ["APPROVED", "IN_REVIEW", "DRAFT", "RETURNED", "I
 async function Dashboard() {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) return null;
-  const { api } = await merchantContext();
+  const context = await merchantContext({ storeRequired: false });
+  if (await hasNoStore(context)) return <StoreApplication locale={locale} />;
+  const { api } = context;
   const [t, ts, tq, store, stats, rows, link, intake] = await Promise.all([
     getTranslations("Merchant.dashboard"),
     getTranslations("Merchant.status"),

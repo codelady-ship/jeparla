@@ -28,16 +28,13 @@ const phone = z
   .refine((v) => normalizePhone(v) !== null, "phoneInvalid");
 
 /** Decimal as typed ("3,25" or "3.25"), kept as a string: never a float. */
-const decimal = (max: number) =>
+const decimal = (max: number, pattern: RegExp, message: string) =>
   z
     .string()
     .trim()
     .min(1, "required")
     .transform((v) => v.replace(",", "."))
-    .refine(
-      (v) => /^\d{1,7}(\.\d{1,3})?$/.test(v) && Number(v) > 0 && Number(v) <= max,
-      "decimalInvalid",
-    );
+    .refine((v) => pattern.test(v) && Number(v) > 0 && Number(v) <= max, message);
 
 export const accountStep = z.object({
   name: z.string().trim().min(2, "nameShort").max(80, "nameLong"),
@@ -105,17 +102,16 @@ export const docSchema = z.object({
   type: z.enum(DOC_TYPES),
 });
 
-export const docsStep = z.object({
-  docs: z.array(docSchema).max(DOC_MAX_COUNT),
-});
-
-/** Optional; when the seller fills it in, every field is checked. */
+/**
+ * Optional; when the seller fills it in, every field is checked. The price has at most 2 decimals,
+ * as in the product form and the API: "1.250" may mean 1250, so it is refused, never guessed (#533).
+ */
 export const productStep = z.object({
   productName: z.string().trim().min(3, "productNameShort").max(120, "nameLong"),
   category: z.string().min(1, "required"),
   fineness: z.string().min(1, "required"),
-  weight: decimal(10_000),
-  price: decimal(10_000_000),
+  weight: decimal(10_000, /^\d{1,5}(\.\d{1,3})?$/, "decimalInvalid"),
+  price: decimal(10_000_000, /^\d{1,8}(\.\d{1,2})?$/, "priceInvalid"),
 });
 
 /**
@@ -136,16 +132,20 @@ export const signupPhoto = z.object({
     .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/),
 });
 
-export const sellerSignup = z.object({
-  account: accountStep,
+/** The store application with the optional first product: steps 2 and 4 of the wizard. */
+export const sellerApplication = z.object({
   store: storeStep,
-  docs: docsStep,
   product: productStep.nullable(),
   photos: z.array(signupPhoto).max(PHOTO_MAX_COUNT).default([]),
+  /** Idempotency key of the first product: the same on every try, so it is never saved twice. */
+  productKey: z.uuid().optional(),
 });
+
+export const sellerSignup = sellerApplication.extend({ account: accountStep });
 
 export type AccountStep = z.input<typeof accountStep>;
 export type StoreStep = z.input<typeof storeStep>;
 export type DocMeta = z.infer<typeof docSchema>;
 export type ProductStep = z.input<typeof productStep>;
+export type SellerApplication = z.output<typeof sellerApplication>;
 export type SignupPhoto = z.infer<typeof signupPhoto>;
