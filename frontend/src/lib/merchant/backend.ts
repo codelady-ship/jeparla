@@ -15,7 +15,6 @@ import {
   type EvidenceInput,
   type MerchantProduct,
   type ProductAudience,
-  type ProductImageInput,
   type ProductInput,
 } from "@/types/merchant";
 import { suggestAudience } from "./audience";
@@ -52,9 +51,6 @@ export type BackendImage = {
   url: string;
   sortOrder: number;
   aiGenerated?: boolean;
-  /** The clip made from the photo (V78); null or absent while automatic clips are off. */
-  clipStatus?: NonNullable<ProductImageInput["clip"]>["status"] | null;
-  clipUrl?: string | null;
 };
 
 export type BackendProduct = {
@@ -131,7 +127,6 @@ export function toProductInput(p: BackendProduct, categories: Category[]): Produ
         url: img.url,
         name: img.url,
         ...(img.aiGenerated && { aiGenerated: true }),
-        ...(img.clipStatus && { clip: { status: img.clipStatus, url: img.clipUrl ?? null } }),
       })),
     name: p.name.az,
     category: categories.find((c) => c.id === p.categoryId)?.slug ?? "",

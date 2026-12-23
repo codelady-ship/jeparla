@@ -156,8 +156,6 @@ export type ProductImageInput = {
   name: string;
   /** Made or changed with AI (#501): sent with the upload, labelled in the catalog. */
   aiGenerated?: boolean;
-  /** The clip made from a stored photo (V78); absent for a new photo and while clips are off. */
-  clip?: { status: "PENDING" | "RUNNING" | "READY" | "FAILED"; url: string | null };
 };
 
 export type VariantInput = {

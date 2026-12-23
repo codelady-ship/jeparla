@@ -31,8 +31,6 @@ export type GalleryImage = {
   badge?: string;
   /** The product on an AI model (an approved try-on, V68): the only target of "Modeldə bax". */
   onModel?: boolean;
-  /** The clip made from this photo (V78): its own frame right after the photo. */
-  clip?: GalleryVideo;
 };
 
 type Labels = {
@@ -78,21 +76,7 @@ const roundButton =
  * (owner decision 2026-12-21, #512; the second frame when there is one photo): the cover is its
  * poster and nothing of the video loads before the buyer presses play. The
  * full view stays photos only. Without a video the gallery is exactly the photo gallery.
- * A clip made from a photo (V78) is a frame of the same kind right after that photo.
  */
-/** Where the product video goes: right after the second photo (and its clip), or after the first. */
-function afterSecondPhoto(slides: Slide[]) {
-  const photos = slides.filter((s) => s.kind === "image").length;
-  const wanted = Math.min(2, photos);
-  let seen = 0;
-  for (let i = 0; i < slides.length; i++) {
-    if (slides[i].kind === "image") seen++;
-    if (seen === wanted && slides[i + 1]?.kind !== "video") return i + 1;
-    if (seen > wanted) return i;
-  }
-  return slides.length;
-}
-
 export function Gallery({
   productId,
   images,
@@ -113,12 +97,9 @@ export function Gallery({
   const startX = useRef<number | null>(null);
   const total = images.length;
   const videoLabels = labels.video;
-  const slides: Slide[] = images.flatMap((img, n): Slide[] => [
-    { kind: "image", img, n },
-    ...(img.clip && videoLabels ? [{ kind: "video" as const, video: img.clip, poster: img }] : []),
-  ]);
+  const slides: Slide[] = images.map((img, n) => ({ kind: "image", img, n }));
   if (video && videoLabels)
-    slides.splice(afterSecondPhoto(slides), 0, {
+    slides.splice(2, 0, {
       kind: "video",
       video,
       poster: images[0] ?? null,

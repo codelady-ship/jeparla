@@ -1,6 +1,8 @@
 package az.jeparla.clip;
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -17,13 +19,23 @@ public class PhotoClips {
     }
 
     /**
-     * The clip file of a photo that is about to be removed. Locks the photo's row, so a clip that gets ready at
-     * this moment is either seen here or finds no photo any more and is deleted by the worker.
+     * The clip files a photo is in, for a photo that is about to be removed: the product's clip (V89), which is
+     * taken off the page and made again from the photos that stay, and the photo's own old clip (V78). Locks the
+     * product's row, so a clip that gets ready at this moment is either seen here or refused and deleted by the
+     * worker.
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public Optional<String> keyForRemoval(long imageId) {
-        return jdbc.query("SELECT clip_key FROM product_images WHERE id = ? FOR UPDATE",
-                (rs, n) -> Optional.ofNullable(rs.getString(1)), imageId).stream().flatMap(Optional::stream)
-                .findFirst();
+    public List<String> keysForRemoval(long productId, long imageId) {
+        List<String> keys = new ArrayList<>(jdbc.queryForList("SELECT clip_key FROM products WHERE id = ?"
+                + " AND ? = ANY (clip_image_ids) FOR UPDATE", String.class, productId, imageId));
+        jdbc.update("""
+                UPDATE products
+                SET clip_status = 'PENDING', clip_image_ids = NULL, clip_attempts = 0, clip_next_at = NULL,
+                    clip_key = NULL, clip_size_bytes = NULL, clip_ai_generated = NULL
+                WHERE id = ? AND ? = ANY (clip_image_ids)
+                """, productId, imageId);
+        keys.addAll(jdbc.queryForList("SELECT clip_key FROM product_images WHERE id = ?", String.class, imageId));
+        keys.removeIf(Objects::isNull);
+        return keys;
     }
 }

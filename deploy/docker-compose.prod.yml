@@ -212,7 +212,7 @@ services:
       JEPARLA_AI_STUDIO_THREADS: ${JEPARLA_AI_STUDIO_THREADS:-2}
       JEPARLA_IMAGE_SEARCH_PROVIDER: ${JEPARLA_IMAGE_SEARCH_PROVIDER:-none}
       JEPARLA_IMAGE_SEARCH_THREADS: ${JEPARLA_IMAGE_SEARCH_THREADS:-2}
-      # 15 second clips from product photos: free, on this VM's CPU, one at a time. On by default; the depth model
+      # One 15 second clip per approved product: free, on this VM's CPU, one at a time. On by default; the depth model
       # (99 MB) works outside the Java heap, hence the memory limit and heap share below (1.5 GB heap, as before).
       JEPARLA_CLIPS_ENABLED: ${JEPARLA_CLIPS_ENABLED:-true}
       JEPARLA_CLIPS_THREADS: ${JEPARLA_CLIPS_THREADS:-1}
