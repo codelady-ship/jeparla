@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { USING_MOCK } from "./src/lib/api/mode";
 import { defaultLocale, routing } from "./src/i18n/routing";
+import { securityHeaderRules } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -9,6 +10,7 @@ const nextConfig: NextConfig = {
   // Self-contained server for the production container (frontend/Dockerfile sets NEXT_OUTPUT).
   // Off elsewhere: `next start` (CI, Lighthouse) does not support standalone output.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+  poweredByHeader: false,
   cacheComponents: true,
   // Server cache of backend reads (src/lib/api/live.ts), in line with the API's own CDN headers:
   // catalog s-maxage=300, metal prices s-maxage=3600 (backend/README.md). Seconds.
@@ -33,19 +35,14 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "localhost", port: "9000", pathname: "/jeparla-public/**" },
     ],
   },
-  // Pages opened from a link with a one-time token (#131): the URL never leaves in a Referer.
   async headers() {
-    const tokenPages = ["reset-password", "verify-email"].map((page) => ({
-      source: `/:locale(az|en|ru)/${page}`,
-      headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
-    }));
     // Sample data is invented: a build on it is never indexed as real stores, products or
     // prices. A response header, not a robots meta tag: a tag from the layout would sit next
     // to the one Next.js writes on every 404 page and to the ones pages set themselves.
     const sampleData = USING_MOCK
       ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] }]
       : [];
-    return [...tokenPages, ...sampleData];
+    return [...securityHeaderRules(), ...sampleData];
   },
   async rewrites() {
     return {
