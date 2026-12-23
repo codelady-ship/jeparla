@@ -14,8 +14,13 @@ import { useFetchIds } from "@/lib/use-fetch-ids";
 import { useSavedIds } from "@/lib/use-saved";
 import type { CompareItem } from "@/types/api";
 import { cn } from "cn";
-import { SavedEmpty, SavedError } from "./saved-empty";
+import { SavedEmpty, SavedError, SavedGone } from "./saved-empty";
 import { formatPrice, formatGrams } from "@/lib/money";
+
+const LOST = {
+  idOf: (x: CompareItem) => x.variant.id,
+  drop: (ids: readonly number[]) => compare.remove(...ids),
+};
 
 /**
  * Side-by-side table of up to 4 variants. On a phone the table scrolls sideways
@@ -27,7 +32,7 @@ export function CompareView() {
   const td = useTranslations("Pdp");
   const locale = useLocale();
   const ids = useSavedIds(compare);
-  const state = useFetchIds<CompareItem>("/api/compare", ids);
+  const state = useFetchIds<CompareItem>("/api/compare", ids, LOST);
 
   if (state.status === "loading")
     return (
@@ -45,14 +50,18 @@ export function CompareView() {
     return <SavedError text={t("error")} retry={state.retry} label={t("retry")} />;
 
   const items = state.data.filter((x) => ids.includes(x.variant.id));
+  const gone = state.gone > 0 && <SavedGone text={t("gone", { count: state.gone })} />;
   if (items.length === 0)
     return (
-      <SavedEmpty
-        icon={GitCompareArrows}
-        title={t("compareEmptyTitle")}
-        text={t("compareEmptyText", { max: MAX_COMPARE })}
-        cta={t("browse")}
-      />
+      <div className="flex flex-col gap-6">
+        {gone}
+        <SavedEmpty
+          icon={GitCompareArrows}
+          title={t("compareEmptyTitle")}
+          text={t("compareEmptyText", { max: MAX_COMPARE })}
+          cta={t("browse")}
+        />
+      </div>
     );
 
   const weight = (g: string) => formatGrams(g, locale);
@@ -152,6 +161,7 @@ export function CompareView() {
 
   return (
     <div className="flex flex-col gap-4">
+      {gone}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {t("compareCount", { count: items.length, max: MAX_COMPARE })}

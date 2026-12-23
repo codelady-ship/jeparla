@@ -478,12 +478,16 @@
       "reasons": {
         "WRONG_INFO": "Məlumat səhvdir",
         "FAKE": "Saxta ola bilər",
-        "PRICE": "Qiymət uyğun deyil",
+        "WRONG_PRICE": "Qiymət uyğun deyil",
+        "OFFENSIVE": "Təhqiredici məzmun",
         "OTHER": "Digər"
       },
       "details": "Ətraflı (istəyə bağlı)",
       "submit": "Göndər",
-      "unavailable": "Şikayət göndərmək tezliklə aktiv olacaq. Hələlik heç nə göndərilmir."
+      "sending": "Göndərilir",
+      "sent": "Şikayətiniz göndərildi. Komanda məhsulu yoxlayacaq.",
+      "rateLimited": "Qısa müddətdə çox şikayət göndərilib. Bir az sonra yenidən cəhd edin.",
+      "failed": "Şikayəti göndərmək alınmadı. Yazdığınız mətn qalır, bir az sonra yenidən cəhd edin."
     },
     "howWeVerify": "Necə yoxlayırıq",
     "recentlyViewed": "Son baxdıqlarınız",
@@ -1126,6 +1130,7 @@
     "browse": "Kataloqa bax",
     "clearAll": "Hamısını təmizlə",
     "deviceNote": "Siyahı bu brauzerdə saxlanılır. Hesaba daxil olduqda hesabınızda da saxlanılır və digər cihazlarda görünür.",
+    "gone": "{count, plural, one {# məhsul} other {# məhsul}} artıq satışda deyil və siyahıdan çıxarıldı.",
     "favoritesEmptyTitle": "Hələ seçilmiş məhsul yoxdur",
     "favoritesEmptyText": "Məhsul kartındakı ürək işarəsinə basın, burada görünəcək.",
     "favoritesCount": "{count} məhsul",

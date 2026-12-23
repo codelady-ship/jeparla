@@ -6,14 +6,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { AiImageBadge } from "@/components/product/ai-image-badge";
 import { FashionBadge } from "@/components/product/fashion-badge";
-import { SavedEmpty, SavedError } from "@/components/saved/saved-empty";
+import { SavedEmpty, SavedError, SavedGone } from "@/components/saved/saved-empty";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SITE_URL } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { clearCart, removeFromCart } from "@/lib/cart/cart";
+import { clearCart, dropFromCart, removeFromCart } from "@/lib/cart/cart";
 import { syncCart } from "@/lib/cart/sync";
 import { cart } from "@/lib/cart/list";
 import { cartMessage, groupByStore } from "@/lib/cart/message";
@@ -28,6 +28,8 @@ import type { ProductSummary } from "@/types/api";
 import { cn } from "cn";
 import { useCartPrices, useStoreWhatsapp } from "./use-cart-data";
 
+const LOST = { idOf: (p: ProductSummary) => p.id, drop: dropFromCart };
+
 /**
  * The cart (#359), grouped by store, newest first. Each item shows its price now and when it
  * was added; each store gets one button that opens its WhatsApp with the list prefilled.
@@ -41,7 +43,7 @@ export function CartView() {
   }, []);
   const ids = useSavedIds(cart);
   const newestFirst = [...ids].reverse();
-  const state = useFetchIds<ProductSummary>("/api/saved", newestFirst);
+  const state = useFetchIds<ProductSummary>("/api/saved", newestFirst, LOST);
   const prices = useCartPrices();
   // Items removed meanwhile disappear at once, without waiting for a refetch.
   const products = state.status === "done" ? state.data.filter((p) => ids.includes(p.id)) : [];
@@ -58,18 +60,23 @@ export function CartView() {
     );
   if (state.status === "error")
     return <SavedError text={ts("error")} retry={state.retry} label={ts("retry")} />;
+  const gone = state.gone > 0 && <SavedGone text={ts("gone", { count: state.gone })} />;
   if (products.length === 0)
     return (
-      <SavedEmpty
-        icon={ShoppingBag}
-        title={t("emptyTitle")}
-        text={t("emptyText")}
-        cta={ts("browse")}
-      />
+      <div className="flex flex-col gap-6">
+        {gone}
+        <SavedEmpty
+          icon={ShoppingBag}
+          title={t("emptyTitle")}
+          text={t("emptyText")}
+          cta={ts("browse")}
+        />
+      </div>
     );
 
   return (
     <div className="flex flex-col gap-6">
+      {gone}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {t("count", { count: products.length, stores: groups.length })}
