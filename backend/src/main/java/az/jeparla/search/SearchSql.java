@@ -22,7 +22,8 @@ import java.util.function.IntFunction;
  *   <li>1.0 the word is a whole word of the text, 0.8 it starts a word, 0.7 a synonym starts a word,
  *       up to 0.6 typo match (0.6 x similarity), so exact and prefix matches always beat typos;</li>
  *   <li>products: a word in the product name counts fully, in its category name x0.75, in its store
- *       name x0.5 (the mock also finds products by store and category name);</li>
+ *       name x0.5 (the mock also finds products by store and category name); a word for bijouterie finds
+ *       FASHION products by their kind, 0.7 like a synonym (#544);</li>
  *   <li>phrase bonus: a store or category name equal to the whole query +1.0, starting with it +0.5
  *       (a store searched by its name comes first); a product name starting with the query +0.3,
  *       containing it as consecutive words +0.2.</li>
@@ -158,6 +159,8 @@ final class SearchSql {
             sql.append(", GREATEST(").append(wordScore(i, "p.search_text"))
                     .append(", 0.75 * ").append(wordScore(i, "c.search_text"))
                     .append(", 0.5 * ").append(wordScore(i, "jeparla_fold(s.name)"))
+                    .append(terms.words().get(i).bijouterie()
+                            ? ", CASE WHEN p.material_kind = 'FASHION' THEN 0.7 ELSE 0 END" : "")
                     .append(") AS m").append(i);
         }
         sql.append(", ").append(productPhraseBonus()).append(" AS bonus")
@@ -181,7 +184,8 @@ final class SearchSql {
      * Word {@code i} may match the product: its name passes {@link #wordFilter}, or its category or store is one
      * whose search text passes it ({@link SearchTermsQuery} found their ids). The store score reads the folded
      * store name, a part of {@code stores.search_text} (name and city): what matches the name matches that text
-     * too. The ids are literal lists, so the planner estimates how many products they bring.
+     * too. The ids are literal lists, so the planner estimates how many products they bring. A word for
+     * bijouterie also lets every FASHION product through.
      */
     private String productFilter(int i) {
         SearchTerms.Word word = terms.words().get(i);
@@ -191,6 +195,9 @@ final class SearchSql {
         }
         if (!word.storeIds().isEmpty()) {
             sql.append(" OR p.store_id IN (").append(param("w" + i + "t", word.storeIds())).append(")");
+        }
+        if (word.bijouterie()) {
+            sql.append(" OR p.material_kind = 'FASHION'");
         }
         return sql.append(")").toString();
     }

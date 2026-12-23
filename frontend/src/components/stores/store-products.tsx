@@ -6,7 +6,8 @@ import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { PAGE_SIZE, parseFilters, type SearchParams } from "@/lib/catalog/filters";
+import { PAGE_SIZE, parseFilters, toQuery, type SearchParams } from "@/lib/catalog/filters";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
 
 const field =
   "h-10 pointer-coarse:h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -25,7 +26,7 @@ export async function StoreProducts({
   const [t, locale, result, all, categories] = await Promise.all([
     getTranslations("Stores"),
     getLocale(),
-    api.listStoreProducts(slug, { ...filters, size: PAGE_SIZE }),
+    pageOrLast(page, (n) => api.listStoreProducts(slug, { ...filters, page: n, size: PAGE_SIZE })),
     api.listStoreProducts(slug, { size: 96 }),
     api.listCategories(),
   ]);
@@ -36,7 +37,11 @@ export async function StoreProducts({
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterForm action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <FilterForm
+        action={action}
+        applied={toQuery({ q, category })}
+        className="flex flex-col gap-3 sm:flex-row sm:items-end"
+      >
         <label className="flex flex-1 flex-col gap-1 text-sm">
           {t("searchInStore")}
           <span className="relative">

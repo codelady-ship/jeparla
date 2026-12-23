@@ -10,7 +10,8 @@ import { StoreCard } from "@/components/stores/store-card";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { parseFilters, type SearchParams } from "@/lib/catalog/filters";
+import { parseFilters, toQuery, type SearchParams } from "@/lib/catalog/filters";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
 import type { Category, SearchResult, StoreSummary } from "@/types/api";
 import { cn } from "cn";
 
@@ -45,14 +46,20 @@ export async function SearchResults({
   const page = tab === "products" ? (parseFilters(sp).page ?? 0) : 0;
   const [t, result, categories] = await Promise.all([
     getTranslations("SearchPage"),
-    q ? api.search(q, "all", page) : Promise.resolve(null),
+    q
+      ? pageOrLast(
+          page,
+          (n) => api.search(q, "all", n),
+          (r) => r.products,
+        )
+      : Promise.resolve(null),
     api.listCategories(),
   ]);
   const topCategories = categories.filter((c) => c.parentId === null && c.productCount > 0);
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterForm action={tabPath(tab)} className="flex gap-2">
+      <FilterForm action={tabPath(tab)} applied={toQuery({ q })} className="flex gap-2">
         <label className="sr-only" htmlFor="search-q">
           {t("label")}
         </label>
@@ -174,7 +181,7 @@ async function TabPanel({
   );
 
   if (tab === "products")
-    return result.products.totalElements ? (
+    return result.products.content.length ? (
       <div className="flex flex-col gap-6">
         <h2 className="sr-only">{t("tab.products")}</h2>
         <ProductGrid products={result.products.content} />

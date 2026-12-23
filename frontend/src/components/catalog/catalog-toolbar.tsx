@@ -13,7 +13,12 @@ export function SortForm({ action, filters }: { action: string; filters: Product
   const { sort, page: _page, ...rest } = filters;
   const hidden = [...new URLSearchParams(toQuery(rest))];
   return (
-    <FilterForm action={action} auto className="flex items-center gap-2">
+    <FilterForm
+      action={action}
+      applied={toQuery({ sort })}
+      auto
+      className="flex items-center gap-2"
+    >
       {hidden.map(([k, v], i) => (
         <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
       ))}

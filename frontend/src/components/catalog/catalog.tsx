@@ -4,7 +4,14 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { itemList } from "@/lib/seo/json-ld";
-import { activeFilters, PAGE_SIZE, parseFilters, type SearchParams } from "@/lib/catalog/filters";
+import {
+  activeFilters,
+  PAGE_SIZE,
+  parseFilters,
+  toQuery,
+  type SearchParams,
+} from "@/lib/catalog/filters";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
 import { getLocale } from "next-intl/server";
 import { ActiveFilterChips, Pagination, SortForm } from "./catalog-toolbar";
 import { FilterFields, type FilterData } from "./filter-fields";
@@ -46,12 +53,15 @@ export async function Catalog({
     getTranslations("Catalog"),
     getTranslations("Common"),
     getLocale(),
-    api.listProducts({
-      ...filters,
-      ...(category && { category }),
-      ...(collection && { collection }),
-      size: PAGE_SIZE,
-    }),
+    pageOrLast(filters.page, (n) =>
+      api.listProducts({
+        ...filters,
+        ...(category && { category }),
+        ...(collection && { collection }),
+        page: n,
+        size: PAGE_SIZE,
+      }),
+    ),
     api.listCategories(),
     api.listStores(),
     api.listFinenesses(),
@@ -64,7 +74,7 @@ export async function Catalog({
   };
   const activeCount = activeFilters(filters).length;
   const suggestions = categories
-    .filter((c) => c.parentId === null && c.productCount > 0)
+    .filter((c) => c.parentId === null && c.productCount > 0 && c.slug !== category)
     .slice(0, 6);
 
   const listName =
@@ -92,7 +102,7 @@ export async function Catalog({
               preview leaves them out: they are hidden on phones, and the column keeps its
               width on wide screens until the streamed list brings them. */}
           {!preview && (
-            <FilterSlot action={ACTION}>
+            <FilterSlot action={ACTION} applied={toQuery({ ...filters, page: undefined })}>
               <FilterFields id="f" filters={filters} data={data} hideCategory={Boolean(category)} />
             </FilterSlot>
           )}
@@ -125,7 +135,9 @@ export async function Catalog({
                   {suggestions.map((c) => (
                     <li key={c.id}>
                       <Link
-                        href={`${ACTION}?category=${c.slug}`}
+                        // A category page drops ?category= (it is fixed there): go to the
+                        // other category's own page (#545).
+                        href={category ? `/categories/${c.slug}` : `${ACTION}?category=${c.slug}`}
                         className="inline-flex h-8 items-center rounded-full border px-3 text-sm hover:bg-muted pointer-coarse:h-11 pointer-coarse:px-4"
                       >
                         {c.name[locale]}

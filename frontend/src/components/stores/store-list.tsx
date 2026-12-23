@@ -66,6 +66,11 @@ export async function StoreList({
       {/* Choosing a city lists its stores at once: one step fewer than "choose, then Search" (#176). */}
       <FilterForm
         action={path}
+        applied={new URLSearchParams({
+          ...(q && { q }),
+          ...(city && { city }),
+          ...(service && !repairPage && { service }),
+        }).toString()}
         auto="select"
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
