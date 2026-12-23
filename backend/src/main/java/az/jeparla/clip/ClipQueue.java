@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The approved products that wait for a clip, in {@code products.clip_*} (V89). Nothing puts a product here: it
- * waits when it is APPROVED and its photos are not the ones its clip was made from. Plain SQL: the entity only
+ * waits when it and its store are APPROVED and its photos are not the ones its clip was made from. Plain SQL: the entity only
  * reads these columns, so a seller who edits the product meanwhile never writes an old state back.
  */
 @Component
@@ -68,6 +68,7 @@ class ClipQueue {
              AS ids) shots
             WHERE p.status = 'APPROVED' AND p.deleted_at IS NULL AND p.video_key IS NULL
               AND cardinality(shots.ids) > 0
+              AND EXISTS (SELECT 1 FROM stores s WHERE s.id = p.store_id AND s.status = 'APPROVED')
               AND NOT EXISTS (SELECT 1 FROM product_images d WHERE d.product_id = p.id
                               AND d.storage_key LIKE 'demo/%')
               AND p.clip_status <> 'RUNNING'
@@ -125,6 +126,7 @@ class ClipQueue {
         }
         jdbc.update("""
                 UPDATE products SET clip_status = 'READY', clip_key = ?, clip_size_bytes = ?,
+                    clip_key_image_ids = clip_image_ids,
                     clip_ai_generated = EXISTS (SELECT 1 FROM product_images i
                                                 WHERE i.id = ANY (?::bigint[]) AND i.ai_generated)
                 WHERE id = ?

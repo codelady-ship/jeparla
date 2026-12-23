@@ -1,5 +1,6 @@
 package az.jeparla.clip;
 
+import az.jeparla.common.onnx.ImageDecoder;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -26,11 +27,11 @@ public final class ProductClip implements ClipFrames {
         this.part = ClipRenderer.FRAMES / photos.size();
     }
 
-    /** Films {@code photos} in this order, whatever their shape. */
-    static ProductClip of(List<BufferedImage> photos, DepthEstimator estimator) throws IOException {
+    /** Films {@code photos} (files) in this order. Only one is held in memory at its full size at a time. */
+    static ProductClip of(List<byte[]> photos, DepthEstimator estimator) throws IOException {
         List<ClipRenderer> renderers = new ArrayList<>();
-        for (BufferedImage photo : photos) {
-            BufferedImage image = ClipRenderer.crop(photo);
+        for (byte[] photo : photos) {
+            BufferedImage image = ClipRenderer.crop(ImageDecoder.decode(photo));
             renderers.add(new ClipRenderer(image, estimator.depth(image)));
         }
         return new ProductClip(renderers);

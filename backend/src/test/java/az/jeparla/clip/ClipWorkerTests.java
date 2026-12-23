@@ -186,6 +186,38 @@ class ClipWorkerTests extends MerchantApiTestBase {
     }
 
     @Test
+    void aPhotoOnlyInTheClipBeforeAFailedOneIsNotShownAfterItsRemoval() throws Exception {
+        approve();
+        worker.run();
+        String old = (String) clip().get("clip_key");
+        // Another studio image comes first, and the clip with it fails for good.
+        photo(4, -1, true, false);
+        jdbc.update("UPDATE products SET status = 'APPROVED' WHERE id = ?", productId);
+        maker.broken = true;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            worker.run();
+            dueNow();
+        }
+        assertThat(clip()).containsEntry("clip_status", "FAILED").containsEntry("clip_key", old);
+
+        mvc.perform(delete("/api/v1/merchant/products/" + productId + "/images/" + studio).with(seller.token()))
+                .andExpect(status().isNoContent());
+
+        assertThat(clip()).containsEntry("clip_key", null).containsEntry("clip_status", "PENDING");
+        assertThat(storage.contains(old)).isFalse();
+    }
+
+    @Test
+    void aProductOfABlockedStoreWaits() {
+        approve();
+        jdbc.update("UPDATE stores SET status = 'BLOCKED' WHERE id = ?", seller.storeId());
+        assertThat(worker.run()).isZero();
+
+        jdbc.update("UPDATE stores SET status = 'APPROVED' WHERE id = ?", seller.storeId());
+        assertThat(worker.run()).isEqualTo(1);
+    }
+
+    @Test
     void aPhotoRemovedWhileTheProductIsFilmedIsNeverShown() {
         approve();
         maker.during = () -> {
