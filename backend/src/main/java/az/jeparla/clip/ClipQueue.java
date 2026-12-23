@@ -164,7 +164,7 @@ class ClipQueue {
         List<Integer> attempts = jdbc.queryForList("""
                 UPDATE products
                 SET clip_status = CASE WHEN clip_attempts >= ? THEN 'FAILED' ELSE 'PENDING' END,
-                    clip_next_at = CASE WHEN clip_attempts >= ? THEN ? ELSE ? END
+                    clip_next_at = CASE WHEN clip_attempts >= ? THEN ?::timestamptz ELSE ?::timestamptz END
                 WHERE id = ? AND clip_status = 'RUNNING' RETURNING clip_attempts
                 """, Integer.class, MAX_ATTEMPTS, MAX_ATTEMPTS,
                 Timestamp.from(clock.instant().plus(FAILED_RETRY_AFTER)), later(), productId);
