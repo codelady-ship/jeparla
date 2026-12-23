@@ -22,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The approved products that wait for a clip, in {@code products.clip_*} (V89). Nothing puts a product here: it
- * waits when it and its store are APPROVED and its photos are not the ones its clip was made from. Plain SQL: the entity only
+ * waits when it and its store are APPROVED and its photos are not the ones its clip was made from
+ * (after {@link #REORDER_AFTER} when none of them is new). Plain SQL: the entity only
  * reads these columns, so a seller who edits the product meanwhile never writes an old state back.
  */
 @Component
@@ -33,6 +34,12 @@ class ClipQueue {
     static final Duration STUCK_AFTER = Duration.ofMinutes(45);
     /** Pause after a clip that failed, and after a storage outage. */
     static final Duration RETRY_AFTER = Duration.ofMinutes(5);
+
+    /**
+     * Pause between clips of a product whose photos only changed places. A new photo is reviewed by an admin first; a
+     * new order is not, so without this a seller could keep the server rendering by swapping two photos.
+     */
+    static final Duration REORDER_AFTER = Duration.ofHours(24);
 
     /** A product to film; {@code storageKeys} of {@code imageIds}, in the order they are shown. */
     record Job(long productId, long storeId, List<Long> imageIds, List<String> storageKeys) {
@@ -72,14 +79,17 @@ class ClipQueue {
               AND NOT EXISTS (SELECT 1 FROM product_images d WHERE d.product_id = p.id
                               AND d.storage_key LIKE 'demo/%')
               AND p.clip_status <> 'RUNNING'
-              AND (p.clip_status = 'PENDING' OR p.clip_image_ids IS DISTINCT FROM shots.ids)
+              AND (p.clip_status = 'PENDING' OR (p.clip_image_ids IS DISTINCT FROM shots.ids
+                   AND (p.clip_started_at <= ?
+                        OR EXISTS (SELECT 1 FROM product_images n WHERE n.id = ANY (shots.ids)
+                                   AND n.created_at > p.clip_started_at))))
               AND (p.clip_next_at IS NULL OR p.clip_next_at <= ?)
             """;
 
     @Transactional(readOnly = true)
     public boolean hasWork() {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 " + WAITING + ")", Boolean.class,
-                now()));
+                reorderLimit(), now()));
     }
 
     /** Takes the next product, new ones before repeated ones; several instances never take the same one. */
@@ -100,7 +110,7 @@ class ClipQueue {
                 """,
                 (rs, n) -> new Taken(rs.getLong(1), rs.getLong(2),
                         Arrays.asList((Long[]) rs.getArray(3).getArray())),
-                now(), now());
+                now(), reorderLimit(), now());
         return taken.stream().findFirst().map(t -> {
             List<String> keys = new ArrayList<>();
             for (Long imageId : t.imageIds()) {
@@ -170,6 +180,10 @@ class ClipQueue {
 
     private Timestamp now() {
         return Timestamp.from(clock.instant());
+    }
+
+    private Timestamp reorderLimit() {
+        return Timestamp.from(clock.instant().minus(REORDER_AFTER));
     }
 
     private Timestamp later() {

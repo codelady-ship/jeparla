@@ -17,7 +17,8 @@ video hazırlanırdı (#400, V78); indi hazırlanmır və göstərilmir.
 3. Video məhsul səhifəsində məhsulun videosu kimi 3-cü kadrda görünür, "Şəkillərdən hazırlanıb" yazısı və AI şəkli
    varsa "AI video" nişanı ilə. Fayl yalnız alıcı oynat düyməsini basanda yüklənir. Yüklənmiş video (#117) olan
    məhsulda o göstərilir və avtomatik video hazırlanmır.
-4. Şəkil dəyişəndə video yenidən hazırlanır, hazır olana qədər köhnəsi qalır. Videodakı şəkil silinəndə isə video
+4. Yeni şəkil təsdiqlənəndə video yenidən hazırlanır; yalnız şəkillərin sırası dəyişibsə, məhsula 24 saatda ən çoxu
+   bir dəfə. Yenisi hazır olana qədər köhnəsi qalır. Videodakı şəkil silinəndə isə video
    dərhal səhifədən götürülür və faylı silinir.
 5. Alınmasa, 5 dəqiqə ara ilə 3 cəhddən sonra `FAILED`: yalnız adminlərə bildiriş gedir, məhsul videosuz qalır.
    Storage kəsintisi, çatışmayan `ffmpeg` və ya model cəhd sayılmır: iş 5 dəqiqə dayanır (#423).

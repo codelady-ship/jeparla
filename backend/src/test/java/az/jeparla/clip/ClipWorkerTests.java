@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -112,6 +113,11 @@ class ClipWorkerTests extends MerchantApiTestBase {
         jdbc.update("UPDATE products SET clip_next_at = NULL WHERE id = ?", productId);
     }
 
+    private void startedADayAgo() {
+        jdbc.update("UPDATE products SET clip_started_at = clip_started_at - interval '25 hours' WHERE id = ?",
+                productId);
+    }
+
     private List<String> clipFiles() {
         return storage.publicKeys("products/" + seller.storeId() + "/" + productId + "/clip/");
     }
@@ -178,11 +184,41 @@ class ClipWorkerTests extends MerchantApiTestBase {
         String old = (String) clip().get("clip_key");
         // The studio image now counts as an on-model image and comes first.
         jdbc.update("UPDATE product_images SET on_model = TRUE, sort_order = -1 WHERE id = ?", studio);
+        startedADayAgo();
 
         assertThat(worker.run()).isEqualTo(1);
 
         assertThat(maker.filmed.getLast()).containsExactly(1, 2);
         assertThat(clipFiles()).hasSize(1).doesNotContain(old);
+    }
+
+    @Test
+    void aNewOrderOfTheSamePhotosIsFilmedOnceADay() throws Exception {
+        approve();
+        long second = photo(4, 3, false, false);
+        approve();
+        assertThat(worker.run()).isEqualTo(1);
+
+        mvc.perform(json(put("/api/v1/merchant/products/" + productId + "/images/order"),
+                "{\"imageIds\": [%d, %d, %d, %d]}".formatted(second, original, studio, model)).with(seller.token()))
+                .andExpect(status().isOk());
+
+        assertThat(worker.run()).as("no photo is new").isZero();
+        assertThat(clip()).containsEntry("clip_status", "READY");
+        startedADayAgo();
+        assertThat(worker.run()).isEqualTo(1);
+        assertThat(maker.filmed).containsExactly(List.of(1, 2, 3), List.of(4, 2, 3));
+    }
+
+    @Test
+    void aNewPhotoIsFilmedWithoutThePause() throws Exception {
+        approve();
+        worker.run();
+        photo(4, -1, false, false);
+        approve();
+
+        assertThat(worker.run()).isEqualTo(1);
+        assertThat(maker.filmed.getLast()).containsExactly(4, 2, 3);
     }
 
     @Test
