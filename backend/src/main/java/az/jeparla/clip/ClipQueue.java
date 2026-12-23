@@ -36,6 +36,12 @@ class ClipQueue {
     static final Duration RETRY_AFTER = Duration.ofMinutes(5);
 
     /**
+     * A FAILED product gets one more attempt this often (#423): its photos are fine for the buyers, so nobody changes
+     * them, and what broke may be repaired by a later version.
+     */
+    static final Duration FAILED_RETRY_AFTER = Duration.ofDays(7);
+
+    /**
      * Pause between clips of a product whose photos only changed places. A new photo is reviewed by an admin first; a
      * new order is not, so without this a seller could keep the server rendering by swapping two photos.
      */
@@ -79,17 +85,18 @@ class ClipQueue {
               AND NOT EXISTS (SELECT 1 FROM product_images d WHERE d.product_id = p.id
                               AND d.storage_key LIKE 'demo/%')
               AND p.clip_status <> 'RUNNING'
-              AND (p.clip_status = 'PENDING' OR (p.clip_image_ids IS DISTINCT FROM shots.ids
+              AND (p.clip_status = 'PENDING' OR (p.clip_status = 'FAILED' AND p.clip_next_at <= ?)
+                   OR (p.clip_image_ids IS DISTINCT FROM shots.ids
                    AND (p.clip_started_at <= ?
                         OR EXISTS (SELECT 1 FROM product_images n WHERE n.id = ANY (shots.ids)
                                    AND n.created_at > p.clip_started_at))))
-              AND (p.clip_next_at IS NULL OR p.clip_next_at <= ?)
+              AND (p.clip_next_at IS NULL OR p.clip_next_at <= ? OR p.clip_status = 'FAILED')
             """;
 
     @Transactional(readOnly = true)
     public boolean hasWork() {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 " + WAITING + ")", Boolean.class,
-                reorderLimit(), now()));
+                now(), reorderLimit(), now()));
     }
 
     /** Takes the next product, new ones before repeated ones; several instances never take the same one. */
@@ -110,7 +117,7 @@ class ClipQueue {
                 """,
                 (rs, n) -> new Taken(rs.getLong(1), rs.getLong(2),
                         Arrays.asList((Long[]) rs.getArray(3).getArray())),
-                now(), reorderLimit(), now());
+                now(), now(), reorderLimit(), now());
         return taken.stream().findFirst().map(t -> {
             List<String> keys = new ArrayList<>();
             for (Long imageId : t.imageIds()) {
@@ -148,15 +155,20 @@ class ClipQueue {
     record Replaced(String key) {
     }
 
-    /** Back to the queue for later, or after the last attempt FAILED with a notice to the admins. */
+    /**
+     * Back to the queue for later, or from the last attempt on FAILED until {@link #FAILED_RETRY_AFTER}. The admins
+     * are told once, not after every later attempt.
+     */
     @Transactional
     public void failed(long productId) {
-        List<String> status = jdbc.queryForList("""
+        List<Integer> attempts = jdbc.queryForList("""
                 UPDATE products
-                SET clip_status = CASE WHEN clip_attempts >= ? THEN 'FAILED' ELSE 'PENDING' END, clip_next_at = ?
-                WHERE id = ? AND clip_status = 'RUNNING' RETURNING clip_status
-                """, String.class, MAX_ATTEMPTS, later(), productId);
-        if (status.contains("FAILED")) {
+                SET clip_status = CASE WHEN clip_attempts >= ? THEN 'FAILED' ELSE 'PENDING' END,
+                    clip_next_at = CASE WHEN clip_attempts >= ? THEN ? ELSE ? END
+                WHERE id = ? AND clip_status = 'RUNNING' RETURNING clip_attempts
+                """, Integer.class, MAX_ATTEMPTS, MAX_ATTEMPTS,
+                Timestamp.from(clock.instant().plus(FAILED_RETRY_AFTER)), later(), productId);
+        if (attempts.contains(MAX_ATTEMPTS)) {
             notifyFailed(productId);
         }
     }

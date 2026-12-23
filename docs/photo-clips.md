@@ -20,7 +20,7 @@ video hazırlanırdı (#400, V78); indi hazırlanmır və göstərilmir.
 4. Yeni şəkil təsdiqlənəndə video yenidən hazırlanır; yalnız şəkillərin sırası dəyişibsə, məhsula 24 saatda ən çoxu
    bir dəfə. Yenisi hazır olana qədər köhnəsi qalır. Videodakı şəkil silinəndə isə video
    dərhal səhifədən götürülür və faylı silinir.
-5. Alınmasa, 5 dəqiqə ara ilə 3 cəhddən sonra `FAILED`: yalnız adminlərə bildiriş gedir, məhsul videosuz qalır.
+5. Alınmasa, 5 dəqiqə ara ilə 3 cəhddən sonra `FAILED`: yalnız adminlərə bildiriş gedir, məhsul videosuz qalır. Sonra həftədə bir dəfə, yeni bildiriş olmadan yenidən cəhd edilir; yeni şəkil gələndə dərhal.
    Storage kəsintisi, çatışmayan `ffmpeg` və ya model cəhd sayılmır: iş 5 dəqiqə dayanır (#423).
 
 Bu, 3D model deyil: əşyanın şəkildə görünməyən tərəfi uydurulmur, kamera yalnız görünən üz ətrafında azca hərəkət edir.
