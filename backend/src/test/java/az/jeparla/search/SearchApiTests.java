@@ -172,6 +172,29 @@ class SearchApiTests {
                 .isEqualTo("uzuk");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"pearl", "pearls", "Жемчуг", "жемчужное", "inci", "İnci", "pearl necklace"})
+    void pearlWordsInThreeLanguagesFindMirvari(String q) throws Exception {
+        // A necklace whose name says "mirvari" in every language, as sellers write it (#544).
+        long necklace = jdbc.queryForObject("SELECT min(p.id) FROM products p JOIN categories c ON c.id = p.category_id"
+                + " WHERE c.slug = 'boyunbagilar' AND p.status = 'APPROVED'", Long.class);
+        assertThat(productIds(q)).as("before").doesNotContain(necklace);
+        jdbc.update("UPDATE products SET name_az = 'Mirvari dəst', name_en = 'Mirvari dəst', name_ru = 'Mirvari dəst'"
+                + " WHERE id = ?", necklace);
+        assertThat(productIds(q)).contains(necklace);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"bijuteriya", "Bijuteriyalar", "bijut", "bijouterie", "бижутерия", "бижутерии"})
+    void bijouterieWordsFindTheFashionProducts(String q) throws Exception {
+        List<Long> fashion = jdbc.queryForList("SELECT id FROM products WHERE material_kind = 'FASHION'"
+                + " AND status = 'APPROVED' AND deleted_at IS NULL", Long.class);
+        assertThat(fashion).isNotEmpty();
+        assertThat(productIds(q)).containsExactlyInAnyOrderElementsOf(fashion);
+        // Still AND: another word that does not match finds nothing.
+        assertThat(productIds(q + " zzzqqq")).isEmpty();
+    }
+
     @Test
     void everyWordMustMatch() throws Exception {
         List<Long> goldRings = productIds("qızıl nişan");

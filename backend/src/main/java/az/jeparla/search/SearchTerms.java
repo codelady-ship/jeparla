@@ -20,6 +20,10 @@ record SearchTerms(List<Word> words, String phrase) {
     static final int MAX_WORDS = 8;
     /** Shorter words only match as a word start: a 2-letter typo matches almost everything. */
     static final int MIN_FUZZY_LENGTH = 3;
+    /** The folded word for the FASHION kind (#544); other languages reach it through V97 {@code search_synonyms}. */
+    static final String BIJOUTERIE = "bijuteriya";
+    /** Letters a word needs before it counts as the start of {@link #BIJOUTERIE}: "biju", not "bi". */
+    static final int MIN_BIJOUTERIE_LENGTH = 4;
 
     /**
      * One query word.
@@ -34,6 +38,15 @@ record SearchTerms(List<Word> words, String phrase) {
         /** Typo tolerance (trigram word similarity) for words of 3 and more letters. */
         boolean fuzzy() {
             return text.codePointCount(0, text.length()) >= MIN_FUZZY_LENGTH;
+        }
+
+        /**
+         * The word names bijouterie as a kind of product: "bijuteriya", a longer form of it, its start (typed
+         * so far) or a synonym. Such a word finds every FASHION product, whatever its name says.
+         */
+        boolean bijouterie() {
+            return text.startsWith(BIJOUTERIE) || synonyms.contains(BIJOUTERIE)
+                    || (text.length() >= MIN_BIJOUTERIE_LENGTH && BIJOUTERIE.startsWith(text));
         }
     }
 
