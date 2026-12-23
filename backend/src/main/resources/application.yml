@@ -288,6 +288,10 @@ jeparla:
   stock-notices:
     cron: ${JEPARLA_STOCK_NOTICES_CRON:0 20 * * * *}
     zone: Asia/Baku
+  # "New product in a store you like" (#365) of products approved in the same quiet hours, hourly (#534). In the day the
+  # notice is sent right after the approval. "-" turns the schedule off: the night's news is then never sent.
+  store-news:
+    cron: ${JEPARLA_STORE_NEWS_CRON:0 15 * * * *}
   # Campaign prices of the day (#360), hourly; the first run is just after midnight in Baku.
   campaigns:
     cron: ${JEPARLA_CAMPAIGNS_CRON:0 5 * * * *}
