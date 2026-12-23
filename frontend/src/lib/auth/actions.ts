@@ -2,7 +2,9 @@
 
 import type { Session } from "./session";
 import { setSession } from "./client";
+import { cartMirror } from "@/lib/cart/cart";
 import { syncCart } from "@/lib/cart/sync";
+import { favoritesMirror } from "@/lib/saved/account";
 import { syncFavorites } from "@/lib/saved/account-sync";
 import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-session";
 
@@ -24,7 +26,17 @@ export async function signOut() {
     }),
   }).catch(() => undefined);
   await push?.unsubscribe().catch(() => false);
+  forgetAccountLists();
   setSession(null);
+}
+
+/**
+ * What this browser knew about the last account's lists does not hold for the next sign-in: its
+ * whole list is merged once, like a guest's, and nothing is deleted from the account (#547).
+ */
+function forgetAccountLists() {
+  favoritesMirror.forget();
+  cartMirror.forget();
 }
 
 export type AuthResult =
@@ -49,6 +61,7 @@ export async function postAuth(path: string, body: unknown): Promise<AuthResult>
     // Push left in this browser by another account stops here (#374).
     void releaseForeignPush();
     // A buyer's favourites and cart, with their saved prices, move into the account (#112, #359).
+    forgetAccountLists();
     if (data.session.role === "USER") {
       void syncFavorites();
       void syncCart();

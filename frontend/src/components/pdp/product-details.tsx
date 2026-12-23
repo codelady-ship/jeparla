@@ -43,6 +43,7 @@ import { Gallery } from "./gallery";
 import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
 import { MakeInGold } from "./make-in-gold";
+import { REPORT_REASONS } from "@/lib/report";
 import { ReportButton } from "./report-button";
 import { TermHint } from "./term-hint";
 import { MetalSwitch } from "./metal-switch";
@@ -502,18 +503,22 @@ export async function ProductDetails({
           </section>
 
           <ReportButton
+            productId={p.id}
             labels={{
               open: t("report.open"),
               title: t("report.title"),
               text: t("report.text"),
               reasonsLegend: t("report.reason"),
-              reasons: (["WRONG_INFO", "FAKE", "PRICE", "OTHER"] as const).map((r) => ({
+              reasons: REPORT_REASONS.map((r) => ({
                 value: r,
                 label: t(`report.reasons.${r}`),
               })),
               details: t("report.details"),
               submit: t("report.submit"),
-              unavailable: t("report.unavailable"),
+              sending: t("report.sending"),
+              sent: t("report.sent"),
+              rateLimited: t("report.rateLimited"),
+              failed: t("report.failed"),
               close: tc("close"),
             }}
           />
