@@ -21,7 +21,14 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/money";
 import { sendJson } from "@/lib/merchant/client";
 import type { MerchantVideo } from "@/lib/merchant/video";
-import { firstOpenStep, productDraft, STEPS, type ProductDraft } from "@/lib/merchant/draft";
+import {
+  afterFailedSave,
+  firstOpenStep,
+  productDraft,
+  STEPS,
+  type PartialSave,
+  type ProductDraft,
+} from "@/lib/merchant/draft";
 import {
   basicsStep,
   docsStep,
@@ -76,12 +83,8 @@ type SaveAnswer = {
   onModel?: "queued" | "not_started";
 };
 
-/** The save route's answer when the API refused photos (#398). */
-type PhotosRefusedAnswer = {
-  productId: number;
-  attached: Record<string, number>;
-  refused: Record<string, string>;
-};
+/** The save route's answer when the product was saved in part; `refused` photos (#398). */
+type FailedAnswer = PartialSave & { refused?: Record<string, string> };
 
 const STEP_KEYS = ["1", "2", "3", "4", "5"] as const;
 const METALS: MetalType[] = ["GOLD", "SILVER", "PLATINUM", "PALLADIUM"];
@@ -338,46 +341,31 @@ export function ProductForm({
       return fail({ form: "docsRequired" });
     setPending(intent);
     const existingId = creating ? draft.productId : draftKey;
+    // Kept in the draft before sending: a retry after a lost answer finds the same product (#536).
+    const createKey = existingId ? undefined : (draft.createKey ?? crypto.randomUUID?.());
+    if (createKey !== draft.createKey) update((d) => ({ ...d, createKey }));
     const result = !existingId
-      ? await sendJson<SaveAnswer>("POST", "/api/merchant/products", { intent, product: withKind })
+      ? await sendJson<SaveAnswer>("POST", "/api/merchant/products", {
+          intent,
+          product: withKind,
+          idempotencyKey: createKey,
+          retry: draft.createKey !== undefined,
+        })
       : await sendJson<SaveAnswer>("PUT", `/api/merchant/products/${existingId}`, {
           intent,
           product: withKind,
         });
     setPending(null);
     if (!result.ok) {
-      const photos = result.data as Partial<PhotosRefusedAnswer> | undefined;
-      if (photos?.refused && photos.productId) {
-        const { productId: id, attached = {} } = photos;
-        // The product and its good photos are saved: the next save goes on from there.
-        update((d) => ({
-          ...d,
-          ...(creating ? { productId: id } : {}),
-          input: {
-            ...d.input,
-            images: d.input.images.map((img) =>
-              attached[img.id] ? { ...img, id: `img${attached[img.id]}` } : img,
-            ),
-          },
-        }));
-        setRefused(photos.refused);
+      const answer = (result.data ?? {}) as FailedAnswer;
+      update((d) => afterFailedSave(d, creating, result.status, answer));
+      if (answer.refused) {
+        setRefused(answer.refused);
         // Focus goes to the refused photo, not to the heading of the step.
         lastStep.current = 1;
         setStep(1);
         return fail({});
       }
-      if (result.status === 404 && creating && draft.productId)
-        // Deleted in the product list meanwhile: the next save creates it again, with all photos.
-        update((d) => ({
-          ...d,
-          productId: undefined,
-          input: {
-            ...d.input,
-            images: d.input.images.map((img) =>
-              img.url.startsWith("data:") ? { ...img, id: `new-${img.id}` } : img,
-            ),
-          },
-        }));
       const errs = result.errors;
       return fail(errs.form ? errs : { ...errs, form: "check" });
     }

@@ -263,6 +263,10 @@ export const productInput = z
 export const productSubmit = z.object({
   intent: z.enum(["DRAFT", "REVIEW"]),
   product: productInput,
+  /** One per form draft: a repeated create answers with the same product (#536). */
+  idempotencyKey: z.uuid().optional(),
+  /** The key was sent before and no answer came back. */
+  retry: z.boolean().optional(),
 });
 
 export const statusChange = z.object({ status: z.enum(["APPROVED", "INACTIVE"]) });
