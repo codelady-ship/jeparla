@@ -2,7 +2,6 @@ package az.jeparla.merchant;
 
 import az.jeparla.common.dto.Decimal;
 import az.jeparla.common.dto.LocalizedTextDto;
-import az.jeparla.clip.ClipProperties;
 import az.jeparla.common.storage.ImageUrls;
 import az.jeparla.merchant.dto.MerchantEvidencePhotoDto;
 import az.jeparla.merchant.dto.MerchantImageDto;
@@ -29,11 +28,9 @@ class MerchantViews {
             .thenComparing(ProductImage::getId, Comparator.nullsLast(Comparator.naturalOrder()));
 
     private final ImageUrls imageUrls;
-    private final ClipProperties clips;
 
-    MerchantViews(ImageUrls imageUrls, ClipProperties clips) {
+    MerchantViews(ImageUrls imageUrls) {
         this.imageUrls = imageUrls;
-        this.clips = clips;
     }
 
     MerchantProductDto product(Product product) {
@@ -80,8 +77,6 @@ class MerchantViews {
     MerchantImageDto image(ProductImage image) {
         return new MerchantImageDto(image.getId(), imageUrls.url(image.getStorageKey()),
                 LocalizedTextDto.of(image.getAlt()), image.getWidth(), image.getHeight(), image.getContentType(),
-                image.getSizeBytes(), image.isAiGenerated(), image.getSortOrder(),
-                clips.enabled() || image.getClipKey() != null ? image.getClipStatus() : null,
-                imageUrls.url(image.getClipKey()));
+                image.getSizeBytes(), image.isAiGenerated(), image.getSortOrder());
     }
 }

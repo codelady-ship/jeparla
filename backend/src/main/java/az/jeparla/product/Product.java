@@ -1,5 +1,7 @@
 package az.jeparla.product;
 
+import az.jeparla.clip.ClipRenderer;
+import az.jeparla.clip.ClipWorker;
 import az.jeparla.collection.OccasionCollection;
 import az.jeparla.common.i18n.LocalizedText;
 import az.jeparla.common.persistence.TimestampedEntity;
@@ -146,6 +148,16 @@ public class Product extends TimestampedEntity {
 
     @Column(name = "video_ai_generated")
     private Boolean videoAiGenerated;
+
+    /** The clip made from the photos (#516, V89); written by the clip worker only, never by an update here. */
+    @Column(name = "clip_key", insertable = false, updatable = false)
+    private String clipKey;
+
+    @Column(name = "clip_size_bytes", insertable = false, updatable = false)
+    private Long clipSizeBytes;
+
+    @Column(name = "clip_ai_generated", insertable = false, updatable = false)
+    private Boolean clipAiGenerated;
 
     @Column(name = "hidden_by_seller", nullable = false)
     private boolean hiddenBySeller;
@@ -389,6 +401,13 @@ public class Product extends TimestampedEntity {
         return videoKey == null ? Optional.empty()
                 : Optional.of(new ProductVideo(videoKey, videoContentType, videoSizeBytes, videoDurationMs, videoWidth,
                         videoHeight, videoAiGenerated));
+    }
+
+    /** The clip made from the photos of the product (#516), or empty until it is ready. */
+    public Optional<ProductVideo> getClip() {
+        return clipKey == null ? Optional.empty()
+                : Optional.of(new ProductVideo(clipKey, ClipWorker.CONTENT_TYPE, clipSizeBytes,
+                        ClipRenderer.SECONDS * 1000, ClipRenderer.WIDTH, ClipRenderer.HEIGHT, clipAiGenerated));
     }
 
     /** Sets the one video of the product, replacing the one it had. */

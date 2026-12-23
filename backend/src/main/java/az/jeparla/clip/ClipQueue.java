@@ -11,15 +11,19 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The photos that wait for a clip, in {@code product_images.clip_*}. Plain SQL: the entities only read these
- * columns, so a seller who reorders the photos meanwhile never writes an old state back.
+ * The approved products that wait for a clip, in {@code products.clip_*} (V89). Nothing puts a product here: it
+ * waits when it is APPROVED and its photos are not the ones its clip was made from. Plain SQL: the entity only
+ * reads these columns, so a seller who edits the product meanwhile never writes an old state back.
  */
 @Component
 class ClipQueue {
@@ -27,9 +31,11 @@ class ClipQueue {
     static final int MAX_ATTEMPTS = 3;
     /** A clip takes minutes; one that runs this long was cut off by a restart. */
     static final Duration STUCK_AFTER = Duration.ofMinutes(45);
+    /** Pause after a clip that failed, and after a storage outage. */
+    static final Duration RETRY_AFTER = Duration.ofMinutes(5);
 
-    /** A photo to film. */
-    record Photo(long imageId, long productId, long storeId, String storageKey) {
+    /** A product to film; {@code storageKeys} of {@code imageIds}, in the order they are shown. */
+    record Job(long productId, long storeId, List<Long> imageIds, List<String> storageKeys) {
     }
 
     private final JdbcTemplate jdbc;
@@ -47,78 +53,137 @@ class ClipQueue {
         this.clock = clock;
     }
 
-    @Transactional(readOnly = true)
-    public boolean hasWork() {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (" + WAITING + ")", Boolean.class));
-    }
+    /** The first original, studio and on-model photo of a product, without the kinds it does not have. */
+    private static final String SHOTS = """
+            array_remove(ARRAY[
+                (SELECT i.id FROM product_images i WHERE i.product_id = p.id AND NOT i.ai_generated
+                 ORDER BY i.sort_order, i.id LIMIT 1),
+                (SELECT i.id FROM product_images i WHERE i.product_id = p.id AND i.ai_generated AND NOT i.on_model
+                 ORDER BY i.sort_order, i.id LIMIT 1),
+                (SELECT i.id FROM product_images i WHERE i.product_id = p.id AND i.on_model
+                 ORDER BY i.sort_order, i.id LIMIT 1)], NULL)""";
 
     private static final String WAITING = """
-            SELECT i.id FROM product_images i JOIN products p ON p.id = i.product_id
-            WHERE i.clip_status = 'PENDING' AND p.deleted_at IS NULL AND i.storage_key NOT LIKE 'demo/%'""";
+            FROM products p CROSS JOIN LATERAL (SELECT\s""" + SHOTS + """
+             AS ids) shots
+            WHERE p.status = 'APPROVED' AND p.deleted_at IS NULL AND p.video_key IS NULL
+              AND cardinality(shots.ids) > 0
+              AND NOT EXISTS (SELECT 1 FROM product_images d WHERE d.product_id = p.id
+                              AND d.storage_key LIKE 'demo/%')
+              AND p.clip_status <> 'RUNNING'
+              AND (p.clip_status = 'PENDING' OR p.clip_image_ids IS DISTINCT FROM shots.ids)
+              AND (p.clip_next_at IS NULL OR p.clip_next_at <= ?)
+            """;
 
-    /** Takes the next photo, new ones before repeated ones; several instances never take the same one. */
+    @Transactional(readOnly = true)
+    public boolean hasWork() {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 " + WAITING + ")", Boolean.class,
+                now()));
+    }
+
+    /** Takes the next product, new ones before repeated ones; several instances never take the same one. */
     @Transactional
-    public Optional<Photo> claim() {
-        List<Photo> taken = jdbc.query("""
-                UPDATE product_images t
-                SET clip_status = 'RUNNING', clip_attempts = clip_attempts + 1, clip_started_at = ?
-                FROM products p
-                WHERE p.id = t.product_id AND t.id = (
+    public Optional<Job> claim() {
+        record Taken(long productId, long storeId, List<Long> imageIds) {
+        }
+        List<Taken> taken = jdbc.query("""
+                UPDATE products t
+                SET clip_status = 'RUNNING', clip_started_at = ?, clip_next_at = NULL, clip_image_ids = next.ids,
+                    clip_attempts = CASE WHEN t.clip_image_ids IS DISTINCT FROM next.ids THEN 1
+                                         ELSE t.clip_attempts + 1 END
+                FROM (SELECT p.id, shots.ids
                 """ + WAITING + """
-
-                    ORDER BY i.clip_attempts, i.created_at DESC, i.id LIMIT 1 FOR UPDATE OF i SKIP LOCKED)
-                RETURNING t.id, t.product_id, p.store_id, t.storage_key
+                      ORDER BY p.clip_attempts, p.published_at DESC, p.id LIMIT 1 FOR UPDATE OF p SKIP LOCKED) next
+                WHERE t.id = next.id
+                RETURNING t.id, t.store_id, t.clip_image_ids
                 """,
-                (rs, n) -> new Photo(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getString(4)),
-                Timestamp.from(clock.instant()));
-        return taken.stream().findFirst();
+                (rs, n) -> new Taken(rs.getLong(1), rs.getLong(2),
+                        Arrays.asList((Long[]) rs.getArray(3).getArray())),
+                now(), now());
+        return taken.stream().findFirst().map(t -> {
+            List<String> keys = new ArrayList<>();
+            for (Long imageId : t.imageIds()) {
+                keys.addAll(jdbc.queryForList("SELECT storage_key FROM product_images WHERE id = ?", String.class,
+                        imageId));
+            }
+            return new Job(t.productId(), t.storeId(), t.imageIds(), keys);
+        });
     }
 
-    /** Records the published clip; false when the photo was removed or taken again meanwhile. */
+    /**
+     * Records the published clip. Empty when a photo was removed or the product taken again meanwhile; otherwise
+     * the file it replaces, if there was one.
+     */
     @Transactional
-    public boolean ready(Photo photo, String clipKey, long sizeBytes) {
-        return jdbc.update("""
-                UPDATE product_images SET clip_status = 'READY', clip_key = ?, clip_size_bytes = ?
-                WHERE id = ? AND clip_status = 'RUNNING'
-                """, clipKey, sizeBytes, photo.imageId()) == 1;
+    public Optional<Replaced> ready(Job job, String clipKey, long sizeBytes) {
+        String ids = array(job.imageIds());
+        List<Replaced> old = jdbc.query("SELECT clip_key FROM products WHERE id = ? AND clip_status = 'RUNNING'"
+                + " AND clip_image_ids = ?::bigint[] FOR UPDATE", (rs, n) -> new Replaced(rs.getString(1)),
+                job.productId(), ids);
+        if (old.isEmpty()) {
+            return Optional.empty();
+        }
+        jdbc.update("""
+                UPDATE products SET clip_status = 'READY', clip_key = ?, clip_size_bytes = ?,
+                    clip_ai_generated = EXISTS (SELECT 1 FROM product_images i
+                                                WHERE i.id = ANY (?::bigint[]) AND i.ai_generated)
+                WHERE id = ?
+                """, clipKey, sizeBytes, ids, job.productId());
+        return Optional.of(old.getFirst());
     }
 
-    /** Back to the queue, or after the last attempt FAILED with a notice to the admins and the seller. */
+    /** @param key the file of the clip before, or null */
+    record Replaced(String key) {
+    }
+
+    /** Back to the queue for later, or after the last attempt FAILED with a notice to the admins. */
     @Transactional
-    public void failed(long imageId) {
+    public void failed(long productId) {
         List<String> status = jdbc.queryForList("""
-                UPDATE product_images
-                SET clip_status = CASE WHEN clip_attempts >= ? THEN 'FAILED' ELSE 'PENDING' END
+                UPDATE products
+                SET clip_status = CASE WHEN clip_attempts >= ? THEN 'FAILED' ELSE 'PENDING' END, clip_next_at = ?
                 WHERE id = ? AND clip_status = 'RUNNING' RETURNING clip_status
-                """, String.class, MAX_ATTEMPTS, imageId);
+                """, String.class, MAX_ATTEMPTS, later(), productId);
         if (status.contains("FAILED")) {
-            notifyFailed(imageId);
+            notifyFailed(productId);
         }
     }
 
-    /** Photos left RUNNING by a restart. */
+    /** Back to the queue for later without costing an attempt: the server was at fault, not the photos (#423). */
+    @Transactional
+    public void postpone(long productId) {
+        jdbc.update("UPDATE products SET clip_status = 'PENDING', clip_attempts = greatest(clip_attempts - 1, 0),"
+                + " clip_next_at = ? WHERE id = ? AND clip_status = 'RUNNING'", later(), productId);
+    }
+
+    /** Products left RUNNING by a restart. */
     @Transactional
     public void releaseStuck() {
         Instant limit = clock.instant().minus(STUCK_AFTER);
-        for (Long id : jdbc.queryForList("SELECT id FROM product_images WHERE clip_status = 'RUNNING'"
+        for (Long id : jdbc.queryForList("SELECT id FROM products WHERE clip_status = 'RUNNING'"
                 + " AND clip_started_at < ? FOR UPDATE SKIP LOCKED", Long.class, Timestamp.from(limit))) {
             failed(id);
         }
     }
 
-    /** One notice per product, however many of its photos fail. */
-    private void notifyFailed(long imageId) {
-        Long productId = jdbc.queryForObject("SELECT product_id FROM product_images WHERE id = ?", Long.class, imageId);
-        Integer failed = jdbc.queryForObject(
-                "SELECT count(*) FROM product_images WHERE product_id = ? AND clip_status = 'FAILED'", Integer.class,
-                productId);
+    private Timestamp now() {
+        return Timestamp.from(clock.instant());
+    }
+
+    private Timestamp later() {
+        return Timestamp.from(clock.instant().plus(RETRY_AFTER));
+    }
+
+    private static String array(List<Long> ids) {
+        return ids.stream().map(String::valueOf).collect(Collectors.joining(",", "{", "}"));
+    }
+
+    /** To the admins only: they approved these photos, so the seller has nothing to correct (#423). */
+    private void notifyFailed(long productId) {
         Product product = entityManager.find(Product.class, productId);
-        if (product == null || product.isDeleted() || failed == null || failed > 1) {
+        if (product == null || product.isDeleted()) {
             return;
         }
-        notifications.notify(product.getStore().getOwner(), NotificationKind.PHOTO_CLIP_FAILED,
-                locale -> new Object[] {product.getName().in(Language.of(locale))}, null,
-                "/merchant/products/" + productId + "/edit");
         for (User admin : users.findActiveAdmins()) {
             notifications.notify(admin, NotificationKind.ADMIN_PHOTO_CLIP_FAILED,
                     locale -> new Object[] {product.getStore().getName(), product.getName().in(Language.of(locale))},

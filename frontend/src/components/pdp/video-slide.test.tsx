@@ -10,7 +10,7 @@ const videoLabels: VideoLabels = {
   label: "Üzük: qısa video, səssiz",
   position: "Video, {n} / {total}",
   loading: "Video yüklənir",
-  fromPhoto: "Şəkildən hazırlanıb",
+  fromPhotos: "Şəkillərdən hazırlanıb",
 };
 const labels = {
   prev: "Əvvəlki şəkil",
@@ -169,28 +169,11 @@ describe("Gallery with a video", () => {
     expect(within(carousel).getByText("Şəkil 1 / 3")).toBeInTheDocument();
   });
 
-  it("puts the clip of a photo right after that photo, with its own poster and an honest label", () => {
-    const clip = (name: string): GalleryVideo => ({
-      ...video,
-      url: `https://img.example/products/1/2/clip/${name}.mp4`,
-      length: "0:15",
-      fromPhoto: true,
-    });
-    const { container } = render(
-      <Gallery
-        productId={1}
-        images={images.map((img, n) => ({ ...img, clip: clip(`c${n}`) }))}
-        labels={labels}
-      />,
-    );
-    expect(screen.getByText("1 / 4")).toBeInTheDocument();
-    const cells = [...container.querySelectorAll<HTMLElement>("ul > li")];
-    expect(cells).toHaveLength(4);
-    expect(within(cells[1]).getByText("Şəkildən hazırlanıb")).toBeInTheDocument();
-    expect(within(cells[3]).getByText("0:15")).toBeInTheDocument();
-    expect(cells[3].querySelector("img")?.getAttribute("src")).toContain("b.jpg");
-    // Nothing of the clips is requested before a click.
-    expect(container.innerHTML).not.toContain(".mp4");
+  it("says when the video was made from the photos", () => {
+    const { rerender } = render(slide(video));
+    expect(screen.queryByText("Şəkillərdən hazırlanıb")).toBeNull();
+    rerender(slide({ ...video, fromPhotos: true }));
+    expect(screen.getByText("Şəkillərdən hazırlanıb")).toBeInTheDocument();
   });
 
   it("leaves no frame, badge or gap when the product has no video", () => {

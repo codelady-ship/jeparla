@@ -534,7 +534,7 @@ public class MerchantImageService {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.last_original");
         }
         String key = image.getStorageKey();
-        Optional<String> clipKey = clips.keyForRemoval(imageId);
+        List<String> clipKeys = clips.keysForRemoval(productId, imageId);
         product.removeImage(image);
         productService.flush();
         audit.record("IMAGE_REMOVED", AuditTargetType.PRODUCT, product.getId(), product.getName().az(), null,
@@ -544,7 +544,7 @@ public class MerchantImageService {
                 @Override
                 public void afterCommit() {
                     discard(key);
-                    clipKey.ifPresent(MerchantImageService.this::discard);
+                    clipKeys.forEach(MerchantImageService.this::discard);
                 }
             });
         }

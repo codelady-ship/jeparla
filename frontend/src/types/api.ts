@@ -226,8 +226,6 @@ export type ProductImage = {
    * offered behind "Modeldə bax": a photoshoot or an AI-edited photo is aiGenerated only.
    */
   onModel?: boolean;
-  /** The 15 second MP4 clip the API made from this photo (V78); absent until it is ready. */
-  clipUrl?: string;
 };
 
 /**
@@ -242,6 +240,8 @@ export type ProductVideo = {
   height: number;
   /** An AI-generated or AI-edited video carries a visible label (CLAUDE.md, honesty). */
   aiGenerated: boolean;
+  /** Made by the API from the product's photos (#516), not filmed; absent when false. */
+  fromPhotos?: boolean;
 };
 
 export type StoneType = "DIAMOND" | "RUBY" | "SAPPHIRE" | "EMERALD" | "PEARL" | "CUBIC_ZIRCONIA";
