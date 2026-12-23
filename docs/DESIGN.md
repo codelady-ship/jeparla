@@ -95,6 +95,11 @@ Naxışlar:
   > = 84%. Film bölməyə girərkən 106%-dən yerinə oturur, məzmun keçəndə scrim bir az tündləşir
   > (`animation-timeline: view()`, linear); dəstəkləməyən brauzerdə bir dəfəlik keçid.
   > Reduced motion və Save-Data: yalnız poster, miqyas yoxdur. Pauza düyməsi (WCAG 2.2.2) qalır.
+- **Paralaks (sahibin istəyi, 2026-12-23):** bütün səhifələrdə scroll ilə gələn hər şey (`<Reveal>`,
+  qrup elementləri, bölmə başlıqları) öz dərinliyindən gəlir: sıradakı hər kart əvvəlkindən bir az
+  dərindən, ekranın üçdə birində hamısı düz sıraya oturur. Dekorativ şəkil (`.reveal-frame > img`)
+  çərçivəsində səhifədən yavaş sürüşür. Yalnız CSS (`translate`, `animation-timeline: view()`), JS yoxdur;
+  məhsul şəkli kəsilmir; ilk ekranda yalnız aşağı kənardan görünən kartlar yoldadır; film bölmələri və `[data-drift]` öz hərəkətini saxlayır.
 - **Məhsul şəkli:** `group` + `overflow-hidden` daxilində `img-zoom` (1.05, 1200 ms) və ikinci şəkil
   üçün `img-swap` (crossfade). Yalnız `hover: hover` cihazlarda.
 - **Link:** `link-underline`, xətt soldan sağa çəkilir.

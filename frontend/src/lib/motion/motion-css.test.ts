@@ -50,3 +50,21 @@ describe("micro-animations", () => {
     }
   });
 });
+
+describe("scroll parallax", () => {
+  const rules = css.slice(css.indexOf("@keyframes parallax-lag"));
+
+  it("moves only by translate, so layout never shifts", () => {
+    for (const head of ["@keyframes parallax-arrive", "@keyframes parallax-lag"]) {
+      const props = [...block(head).matchAll(/^\s*([a-z-]+)\s*:/gm)].map((m) => m[1]);
+      expect(new Set(props), head).toEqual(new Set(["translate"]));
+    }
+  });
+
+  it("runs only with motion allowed and scroll-driven animations", () => {
+    expect(rules).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*:root\[data-motion\]/,
+    );
+    expect(css.match(/animation: parallax-/g)).toHaveLength(2);
+  });
+});
