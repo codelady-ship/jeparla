@@ -30,6 +30,9 @@ jeparla:
   # StockNoticeJobTests run the stock-notice job themselves.
   stock-notices:
     cron: "-"
+  # IntakeApiTests run the intake notices themselves.
+  intake-notices:
+    cron: "-"
   # StorePlanNoticeJobTests run the plan notices themselves.
   store-plans:
     cron: "-"

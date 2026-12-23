@@ -155,8 +155,11 @@ async function Uploads({ params }: { params: Params }) {
             ))}
           </ul>
           <AdminIntl>
-            {/* Newest first: everything that came until the first one is prepared. */}
-            <IntakePhotosDone storeId={id} until={singlePhotos[0].createdAt} />
+            {/* Longest waiting first: everything that came until the last one shown is prepared. */}
+            <IntakePhotosDone
+              storeId={id}
+              until={singlePhotos[singlePhotos.length - 1].createdAt}
+            />
           </AdminIntl>
         </section>
       )}

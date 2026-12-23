@@ -107,6 +107,29 @@ public class IntakeStore {
     }
 
     /**
+     * Starts a batch only when the store never had one: uploads that waited already when this table was created (V79)
+     * never went from "nothing waits" to "something waits" (#425).
+     */
+    public void startFirstBatch(long storeId, Instant now) {
+        jdbc.update("""
+                INSERT INTO store_intakes (store_id, batch_started_at) VALUES (?, ?)
+                ON CONFLICT (store_id) DO UPDATE SET batch_started_at = EXCLUDED.batch_started_at
+                WHERE store_intakes.batch_started_at IS NULL
+                """, storeId, Timestamp.from(now));
+    }
+
+    /** Stores whose batch the admins have not heard of and may hear of now: see {@link #claimAdminNotice}. */
+    public List<Long> adminNoticesDue(Instant notAfter) {
+        return jdbc.queryForList("""
+                SELECT store_id FROM store_intakes
+                WHERE batch_started_at IS NOT NULL
+                  AND (admins_notified_at IS NULL
+                       OR (admins_notified_at < batch_started_at AND admins_notified_at <= ?))
+                ORDER BY batch_started_at, store_id
+                """, Long.class, Timestamp.from(notAfter));
+    }
+
+    /**
      * Records the notice to the admins; true when this call recorded it: the batch has none yet and the store's last
      * notice is not after {@code notAfter}.
      */
@@ -134,12 +157,17 @@ public class IntakeStore {
                 storeId) > 0;
     }
 
-    /** The single photos uploaded until {@code until} are prepared. */
+    /**
+     * The single photos uploaded until {@code until} are prepared. Never moves back: an older page of another admin
+     * must not put prepared photos in the queue again (#426).
+     */
     public void photosDone(long storeId, long adminId, Instant until) {
         jdbc.update("""
                 INSERT INTO store_intakes (store_id, photos_done_at, photos_done_by) VALUES (?, ?, ?)
                 ON CONFLICT (store_id) DO UPDATE
                 SET photos_done_at = EXCLUDED.photos_done_at, photos_done_by = EXCLUDED.photos_done_by
+                WHERE store_intakes.photos_done_at IS NULL
+                   OR store_intakes.photos_done_at < EXCLUDED.photos_done_at
                 """, storeId, Timestamp.from(until), adminId);
     }
 
