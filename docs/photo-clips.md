@@ -7,7 +7,7 @@ video hazırlanırdı (#400, V78); indi hazırlanmır və göstərilmir.
 
 ## Necə işləyir (`az.jeparla.clip`)
 
-1. Növbə `products.clip_*` sütunlarındadır (V89). Məhsul özü növbəyə düşür: `APPROVED`-dirsə, yüklənmiş videosu
+1. Növbə `products.clip_*` sütunlarındadır (V89). Məhsul özü növbəyə düşür: özü və mağazası `APPROVED`-dirsə, yüklənmiş videosu
    yoxdursa və şəkilləri son videodakı şəkillərdən fərqlidirsə. Demo məhsullar götürülmür.
 2. `ClipWorker` məhsulları bir-bir götürür və hər növdən ilk şəkli seçir: orijinal, studiya (AI, modelsiz), model.
    Dərinlik modeli (Depth Anything V2 Small, Apache-2.0) hansı hissənin yaxın olduğunu tapır, `ClipRenderer`

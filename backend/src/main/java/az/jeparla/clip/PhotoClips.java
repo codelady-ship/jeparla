@@ -27,13 +27,14 @@ public class PhotoClips {
     @Transactional(propagation = Propagation.MANDATORY)
     public List<String> keysForRemoval(long productId, long imageId) {
         List<String> keys = new ArrayList<>(jdbc.queryForList("SELECT clip_key FROM products WHERE id = ?"
-                + " AND ? = ANY (clip_image_ids) FOR UPDATE", String.class, productId, imageId));
+                + " AND (? = ANY (clip_image_ids) OR ? = ANY (clip_key_image_ids)) FOR UPDATE", String.class, productId,
+                imageId, imageId));
         jdbc.update("""
                 UPDATE products
                 SET clip_status = 'PENDING', clip_image_ids = NULL, clip_attempts = 0, clip_next_at = NULL,
-                    clip_key = NULL, clip_size_bytes = NULL, clip_ai_generated = NULL
-                WHERE id = ? AND ? = ANY (clip_image_ids)
-                """, productId, imageId);
+                    clip_key = NULL, clip_key_image_ids = NULL, clip_size_bytes = NULL, clip_ai_generated = NULL
+                WHERE id = ? AND (? = ANY (clip_image_ids) OR ? = ANY (clip_key_image_ids))
+                """, productId, imageId, imageId);
         keys.addAll(jdbc.queryForList("SELECT clip_key FROM product_images WHERE id = ?", String.class, imageId));
         keys.removeIf(Objects::isNull);
         return keys;

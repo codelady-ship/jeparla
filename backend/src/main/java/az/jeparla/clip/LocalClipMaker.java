@@ -1,9 +1,6 @@
 package az.jeparla.clip;
 
-import az.jeparla.common.onnx.ImageDecoder;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,11 +44,7 @@ class LocalClipMaker implements ClipMaker {
 
     @Override
     public synchronized byte[] make(List<byte[]> photos) throws IOException {
-        List<BufferedImage> images = new ArrayList<>();
-        for (byte[] photo : photos) {
-            images.add(ImageDecoder.decode(photo));
-        }
-        return encoder.encode(ProductClip.of(images, estimator));
+        return encoder.encode(ProductClip.of(photos, estimator));
     }
 
     @Override

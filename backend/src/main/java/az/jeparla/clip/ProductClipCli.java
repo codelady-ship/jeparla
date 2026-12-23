@@ -1,7 +1,5 @@
 package az.jeparla.clip;
 
-import az.jeparla.common.onnx.ImageDecoder;
-import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -23,9 +21,9 @@ public final class ProductClipCli {
             System.exit(2);
         }
         long started = System.nanoTime();
-        List<BufferedImage> photos = new ArrayList<>();
+        List<byte[]> photos = new ArrayList<>();
         for (int i = 1; i < args.length; i++) {
-            photos.add(ImageDecoder.decode(Files.readAllBytes(Path.of(args[i]))));
+            photos.add(Files.readAllBytes(Path.of(args[i])));
         }
         Path model = DepthEstimator.MODEL.ensure(Path.of("build", "models"));
         try (DepthEstimator estimator = new DepthEstimator(model, 2)) {
