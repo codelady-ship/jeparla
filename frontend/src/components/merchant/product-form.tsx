@@ -34,6 +34,7 @@ import {
   pathErrors,
   stonesStep,
 } from "@/lib/merchant/schemas";
+import { mixedFields, variantRule, withoutVariant } from "@/lib/merchant/variant-rules";
 import { doneKey, type DoneKey } from "@/lib/merchant/intake";
 import type { DocMeta } from "@/lib/seller/schemas";
 import type { AiModel } from "@/types/ai";
@@ -386,7 +387,11 @@ export function ProductForm({
 
   const time = draft.savedAt ? new Date(draft.savedAt).toTimeString().slice(0, 5) : null;
   const metalFinenesses = finenesses.filter((f) => f.metal === p.metal);
-  const finenessValue = finenesses.find((f) => f.value === p.fineness)?.fineness ?? null;
+  const finenessOf = (v: VariantInput | undefined) =>
+    finenesses.find((f) => f.value === (v?.fineness ?? p.fineness))?.fineness ?? null;
+  // Another metal or fineness is for every size; until then each keeps its own (#530).
+  const setFineness = (patch: Pick<ProductInput, "fineness"> & Partial<ProductInput>) =>
+    set({ ...patch, variants: p.variants.map((v) => ({ ...v, fineness: undefined })) });
   const quote = p.metal ? (quotes[p.metal] ?? null) : null;
   const linked = !fashion && p.pricingMode === "METAL_LINKED";
 
@@ -707,7 +712,9 @@ export function ProductForm({
                   placeholder={t("choose")}
                   options={METALS.map((m) => ({ value: m, label: tp(`metal.${m}`) }))}
                   value={p.metal}
-                  onChange={(e) => set({ metal: e.target.value as MetalType, fineness: "" })}
+                  onChange={(e) =>
+                    setFineness({ metal: e.target.value as MetalType, fineness: "" })
+                  }
                   error={err(errors.metal)}
                 />
                 <SelectField
@@ -717,9 +724,15 @@ export function ProductForm({
                   options={metalFinenesses}
                   value={p.fineness}
                   disabled={!p.metal}
-                  onChange={(e) => set({ fineness: e.target.value })}
+                  onChange={(e) => setFineness({ fineness: e.target.value })}
                   error={err(errors.fineness)}
-                  hint={p.metal ? undefined : t("hints.fineness")}
+                  hint={
+                    !p.metal
+                      ? t("hints.fineness")
+                      : p.variants.some((v) => v.fineness)
+                        ? t("pricing.hints.perSize")
+                        : undefined
+                  }
                 />
               </div>
             )}
@@ -728,8 +741,10 @@ export function ProductForm({
               <PricingFields
                 mode={p.pricingMode}
                 pricing={p.pricing}
+                rule={p.variants[0] ? variantRule(p, p.variants[0]) : p.pricing}
+                mixed={mixedFields(p)}
                 variants={p.variants}
-                fineness={finenessValue}
+                fineness={finenessOf(p.variants[0])}
                 quote={quote}
                 errors={errors}
                 err={err}
@@ -774,7 +789,7 @@ export function ProductForm({
                           <span className="text-sm font-medium">{t("pricing.computed")}</span>
                           <span className="flex h-11 items-center text-base font-semibold tabular-nums">
                             {(() => {
-                              const b = previewPrice(v, finenessValue, quote, p.pricing);
+                              const b = previewPrice(v, finenessOf(v), quote, variantRule(p, v));
                               return b ? formatPrice(b.total, locale) : t("pricing.pending");
                             })()}
                           </span>
@@ -818,7 +833,7 @@ export function ProductForm({
                         variant="ghost"
                         size="lg"
                         className="self-start"
-                        onClick={() => set({ variants: p.variants.filter((x) => x.key !== v.key) })}
+                        onClick={() => set(withoutVariant(p, v.key))}
                       >
                         <Trash2 aria-hidden />
                         {t("variants.remove", { n: i + 1 })}

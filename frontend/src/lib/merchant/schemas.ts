@@ -2,6 +2,7 @@ import { z } from "zod";
 import { compareDecimal } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/seller/schemas";
 import { parseInstagram } from "./posts";
+import { variantRule } from "./variant-rules";
 import { SERVICE_MATERIALS, STORE_SERVICES } from "@/types/api";
 import { FASHION_MATERIALS, PRODUCT_AUDIENCES, SELLER_KINDS } from "@/types/merchant";
 
@@ -82,6 +83,15 @@ const money = z
 const isMoney = (v: string, max = 10_000_000) =>
   /^\d{1,8}(\.\d{1,2})?$/.test(v) && Number(v) <= max;
 
+export const pricingSchema = z.object({
+  laborPerGram: money,
+  laborFixed: money,
+  stonePrice: money,
+  markupPercent: money,
+  minPrice: money,
+  maxPrice: money,
+});
+
 export const variantSchema = z.object({
   key: z.string(),
   size: z.string().trim().max(20, "sizeLong"),
@@ -93,15 +103,9 @@ export const variantSchema = z.object({
   /** Required for FIXED; ignored (recomputed daily) for METAL_LINKED. */
   price: money,
   stockStatus: z.enum(STOCK),
-});
-
-export const pricingSchema = z.object({
-  laborPerGram: money,
-  laborFixed: money,
-  stonePrice: money,
-  markupPercent: money,
-  minPrice: money,
-  maxPrice: money,
+  /** What this size has of its own (#530); the fields the seller changed go over it. */
+  rule: pricingSchema.optional(),
+  fineness: z.string().optional(),
 });
 
 const metalShape = {
@@ -115,6 +119,7 @@ const metalShape = {
   notPreciousConfirmed: z.boolean().optional(),
   pricingMode: z.enum(["FIXED", "METAL_LINKED"]),
   pricing: pricingSchema,
+  pricingBase: pricingSchema.optional(),
   variants: z.array(variantSchema).min(1, "variantsRequired").max(MAX_VARIANTS, "variantsTooMany"),
 };
 
@@ -150,7 +155,7 @@ function checkMaterial(v: MetalValues, ctx: z.RefinementCtx) {
 
 /**
  * FIXED needs a price on every variant. METAL_LINKED needs the rule (PLAN 5.10):
- * labor and stone are amounts >= 0, markup a percent 0-1000, min/max optional
+ * labor and stone are amounts >= 0, markup a percent up to 999.99 (NUMERIC(5,2)), min/max optional
  * and min not above max.
  */
 function checkPricing(v: MetalValues, ctx: z.RefinementCtx) {
@@ -167,41 +172,46 @@ function checkPricing(v: MetalValues, ctx: z.RefinementCtx) {
   const p = v.pricing;
   for (const key of ["laborPerGram", "laborFixed", "stonePrice"] as const)
     if (!isMoney(p[key] || "0")) issue(["pricing", key], "moneyInvalid");
-  if (!isMoney(p.markupPercent || "0", 1000)) issue(["pricing", "markupPercent"], "percentInvalid");
+  if (!isMoney(p.markupPercent || "0", 999.99))
+    issue(["pricing", "markupPercent"], "percentInvalid");
   for (const key of ["minPrice", "maxPrice"] as const)
     if (p[key] !== "" && (!isMoney(p[key]) || Number(p[key]) <= 0))
       issue(["pricing", key], "decimalInvalid");
-  if (
-    isMoney(p.minPrice) &&
-    isMoney(p.maxPrice) &&
-    p.minPrice !== "" &&
-    p.maxPrice !== "" &&
-    compareDecimal(p.minPrice, p.maxPrice) > 0
-  )
-    issue(["pricing", "maxPrice"], "maxBelowMin");
+  const crossed = (r: typeof p) =>
+    isMoney(r.minPrice) && isMoney(r.maxPrice) && compareDecimal(r.minPrice, r.maxPrice) > 0;
+  // A new limit goes to every size and may cross the other limit one of them keeps (#530).
+  if (crossed(p)) issue(["pricing", "maxPrice"], "maxBelowMin");
+  else if (v.variants.some((variant) => crossed(variantRule(v, variant))))
+    issue(["pricing", "maxPrice"], "maxBelowMinSize");
 }
 
 export const metalStep = z.object(metalShape).superRefine(checkMaterial);
 
-export const stoneSchema = z.object({
-  key: z.string(),
-  type: z.enum(STONES, "required"),
-  origin: z.enum(["NATURAL", "LAB_GROWN"]),
-  carat: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(",", "."))
-    .refine(
-      (v) => v === "" || (/^\d{1,3}(\.\d{1,3})?$/.test(v) && Number(v) > 0),
-      "decimalInvalid",
-    ),
-  count: z
-    .string()
-    .trim()
-    .regex(/^[1-9]\d{0,2}$/, "countInvalid"),
-  certificateLab: z.string().trim().max(40, "nameLong"),
-  certificateNumber: z.string().trim().max(60, "nameLong"),
-});
+export const stoneSchema = z
+  .object({
+    key: z.string(),
+    type: z.enum(STONES, "required"),
+    origin: z.enum(["NATURAL", "LAB_GROWN"]),
+    carat: z
+      .string()
+      .trim()
+      .transform((v) => v.replace(",", "."))
+      .refine(
+        (v) => v === "" || (/^\d{1,3}(\.\d{1,3})?$/.test(v) && Number(v) > 0),
+        "decimalInvalid",
+      ),
+    count: z
+      .string()
+      .trim()
+      .regex(/^[1-9]\d{0,2}$/, "countInvalid"),
+    certificateLab: z.string().trim().max(40, "nameLong"),
+    certificateNumber: z.string().trim().max(60, "nameLong"),
+  })
+  // As the backend ProductRequestChecks (#540): a number says nothing without its laboratory.
+  .refine((s) => s.certificateNumber === "" || s.certificateLab !== "", {
+    path: ["certificateLab"],
+    message: "certificateLabRequired",
+  });
 
 export const stonesStep = z.object({
   stones: z.array(stoneSchema).max(MAX_STONES, "stonesTooMany"),

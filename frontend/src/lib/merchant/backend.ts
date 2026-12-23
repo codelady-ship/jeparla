@@ -14,11 +14,13 @@ import {
   type EvidenceKind,
   type EvidenceInput,
   type MerchantProduct,
+  type PricingInput,
   type ProductAudience,
   type ProductInput,
 } from "@/types/merchant";
 import { suggestAudience } from "./audience";
 import { EMPTY_PRICING } from "./draft";
+import { mergeRule } from "./variant-rules";
 import type { MerchantVideo } from "./video";
 
 /**
@@ -116,9 +118,23 @@ export const backendImageId = (formId: string) => {
   return m ? Number(m[1]) : null;
 };
 
+const ruleInput = (rule: NonNullable<BackendVariant["rule"]>): PricingInput => ({
+  laborPerGram: rule.laborPerGram,
+  laborFixed: rule.laborFixed,
+  stonePrice: rule.stonePrice,
+  markupPercent: rule.markupPercent,
+  minPrice: rule.minPrice ?? "",
+  maxPrice: rule.maxPrice ?? "",
+});
+
+/** The rule the form shows for the product: that of its first linked size. */
+function shownPricing(p: BackendProduct): PricingInput {
+  const rule = p.variants.find((v) => v.rule)?.rule;
+  return rule ? ruleInput(rule) : { ...EMPTY_PRICING };
+}
+
 export function toProductInput(p: BackendProduct, categories: Category[]): ProductInput {
   const first = p.variants[0];
-  const rule = p.variants.find((v) => v.rule)?.rule;
   return {
     images: [...p.images]
       .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -135,22 +151,16 @@ export function toProductInput(p: BackendProduct, categories: Category[]): Produ
     metal: (p.metal ?? "") as ProductInput["metal"],
     fineness: first?.finenessId ? String(first.finenessId) : "",
     pricingMode: first?.pricingMode ?? "FIXED",
-    pricing: rule
-      ? {
-          laborPerGram: rule.laborPerGram,
-          laborFixed: rule.laborFixed,
-          stonePrice: rule.stonePrice,
-          markupPercent: rule.markupPercent,
-          minPrice: rule.minPrice ?? "",
-          maxPrice: rule.maxPrice ?? "",
-        }
-      : { ...EMPTY_PRICING },
+    pricing: shownPricing(p),
+    pricingBase: shownPricing(p),
     variants: p.variants.map((v) => ({
       key: `v${v.id}`,
       size: v.size ?? "",
       weightGrams: v.weightGrams ?? "",
       price: v.price.amount,
       stockStatus: v.stockStatus,
+      ...(v.rule && { rule: ruleInput(v.rule) }),
+      ...(v.finenessId && v.finenessId !== first?.finenessId && { fineness: String(v.finenessId) }),
     })),
     stones: p.stones.map((s, i) => ({
       key: `s${i}`,
@@ -195,6 +205,9 @@ export const toMerchantProduct = (p: BackendProduct, categories: Category[]): Me
 
 const blank = (v: string) => (v.trim() === "" ? null : v.trim());
 
+/** An amount of the price rule; an emptied field is zero, as the preview counts it (#540). */
+const amount = (v: string) => blank(v.replace(",", ".")) ?? "0";
+
 /** Sizes as decimal strings, or null when the seller entered none (#174). */
 function dimensionsRequest(d: DimensionsInput | undefined) {
   const out = Object.fromEntries(
@@ -205,7 +218,8 @@ function dimensionsRequest(d: DimensionsInput | undefined) {
 
 /**
  * Body of POST/PUT /merchant/products. Translations the form does not edit (name and
- * description in en/ru) and variant SKUs are kept from the stored product.
+ * description in en/ru) and variant SKUs are kept from the stored product, and so is every
+ * pricing field of a size that the seller did not change (#530).
  */
 export function toProductRequest(
   input: ProductInput,
@@ -217,6 +231,8 @@ export function toProductRequest(
   // Bijouterie (#128): material instead of metal and fineness, FIXED prices only.
   const linked = !fashion && input.pricingMode === "METAL_LINKED";
   const known = new Map(existing?.variants.map((v) => [v.id, v]) ?? []);
+  // A form opened before #530 does not say what it started from: the stored rule it showed.
+  const pricingBase = input.pricingBase ?? (existing ? shownPricing(existing) : undefined);
   return {
     materialKind: kind,
     categoryId: categories.find((c) => c.slug === input.category)?.id ?? null,
@@ -237,21 +253,26 @@ export function toProductRequest(
     variants: input.variants.map((v) => {
       const id = /^v(\d+)$/.exec(v.key) ? Number(v.key.slice(1)) : null;
       const stored = id !== null ? known.get(id) : undefined;
+      const rule = mergeRule(
+        input.pricing,
+        pricingBase,
+        stored?.rule ? ruleInput(stored.rule) : v.rule,
+      );
       return {
         ...(stored && { id: stored.id, sku: stored.sku }),
-        finenessId: fashion ? null : Number(input.fineness),
+        finenessId: fashion ? null : Number(v.fineness ?? input.fineness),
         weightGrams: blank(v.weightGrams.replace(",", ".")),
         size: blank(v.size),
         pricingMode: linked ? "METAL_LINKED" : "FIXED",
         price: linked ? null : v.price.replace(",", "."),
         rule: linked
           ? {
-              laborPerGram: input.pricing.laborPerGram.replace(",", "."),
-              laborFixed: input.pricing.laborFixed.replace(",", "."),
-              stonePrice: input.pricing.stonePrice.replace(",", "."),
-              markupPercent: input.pricing.markupPercent.replace(",", "."),
-              minPrice: blank(input.pricing.minPrice.replace(",", ".")),
-              maxPrice: blank(input.pricing.maxPrice.replace(",", ".")),
+              laborPerGram: amount(rule.laborPerGram),
+              laborFixed: amount(rule.laborFixed),
+              stonePrice: amount(rule.stonePrice),
+              markupPercent: amount(rule.markupPercent),
+              minPrice: blank(rule.minPrice.replace(",", ".")),
+              maxPrice: blank(rule.maxPrice.replace(",", ".")),
             }
           : null,
         stockStatus: v.stockStatus,
