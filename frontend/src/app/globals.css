@@ -1107,20 +1107,20 @@
 }
 @keyframes parallax-lag {
   from {
-    translate: 0 -5%;
+    translate: 0 -7%;
   }
   to {
-    translate: 0 5%;
+    translate: 0 7%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     :root[data-motion] {
-      --parallax-base: 2.5rem;
-      --parallax-step: 1rem;
+      --parallax-base: 3.25rem;
+      --parallax-step: 1.5rem;
       @media (min-width: 48rem) {
-        --parallax-base: 3.5rem;
-        --parallax-step: 2.25rem;
+        --parallax-base: 5rem;
+        --parallax-step: 3rem;
       }
       [data-reveal]:not([data-reveal-stagger], [data-reveal-from="film"], [data-drift]),
       [data-reveal-stagger] [data-reveal-item]:not([data-drift]) {
@@ -1137,10 +1137,32 @@
         view-timeline: --parallax-frame block;
       }
       [data-reveal] .reveal-frame > img {
-        scale: 1.12;
+        scale: 1.16;
         animation: parallax-lag linear both;
         animation-timeline: --parallax-frame;
       }
+    }
+  }
+}
+/* Home sections as sheets (owner's request 2026-12-23): when a section has been read to its
+   end it stays under the glass, and the next one slides up over it, as the film bands
+   (.sticky-film) already do. The range is the last 100vh, in which the section's end travels
+   up the whole screen; moving down as far as the page moves up keeps it still. No layout
+   changes: heights, colours and the page length stay. Every section has a solid ground and
+   comes later in the document, so it paints above the one it covers. The last section scrolls
+   on with the footer, which is too short to cover it. */
+@keyframes sheet-stay {
+  to {
+    translate: 0 100vh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root[data-motion] .home-below > :not(.sticky-film, :last-child) {
+      position: relative;
+      animation: sheet-stay linear both;
+      animation-timeline: view();
+      animation-range: cover calc(100% - 100vh) cover 100%;
     }
   }
 }

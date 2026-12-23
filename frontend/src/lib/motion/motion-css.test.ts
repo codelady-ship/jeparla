@@ -68,3 +68,13 @@ describe("scroll parallax", () => {
     expect(css.match(/animation: parallax-/g)).toHaveLength(2);
   });
 });
+
+describe("home sections as sheets", () => {
+  it("holds a section still by translate only, where motion is allowed", () => {
+    const props = [...block("@keyframes sheet-stay").matchAll(/^\s*([a-z-]+)\s*:/gm)];
+    expect(props.map((m) => m[1])).toEqual(["translate"]);
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*:root\[data-motion\] \.home-below > :not\(\.sticky-film, :last-child\)/,
+    );
+  });
+});

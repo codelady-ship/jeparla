@@ -81,6 +81,33 @@ test.describe("scroll parallax", () => {
       ).toBeLessThanOrEqual(0);
     });
   }
+
+  test("a home section stays while the next one slides over it", async ({ page }) => {
+    await page.goto("/az");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "");
+    const read = () =>
+      page.evaluate(() => {
+        const sheet = document.querySelector(".home-below > :not(.sticky-film, :last-child)")!;
+        const next = sheet.nextElementSibling!;
+        return {
+          gap: innerHeight - sheet.getBoundingClientRect().bottom,
+          next: next.getBoundingClientRect().top / innerHeight,
+          above: next.contains(document.elementFromPoint(innerWidth / 2, innerHeight - 5)),
+        };
+      });
+    // Sections take their real height as they render, so aim again until the next one is half way up.
+    await expect(async () => {
+      await page.evaluate(() => {
+        const sheet = document.querySelector(".home-below > :not(.sticky-film, :last-child)")!;
+        const top = sheet.nextElementSibling!.getBoundingClientRect().top;
+        scrollBy({ top: top - innerHeight / 2, behavior: "instant" });
+      });
+      const { gap, next, above } = await read();
+      expect(Math.abs(next - 0.5)).toBeLessThan(0.05);
+      expect(Math.abs(gap)).toBeLessThan(3);
+      expect(above).toBe(true);
+    }).toPass({ timeout: 10_000 });
+  });
 });
 
 test.describe("without JavaScript", () => {

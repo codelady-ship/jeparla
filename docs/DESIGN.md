@@ -100,6 +100,9 @@ Naxışlar:
   dərindən, ekranın üçdə birində hamısı düz sıraya oturur. Dekorativ şəkil (`.reveal-frame > img`)
   çərçivəsində səhifədən yavaş sürüşür. Yalnız CSS (`translate`, `animation-timeline: view()`), JS yoxdur;
   məhsul şəkli kəsilmir; ilk ekranda yalnız aşağı kənardan görünən kartlar yoldadır; film bölmələri və `[data-drift]` öz hərəkətini saxlayır.
+- **Vərəqlər (sahibin istəyi, 2026-12-23):** ana səhifədə oxunub bitən bölmə yerində qalır, növbəti bölmə
+  vərəq kimi onun üstünə qalxır (`sheet-stay`, yalnız `translate`), film bölmələri kimi. Hündürlük, rəng və
+  səhifənin uzunluğu dəyişmir; sonuncu bölmə footer ilə birlikdə adi qaydada sürüşür.
 - **Məhsul şəkli:** `group` + `overflow-hidden` daxilində `img-zoom` (1.05, 1200 ms) və ikinci şəkil
   üçün `img-swap` (crossfade). Yalnız `hover: hover` cihazlarda.
 - **Link:** `link-underline`, xətt soldan sağa çəkilir.
