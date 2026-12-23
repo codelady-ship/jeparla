@@ -236,6 +236,9 @@ Uptime monitorinqi (UptimeRobot və ya Better Stack free): docs/operations.md, b
 - Yeni kod `main`-də olanda VM-də: `/opt/jeparla/deploy/scripts/deploy.sh`. Skript `git pull --ff-only`
   edir, API-ni, sonra saytı yenidən qurur, yalnız dəyişən konteynerləri yenidən başladır və sağlamlığı
   yoxlayır. Miqrasiya uğursuz olarsa skript xəta ilə bitir, PostgreSQL və data toxunulmaz qalır.
+- `deploy/Caddyfile` dəyişibsə, `deploy.sh`-dən sonra Caddy-ni yenidən yaradın, yoxsa köhnə fayl işləyir (skript onu
+  yenidən başlatmır): `docker compose -f deploy/docker-compose.prod.yml up -d --no-deps --force-recreate caddy`.
+  Sayt bir neçə saniyə cavab vermir, sertifikatlar qalır.
 - Yalnız `.env` dəyişibsə: `SKIP_PULL=1 deploy/scripts/deploy.sh`.
 - Əvvəlki versiyaya qayıtmaq: `cd /opt/jeparla && git checkout <köhnə-commit> && SKIP_PULL=1 deploy/scripts/deploy.sh`,
   sonra `git checkout main`. Miqrasiyalar geri qayıtmır: yeni miqrasiyalı versiyadan qayıtmazdan əvvəl
