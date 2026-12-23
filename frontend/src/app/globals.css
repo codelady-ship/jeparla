@@ -1092,6 +1092,80 @@
     }
   }
 }
+/* Scroll parallax on every page (owner's request 2026-12-23). Whatever arrives on scroll
+   (<Reveal>, its items, section headings) also comes from its own depth: it follows the
+   scroll faster than the page, each card of a row from a little deeper than the one before,
+   and all of them have landed in line a third of the way up the screen. A decorative picture
+   lags inside its frame the whole way. `translate` and `scale` are properties of their own,
+   so they add to the reveal and hover transforms. Product photos are not cropped; of the
+   first screen only cards that peek in at its bottom edge are on their way; film bands and [data-drift] keep
+   their own motion. Browsers without scroll-driven animations keep the one-off <Reveal>. */
+@keyframes parallax-arrive {
+  from {
+    translate: 0 var(--parallax-depth);
+  }
+}
+@keyframes parallax-lag {
+  from {
+    translate: 0 -7%;
+  }
+  to {
+    translate: 0 7%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root[data-motion] {
+      --parallax-base: 3.25rem;
+      --parallax-step: 1.5rem;
+      @media (min-width: 48rem) {
+        --parallax-base: 5rem;
+        --parallax-step: 3rem;
+      }
+      [data-reveal]:not([data-reveal-stagger], [data-reveal-from="film"], [data-drift]),
+      [data-reveal-stagger] [data-reveal-item]:not([data-drift]) {
+        --parallax-depth: calc(
+          var(--parallax-base) + (var(--reveal-index, 0) + var(--reveal-item, 0)) *
+            var(--parallax-step)
+        );
+        animation: parallax-arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 32%;
+      }
+      /* The frame clips, so it would be the scroller of the picture's own view(). */
+      [data-reveal] .reveal-frame {
+        view-timeline: --parallax-frame block;
+      }
+      [data-reveal] .reveal-frame > img {
+        scale: 1.16;
+        animation: parallax-lag linear both;
+        animation-timeline: --parallax-frame;
+      }
+    }
+  }
+}
+/* Home sections as sheets (owner's request 2026-12-23): when a section has been read to its
+   end it stays under the glass, and the next one slides up over it, as the film bands
+   (.sticky-film) already do. The range is the last 100vh, in which the section's end travels
+   up the whole screen; moving down as far as the page moves up keeps it still. No layout
+   changes: heights, colours and the page length stay. Every section has a solid ground and
+   comes later in the document, so it paints above the one it covers. The last section scrolls
+   on with the footer, which is too short to cover it. */
+@keyframes sheet-stay {
+  to {
+    translate: 0 100vh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root[data-motion] .home-below > :not(.sticky-film, :last-child) {
+      position: relative;
+      animation: sheet-stay linear both;
+      animation-timeline: view();
+      animation-range: cover calc(100% - 100vh) cover 100%;
+    }
+  }
+}
 /* Hero scene names are links to the catalog (the rail keeps its look). */
 .hero-scenes li > a {
   position: relative;
