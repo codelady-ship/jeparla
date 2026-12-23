@@ -2351,6 +2351,7 @@
       "pdfLimited": "Not all were taken because of the daily or file limit.",
       "draftsListTitle": "Drafts",
       "draftsListIntro": "Only you see drafts. Add the photo and details in the product form and save it, then delete the draft.",
+      "photoTooSmall": "The photo is too small ({width} x {height} pixels) and cannot be added to a product. Take a new, larger photo of the item; at least 600 x 300 pixels are needed.",
       "draftsEmpty": "No drafts yet.",
       "draftLabel": "Draft {id}",
       "draftPhotoAlt": "{name}: draft photo",

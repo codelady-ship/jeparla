@@ -9,6 +9,14 @@ import {
 } from "./autofill";
 import { draftImageFormId } from "./backend";
 import type { MerchantDraft } from "./bulk";
+
+/**
+ * Whether the backend will refuse this photo as a product photo (`PhotoQuality`: longer side under 600 or shorter
+ * under 300 px). Photos taken out of a PDF are often this small; the seller hears it before filling the form (#427).
+ */
+export const draftPhotoTooSmall = ({ width, height }: Pick<MerchantDraft, "width" | "height">) =>
+  Math.max(width, height) < 600 || Math.min(width, height) < 300;
+
 import { EMPTY_INPUT } from "./draft";
 
 /** What the form offers: a suggestion outside these is dropped. */
