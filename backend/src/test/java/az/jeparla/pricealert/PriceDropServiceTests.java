@@ -128,6 +128,8 @@ class PriceDropServiceTests {
 
         assertThat(service.dropBatch(NOW).notified()).isZero();
         verify(store, never()).saveNotice(anyLong(), anyLong(), any(), any(), any());
+        // It is told on the next day instead (#428).
+        verify(store).saveWaitingDrop(1L, PRODUCT, new BigDecimal("100.00"), "AZN", NOW);
     }
 
     @Test

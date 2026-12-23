@@ -292,6 +292,9 @@ jeparla:
   # notice is sent right after the approval. "-" turns the schedule off: the night's news is then never sent.
   store-news:
     cron: ${JEPARLA_STORE_NEWS_CRON:0 15 * * * *}
+  # Notices to the admins about uploads that came within an hour of the store's last notice (#425).
+  intake-notices:
+    cron: ${JEPARLA_INTAKE_NOTICES_CRON:0 */10 * * * *}
   # Campaign prices of the day (#360), hourly; the first run is just after midnight in Baku.
   campaigns:
     cron: ${JEPARLA_CAMPAIGNS_CRON:0 5 * * * *}

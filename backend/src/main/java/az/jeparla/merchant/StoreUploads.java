@@ -38,10 +38,19 @@ public class StoreUploads {
                 .map(views::product).toList();
     }
 
-    /** Single photos of the store uploaded after {@code after} (null: all), newest first. */
+    /**
+     * Single photos of the store uploaded after {@code after} (null: all), the longest waiting first: the time of the
+     * last one is until when an admin has seen everything (#426). Photos of that same moment are all there, so a few
+     * more than {@value #MAX_PHOTOS} are possible.
+     */
     public List<DraftDto> photos(long storeId, Instant after) {
-        return drafts.findByStoreIdOrderByCreatedAtDescIdDesc(storeId).stream()
-                .filter(draft -> after == null || draft.getCreatedAt().isAfter(after))
-                .limit(MAX_PHOTOS).map(draftViews::draft).toList();
+        List<ProductDraft> waiting = drafts.findByStoreIdOrderByCreatedAtAscIdAsc(storeId).stream()
+                .filter(draft -> after == null || draft.getCreatedAt().isAfter(after)).toList();
+        int shown = Math.min(MAX_PHOTOS, waiting.size());
+        while (shown > 0 && shown < waiting.size()
+                && waiting.get(shown).getCreatedAt().equals(waiting.get(shown - 1).getCreatedAt())) {
+            shown++;
+        }
+        return waiting.subList(0, shown).stream().map(draftViews::draft).toList();
     }
 }
