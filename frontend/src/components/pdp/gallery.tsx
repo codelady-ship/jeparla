@@ -3,8 +3,6 @@
 import { ChevronLeft, ChevronRight, Expand, UserRound } from "lucide-react";
 import Image from "next/image";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useRef,
   useState,
@@ -15,13 +13,13 @@ import {
 } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { preload, useChunk } from "@/lib/use-chunk";
 import { cn } from "cn";
 import { VideoSlide, type GalleryVideo, type VideoLabels } from "./video-slide";
 import { SHOW_AI_IMAGE_LABEL } from "@/lib/ai-label";
 
 // The full view is not in the first load of the product page (script budget).
 const loadZoom = () => import("./zoom-dialog");
-const ZoomDialog = lazy(() => loadZoom().then((m) => ({ default: m.ZoomDialog })));
 
 /** `badge` names a hallmark or label shot (#106); otherwise AI images carry the AI label. */
 export type GalleryImage = {
@@ -94,6 +92,8 @@ export function Gallery({
   const [zoom, setZoom] = useState(false);
   // Mounted from the first opening on, so closing keeps its animation and gives the focus back.
   const [zoomUsed, setZoomUsed] = useState(false);
+  const { chunk: zoomChunk, request: requestZoom } = useChunk(loadZoom);
+  const ZoomDialog = zoomChunk?.ZoomDialog;
   const startX = useRef<number | null>(null);
   const total = images.length;
   const videoLabels = labels.video;
@@ -119,6 +119,7 @@ export function Gallery({
     setShot(n);
     setZoomUsed(true);
     setZoom(true);
+    void requestZoom().then((there) => there || setZoom(false));
   };
 
   // "On a model" (#315): the first on-model image (never a photoshoot or an AI-edited photo),
@@ -266,8 +267,8 @@ export function Gallery({
             <button
               type="button"
               onClick={() => open(current.n)}
-              onPointerDown={() => void loadZoom()}
-              onFocus={() => void loadZoom()}
+              onPointerDown={() => preload(loadZoom)}
+              onFocus={() => preload(loadZoom)}
               aria-label={labels.zoom}
               className={cn(roundButton, "absolute right-3 bottom-3")}
             >
@@ -380,8 +381,8 @@ export function Gallery({
                 type="button"
                 data-shot={n}
                 onClick={() => open(n)}
-                onPointerEnter={() => void loadZoom()}
-                onFocus={() => void loadZoom()}
+                onPointerEnter={() => preload(loadZoom)}
+                onFocus={() => preload(loadZoom)}
                 onPointerMove={(e) => {
                   if (e.pointerType !== "mouse") return;
                   const r = e.currentTarget.getBoundingClientRect();
@@ -417,52 +418,50 @@ export function Gallery({
         })}
       </ul>
 
-      {zoomed && zoomUsed && (
-        <Suspense fallback={null}>
-          <ZoomDialog
-            open={zoom}
-            onOpenChange={setZoom}
-            onKeyDown={onKeyDown}
-            closeLabel={labels.close}
-            title={zoomed.alt}
-          >
-            {/* Pinch-zoom stays with the browser on touch screens. */}
-            <div className="relative aspect-[4/5] max-h-[85vh] w-full touch-pinch-zoom overflow-auto">
-              <Image
-                src={zoomed.url}
-                alt={zoomed.alt}
-                fill
-                sizes="92vw"
-                unoptimized={svg(zoomed.url)}
-                className="object-contain"
-              />
-              {aiBadge(zoomed)}
+      {zoomed && zoomUsed && ZoomDialog && (
+        <ZoomDialog
+          open={zoom}
+          onOpenChange={setZoom}
+          onKeyDown={onKeyDown}
+          closeLabel={labels.close}
+          title={zoomed.alt}
+        >
+          {/* Pinch-zoom stays with the browser on touch screens. */}
+          <div className="relative aspect-[4/5] max-h-[85vh] w-full touch-pinch-zoom overflow-auto">
+            <Image
+              src={zoomed.url}
+              alt={zoomed.alt}
+              fill
+              sizes="92vw"
+              unoptimized={svg(zoomed.url)}
+              className="object-contain"
+            />
+            {aiBadge(zoomed)}
+          </div>
+          {total > 1 && (
+            <div className="flex items-center justify-between gap-2 px-1 pb-1">
+              <button
+                type="button"
+                onClick={() => turn(shot - 1)}
+                aria-label={labels.prev}
+                className={roundButton}
+              >
+                <ChevronLeft aria-hidden className="size-5" />
+              </button>
+              <p className="text-sm tabular-nums" aria-live="polite">
+                {fill(labels.position, shot + 1, total)}
+              </p>
+              <button
+                type="button"
+                onClick={() => turn(shot + 1)}
+                aria-label={labels.next}
+                className={roundButton}
+              >
+                <ChevronRight aria-hidden className="size-5" />
+              </button>
             </div>
-            {total > 1 && (
-              <div className="flex items-center justify-between gap-2 px-1 pb-1">
-                <button
-                  type="button"
-                  onClick={() => turn(shot - 1)}
-                  aria-label={labels.prev}
-                  className={roundButton}
-                >
-                  <ChevronLeft aria-hidden className="size-5" />
-                </button>
-                <p className="text-sm tabular-nums" aria-live="polite">
-                  {fill(labels.position, shot + 1, total)}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => turn(shot + 1)}
-                  aria-label={labels.next}
-                  className={roundButton}
-                >
-                  <ChevronRight aria-hidden className="size-5" />
-                </button>
-              </div>
-            )}
-          </ZoomDialog>
-        </Suspense>
+          )}
+        </ZoomDialog>
       )}
     </div>
   );
