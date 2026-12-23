@@ -144,6 +144,7 @@ export function toProductInput(p: BackendProduct, categories: Category[]): Produ
         name: img.url,
         ...(img.aiGenerated && { aiGenerated: true }),
       })),
+    seenImages: p.images.map((img) => img.id),
     name: p.name.az,
     category: categories.find((c) => c.id === p.categoryId)?.slug ?? "",
     audience: p.audience ?? suggestAudience(p.categoryId, categories),

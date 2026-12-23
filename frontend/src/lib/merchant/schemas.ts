@@ -33,6 +33,8 @@ export const imagesStep = z.object({
     )
     .min(1, "imagesRequired")
     .max(MAX_IMAGES, "imagesTooMany"),
+  /** Stored photos the form knows about (#528): only these may be deleted by a save. */
+  seenImages: z.array(z.number().int().positive()).optional(),
   /** AI model picked for an on-model image (#315); the API checks it is active and fits. */
   tryOnModelId: z.number().int().positive().nullable().optional(),
 });

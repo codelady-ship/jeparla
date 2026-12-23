@@ -17,7 +17,7 @@ import { Stepper } from "@/components/sell/stepper";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/money";
 import { sendJson } from "@/lib/merchant/client";
 import type { MerchantVideo } from "@/lib/merchant/video";
@@ -152,6 +152,7 @@ export function ProductForm({
 }) {
   const t = useTranslations("Merchant.form");
   const locale = useLocale();
+  const router = useRouter();
   const tm = useTranslations("Merchant");
   const tp = useTranslations("Product");
   const tpd = useTranslations("Pdp");
@@ -186,6 +187,16 @@ export function ProductForm({
     focusError.current = false;
     formRef.current?.querySelector<HTMLElement>("[aria-invalid=true], [role=alert]")?.focus();
   }, [errors]);
+
+  // A page left through a link stays mounted, hidden: opened again it shows the form, not "saved".
+  useEffect(
+    () => () => {
+      setDone(null);
+      setSavedId(null);
+      setOnModelStart(undefined);
+    },
+    [],
+  );
 
   const current = step ?? firstOpenStep(draft.done);
   const canSend = sellerApproved || storeChecking;
@@ -376,6 +387,8 @@ export function ProductForm({
     setSavedId(result.data.id ?? productId ?? null);
     setOnModelStart(result.data.onModel);
     setDone(doneKey(result.data.status, result.data.reviewRequested === true));
+    // The product as it is saved now: the form starts from it when it is opened again (#528).
+    if (!creating) router.refresh();
   }
 
   /** "Fill from text" (#329): only empty fields change; the panel lists what was kept. */
@@ -411,6 +424,12 @@ export function ProductForm({
 
       {creating && (
         <AutofillText categories={categories} finenesses={finenesses} onFill={autofill} />
+      )}
+
+      {draft.outdated && (
+        <p role="status" className="rounded-lg border bg-card p-3 text-sm">
+          {t("outdated")}
+        </p>
       )}
 
       <form

@@ -235,6 +235,11 @@ export type DimensionsInput = Partial<Record<(typeof DIMENSION_KEYS)[number], st
 export type ProductInput = {
   images: ProductImageInput[];
   /**
+   * Ids of the stored photos the form knows about (#528): only these are deleted when they are
+   * missing from `images`, not one added meanwhile, e.g. by AI Studio.
+   */
+  seenImages?: number[];
+  /**
    * AI model of the library (#130) the seller picked to show the piece on (#315): sent with the
    * first photo, the API then queues an on-model image with it. Absent or null: none picked.
    */

@@ -1786,6 +1786,7 @@
       "optional": "istəyə bağlı",
       "savedAt": "Qaralama saxlanıldı, {time}",
       "notPersisted": "Brauzerdə yer qalmadı: qaralama yalnız bu səhifə açıq olanda qalır. Bəzi şəkilləri silin.",
+      "outdated": "Bu məhsul qaralama saxlanandan sonra dəyişib. Dəyişmədiyiniz sahələr saxlanmış məhsuldan götürüldü; eyni sahə hər iki yerdə dəyişibsə, saxlanmış dəyər qaldı. Yadda saxlamazdan əvvəl yoxlayın.",
       "saveDraft": "Qaralama kimi saxla",
       "submitReview": "Yoxlamaya göndər",
       "discard": "Qaralamanı sil",

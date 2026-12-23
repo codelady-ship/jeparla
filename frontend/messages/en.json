@@ -1786,6 +1786,7 @@
       "optional": "optional",
       "savedAt": "Draft saved at {time}",
       "notPersisted": "The browser is out of space: the draft lasts only while this page is open. Remove some photos.",
+      "outdated": "This product changed after your draft was saved. Fields you did not change now show the saved product; where both changed, the saved value was kept. Check the form before saving.",
       "saveDraft": "Save as draft",
       "submitReview": "Send to review",
       "discard": "Delete draft",
