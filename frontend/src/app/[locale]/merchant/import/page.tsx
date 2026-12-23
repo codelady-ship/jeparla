@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CsvImport } from "@/components/merchant/csv-import";
@@ -10,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { USING_MOCK } from "@/lib/api";
 import { merchantDrafts } from "@/lib/api/drafts";
+import { draftPhotoTooSmall } from "@/lib/merchant/from-draft";
 import { merchantContext } from "@/lib/merchant/server";
 import { formatGrams, formatPrice } from "@/lib/money";
 
@@ -56,6 +58,12 @@ async function Drafts() {
                 )}
                 <span className="text-muted-foreground">{day(d.createdAt)}</span>
               </div>
+              {draftPhotoTooSmall(d) && (
+                <p className="flex items-start gap-2 text-sm">
+                  <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
+                  {t("photoTooSmall", { width: d.width, height: d.height })}
+                </p>
+              )}
               {(d.suggestedName || d.suggestedPrice || d.suggestedWeight) && (
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
                   <dt className="col-span-2 text-xs text-muted-foreground">

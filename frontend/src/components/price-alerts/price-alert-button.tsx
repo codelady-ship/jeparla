@@ -1,13 +1,13 @@
 "use client";
 
 import { BellRing } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { preload, useChunk } from "@/lib/use-chunk";
 import type { Money } from "@/types/api";
 import type { PriceAlertLabels } from "./price-alert-dialog";
 
 const load = () => import("./price-alert-dialog");
-const PriceAlertDialog = lazy(() => load().then((m) => ({ default: m.PriceAlertDialog })));
 
 /**
  * The "tell me when the price drops" button (#359). The dialog (form, sign-in prompt, price
@@ -21,6 +21,11 @@ export function PriceAlertButton(props: {
   labels: PriceAlertLabels;
 }) {
   const [armed, setArmed] = useState(false);
+  const { chunk, request } = useChunk(load);
+  const open = async () => {
+    setArmed(true);
+    if (!(await request())) setArmed(false);
+  };
   const button = (
     <Button
       type="button"
@@ -28,19 +33,16 @@ export function PriceAlertButton(props: {
       size="sm"
       className="self-start pointer-coarse:h-11"
       aria-haspopup="dialog"
-      onPointerEnter={() => void load()}
-      onPointerDown={() => void load()}
-      onFocus={() => void load()}
-      onClick={() => setArmed(true)}
+      onPointerEnter={() => preload(load)}
+      onPointerDown={() => preload(load)}
+      onFocus={() => preload(load)}
+      onClick={open}
     >
       <BellRing aria-hidden />
       {props.labels.open}
     </Button>
   );
-  if (!armed) return button;
-  return (
-    <Suspense fallback={button}>
-      <PriceAlertDialog {...props} defaultOpen />
-    </Suspense>
-  );
+  if (!armed || !chunk) return button;
+  const Dialog = chunk.PriceAlertDialog;
+  return <Dialog {...props} defaultOpen />;
 }
