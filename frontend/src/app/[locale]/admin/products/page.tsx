@@ -2,8 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
 import { ModerationList } from "@/components/admin/moderation-list";
+import { pageParam } from "@/components/ui/pager";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PRODUCT_FILTERS, pickStatus } from "@/lib/admin/filter";
+import { PRODUCT_FILTERS, pickStatus, searchParam } from "@/lib/admin/filter";
 import { adminContext } from "@/lib/admin/server";
 
 export const generateMetadata = () => adminMetadata("products");
@@ -14,14 +15,12 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 async function List({ searchParams }: { searchParams: SP }) {
   const [{ api }, sp] = await Promise.all([adminContext(), searchParams]);
-  const rows = await api.products();
+  const q = searchParam(first(sp.q));
+  const status = pickStatus(first(sp.status), PRODUCT_FILTERS, "IN_REVIEW");
+  const data = await api.products({ status, q, page: pageParam(sp.page) });
   return (
     <AdminIntl>
-      <ModerationList
-        rows={rows}
-        initialQuery={first(sp.q)}
-        initialStatus={pickStatus(first(sp.status), PRODUCT_FILTERS, "IN_REVIEW")}
-      />
+      <ModerationList data={data} initialQuery={q} initialStatus={status} />
     </AdminIntl>
   );
 }

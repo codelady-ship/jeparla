@@ -35,6 +35,23 @@ public final class ProductSpecifications {
                 cb.equal(root.get("store").get("status"), StoreStatus.APPROVED));
     }
 
+    /**
+     * The admin's product list (#524): any of the statuses, not deleted, and every word (folded as in
+     * {@code SearchText}) part of the product's names or of its store's name or city.
+     */
+    public static Specification<Product> moderation(Collection<ProductStatus> statuses, List<String> words) {
+        return (root, query, cb) -> {
+            List<Predicate> all = new ArrayList<>();
+            all.add(root.get("status").in(statuses));
+            all.add(cb.isNull(root.get("deletedAt")));
+            for (String word : words) {
+                String part = "%" + word + "%";
+                all.add(cb.or(cb.like(root.get("searchText"), part), cb.like(root.get("store").get("searchText"), part)));
+            }
+            return cb.and(all.toArray(Predicate[]::new));
+        };
+    }
+
     public static Specification<Product> inCategories(Collection<Long> categoryIds) {
         return (root, query, cb) -> root.get("category").get("id").in(categoryIds);
     }

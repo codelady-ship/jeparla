@@ -1,4 +1,5 @@
 import { matchesQuery } from "@/lib/search/normalize";
+import { bakuDay } from "@/lib/store-plan";
 
 /**
  * Admin lists: free-text search (Azerbaijani letters folded) plus one status
@@ -21,9 +22,16 @@ export function pickStatus<S extends string>(raw: string, allowed: readonly S[],
   return (allowed as readonly string[]).includes(raw) ? (raw as S) : fallback;
 }
 
-/** dd.mm.yyyy from an ISO date, the same in every locale (no timezone shift). */
+/** The words of ?q=, no longer than the API takes. */
+export const searchParam = (raw: string) => raw.trim().slice(0, 60);
+
+/**
+ * dd.mm.yyyy, the same in every locale: a plain date as it is, a full time as its day in Baku
+ * (the API sends UTC, so after midnight in Baku the ISO text still has the day before, #526).
+ */
 export function shortDate(iso: string) {
-  const [y, m, d] = iso.slice(0, 10).split("-");
+  const day = iso.length > 10 ? bakuDay(new Date(iso)) : iso;
+  const [y, m, d] = day.split("-");
   return `${d}.${m}.${y}`;
 }
 

@@ -21,7 +21,8 @@ import java.util.List;
  * cabinet shows). {@code description} is the Azerbaijani text the seller writes.
  *
  * @param status          marketplace status decided by an admin (PENDING until approved)
- * @param statusNote      reason of the last reject or block, or null
+ * @param statusNote      reason of the last reject or block, or null; also null for a suspension under review (#539),
+ *                        whose note is internal
  * @param documentsStatus always NONE for a FASHION store (#128)
  * @param codeVersion     the seller code of conduct version the store has to accept (#107)
  * @param codeAcceptedAt  when the store last accepted the current version, or null
@@ -80,7 +81,7 @@ public record MerchantStoreDto(
                 store.getAddress(), store.getWhatsapp(), store.getPhone(), nullToEmpty(store.getSocial()),
                 store.getDescription() == null ? "" : nullToEmpty(store.getDescription().az()),
                 nullToEmpty(store.getOpeningHours()), store.getLegalType(), store.getTaxId(), store.getSellerKind(),
-                store.getStatus(), store.getStatusNote(), store.getSellerStatus(), store.getDocumentsStatus(),
+                store.getStatus(), store.getSellerStatusNote(), store.getSellerStatus(), store.getDocumentsStatus(),
                 SellerCode.CURRENT_VERSION, acceptedAt(store), validUntil == null ? null : validUntil.toString(),
                 StoreDtos.geo(store), store.isSplitLaborMarkup(), store.getServices(),
                 nullToEmpty(store.getReturnPolicy()), MadeToOrderDto.of(store), nullToEmpty(store.getLegalName()),

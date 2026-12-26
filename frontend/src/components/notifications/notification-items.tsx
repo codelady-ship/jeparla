@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { SITE_URL } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import type { Notification, PriceNotificationKind } from "@/lib/api/account";
+import { bakuStamp } from "@/lib/baku-time";
 import { notificationHref } from "@/lib/price-alerts";
 
 /** Price (#359) and stock notifications (#360) and store news (#365) get their own mark; the rest keep the bell. */
@@ -22,11 +23,6 @@ const ICONS: Partial<Record<PriceNotificationKind | (string & {}), typeof Bell>>
   PRODUCT_OUT_OF_STOCK: PackageX,
   PRODUCT_BACK_IN_STOCK: PackageCheck,
   STORE_NEW_PRODUCT: Store,
-};
-
-const when = (iso: string) => {
-  const [date, time] = iso.split("T");
-  return `${date.split("-").reverse().join(".")} ${time?.slice(0, 5) ?? ""}`.trim();
 };
 
 /**
@@ -56,7 +52,7 @@ export function NotificationItems({
               <p className="text-sm whitespace-pre-line text-muted-foreground">{n.body}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <time dateTime={n.createdAt} className="text-xs text-muted-foreground tabular-nums">
-                  {when(n.createdAt)}
+                  {bakuStamp(n.createdAt)}
                 </time>
                 {href && (
                   <Link

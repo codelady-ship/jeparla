@@ -172,11 +172,6 @@ public interface ProductRepository extends NoDeleteRepository<Product, Long>, Pr
 
     // ------------------------------------------------------------------ admin (#40)
 
-    /** Moderation queue by status; sort with the pageable, e.g. by {@code submittedAt}. */
-    @Query(value = "select p from Product p join fetch p.store join fetch p.category where p.status = :status",
-            countQuery = "select count(p) from Product p where p.status = :status")
-    Page<Product> findByStatus(@Param("status") ProductStatus status, Pageable pageable);
-
     Optional<Product> findBySlug(String slug);
 
     boolean existsBySlug(String slug);

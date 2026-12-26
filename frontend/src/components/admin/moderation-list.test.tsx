@@ -9,6 +9,8 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
     <a href={href}>{children}</a>
   ),
+  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/admin/products",
 }));
 
 const b = az.Admin.products.bulk;
@@ -27,10 +29,18 @@ const row = (id: number): ModerationItem => ({
   note: null,
 });
 
+const DATA = {
+  content: [row(1), row(2), row(3)],
+  page: 0,
+  size: 50,
+  totalElements: 3,
+  totalPages: 1,
+};
+
 const renderList = () =>
   render(
     <NextIntlClientProvider locale="az" messages={az} timeZone="Asia/Baku">
-      <ModerationList rows={[row(1), row(2), row(3)]} initialQuery="" initialStatus="IN_REVIEW" />
+      <ModerationList data={DATA} initialQuery="" initialStatus="IN_REVIEW" />
     </NextIntlClientProvider>,
   );
 

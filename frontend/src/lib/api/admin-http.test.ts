@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { userFetch } from "@/lib/auth/backend";
 import { CHECK_ACTIONS, nextStatus } from "@/lib/admin/decisions";
 import {
   CHECK_OF,
+  httpAdminApi,
   toAdminStore,
   toAdminUser,
   toAuditEntry,
@@ -9,6 +11,71 @@ import {
   toSellerCheck,
   toVerification,
 } from "./admin-http";
+
+vi.mock("@/lib/auth/backend", () => ({ userFetch: vi.fn() }));
+
+/** What the API really does: without a status it lists only the queue. */
+describe("statuses asked by name (#524, #525)", () => {
+  const asked = () =>
+    vi.mocked(userFetch).mock.calls.map(([path, options]) => ({
+      path,
+      query: (options as { query: Record<string, string | number | undefined> }).query,
+    }));
+  const statuses = (path: string, param = "status") =>
+    asked()
+      .filter((c) => c.path === path)
+      .map((c) => c.query[param]);
+
+  beforeEach(() => {
+    vi.mocked(userFetch)
+      .mockReset()
+      .mockResolvedValue({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 });
+  });
+
+  it("asks for live, returned and deactivated products, one status or all of them", async () => {
+    await httpAdminApi.products({ status: "APPROVED", q: "üzük", page: 2 });
+    expect(asked()).toEqual([
+      { path: "/admin/products", query: { status: "APPROVED", q: "üzük", page: 2, size: 50 } },
+    ]);
+    await httpAdminApi.products({ status: "ALL" });
+    expect(statuses("/admin/products")[1]).toBe("IN_REVIEW,APPROVED,RETURNED,INACTIVE");
+  });
+
+  it("asks for reviewed documents and rejected sellers", async () => {
+    await httpAdminApi.verifications();
+    expect(statuses("/admin/documents")).toEqual([
+      "PENDING",
+      "CHANGES_REQUESTED",
+      "REJECTED",
+      "VERIFIED",
+    ]);
+    expect(statuses("/admin/stores", "sellerStatus")).toEqual(["PENDING", "REJECTED", "VERIFIED"]);
+  });
+
+  it("asks for closed complaints and reads every page of a status", async () => {
+    vi.mocked(userFetch).mockResolvedValue({ content: [], totalElements: 101 });
+    await httpAdminApi.reports();
+    expect(statuses("/admin/reports").sort()).toEqual([
+      "DISMISSED",
+      "DISMISSED",
+      "OPEN",
+      "OPEN",
+      "RESOLVED",
+      "RESOLVED",
+    ]);
+  });
+
+  it("sends search, filter and page of users, audit and synonyms (#532)", async () => {
+    await httpAdminApi.users({ role: "MERCHANT", q: "u101@example.com" });
+    await httpAdminApi.audit({ target: "PRICE", page: 3 });
+    await httpAdminApi.synonyms({ q: "sırğa" });
+    expect(asked().map((c) => c.query)).toEqual([
+      { role: "MERCHANT", q: "u101@example.com", page: 0, size: 50 },
+      { targetType: "PRICE", q: undefined, page: 3, size: 50 },
+      { q: "sırğa", page: 0, size: 50 },
+    ]);
+  });
+});
 
 describe("admin API mapping", () => {
   it("makes every uploaded document its own request, with its product", () => {

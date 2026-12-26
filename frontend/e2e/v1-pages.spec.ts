@@ -173,6 +173,28 @@ test.describe("v1 pages: axe and 390px", () => {
     await expect(page).toHaveURL(/status=APPROVED&plan=PREMIUM/);
   });
 
+  // Read only: AdminListsApiTests takes a product down and checks that it answers 404 afterwards.
+  test("admin finds a live product by name and can take it down (#524)", async ({ page }) => {
+    await signIn(page, "admin");
+    await check(page, "/az/admin/products?status=APPROVED");
+    const search = page.getByRole("searchbox", { name: "Məhsul və ya mağaza" });
+    await waitForHydration(search);
+    await search.fill("sirga sema 585");
+    await expect(page).toHaveURL(/q=sirga\+sema\+585&status=APPROVED/);
+    await expect(search).toHaveValue("sirga sema 585");
+    const takeDown = page.getByRole("button", { name: "Saytdan götür: Səma — qızıl sırğa 585" });
+    await takeDown.first().click();
+    await expect(page.getByRole("dialog").getByLabel(/Səbəb/)).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  for (const path of ["/az/admin/users", "/az/admin/audit", "/az/admin/verification"]) {
+    test(`admin list ${path}`, async ({ page }) => {
+      await signIn(page, "admin");
+      await check(page, path);
+    });
+  }
+
   // The sample data has no admin actions: the page shows a note there, so only the API run has rows.
   test("admin evidence queue with a photo waiting for the check", async ({ page }) => {
     test.skip(!REAL_API, "the admin queue lists photos only with the API");

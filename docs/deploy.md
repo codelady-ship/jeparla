@@ -243,7 +243,7 @@ Uptime monitorinqi (UptimeRobot və ya Better Stack free): docs/operations.md, b
 - Əvvəlki versiyaya qayıtmaq: `cd /opt/jeparla && git checkout <köhnə-commit> && SKIP_PULL=1 deploy/scripts/deploy.sh`,
   sonra `git checkout main`. Miqrasiyalar geri qayıtmır: yeni miqrasiyalı versiyadan qayıtmazdan əvvəl
   backup götürün (bölmə 13).
-- GitHub Actions deploy yoxdur: Actions hazırda billing səbəbindən bloklanıb. Hər şey əl ilə işləyir.
+- GitHub Actions yalnız yoxlayır (test, build, e2e; `main`-də və hər PR-da işləyir), deploy etmir: deploy əl ilədir.
 
 ## 12. Oracle idle-reclaim riski
 

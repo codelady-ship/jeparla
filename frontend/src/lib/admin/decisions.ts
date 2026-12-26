@@ -48,6 +48,14 @@ export const CHECK_ACTIONS: Record<CheckStatus, readonly CheckAction[]> = {
   VERIFIED: [],
   REJECTED: [],
 };
+/**
+ * The seller check is about the store, not a file: a rejected seller corrects the data and the
+ * admin verifies them from the same row (#525). A rejected document waits for a new upload.
+ */
+export const SELLER_CHECK_ACTIONS: Record<CheckStatus, readonly CheckAction[]> = {
+  ...CHECK_ACTIONS,
+  REJECTED: ["verify"],
+};
 const CHECK_RESULT: Record<CheckAction, CheckStatus> = {
   verify: "VERIFIED",
   return: "REJECTED",
@@ -117,12 +125,13 @@ export const decisionSchema = z
 
 export type Decision = z.infer<typeof decisionSchema>;
 
-type Target = "store" | "product" | "check" | "report" | "quote";
+type Target = "store" | "product" | "check" | "sellerCheck" | "report" | "quote";
 
 const TABLES = {
   store: [STORE_ACTIONS, STORE_RESULT],
   product: [PRODUCT_ACTIONS, PRODUCT_RESULT],
   check: [CHECK_ACTIONS, CHECK_RESULT],
+  sellerCheck: [SELLER_CHECK_ACTIONS, CHECK_RESULT],
   report: [REPORT_ACTIONS, REPORT_RESULT],
   quote: [QUOTE_ACTIONS, QUOTE_RESULT],
 } as const;
@@ -139,7 +148,7 @@ export function nextStatus(
   action: string,
 ): ProductStatus | null;
 export function nextStatus(
-  target: "check",
+  target: "check" | "sellerCheck",
   current: CheckStatus,
   action: string,
 ): CheckStatus | null;

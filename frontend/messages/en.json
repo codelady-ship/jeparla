@@ -198,7 +198,11 @@
       "sampleOnly": "Notifications work with the real server and are not shown with sample data.",
       "unread": "New",
       "open": "Open",
-      "readAll": "Mark all as read"
+      "readAll": "Mark all as read",
+      "older": "Older",
+      "newer": "Newer",
+      "page": "Page {page} of {total}",
+      "pagination": "Notification pages"
     }
   },
   "Footer": {
@@ -3020,7 +3024,7 @@
         "expertise": "Product expertise"
       },
       "docs": "Documents",
-      "view": "View document: {name}",
+      "view": "View document",
       "viewText": "Documents are stored privately and open through a short-lived signed link on every view. Demo mode has no files.",
       "pages": "{count, plural, one {# page} other {# pages}}",
       "product": "Product: {name}",
@@ -3251,7 +3255,8 @@
       "saved": "{name} saved",
       "moved": "{name} moved",
       "moveUp": "{name}: move up",
-      "moveDown": "{name}: move down"
+      "moveDown": "{name}: move down",
+      "searchSynonyms": "Search synonyms"
     },
     "users": {
       "title": "Users",
@@ -3267,7 +3272,6 @@
       "changeTitle": "Change the role of {name}?",
       "changeText": "The new role applies from the next sign-in.",
       "newRole": "New role",
-      "adminWarning": "An admin can manage every store, product and price.",
       "active": "Active",
       "blocked": "Blocked",
       "block": "Block",
@@ -3403,7 +3407,36 @@
       "STORE_PLAN_DATE_CHANGED": "Last day of the plan changed",
       "STORE_PLAN_REQUESTED": "Premium plan requested",
       "STORE_PLAN_REQUEST_CLOSED": "Premium request closed",
-      "STORE_TAX_ID_CONFIRMED": "Tax ID confirmed"
+      "STORE_TAX_ID_CONFIRMED": "Tax ID confirmed",
+      "PROMO_SETTINGS": "Promo code settings changed",
+      "PROMO_INFLUENCER_ADDED": "Influencer code added",
+      "PROMO_INFLUENCER_ON": "Influencer code turned on",
+      "PROMO_INFLUENCER_OFF": "Influencer code turned off",
+      "AI_MODEL_CREATED": "AI model created",
+      "AI_MODEL_CHANGED": "AI model edited",
+      "AI_MODEL_DEACTIVATED": "AI model turned off",
+      "AI_MODEL_DEFAULT": "Default AI model chosen",
+      "AI_MODEL_IMAGE_ADDED": "AI model photo added",
+      "AI_MODEL_IMAGE_REMOVED": "AI model photo removed",
+      "AI_STORE_MODELS_CHANGED": "Store's AI models changed",
+      "AI_JOB_CREATED": "AI task created",
+      "AI_RESULT_APPROVED": "AI result approved",
+      "COLLECTION_CREATED": "Occasion collection added",
+      "COLLECTION_UPDATED": "Occasion collection edited",
+      "COLLECTIONS_REORDERED": "Occasion collections reordered",
+      "EVIDENCE_PHOTO_ADDED": "Hallmark or label photo added",
+      "EVIDENCE_PHOTO_REMOVED": "Hallmark or label photo removed",
+      "EVIDENCE_PHOTO_VERIFIED": "Hallmark or label photo verified",
+      "EVIDENCE_PHOTO_REJECTED": "Hallmark or label photo rejected",
+      "STORE_SUSPENSION_REQUESTED": "Store suspension requested",
+      "STORE_SUSPENDED": "Store suspended",
+      "STORE_SUSPENSION_DISMISSED": "Suspension request dismissed",
+      "STORE_SHARE_LINK_REPLACED": "Share link replaced",
+      "SELLER_CODE_ACCEPTED": "Seller accepted the code of conduct",
+      "DECLARATIONS_PSEUDONYMISED": "Old declarations pseudonymised",
+      "CATALOG_PDF_IMPORTED": "Photos imported from a PDF catalog",
+      "METAL_SIBLING_SET": "Same piece in another metal linked",
+      "METAL_SIBLING_REMOVED": "Link to the piece in another metal removed"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -3665,6 +3698,12 @@
     "notifications": {
       "title": "Notifications",
       "intro": "Notifications about store plan periods and premium requests."
+    },
+    "pager": {
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {total}",
+      "pagination": "Pages"
     }
   },
   "MetalPrices": {

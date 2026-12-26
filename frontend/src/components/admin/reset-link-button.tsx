@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { shortDate } from "@/lib/admin/filter";
+import { bakuStamp } from "@/lib/baku-time";
 import { AdminDialog, fieldClass, useAdminForm } from "./admin-dialog";
 
 /**
@@ -93,7 +93,7 @@ export function ResetLinkButton({
               <DialogTitle>{t("users.linkTitle", { name })}</DialogTitle>
               <DialogDescription>
                 {t("users.linkExpires", {
-                  date: `${shortDate(link.expiresAt)} ${link.expiresAt.slice(11, 16)}`,
+                  date: bakuStamp(link.expiresAt),
                 })}
               </DialogDescription>
             </DialogHeader>
