@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { signOut } from "@/lib/auth/actions";
 import { fieldErrors } from "@/lib/auth/schemas";
-import { firstOpenStep, sellerDraft } from "./draft";
+import { EMPTY_DRAFT, firstOpenStep, sellerDraft } from "./draft";
 import { normalizePhone, storeStep } from "./schemas";
 
 beforeEach(() => {
@@ -95,5 +96,46 @@ describe("draft", () => {
       JSON.stringify({ ...old, accountCreated: true, storeSaved: true }),
     );
     expect(sellerDraft.get().submitted).toBe(true);
+  });
+
+  const personal = {
+    account: { name: "Aysel", phone: "+994501234567" },
+    store: {
+      ...EMPTY_DRAFT.store,
+      storeName: "Ayzer",
+      sellerKind: "MIXED" as const,
+      whatsapp: "+994551234567",
+      address: "Nizami kuc. 10",
+      taxId: "1234567802",
+    },
+    done: [1, 2],
+    accountCreated: true,
+  };
+  const inBrowser = () => localStorage.getItem("jeparla-seller-draft") ?? "";
+  const PERSONAL = /Aysel|994501234567|994551234567|Nizami|1234567802/;
+
+  it("keeps no phone, VOEN or address once the store is saved", () => {
+    sellerDraft.update((d) => ({ ...d, ...personal }));
+    expect(inBrowser()).toMatch(PERSONAL);
+    sellerDraft.update((d) => ({ ...d, submitted: true }));
+    expect(inBrowser()).not.toMatch(PERSONAL);
+    expect(sellerDraft.get().store).toMatchObject({ storeName: "Ayzer", sellerKind: "MIXED" });
+  });
+  it("also takes them out of a draft finished before", () => {
+    localStorage.setItem("jeparla-seller-draft", JSON.stringify({ ...personal, submitted: true }));
+    expect(sellerDraft.get().submitted).toBe(true);
+    expect(inBrowser()).not.toMatch(PERSONAL);
+  });
+
+  describe("sign-out", () => {
+    beforeEach(() => vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null))));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("removes the draft, so the next person does not get it", async () => {
+      sellerDraft.update((d) => ({ ...d, ...personal }));
+      await signOut();
+      expect(inBrowser()).toBe("");
+      expect(sellerDraft.get()).toEqual(EMPTY_DRAFT);
+    });
   });
 });

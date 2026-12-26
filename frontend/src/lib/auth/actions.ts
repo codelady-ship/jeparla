@@ -5,6 +5,7 @@ import type { ApplyResult } from "@/lib/seller/apply";
 import { setSession } from "./client";
 import { syncCart } from "@/lib/cart/sync";
 import { syncFavorites } from "@/lib/saved/account-sync";
+import { sellerDraft } from "@/lib/seller/draft";
 import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-session";
 
 // Kept apart from the session hook so pages only ship this with the forms and
@@ -13,7 +14,8 @@ import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-sess
 /**
  * Signs out. This browser's push subscription goes too (#374): the server removes the
  * account's row for it and the browser drops the subscription, so nobody else using this
- * browser sees the account's notices.
+ * browser sees the account's notices. The seller form's draft holds a phone, VOEN and address, so it
+ * goes as well.
  */
 export async function signOut() {
   const push = await currentPushSubscription();
@@ -25,6 +27,7 @@ export async function signOut() {
     }),
   }).catch(() => undefined);
   await push?.unsubscribe().catch(() => false);
+  sellerDraft.clear();
   setSession(null);
 }
 

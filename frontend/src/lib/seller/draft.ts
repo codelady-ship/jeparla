@@ -36,6 +36,21 @@ export const EMPTY_DRAFT: SellerDraft = Object.freeze({
 }) as SellerDraft;
 
 const KEY = "jeparla-seller-draft";
+
+/**
+ * Once the store is saved the last screen needs only its name and kind. The phone, VOEN and address
+ * do not stay in the browser for the next person who uses it.
+ */
+function withoutPersonal(d: SellerDraft): SellerDraft {
+  if (!d.submitted) return d;
+  const { storeName, sellerKind } = d.store;
+  return {
+    ...d,
+    account: EMPTY_DRAFT.account,
+    store: { ...EMPTY_DRAFT.store, storeName, sellerKind },
+  };
+}
+
 let cache: SellerDraft | null = null;
 const listeners = new Set<() => void>();
 
@@ -46,7 +61,7 @@ function read(): SellerDraft {
     // Drafts of the longer wizard before #562 also hold a product, photos and `storeSaved`.
     const parsed = raw ? (JSON.parse(raw) as Partial<SellerDraft> & { storeSaved?: boolean }) : {};
     const accountCreated = parsed.accountCreated === true;
-    cache = {
+    const draft: SellerDraft = {
       account: { ...EMPTY_DRAFT.account, ...parsed.account },
       store: { ...EMPTY_DRAFT.store, ...parsed.store },
       done: Array.isArray(parsed.done) ? parsed.done.filter((n) => n === 1 || n === 2) : [],
@@ -54,13 +69,17 @@ function read(): SellerDraft {
       accountCreated,
       submitted: parsed.submitted === true || (accountCreated && parsed.storeSaved === true),
     };
+    cache = withoutPersonal(draft);
+    // A draft finished before this rule still has them in the browser.
+    if (cache !== draft) globalThis.localStorage?.setItem(KEY, JSON.stringify(cache));
   } catch {
     cache = EMPTY_DRAFT;
   }
   return cache;
 }
 
-function write(next: SellerDraft) {
+function write(draft: SellerDraft) {
+  const next = withoutPersonal(draft);
   cache = next;
   try {
     globalThis.localStorage?.setItem(KEY, JSON.stringify(next));
