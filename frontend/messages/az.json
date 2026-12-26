@@ -76,6 +76,21 @@
       "customers": "qeydiyyatdan keçmiş müştəri"
     }
   },
+  "HomeVideos": {
+    "title": "Jeparla videoları",
+    "channel": "YouTube kanalı",
+    "privacy": "Videonu açanda o, YouTube-dan yüklənir və YouTube-un qaydaları tətbiq olunur.",
+    "carousel": "video karuseli",
+    "previous": "Əvvəlki video",
+    "next": "Növbəti video",
+    "play": "Videonu oynat: {title}",
+    "goTo": "Video {n} / {total}: {title}",
+    "speed": "Oynatma sürəti",
+    "mute": "Səsi bağla",
+    "unmute": "Səsi aç",
+    "stop": "Avtomatik keçidi dayandır",
+    "start": "Avtomatik keçidi başlat"
+  },
   "Nav": {
     "home": "Ana səhifə",
     "catalog": "Kataloq",
