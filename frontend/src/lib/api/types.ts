@@ -1,3 +1,4 @@
+import type { ModelChoice } from "@/types/ai";
 import type { PromoStore } from "@/types/promo";
 import type {
   Category,
@@ -45,6 +46,8 @@ export interface JeparlaApi {
   listMostWanted(): Promise<ProductSummary[]>;
   /** GET /api/v1/site-stats (#402): real totals; null below 10 approved stores. */
   getSiteStats(): Promise<{ stores: number | null; customers: number | null }>;
+  /** GET /api/v1/ai-models (#582): active AI models a new seller picks from on /sell. */
+  listAiModels(): Promise<ModelChoice[]>;
   /** GET /api/v1/promo-stores (#399): stores that take the Jeparla promo code. */
   listPromoStores(): Promise<PromoStore[]>;
   /** GET /api/v1/finenesses */

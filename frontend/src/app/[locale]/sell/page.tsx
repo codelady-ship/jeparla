@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { locale as rootLocale } from "next/root-params";
+import { connection } from "next/server";
 import { hasLocale } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -26,6 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** The model library is read per request: a build next to an older API must not freeze "no models". */
+async function Wizard() {
+  await connection();
+  return <SellerWizard models={await api.listAiModels().catch(() => [])} />;
+}
+
 export default async function SellPage() {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) return null;
@@ -43,7 +50,7 @@ export default async function SellPage() {
       <section
         id="start"
         aria-labelledby="start-title"
-        className="mx-auto flex w-full max-w-3xl scroll-mt-24 flex-col gap-8"
+        className="mx-auto flex w-full max-w-3xl scroll-mt-24 flex-col gap-8 has-data-models:max-w-6xl"
       >
         <div className="flex flex-col gap-2">
           <h2 id="start-title" className="text-3xl sm:text-4xl">
@@ -54,7 +61,7 @@ export default async function SellPage() {
         <IntlProvider locale={locale} messages={wizardMessages(m)}>
           {/* The wizard reads ?step=, so it renders on the client inside Suspense. */}
           <Suspense fallback={<Skeleton className="h-96 w-full rounded-lg" />}>
-            <SellerWizard />
+            <Wizard />
           </Suspense>
         </IntlProvider>
       </section>

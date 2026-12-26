@@ -6,11 +6,11 @@ import { aiForward } from "@/lib/merchant/ai-forward";
 import { merchantOr401 } from "@/lib/merchant/server";
 
 const storeModelsRequest = z.object({
-  modelIds: z.array(z.number().int().positive()).max(2),
+  modelIds: z.array(z.number().int().positive()).max(500),
 });
 
 /**
- * PUT /api/v1/merchant/ai/store-models (#496): the store's own AI models, at most two, in
+ * PUT /api/v1/merchant/ai/store-models (#496): the store's own AI models, any number, in
  * order. The backend checks the store's owner and that each model is offered by the library.
  */
 export async function PUT(request: Request) {

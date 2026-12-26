@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { aiStudioApi } from "@/lib/api/ai";
 import { instagramField } from "@/lib/merchant/posts";
 import { merchantContext } from "@/lib/merchant/server";
+import { modelChoice } from "@/types/ai";
 
 export const generateMetadata = () => merchantMetadata("profile");
 
@@ -72,18 +73,19 @@ async function Profile() {
 }
 
 /**
- * The library and the store's own models (#496); null while AI Studio has no provider or the
- * library is empty or unreachable, and then the card is left out.
+ * The library and the store's own models (#496); null while the library is empty or unreachable,
+ * and then the card is left out. Shown without an AI provider too (#582): the team then prepares
+ * the photos on the models picked here.
  */
 async function storeModelChoices(session: Parameters<typeof aiStudioApi>[0]) {
   const ai = aiStudioApi(session);
-  const status = await ai.status().catch(() => null);
-  if (!status?.configured) return null;
   const [offered, picked] = await Promise.all([
     ai.models().catch(() => []),
     ai.storeModels().catch(() => []),
   ]);
-  return offered.length > 0 ? { offered, picked: picked.map((m) => m.id) } : null;
+  return offered.length > 0
+    ? { offered: offered.map(modelChoice), picked: picked.map((m) => m.id) }
+    : null;
 }
 
 export default async function MerchantProfilePage() {

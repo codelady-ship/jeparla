@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -15,10 +16,16 @@ import { firstOpenStep, sellerDraft, type SellerDraft } from "@/lib/seller/draft
 import { accountStep, LEGAL_TYPES, normalizePhone, storeStep } from "@/lib/seller/schemas";
 import { sendJson } from "@/lib/merchant/client";
 import type { ApplyResult } from "@/lib/seller/apply";
+import type { ModelChoice } from "@/types/ai";
 import { PasswordField, RadioGroupField, SelectField, TextField } from "./fields";
 import { SellerDone } from "./seller-done";
 import { Stepper } from "./stepper";
 import { isMessage } from "@/lib/api/problem";
+
+// Beside the form, not part of it: its code does not hold up the first field.
+const ModelPicker = dynamic(() =>
+  import("@/components/merchant/model-picker").then((m) => m.ModelPicker),
+);
 
 const STEP_KEYS = ["1", "2"] as const;
 const STEPS = STEP_KEYS.length;
@@ -35,8 +42,16 @@ const sameNumber = (a: string, b: string) =>
  * a refresh loses nothing except the password, which is kept in memory only. When the account
  * exists but the store was not saved (#533), the form stays, says so and sends only the store.
  * `cabinet` is the store step alone, on /merchant, for a signed-in seller without a store.
+ * `models` is the AI model library (#582): beside the form (below it on phones) the seller may
+ * pick any of them. The pick is optional and sent after the store is saved.
  */
-export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
+export function SellerWizard({
+  cabinet = false,
+  models = [],
+}: {
+  cabinet?: boolean;
+  models?: ModelChoice[];
+}) {
   const t = useTranslations("Sell");
   const ta = useTranslations("Auth");
   const router = useRouter();
@@ -88,7 +103,7 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
       </div>
     );
   }
-  if (submitted) return <SellerDone draft={draft} cabinet={cabinet} />;
+  if (submitted) return <SellerDone draft={draft} cabinet={cabinet} models={models} />;
 
   const err = (key: string | undefined) => {
     if (!key) return undefined;
@@ -160,9 +175,18 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
       update((d) => ({ ...d, accountCreated: true }));
       return fail(result.errors ?? { form: "server" });
     }
-    update((d) => ({ ...d, accountCreated: true, done: [1, 2], submitted: true }));
+    // A model that left the library since is not sent: the API would refuse all of them.
+    const picked = sellerDraft.get().models.filter((id) => models.some((m) => m.id === id));
+    update((d) => ({ ...d, accountCreated: true, done: [1, 2], submitted: true, models: [] }));
+    if (picked.length > 0) void saveModels(picked);
     if (cabinet) setCabinetDone(true);
     else router.replace("/sell", { scroll: true });
+  }
+
+  /** The store is there whatever happens here: a failure brings the picker to the last screen. */
+  async function saveModels(modelIds: number[]) {
+    const result = await sendJson("PUT", "/api/merchant/ai/store-models", { modelIds });
+    if (!result.ok) sellerDraft.update((d) => ({ ...d, models: modelIds }));
   }
 
   function onNext(e: FormEvent) {
@@ -210,8 +234,8 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
   const setStore = (patch: Partial<SellerDraft["store"]>) =>
     update((d) => ({ ...d, store: { ...d.store, ...patch } }));
 
-  return (
-    <div className="flex flex-col gap-6">
+  const form = (
+    <div className="flex min-w-0 flex-col gap-6">
       {!cabinet && (
         <>
           <Stepper
@@ -456,6 +480,34 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
           {t("done.startOver")}
         </button>
       )}
+    </div>
+  );
+  if (models.length === 0) return form;
+
+  return (
+    <div className="@container" data-models>
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_21rem] @4xl:items-start @4xl:gap-8">
+        {form}
+        <aside
+          aria-labelledby="s-models"
+          className="flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5"
+        >
+          <div className="flex flex-col gap-1">
+            <h2 id="s-models" className="text-2xl">
+              {t("models.title")}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {t("models.optional")}. {t("models.hint")}
+            </p>
+          </div>
+          <ModelPicker
+            models={models}
+            picked={draft.models}
+            onChange={(ids) => update((d) => ({ ...d, models: ids }))}
+            title={t("models.title")}
+          />
+        </aside>
+      </div>
     </div>
   );
 }

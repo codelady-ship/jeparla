@@ -129,6 +129,9 @@ class SecurityRuleCoverageTests {
         // The catalog itself is public.
         assertThat(accessOf("GET", "/api/v1/products")).isEqualTo(Access.PUBLIC);
         assertThat(accessOf("GET", "/api/v1/stores/ayzer-zerger/products")).isEqualTo(Access.PUBLIC);
+        assertThat(accessOf("GET", "/api/v1/ai-models")).isEqualTo(Access.PUBLIC);
+        assertThat(accessOf("POST", "/api/v1/ai-models")).isNull();
+        assertThat(accessOf("GET", "/api/v1/ai-models/1")).isNull();
         assertThat(accessOf("GET", "/api/v1/search/suggest")).isEqualTo(Access.PUBLIC);
         assertThat(accessOf("GET", "/api/v1/favorites")).isEqualTo(Access.AUTHENTICATED);
         assertThat(accessOf("GET", "/api/v1/cart")).isEqualTo(Access.AUTHENTICATED);

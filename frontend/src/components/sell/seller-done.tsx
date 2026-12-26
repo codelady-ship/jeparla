@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheck, CircleDashed, CircleMinus } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
@@ -10,7 +11,12 @@ import { USING_MOCK } from "@/lib/api/mode";
 import { cn } from "cn";
 import type { DocMeta } from "@/lib/seller/schemas";
 import { DocUpload } from "./doc-upload";
+import type { ModelChoice } from "@/types/ai";
 import { SellerDocs } from "./seller-docs";
+
+const StoreModelsCard = dynamic(() =>
+  import("@/components/merchant/store-models-card").then((m) => m.StoreModelsCard),
+);
 
 type Status = "pending" | "waiting" | "none";
 const ICON = {
@@ -23,10 +29,13 @@ const ICON = {
 export function SellerDone({
   draft,
   cabinet,
+  models,
 }: {
   draft: SellerDraft;
   /** Shown on /merchant itself (#533). */
   cabinet: boolean;
+  /** The AI model library (#582). */
+  models: ModelChoice[];
 }) {
   const router = useRouter();
   const t = useTranslations("Sell.done");
@@ -115,6 +124,16 @@ export function SellerDone({
             />
           )}
         </div>
+      )}
+
+      {/* Only when the models picked at sign-up were not saved (#582). */}
+      {models.length > 0 && draft.models.length > 0 && (
+        <StoreModelsCard
+          models={models}
+          initial={draft.models.filter((id) => models.some((m) => m.id === id))}
+          unsaved
+          onSaved={() => sellerDraft.update((d) => ({ ...d, models: [] }))}
+        />
       )}
 
       <div className="flex flex-col gap-2">

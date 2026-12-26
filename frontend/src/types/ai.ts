@@ -96,6 +96,15 @@ export type AiModelImage = {
   height: number;
 };
 
+/** A model as a seller picks it (#582); GET /api/v1/ai-models answers exactly this, publicly. */
+export type ModelChoice = { id: number; name: string; imageUrl: string | null };
+
+export const modelChoice = (m: AiModel): ModelChoice => ({
+  id: m.id,
+  name: m.name,
+  imageUrl: m.images[0]?.url ?? null,
+});
+
 export type AiModel = {
   id: number;
   name: string;

@@ -1430,6 +1430,11 @@
     "partial": {
       "store": "Hesabınız yaradıldı, amma mağaza müraciəti hələ göndərilməyib. Yazdıqlarınız saxlanılıb: yoxlayın və yenidən göndərin.",
       "signIn": "Daxil olun"
+    },
+    "models": {
+      "title": "Modellərinizi seçin",
+      "hint": "Məhsul şəkilləriniz seçdiyiniz modellərin üzərində hazırlanır. İstədiyiniz qədər seçə bilərsiniz, sonra kabinetdən dəyişmək olar.",
+      "optional": "İstəyə bağlı"
     }
   },
   "SellLanding": {
@@ -2102,7 +2107,7 @@
         "hintAuto": "Məhsulu yadda saxlayanda ilk şəkildən seçilmiş modelin üzərində AI şəkli avtomatik hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
         "none": "Modelsiz",
         "store": "Mağaza modelləri",
-        "hintStore": "Model seçməsəniz, ilk şəkildən mağazanızın modellərinin ({names}) hər birinin üzərində AI şəkli hazırlanır. Yalnız bir model istəyirsinizsə, onu seçin."
+        "hintStore": "Model seçməsəniz, AI şəkli mağazanızın modelləri ({names}) üzərində hazırlanır: bir məhsula ən çox 2 model, növbə ilə. Yalnız bir model istəyirsinizsə, onu seçin."
       }
     },
     "profile": {
@@ -2225,14 +2230,23 @@
       },
       "storeModels": {
         "title": "Mağazanın modelləri",
-        "hint": "Kitabxanadan {max} modelə qədər seçin. Hər yeni məhsulun ilk şəklindən seçdiyiniz hər modelin üzərində AI şəkli hazırlanır. Hazır olanda AI Studio-da baxıb təsdiqləyirsiniz; təsdiqləməsəniz heç nə dərc olunmur.",
-        "count": "Seçilib: {count} / {max}",
+        "hint": "Məhsul şəkilləriniz seçdiyiniz modellərin üzərində hazırlanır. İstədiyiniz qədər seçin: bir neçə model məhsullar arasında növbə ilə istifadə olunur.",
         "save": "Modelləri yadda saxla",
         "saved": "Mağazanın modelləri yadda saxlandı.",
         "errors": {
-          "store_models": "Ən çox 2 fərqli model seçin.",
+          "store_models": "Hər modeli yalnız bir dəfə seçin.",
           "model_inactive": "Seçilən model artıq təklif olunmur. Başqa model seçin.",
-          "server": "Alınmadı. Bir az sonra yenidən cəhd edin."
+          "server": "Alınmadı. Bir az sonra yenidən cəhd edin.",
+          "unsaved": "Seçdiyiniz modellər yadda saxlanmadı. Yenidən yadda saxlayın."
+        },
+        "picker": {
+          "count": "Seçilib: {count} / {total}",
+          "all": "Hamısını seç",
+          "clear": "Təmizlə",
+          "pages": "Model səhifələri",
+          "prev": "Əvvəlki modellər",
+          "next": "Növbəti modellər",
+          "page": "Səhifə {page} / {total}"
         }
       }
     },
