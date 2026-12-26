@@ -105,6 +105,37 @@ describe("two-step sign-up (#562)", () => {
     );
   });
 
+  describe("a corrected account number (#568)", () => {
+    const correct = (whatsapp: string) => {
+      sellerDraft.update((d) => ({ ...d, store: { ...d.store, whatsapp } }));
+      wizard();
+      for (const value of ["", "05", "0502222222"])
+        fireEvent.change(screen.getByLabelText(t.fields.phone), { target: { value } });
+      fireEvent.change(screen.getByLabelText(t.fields.password, { exact: true }), {
+        target: { value: "parol12345" },
+      });
+      click(t.next);
+    };
+
+    it("also corrects the WhatsApp number that was filled in from it", () => {
+      correct("+994501234567");
+      expect(screen.getByLabelText(t.fields.whatsapp)).toHaveValue("+994502222222");
+    });
+
+    it("leaves a WhatsApp number the seller chose", () => {
+      correct("+994553334455");
+      expect(screen.getByLabelText(t.fields.whatsapp)).toHaveValue("+994553334455");
+    });
+  });
+
+  it("moves to the reason when no field is wrong (#569)", async () => {
+    answers["/api/auth/seller"] = [{ status: 409, body: { errors: { form: "Hesab artıq var." } } }];
+    toStore();
+    click(t.finish);
+    const reason = await screen.findByRole("alert");
+    await waitFor(() => expect(reason).toHaveFocus());
+  });
+
   it("asks the legal form only from a bijouterie store without a VOEN", () => {
     sellerDraft.update((d) => ({
       ...d,
