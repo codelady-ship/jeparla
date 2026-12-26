@@ -131,6 +131,10 @@ describe("two-step sign-up (#562)", () => {
   it("moves to the reason when no field is wrong (#569)", async () => {
     answers["/api/auth/seller"] = [{ status: 409, body: { errors: { form: "Hesab artıq var." } } }];
     toStore();
+    // Step 2 first takes the focus to its own heading, a moment after it opens.
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: t.steps["2"].title })).toHaveFocus(),
+    );
     click(t.finish);
     const reason = await screen.findByRole("alert");
     await waitFor(() => expect(reason).toHaveFocus());
