@@ -93,6 +93,8 @@ export function ModelPicker({
                       fill
                       sizes="(min-width: 640px) 11rem, 45vw"
                       className="object-cover object-top"
+                      // The image optimizer refuses a local storage (development, CI).
+                      unoptimized={model.imageUrl.startsWith("http://localhost")}
                     />
                   )}
                   <span

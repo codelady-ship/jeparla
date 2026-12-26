@@ -136,6 +136,8 @@ class AiStudioApiTests extends MerchantApiTestBase {
             assertThat(jdbc.queryForList("SELECT model_id FROM ai_jobs WHERE product_id = ? ORDER BY id", Long.class,
                     productId)).isEqualTo(models.subList(product * 2, product * 2 + 2));
         }
+        // The worker of the other tests takes the oldest queued job: leave none.
+        models.forEach(model -> jdbc.update("DELETE FROM ai_jobs WHERE model_id = ?", model));
     }
 
     @Test
