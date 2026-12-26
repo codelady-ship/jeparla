@@ -69,5 +69,9 @@ test.describe("seller sign-up wizard", () => {
         .getByRole("heading", { level: 2 })
         .filter({ hasText: "Təbriklər! Siz qeydiyyatdan keçdiniz" }),
     ).toBeVisible();
+    // The chosen document is not sent yet, and the last screen says so (#535).
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "Sənədlər" }).filter({ hasText: "Gözlənilir" }),
+    ).toBeVisible();
   });
 });

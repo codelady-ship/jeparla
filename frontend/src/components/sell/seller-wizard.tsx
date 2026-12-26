@@ -14,14 +14,17 @@ import { CITIES } from "@/lib/seller/cities";
 import { firstOpenStep, sellerDraft, type SellerDraft } from "@/lib/seller/draft";
 import {
   accountStep,
-  docsStep,
   LEGAL_TYPES,
   normalizePhone,
   PHOTO_MAX_COUNT,
   productStep,
   storeStep,
+  type DocMeta,
 } from "@/lib/seller/schemas";
 import { ImageUpload } from "@/components/merchant/image-upload";
+import { USING_MOCK } from "@/lib/api/mode";
+import { sendJson } from "@/lib/merchant/client";
+import type { ApplyResult } from "@/lib/seller/apply";
 import { DocUpload } from "./doc-upload";
 import { PasswordField, RadioGroupField, SelectField, TextField } from "./fields";
 import { SellerDone } from "./seller-done";
@@ -36,14 +39,19 @@ const noop = () => () => {};
 /**
  * Seller sign-up in four steps (PLAN 5.6). The step is in the URL (?step=2) so
  * the browser Back button moves between steps; the draft is in localStorage so a
- * refresh loses nothing except the password, which is kept in memory only.
+ * refresh loses nothing except the password and the chosen documents, which are kept in memory
+ * only. When the account exists but the store or the first product was not saved (#533), the form
+ * stays, says what is missing and sends only the rest. `cabinet` is the same form on /merchant for
+ * a signed-in seller without a store: no account step, and the step is not in the URL.
  */
 export function SellerWizard({
   categories,
   finenesses,
+  cabinet = false,
 }: {
   categories: Option[];
   finenesses: Option[];
+  cabinet?: boolean;
 }) {
   const t = useTranslations("Sell");
   const ta = useTranslations("Auth");
@@ -62,12 +70,26 @@ export function SellerWizard({
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
+  const [docs, setDocs] = useState<DocMeta[]>([]);
+  const [files, setFiles] = useState<Record<string, File>>({});
+  // In the cabinet the server says there is no store, so an older draft's progress does not count.
+  const [cabinetState, setCabinetState] = useState({
+    step: 2,
+    storeSaved: false,
+    submitted: false,
+  });
   const headingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const requested = Number(params.get("step")) || 1;
+  const hasAccount = cabinet || draft.accountCreated;
+  const storeSaved = cabinet ? cabinetState.storeSaved : draft.accountCreated && draft.storeSaved;
+  const submitted = cabinet ? cabinetState.submitted : draft.submitted;
+  const done = hasAccount ? [...new Set([1, ...draft.done])] : draft.done;
+  // What the API has already cannot be changed here: only the steps still to send are open.
+  const minStep = storeSaved ? 4 : hasAccount ? 2 : 1;
+  const requested = cabinet ? cabinetState.step : Number(params.get("step")) || 1;
   // Never past the first unfinished step (a shared or stale link cannot skip ahead).
-  const step = Math.min(Math.max(requested, 1), firstOpenStep(draft.done), STEPS);
+  const step = Math.min(Math.max(requested, minStep), firstOpenStep(done), STEPS);
   const titles = STEP_KEYS.map((n) => t(`steps.${n}.title`));
 
   // Move focus to the new step's heading so screen readers start there.
@@ -88,7 +110,18 @@ export function SellerWizard({
       </div>
     );
   }
-  if (draft.submitted) return <SellerDone draft={draft} />;
+  if (submitted)
+    return (
+      <SellerDone
+        draft={draft}
+        docs={docs.flatMap((d) => (files[d.id] ? [{ id: d.id, file: files[d.id] }] : []))}
+        onDocSent={(id) => {
+          setDocs((all) => all.filter((d) => d.id !== id));
+          sellerDraft.update((d) => ({ ...d, docsSent: d.docsSent + 1 }));
+        }}
+        cabinet={cabinet}
+      />
+    );
 
   const err = (key: string | undefined) => {
     if (!key) return undefined;
@@ -105,7 +138,8 @@ export function SellerWizard({
   const update = (fn: (d: SellerDraft) => SellerDraft) => sellerDraft.update(fn);
   const goTo = (n: number) => {
     setErrors({});
-    router.push(`/sell?step=${n}`, { scroll: false });
+    if (cabinet) setCabinetState((c) => ({ ...c, step: n }));
+    else router.push(`/sell?step=${n}`, { scroll: false });
   };
 
   function fail(errs: FieldErrors) {
@@ -123,40 +157,73 @@ export function SellerWizard({
   }
 
   async function submit(skipProduct: boolean) {
-    if (!password) {
+    if (!hasAccount && !password) {
       update((d) => ({ ...d, done: d.done.filter((n) => n !== 1) }));
       goTo(1);
       setErrors({ password: "passwordLost" });
       return;
     }
+    const store = storeStep.safeParse(draft.store);
+    if (!storeSaved && !store.success) {
+      goTo(2);
+      return fail(fieldErrors(store.error));
+    }
+    const productKey = draft.productKey ?? crypto.randomUUID();
+    update((d) => ({ ...d, productKey }));
+    const application = {
+      store: draft.store,
+      product: skipProduct ? null : draft.product,
+      photos: draft.photos,
+      productKey,
+    };
     setPending(true);
     try {
+      if (hasAccount) {
+        const result = await sendJson<ApplyResult>("POST", "/api/merchant/store", application);
+        if (result.ok) received(result.data, skipProduct);
+        else fail(result.errors.form ? result.errors : { form: "server" });
+        return;
+      }
       const result = await postAuth("/api/auth/seller", {
         account: { ...draft.account, password },
-        store: draft.store,
-        docs: { docs: draft.docs },
-        product: skipProduct ? null : draft.product,
-        photos: draft.photos,
+        ...application,
       });
-      if (!result.ok) {
-        fail(result.errors.form ? result.errors : { form: "server" });
+      if (!result.ok || !result.application) {
+        fail(!result.ok && result.errors.form ? result.errors : { form: "server" });
         return;
       }
       setPassword("");
-      update((d) => ({
-        ...d,
-        productSkipped: skipProduct,
-        productId: result.productId ?? null,
-        photosSaved: result.photosSaved ?? 0,
-        done: [1, 2, 3, 4],
-        submitted: true,
-      }));
-      router.replace("/sell", { scroll: true });
+      received(result.application, skipProduct);
     } catch {
       fail({ form: "network" });
     } finally {
       setPending(false);
     }
+  }
+
+  /** Shows what the API kept (#533): the last screen only when nothing is left to send. */
+  function received(result: ApplyResult, skipProduct: boolean) {
+    if (!result.storeSaved || (!skipProduct && !result.productSaved)) {
+      const errs = result.errors ?? { form: "server" };
+      update((d) => ({ ...d, accountCreated: true, storeSaved: result.storeSaved }));
+      if (cabinet) setCabinetState((c) => ({ ...c, storeSaved: result.storeSaved }));
+      // A refused store field is in step 2; the general reason is shown on any step.
+      if (!result.storeSaved && Object.keys(errs).some((k) => k in draft.store)) goTo(2);
+      return fail(errs);
+    }
+    update((d) => ({
+      ...d,
+      accountCreated: true,
+      storeSaved: true,
+      productSkipped: skipProduct,
+      productId: result.productId ?? null,
+      photosSaved: result.photosSaved,
+      docsSent: 0,
+      done: [1, 2, 3, 4],
+      submitted: true,
+    }));
+    if (cabinet) setCabinetState((c) => ({ ...c, submitted: true }));
+    else router.replace("/sell", { scroll: true });
   }
 
   function onNext(e: FormEvent) {
@@ -173,11 +240,7 @@ export function SellerWizard({
       if (!r.success) return fail(fieldErrors(r.error));
       return finish(2);
     }
-    if (step === 3) {
-      const r = docsStep.safeParse({ docs: draft.docs });
-      if (!r.success) return fail({ form: "server" });
-      return finish(3);
-    }
+    if (step === 3) return finish(3);
     // A bijouterie store adds its first product in the cabinet (material, not fineness).
     if (fashionOnly) return void submit(true);
     const r = productStep.safeParse(draft.product);
@@ -222,7 +285,7 @@ export function SellerWizard({
       <Stepper
         steps={titles}
         current={step}
-        done={draft.done}
+        done={done.filter((n) => n >= minStep || n < step)}
         onSelect={goTo}
         label={t("progress")}
         doneLabel={t("stepDone")}
@@ -249,12 +312,30 @@ export function SellerWizard({
           </p>
         </div>
 
+        {draft.accountCreated && !cabinet && !storeSaved && (
+          <p role="status" className="rounded-md border p-3 text-sm">
+            {t("partial.store")}
+          </p>
+        )}
+        {storeSaved && (
+          <p role="status" className="rounded-md border p-3 text-sm">
+            {t("partial.product")}
+          </p>
+        )}
         {errors.form && (
           <p
             role="alert"
             className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
           >
             {err(errors.form)}
+            {hasAccount && errors.form === "sessionExpired" && (
+              <>
+                {" "}
+                <Link href="/login?next=/merchant" className="link-underline font-medium">
+                  {t("partial.signIn")}
+                </Link>
+              </>
+            )}
           </p>
         )}
 
@@ -445,8 +526,14 @@ export function SellerWizard({
                 {s.sellerKind === "MIXED" && (
                   <p className="text-sm text-muted-foreground">{t("docs.mixed")}</p>
                 )}
-                <DocUpload docs={draft.docs} onChange={(docs) => update((d) => ({ ...d, docs }))} />
-                <p className="text-xs text-muted-foreground">{t("docs.later")}</p>
+                <DocUpload
+                  docs={docs}
+                  onChange={setDocs}
+                  onFile={(id, file) => setFiles((all) => ({ ...all, [id]: file }))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t(USING_MOCK ? "docs.demo" : "docs.later")}
+                </p>
               </>
             )}
           </div>
@@ -513,7 +600,7 @@ export function SellerWizard({
         )}
 
         <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-          {step > 1 ? (
+          {step > minStep ? (
             <Button type="button" variant="ghost" onClick={() => goTo(step - 1)}>
               <ArrowLeft aria-hidden />
               {t("back")}
@@ -542,7 +629,16 @@ export function SellerWizard({
           </div>
         </div>
       </form>
-      <p className="text-xs text-muted-foreground">{t("draftNote")}</p>
+      {!hasAccount && <p className="text-xs text-muted-foreground">{t("draftNote")}</p>}
+      {!cabinet && hasAccount && (
+        <button
+          type="button"
+          onClick={() => sellerDraft.clear()}
+          className="self-center text-xs text-muted-foreground underline-offset-2 hover:underline"
+        >
+          {t("done.startOver")}
+        </button>
+      )}
     </div>
   );
 }

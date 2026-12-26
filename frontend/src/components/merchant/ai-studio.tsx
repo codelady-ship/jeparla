@@ -20,7 +20,7 @@ import {
   type AiStatus,
 } from "@/types/ai";
 
-export type AiSourceImage = { id: string; url: string };
+export type AiSourceImage = { id: number; url: string };
 
 const POLL_MS = 10_000;
 
@@ -64,7 +64,7 @@ export function AiStudio({
   kinds?: readonly AiJobKind[];
 }) {
   const t = useTranslations("Merchant.ai");
-  const [source, setSource] = useState(images[0]?.id ?? "");
+  const [source, setSource] = useState(images[0]?.id ?? null);
   const [kind, setKind] = useState<AiJobKind>(
     kinds.find((k) => kindAvailable(status, k)) ?? kinds[0] ?? "AI_PHOTOSHOOT",
   );
@@ -106,13 +106,12 @@ export function AiStudio({
 
   async function create(event: React.FormEvent) {
     event.preventDefault();
-    if (disabled || !source) return;
+    if (disabled || source === null) return;
     setBusy("create");
     setError(null);
-    const numeric = Number(source);
     const result = await sendJson<AiJob>("POST", "/api/merchant/ai/jobs", {
       productId,
-      sourceImageId: Number.isInteger(numeric) && numeric > 0 ? numeric : source,
+      sourceImageId: source,
       kind,
       ...(kind === "VIRTUAL_TRY_ON" && modelId !== null ? { modelId } : {}),
     });
@@ -338,9 +337,7 @@ export function AiStudio({
                     {(() => {
                       // Original next to the result (#316), both can be opened large.
                       const original =
-                        job.sourceImageId === null
-                          ? undefined
-                          : imageUrl.get(String(job.sourceImageId));
+                        job.sourceImageId === null ? undefined : imageUrl.get(job.sourceImageId);
                       return original ? (
                         <div className="flex flex-col gap-2">
                           <AiZoomImage

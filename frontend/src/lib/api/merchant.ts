@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Session } from "@/lib/auth/session";
 import type { Product, ProductStatus, StorePost } from "@/types/api";
 import type {
@@ -291,13 +292,16 @@ function mockMerchantApi(session: Session): MerchantApi {
   };
 }
 
+/** One read per render: the "has this seller a store" check and the page share it (#533). */
+const readStore = cache(() => userFetch<MerchantStore>("/merchant/store"));
+
 /**
  * The backend finds the store from the access token; the proxy refreshed the token before
  * this render (server components never rotate it themselves).
  */
 function httpMerchantApi(): MerchantApi {
   return {
-    store: () => userFetch<MerchantStore>("/merchant/store"),
+    store: () => readStore(),
     dashboard: () => userFetch<MerchantDashboard>("/merchant/dashboard"),
     products: () => userFetch<MerchantProductRow[]>("/merchant/products"),
     intake: () => userFetch<MerchantIntake>("/merchant/store/intake"),

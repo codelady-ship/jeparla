@@ -4,9 +4,11 @@ import { CircleCheck, CircleDashed, CircleMinus, ImagePlus } from "lucide-react"
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { sellerDraft, type SellerDraft } from "@/lib/seller/draft";
+import { USING_MOCK } from "@/lib/api/mode";
 import { cn } from "cn";
+import { SellerDocs, type PickedDoc } from "./seller-docs";
 
 type Status = "pending" | "waiting" | "none" | "draft";
 const ICON = {
@@ -17,7 +19,20 @@ const ICON = {
 };
 
 /** Last screen: congratulations, what happens next, and the honest check status. */
-export function SellerDone({ draft }: { draft: SellerDraft }) {
+export function SellerDone({
+  draft,
+  docs,
+  onDocSent,
+  cabinet,
+}: {
+  draft: SellerDraft;
+  /** Step 3 documents that are not sent yet; empty after a reload (files are never stored). */
+  docs: PickedDoc[];
+  onDocSent: (id: string) => void;
+  /** Shown on /merchant itself (#533). */
+  cabinet: boolean;
+}) {
+  const router = useRouter();
   const t = useTranslations("Sell.done");
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -34,7 +49,7 @@ export function SellerDone({ draft }: { draft: SellerDraft }) {
       : [
           {
             label: t("rows.documents"),
-            status: (draft.docs.length ? "pending" : "waiting") as Status,
+            status: (draft.docsSent > 0 ? "pending" : "waiting") as Status,
           },
         ]),
     { label: t("rows.product"), status: draft.productSkipped ? "none" : "draft" },
@@ -114,31 +129,50 @@ export function SellerDone({ draft }: { draft: SellerDraft }) {
         )}
       </div>
 
+      {/* The sample data has no server to send a document to. */}
+      {!fashion && !USING_MOCK && docs.length > 0 && <SellerDocs docs={docs} onSent={onDocSent} />}
+
       <div className="flex flex-col gap-2">
         <h3 className="text-lg">{t("nextTitle")}</h3>
         <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
           <li>{t("next.review")}</li>
-          {!fashion && !draft.docs.length && <li>{t("next.docs")}</li>}
+          {!fashion && (draft.docsSent === 0 || docs.length > 0) && (
+            <li>
+              {t.rich("next.docs", {
+                link: (chunks) => (
+                  <Link href="/merchant/documents" className="link-underline font-medium">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </li>
+          )}
           <li>{t("next.products")}</li>
           <li>{t("next.publish")}</li>
         </ol>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Link href="/merchant" className={cn(buttonVariants({ size: "lg" }), "h-11")}>
+        <Link
+          href="/merchant"
+          onClick={cabinet ? () => router.refresh() : undefined}
+          className={cn(buttonVariants({ size: "lg" }), "h-11")}
+        >
           {t("dashboard")}
         </Link>
         <Link href="/" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}>
           {t("home")}
         </Link>
       </div>
-      <button
-        type="button"
-        onClick={() => sellerDraft.clear()}
-        className="self-center text-xs text-muted-foreground underline-offset-2 hover:underline"
-      >
-        {t("startOver")}
-      </button>
+      {!cabinet && (
+        <button
+          type="button"
+          onClick={() => sellerDraft.clear()}
+          className="self-center text-xs text-muted-foreground underline-offset-2 hover:underline"
+        >
+          {t("startOver")}
+        </button>
+      )}
     </section>
   );
 }

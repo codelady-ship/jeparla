@@ -1299,7 +1299,7 @@
       },
       "3": {
         "title": "Sənədlər",
-        "intro": "Qızıl və ya gümüş satırsınızsa, mağaza sənədinin şəklini və ya PDF-ini yükləyin; sonra da göndərmək olar.",
+        "intro": "Qızıl və ya gümüş satırsınızsa, mağaza sənədinin şəklini və ya PDF-ini seçin; sonra kabinetdən də göndərmək olar.",
         "introFashion": "Bijuteriya və əl işi üçün sənəd lazım deyil: bu addımı keçə bilərsiniz."
       },
       "4": {
@@ -1350,7 +1350,7 @@
     "choose": "Seçin",
     "optional": "istəyə bağlı",
     "docs": {
-      "what": "Mağazanın qeydiyyat şəhadətnaməsi, VÖEN arayışı və ya əyar möhürü sənədi.",
+      "what": "Mağazanın qeydiyyat şəhadətnaməsi və ya VÖEN arayışı. Əyar möhürü sənədi məhsula aiddir: onu kabinetdən yükləyin.",
       "drop": "Faylları bura atın və ya seçin",
       "rules": "PDF, JPG və ya PNG, hər biri {max} MB-a qədər, ən çox {count} fayl.",
       "list": "Seçilmiş sənədlər",
@@ -1358,9 +1358,10 @@
       "badType": "{name}: yalnız PDF, JPG və PNG qəbul olunur.",
       "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
       "tooMany": "Ən çox {max} fayl əlavə etmək olar.",
-      "later": "Sənədləri sonra kabinetdən də yükləyə bilərsiniz, amma yoxlama onlarsız başlamır. Demo rejimində fayllar heç yerə göndərilmir.",
+      "later": "Fayllar hələ göndərilmir: qeydiyyatın son ekranında bəyanatı təsdiqləyib göndərirsiniz. Səhifəni yeniləsəniz, onları yenidən seçin. Sənədləri sonra kabinetdən də yükləyə bilərsiniz, amma yoxlama onlarsız başlamır.",
       "fashion": "Bijuteriya və əl işi satan mağazadan sənəd tələb olunmur. Mağazanı yalnız Jeparla komandası yoxlayır; \"Sənədlər yoxlanılıb\" nişanı göstərilmir.",
-      "mixed": "Sənədlər yalnız qiymətli metal və daş məhsulları üçün lazımdır."
+      "mixed": "Sənədlər yalnız qiymətli metal və daş məhsulları üçün lazımdır.",
+      "demo": "Demo rejimində fayllar heç yerə göndərilmir."
     },
     "productDraft": "Məhsul qaralama kimi saxlanılır və mağaza təsdiqlənəndən sonra yayımlanır.",
     "back": "Geri",
@@ -1381,7 +1382,8 @@
       "productNameShort": "Məhsulun adı ən azı 3 simvol olmalıdır.",
       "decimalInvalid": "Müsbət ədəd yazın, məsələn 3,25.",
       "passwordLost": "Təhlükəsizlik üçün şifrə yadda saxlanmır. Onu yenidən yazın.",
-      "codeRequired": "Müraciət üçün davranış kodeksini qəbul edin."
+      "codeRequired": "Müraciət üçün davranış kodeksini qəbul edin.",
+      "priceInvalid": "Qiyməti manatla, ən çox 2 onluq rəqəmlə yazın: 1250 və ya 1250,50. Minlikləri nöqtə və ya vergüllə ayırmayın."
     },
     "done": {
       "title": "Təbriklər! Siz qeydiyyatdan keçdiniz",
@@ -1401,7 +1403,7 @@
       "nextTitle": "Növbəti addımlar",
       "next": {
         "review": "Jeparla komandası mağaza məlumatlarını yoxlayır və sizinlə əlaqə saxlayır.",
-        "docs": "Kabinetdən təsdiq sənədlərini yükləyin: onlarsız yoxlama başlamır.",
+        "docs": "<link>Kabinetdən təsdiq sənədlərini yükləyin</link>: onlarsız yoxlama başlamır.",
         "products": "Kabinetdə əvvəlcə ən çox satılan 30 məhsulunuzu əlavə edin.",
         "publish": "Təsdiqdən sonra məhsullar kataloqda yayımlanır."
       },
@@ -1413,7 +1415,14 @@
       "openPhotoDrafts": "Şəkillərdən məhsul yarat",
       "photosOnProduct": "{count, plural, one {# şəkil məhsula yükləndi.} other {# şəkil məhsula yükləndi.}}",
       "photosAsDrafts": "{count, plural, one {# şəkil kabinetdə qaralama kimi saxlandı.} other {# şəkil kabinetdə qaralama kimi saxlandı.}}",
-      "photosMissing": "{total} şəkildən {saved} yükləndi. Qalanlarını kabinetdən yenidən yükləyin."
+      "photosMissing": "{total} şəkildən {saved} yükləndi. Qalanlarını kabinetdən yenidən yükləyin.",
+      "docs": {
+        "title": "Seçdiyiniz sənədlər hələ göndərilməyib",
+        "text": "Hər faylın növünü seçin, bəyanatı təsdiqləyin və göndərin. Sənədləri yalnız Jeparla administratoru görür.",
+        "unavailable": "Sənədləri buradan göndərmək indi mümkün deyil. Onları kabinetin \"Sənədlər\" bölməsindən yükləyin.",
+        "kindOf": "{name}: sənədin növü",
+        "send": "Sənədləri göndər"
+      }
     },
     "sellerKind": {
       "question": "Rəsmi zərgərlik məhsulları (qızıl, gümüş, platin, brilyant) satırsınız?",
@@ -1425,7 +1434,16 @@
       "MIXED": "Hər ikisi",
       "MIXEDHint": "Hər məhsulda növü seçirsiniz; qiymətli məhsullar üçün sənəd tələb olunur."
     },
-    "fashionProductLater": "Bijuteriya məhsulunu qeydiyyatdan sonra kabinetdə tamamlayırsınız: orada materialı, adı və qiyməti yazırsınız. \"Qeydiyyatı bitir\" düyməsini basın."
+    "fashionProductLater": "Bijuteriya məhsulunu qeydiyyatdan sonra kabinetdə tamamlayırsınız: orada materialı, adı və qiyməti yazırsınız. \"Qeydiyyatı bitir\" düyməsini basın.",
+    "apply": {
+      "title": "Mağaza müraciəti",
+      "text": "Hesabınız var, amma mağazanız hələ yoxdur. Mağaza məlumatlarını yazıb göndərin: bundan sonra kabinet tam açılacaq."
+    },
+    "partial": {
+      "store": "Hesabınız yaradıldı, amma mağaza müraciəti hələ göndərilməyib. Yazdıqlarınız saxlanılıb: yoxlayın və yenidən göndərin.",
+      "product": "Mağaza müraciəti qəbul edildi, amma ilk məhsul saxlanmadı. Düzəldib yenidən göndərin və ya məhsulsuz bitirin.",
+      "signIn": "Daxil olun"
+    }
   },
   "SellLanding": {
     "eyebrow": "Satıcılar üçün",

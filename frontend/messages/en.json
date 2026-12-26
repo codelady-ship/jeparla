@@ -1299,7 +1299,7 @@
       },
       "3": {
         "title": "Documents",
-        "intro": "If you sell gold or silver, upload a photo or PDF of a store document; you can also send it later.",
+        "intro": "If you sell gold or silver, choose a photo or PDF of a store document; you can also send it later from the dashboard.",
         "introFashion": "Bijouterie and handmade items need no documents: you can skip this step."
       },
       "4": {
@@ -1350,7 +1350,7 @@
     "choose": "Choose",
     "optional": "optional",
     "docs": {
-      "what": "Store registration certificate, tax ID statement or hallmark document.",
+      "what": "Store registration certificate or tax ID statement. A hallmark document belongs to a product: upload it in the dashboard.",
       "drop": "Drop files here or choose them",
       "rules": "PDF, JPG or PNG, up to {max} MB each, at most {count} files.",
       "list": "Chosen documents",
@@ -1358,9 +1358,10 @@
       "badType": "{name}: only PDF, JPG and PNG are accepted.",
       "tooBig": "{name}: the file is larger than {max} MB.",
       "tooMany": "You can add at most {max} files.",
-      "later": "You can also upload documents later from your dashboard, but the check does not start without them. In demo mode files are not sent anywhere.",
+      "later": "The files are not sent yet: on the last screen of the sign-up you confirm the declaration and send them. If you reload the page, choose them again. You can also upload documents later from your dashboard, but the check does not start without them.",
       "fashion": "A store that sells bijouterie and handmade pieces needs no documents. Only the Jeparla team checks the store; the \"Documents checked\" badge is not shown.",
-      "mixed": "Documents are needed only for precious metal and stone products."
+      "mixed": "Documents are needed only for precious metal and stone products.",
+      "demo": "In demo mode files are not sent anywhere."
     },
     "productDraft": "The product is saved as a draft and published after your store is approved.",
     "back": "Back",
@@ -1381,7 +1382,8 @@
       "productNameShort": "The product name needs at least 3 characters.",
       "decimalInvalid": "Enter a positive number, for example 3.25.",
       "passwordLost": "For security the password is not saved. Please type it again.",
-      "codeRequired": "Accept the code of conduct to apply."
+      "codeRequired": "Accept the code of conduct to apply.",
+      "priceInvalid": "Enter the price in manats with at most 2 decimals: 1250 or 1250.50. Do not separate thousands with a dot or comma."
     },
     "done": {
       "title": "Congratulations! You are signed up",
@@ -1401,7 +1403,7 @@
       "nextTitle": "Next steps",
       "next": {
         "review": "The Jeparla team checks your store details and gets in touch.",
-        "docs": "Upload the verification documents from your dashboard: the check does not start without them.",
+        "docs": "<link>Upload the verification documents from your dashboard</link>: the check does not start without them.",
         "products": "In the dashboard, add your 30 best-selling products first.",
         "publish": "After approval your products are published in the catalog."
       },
@@ -1413,7 +1415,14 @@
       "openPhotoDrafts": "Create products from the photos",
       "photosOnProduct": "{count, plural, one {# photo was uploaded to the product.} other {# photos were uploaded to the product.}}",
       "photosAsDrafts": "{count, plural, one {# photo was saved as a draft in the cabinet.} other {# photos were saved as drafts in the cabinet.}}",
-      "photosMissing": "{saved} of {total} photos were uploaded. Upload the rest again in the cabinet."
+      "photosMissing": "{saved} of {total} photos were uploaded. Upload the rest again in the cabinet.",
+      "docs": {
+        "title": "The documents you chose are not sent yet",
+        "text": "Choose the type of each file, confirm the declaration and send them. Only the Jeparla administrator sees the documents.",
+        "unavailable": "The documents cannot be sent from here right now. Upload them in the \"Documents\" section of your dashboard.",
+        "kindOf": "{name}: document type",
+        "send": "Send the documents"
+      }
     },
     "sellerKind": {
       "question": "Do you sell official jewellery (gold, silver, platinum, diamonds)?",
@@ -1425,7 +1434,16 @@
       "MIXED": "Both",
       "MIXEDHint": "You choose the kind for each product; precious products need documents."
     },
-    "fashionProductLater": "You finish bijouterie products in the cabinet after sign-up: there you write the material, name and price. Press \"Finish sign-up\"."
+    "fashionProductLater": "You finish bijouterie products in the cabinet after sign-up: there you write the material, name and price. Press \"Finish sign-up\".",
+    "apply": {
+      "title": "Store application",
+      "text": "You have an account but no store yet. Fill in the store details and send them: the full dashboard opens after that."
+    },
+    "partial": {
+      "store": "Your account was created, but the store application has not been sent yet. What you typed is kept: check it and send it again.",
+      "product": "The store application was received, but the first product was not saved. Correct it and send it again, or finish without a product.",
+      "signIn": "Sign in"
+    }
   },
   "SellLanding": {
     "eyebrow": "For sellers",

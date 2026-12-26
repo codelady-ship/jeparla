@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
 import { isMessage } from "@/lib/api/problem";
 import type { Declaration, DocumentKind } from "@/lib/api/account";
-import { sendJson } from "@/lib/merchant/client";
+import { sendDocument } from "@/lib/merchant/send-document";
 import { DOC_MAX_BYTES, DOC_TYPES } from "@/lib/seller/schemas";
 
 const KINDS: { kind: DocumentKind; check: "DOCUMENTS" | "EXPERTISE" }[] = [
@@ -18,13 +18,7 @@ const KINDS: { kind: DocumentKind; check: "DOCUMENTS" | "EXPERTISE" }[] = [
   { kind: "LAB_REPORT", check: "EXPERTISE" },
 ];
 
-type Upload = { key: string; url: string; method: string; headers: Record<string, string> };
-
-/**
- * One verification document (#40): the file goes straight from the browser to the private
- * bucket through a short-lived presigned URL (never through a public link), then the API
- * checks it and records it with the seller declaration the seller confirmed here.
- */
+/** One verification document (#40) with the seller declaration the seller confirms here. */
 export function DocumentUpload({
   declaration,
   products,
@@ -64,28 +58,12 @@ export function DocumentUpload({
     setError(null);
     setPending(true);
     try {
-      const upload = await sendJson<Upload>("POST", "/api/merchant/documents/uploads", {
-        checkKind: check,
-        kind,
-        productId: check === "EXPERTISE" ? productId : null,
-        fileName: file.name.slice(0, 200),
-        contentType: file.type,
-        sizeBytes: file.size,
-      });
-      if (!upload.ok) return setError(upload.errors.form ?? "server");
-      const put = await fetch(upload.data.url, {
-        method: upload.data.method || "PUT",
-        headers: upload.data.headers,
-        body: file,
-      }).catch(() => null);
-      if (!put?.ok) return setError("upload");
-      const confirmed = await sendJson("POST", "/api/merchant/documents", {
-        key: upload.data.key,
-        declarationAccepted: true,
-        declarationVersion: declaration.version,
-        declarationLanguage: declaration.language,
-      });
-      if (!confirmed.ok) return setError(confirmed.errors.form ?? "server");
+      const sentDoc = await sendDocument(
+        file,
+        { checkKind: check, kind, productId: check === "EXPERTISE" ? productId : null },
+        declaration,
+      );
+      if (!sentDoc.ok) return setError(sentDoc.error);
       formRef.current?.reset();
       setKind("TAX_ID");
       setSent(true);

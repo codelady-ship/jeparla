@@ -61,7 +61,6 @@ describe("sign-up photos (#317)", () => {
   const body = {
     account: { name: "Leyla", phone: "0501234567", password: "parol12345" },
     store: { ...validStore(), sellerKind: "FASHION", taxId: "" },
-    docs: { docs: [] },
     product: null,
   };
   const photo = (url: string) => ({ id: "p1", name: "uzuk.jpg", url });
@@ -124,6 +123,29 @@ describe("product step", () => {
       });
       expect(r.success).toBe(false);
     }
+  });
+});
+
+describe("product price (#533)", () => {
+  const price = (value: string) =>
+    productStep.safeParse({
+      productName: "Uzuk",
+      category: "uzukler",
+      fineness: "585",
+      weight: "1.250",
+      price: value,
+    });
+  it("refuses a price that could mean another amount, with its own message", () => {
+    for (const value of ["1.250", "1,250", "1.250,00", "1 250"]) {
+      const r = price(value);
+      expect(r.success, value).toBe(false);
+      if (!r.success) expect(fieldErrors(r.error)).toEqual({ price: "priceInvalid" });
+    }
+  });
+  it("keeps a clear price exactly; a weight may have three decimals", () => {
+    const r = price("1250,50");
+    expect(r.success && r.data.price).toBe("1250.50");
+    expect(r.success && r.data.weight).toBe("1.250");
   });
 });
 
