@@ -6,6 +6,10 @@ export const wizardMessages = (m: Messages) => ({
   Errors: m.Errors,
   Sell: m.Sell,
   Auth: m.Auth,
-  // The last screen sends documents as the cabinet does (#535).
-  Merchant: { documents: m.Merchant.documents },
+  // The last screen sends documents as the cabinet does (#535)
+  // and offers the models again when they were not saved; the picker beside the form is the same (#582).
+  Merchant: {
+    documents: m.Merchant.documents,
+    profile: { storeModels: m.Merchant.profile.storeModels },
+  },
 });

@@ -4,8 +4,10 @@ import { audienceMatches } from "@/lib/catalog/filters";
 import { matchesQuery } from "@/lib/search/normalize";
 import { offersService } from "@/lib/stores/services";
 import type { Category, Page, Product, ProductFilters, ProductSummary, Stone } from "@/types/api";
+import { modelChoice } from "@/types/ai";
 import type { StoreFacts, StorePreview } from "@/types/share";
 import type { JeparlaApi } from "../types";
+import { SAMPLE_AI_MODELS } from "./ai";
 import {
   CATEGORIES,
   FINENESSES,
@@ -257,6 +259,9 @@ export const mockApi: JeparlaApi = {
   },
   async getSiteStats() {
     return { stores: null, customers: null };
+  },
+  async listAiModels() {
+    return SAMPLE_AI_MODELS.map(modelChoice);
   },
   async listPromoStores() {
     return [];

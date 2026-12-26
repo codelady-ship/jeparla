@@ -1430,6 +1430,11 @@
     "partial": {
       "store": "Your account was created, but the store application has not been sent yet. What you typed is kept: check it and send it again.",
       "signIn": "Sign in"
+    },
+    "models": {
+      "title": "Choose your models",
+      "hint": "Your product photos are prepared on the models you choose. Pick as many as you like; you can change them later in your cabinet.",
+      "optional": "Optional"
     }
   },
   "SellLanding": {
@@ -2102,7 +2107,7 @@
         "hintAuto": "Saving the product automatically makes an AI image of the first photo on the chosen model. When it is ready, review and approve it in AI Studio; nothing is published without your approval.",
         "none": "No model",
         "store": "Store models",
-        "hintStore": "If you pick no model, the first photo is made into an AI image on each of your store's models ({names}). To use only one model, pick it."
+        "hintStore": "If you pick no model, the AI image is made on your store's models ({names}): at most 2 per product, in turn. If you want a single model, pick it."
       }
     },
     "profile": {
@@ -2225,14 +2230,23 @@
       },
       "storeModels": {
         "title": "Your store's models",
-        "hint": "Pick up to {max} models from the library. The first photo of every new product is made into an AI image on each model you pick. When it is ready you review and approve it in AI Studio; nothing is published without your approval.",
-        "count": "Picked: {count} / {max}",
+        "hint": "Your product photos are prepared on the models you choose. Pick as many as you like: several models take turns across your products.",
         "save": "Save models",
         "saved": "Your store's models were saved.",
         "errors": {
-          "store_models": "Pick at most 2 different models.",
+          "store_models": "Pick each model only once.",
           "model_inactive": "A picked model is no longer offered. Choose another model.",
-          "server": "That did not work. Try again in a moment."
+          "server": "That did not work. Try again in a moment.",
+          "unsaved": "The models you picked were not saved. Save them again."
+        },
+        "picker": {
+          "count": "Picked: {count} / {total}",
+          "all": "Select all",
+          "clear": "Clear",
+          "pages": "Model pages",
+          "prev": "Previous models",
+          "next": "Next models",
+          "page": "Page {page} / {total}"
         }
       }
     },

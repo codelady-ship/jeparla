@@ -100,6 +100,8 @@ public class SecurityConfig {
                     "/api/v1/collections",
                     // Real totals of the site (#402).
                     "/api/v1/site-stats",
+                    // Active AI models a new seller picks from on /sell (#582): id, name and photo.
+                    "/api/v1/ai-models",
                     // Stores that take promo codes (#399).
                     "/api/v1/promo-stores",
                     // A store's share link /s/{code} (#100).

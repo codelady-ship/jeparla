@@ -1,27 +1,25 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AiModel } from "@/types/ai";
+import type { ModelChoice } from "@/types/ai";
 import az from "../../../messages/az.json";
+import en from "../../../messages/en.json";
+import ru from "../../../messages/ru.json";
 import { StoreModelsCard } from "./store-models-card";
 
 const t = az.Merchant.profile.storeModels;
 
-const model = (id: number): AiModel => ({
+const model = (id: number): ModelChoice => ({
   id,
   name: `Model ${id}`,
-  audience: "WOMEN",
-  skinTone: "MEDIUM",
-  style: "CLASSIC",
-  origin: "test",
-  active: true,
-  isDefault: false,
-  sortOrder: id,
-  poses: ["HALF_PORTRAIT"],
-  images: [{ id: id * 10, url: `/m${id}.jpg`, pose: "HALF_PORTRAIT", width: 800, height: 1000 }],
+  imageUrl: `/m${id}.jpg`,
 });
 
-const MODELS = [model(1), model(2), model(3)];
+const MODELS = Array.from({ length: 10 }, (_, i) => model(i + 1));
+const count = (n: number) =>
+  t.picker.count.replace("{count}", String(n)).replace("{total}", String(MODELS.length));
+const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const boxes = () => screen.getAllByRole("checkbox");
 
 const renderCard = (initial: number[] = []) =>
   render(
@@ -33,14 +31,39 @@ const renderCard = (initial: number[] = []) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("StoreModelsCard (#496)", () => {
-  it("lets the store pick at most two models", () => {
+  it("steps through the library four at a time and keeps the picks", () => {
     renderCard();
+    expect(boxes()).toHaveLength(4);
     fireEvent.click(screen.getByRole("checkbox", { name: "Model 1" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Model 3" }));
-    expect(screen.getByRole("checkbox", { name: "Model 2" })).toBeDisabled();
-    expect(screen.getByText(t.count.replace("{count}", "2").replace("{max}", "2"))).toBeVisible();
+    click(t.picker.next);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Model 5" }));
+    click(t.picker.next);
+    expect(boxes().map((b) => b.closest("label")?.textContent)).toEqual(["Model 9", "Model 10"]);
+    click(t.picker.next);
+    expect(screen.getByRole("checkbox", { name: "Model 1" })).toBeChecked();
+    expect(screen.getByText(count(2))).toBeVisible();
     fireEvent.click(screen.getByRole("checkbox", { name: "Model 1" }));
-    expect(screen.getByRole("checkbox", { name: "Model 2" })).toBeEnabled();
+    expect(screen.getByRole("checkbox", { name: "Model 1" })).not.toBeChecked();
+    click(t.picker.prev);
+    expect(screen.getByRole("checkbox", { name: "Model 9" })).toBeInTheDocument();
+  });
+
+  it("picks all models at once and clears them", () => {
+    renderCard([3]);
+    click(t.picker.all);
+    expect(screen.getByText(count(10))).toBeVisible();
+    for (const box of boxes()) expect(box).toBeChecked();
+    expect(screen.getByRole("button", { name: t.picker.all })).toBeDisabled();
+    click(t.picker.clear);
+    expect(screen.getByText(count(0))).toBeVisible();
+    for (const box of boxes()) expect(box).not.toBeChecked();
+  });
+
+  it("has every text in az, en and ru", () => {
+    for (const m of [en, ru]) {
+      expect(Object.keys(m.Merchant.profile.storeModels.picker)).toEqual(Object.keys(t.picker));
+      expect(Object.keys(m.Sell.models)).toEqual(Object.keys(az.Sell.models));
+    }
   });
 
   it("saves the picks in order", async () => {

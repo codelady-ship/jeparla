@@ -22,7 +22,7 @@ export interface AiStudioApi {
   status(): Promise<AiStatus>;
   jobs(productId: number): Promise<AiJob[]>;
   models(filter?: { productId?: number; audience?: ModelAudience }): Promise<AiModel[]>;
-  /** The store's own AI models (#496), at most two: a product's first photo is made on each. */
+  /** The store's own AI models (#496), any number (#582): the photos of its products are made on them. */
   storeModels(): Promise<AiModel[]>;
 }
 

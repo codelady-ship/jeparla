@@ -79,10 +79,10 @@ test.describe("jeweler services", () => {
     await gold.check();
     await expect(page.getByText(/the name and number you enter will be public/)).toBeVisible();
     await page.getByLabel("Jeweler's number").fill("012 345");
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.locator("#pr-repair-phone-error")).toBeVisible();
     await page.getByLabel("Jeweler's number").fill("050 123 45 67");
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByLabel("Jeweler's number")).toHaveValue("+994501234567");
   });
 });

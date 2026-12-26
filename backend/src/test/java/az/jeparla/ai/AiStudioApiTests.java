@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -109,6 +110,34 @@ class AiStudioApiTests extends MerchantApiTestBase {
         MvcResult result = queue(ready, ready.imageId());
         assertThat(result.getResponse().getStatus()).isEqualTo(202);
         return id(result);
+    }
+
+    /** An offered model: active, with a photo. */
+    private long offeredModel(String name) {
+        long id = jdbc.queryForObject("INSERT INTO ai_models (name, audience, skin_tone, style, origin) VALUES (?, 'WOMEN', 'MEDIUM',"
+                + " 'CLASSIC', 'test') RETURNING id", Long.class, name);
+        jdbc.update("INSERT INTO ai_model_images (model_id, storage_key, pose, content_type, width, height,"
+                + " size_bytes) VALUES (?, ?, 'HAND', 'image/png', 800, 1000, 1000)", id, "ai-models/" + id + "/test.png");
+        return id;
+    }
+
+    /** #582: any number of picked models, at most two images of one photo, and every model gets its turn. */
+    @Test
+    void theStoresModelsTakeTurnsTwoPerPhoto() throws Exception {
+        Seller seller = seller(SellerKind.FASHION, true);
+        List<Long> models = List.of(offeredModel("Bir"), offeredModel("İki"), offeredModel("Üç"),
+                offeredModel("Dörd"));
+        mvc.perform(json(put("/api/v1/merchant/ai/store-models"), "{\"modelIds\": " + models + "}")
+                .with(seller.token())).andExpect(status().isOk());
+
+        for (int product = 0; product < 2; product++) {
+            long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu üzük " + product));
+            attachPng(seller, productId);
+            assertThat(jdbc.queryForList("SELECT model_id FROM ai_jobs WHERE product_id = ? ORDER BY id", Long.class,
+                    productId)).isEqualTo(models.subList(product * 2, product * 2 + 2));
+        }
+        // The worker of the other tests takes the oldest queued job: leave none.
+        models.forEach(model -> jdbc.update("DELETE FROM ai_jobs WHERE model_id = ?", model));
     }
 
     @Test

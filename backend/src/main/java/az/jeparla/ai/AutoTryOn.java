@@ -25,14 +25,18 @@ import org.springframework.transaction.support.TransactionTemplate;
  * checked as for a job the seller starts; when any of them says no, nothing is queued and the photo
  * upload is unaffected. The result still waits for the seller's approval.
  *
- * <p>With no pick at upload, the models the store picked (#496, at most two) come next: one job on each of them
- * that fits the product's audience, also with the automatic try-on off, since the store asked for them. Each job
- * is queued in its own transaction, so a full quota for the second leaves the first in place.
+ * <p>With no pick at upload, the models the store picked (#496) come next: one job on each of them that fits the
+ * product's audience, also with the automatic try-on off, since the store asked for them. A store may pick the
+ * whole library (#582), so a photo gets at most {@value #MAX_STORE_JOBS} jobs and the models take turns across
+ * products. Each job is queued in its own transaction, so a full quota for the second leaves the first in place.
  */
 @Component
 class AutoTryOn {
 
     private static final Logger log = LoggerFactory.getLogger(AutoTryOn.class);
+
+    /** Cost guard (owner's decision): AI images of one first photo, however many models the store picked. */
+    static final int MAX_STORE_JOBS = 2;
 
     private final AiStudioService studio;
     private final AiProperties properties;
@@ -56,7 +60,7 @@ class AutoTryOn {
         }
         List<Long> storeModels = storeModels(event);
         if (!storeModels.isEmpty()) {
-            for (Long modelId : storeModels) {
+            for (Long modelId : storeModels.subList(0, Math.min(MAX_STORE_JOBS, storeModels.size()))) {
                 queue(event, modelId, "store-try-on:" + event.imageId() + ":" + modelId);
             }
             return;
@@ -68,7 +72,7 @@ class AutoTryOn {
 
     private List<Long> storeModels(FirstOriginalPhotoAttached event) {
         try {
-            return tx.execute(status -> studio.storeModelsFor(event.productId()));
+            return tx.execute(status -> studio.storeModelsFor(event.productId(), event.imageId()));
         } catch (ApiException e) {
             log.info("Store AI models of product {} not read: {}", event.productId(), e.getMessage());
             return List.of();

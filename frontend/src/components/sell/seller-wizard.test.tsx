@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sellerDraft } from "@/lib/seller/draft";
 import az from "../../../messages/az.json";
+import type { ModelChoice } from "@/types/ai";
 import { SellerWizard } from "./seller-wizard";
 
 // The real site, not the sample data: only there documents are sent.
@@ -56,10 +57,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const wizard = (cabinet = false) =>
+const wizard = (cabinet = false, models: ModelChoice[] = []) =>
   render(
     <NextIntlClientProvider locale="az" messages={az} timeZone="Asia/Baku">
-      <SellerWizard cabinet={cabinet} />
+      <SellerWizard cabinet={cabinet} models={models} />
     </NextIntlClientProvider>,
   );
 
@@ -216,6 +217,69 @@ describe("two-step sign-up (#562)", () => {
     await waitFor(() => expect(congratulations()).toBeInTheDocument());
     expect(container.querySelector('input[type="file"]')).toBeNull();
     expect(screen.queryByText(t.done.rows.documents)).toBeNull();
+  });
+});
+
+describe("AI models beside the form (#582)", () => {
+  const MODELS = [1, 2, 3].map((id) => ({ id, name: `Model ${id}`, imageUrl: null }));
+  const card = az.Merchant.profile.storeModels;
+  const STORE_MODELS = "/api/merchant/ai/store-models";
+  const saves = () => sent.filter((s) => s.url === STORE_MODELS).map((s) => s.body);
+  const inBrowser = () => JSON.parse(localStorage.getItem("jeparla-seller-draft")!).models;
+
+  /** Picks models 2 and 1, then finishes the store step. */
+  async function finishWithPicks() {
+    answers["/api/merchant/store"] = [{ body: { storeSaved: true } }];
+    wizard(true, MODELS);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Model 2" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Model 1" }));
+    expect(inBrowser()).toEqual([2, 1]);
+    click(t.finish);
+    await waitFor(() => expect(congratulations()).toBeInTheDocument());
+  }
+
+  it("shows the models in the first step too", async () => {
+    sellerDraft.update((d) => ({ ...d, done: [] }));
+    wizard(false, MODELS);
+    expect(await screen.findByRole("checkbox", { name: "Model 1" })).toBeInTheDocument();
+    expect(screen.getByLabelText(t.fields.phone)).toBeInTheDocument();
+  });
+
+  it("saves the picks after the store and shows no picker again", async () => {
+    answers[STORE_MODELS] = [{ body: [] }];
+    await finishWithPicks();
+    await waitFor(() => expect(saves()).toEqual([{ modelIds: [2, 1] }]));
+    expect(sent[0].url).toBe("/api/merchant/store");
+    expect(inBrowser()).toEqual([]);
+    expect(screen.queryByText(card.errors.unsaved)).toBeNull();
+  });
+
+  it("finishes the sign-up when the picks are not saved and offers them again", async () => {
+    answers[STORE_MODELS] = [
+      { status: 503, body: {} },
+      { body: [2, 1].map((id) => ({ id, name: `Model ${id}`, images: [] })) },
+    ];
+    await finishWithPicks();
+    expect(await screen.findByText(card.errors.unsaved)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Model 2" })).toBeChecked();
+    click(card.save);
+    await waitFor(() => expect(saves()).toHaveLength(2));
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: "Model 2" })).toBeNull());
+    expect(congratulations()).toBeInTheDocument();
+  });
+
+  it("sends nothing without a pick, or for a model that left the library", async () => {
+    sellerDraft.update((d) => ({ ...d, models: [99] }));
+    answers["/api/merchant/store"] = [{ body: { storeSaved: true } }];
+    wizard(true, MODELS);
+    click(t.finish);
+    await waitFor(() => expect(congratulations()).toBeInTheDocument());
+    expect(saves()).toEqual([]);
+  });
+
+  it("looks as before without a library", () => {
+    wizard(true);
+    expect(screen.queryByText(t.models.title)).toBeNull();
   });
 });
 

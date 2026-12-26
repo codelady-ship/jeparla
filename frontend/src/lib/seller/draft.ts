@@ -7,6 +7,8 @@ import type { StoreStep } from "./schemas";
 export type SellerDraft = {
   account: { name: string; phone: string };
   store: StoreStep;
+  /** Ids of the picked AI models (#582); emptied once they are sent, so a rest means "not saved". */
+  models: number[];
   /** Steps the seller finished (1-2); the stepper shows them green. */
   done: number[];
   /** How many documents the API kept from the last screen (#535). */
@@ -29,6 +31,7 @@ export const EMPTY_DRAFT: SellerDraft = Object.freeze({
     taxId: "",
     codeAccepted: false,
   },
+  models: [],
   done: [],
   docsSent: 0,
   accountCreated: false,
@@ -65,6 +68,9 @@ function read(): SellerDraft {
       account: { ...EMPTY_DRAFT.account, ...parsed.account },
       store: { ...EMPTY_DRAFT.store, ...parsed.store },
       done: Array.isArray(parsed.done) ? parsed.done.filter((n) => n === 1 || n === 2) : [],
+      models: Array.isArray(parsed.models)
+        ? parsed.models.filter((n) => Number.isInteger(n) && n > 0)
+        : [],
       docsSent: Number(parsed.docsSent) || 0,
       accountCreated,
       submitted: parsed.submitted === true || (accountCreated && parsed.storeSaved === true),
