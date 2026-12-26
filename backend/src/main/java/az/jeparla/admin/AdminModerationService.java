@@ -61,7 +61,7 @@ public class AdminModerationService {
     private static final int MAX_PAGE_SIZE = 100;
     private static final int MIN_REASON = 10;
     private static final int MAX_WORDS = 8;
-    private static final String STORE_LINK = "/merchant/store";
+    private static final String STORE_LINK = "/merchant/profile";
     private static final String PRODUCTS_LINK = "/merchant/products";
 
     private final StoreRepository stores;
