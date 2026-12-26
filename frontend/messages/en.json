@@ -76,6 +76,21 @@
       "customers": "registered customers"
     }
   },
+  "HomeVideos": {
+    "title": "Jeparla videos",
+    "channel": "YouTube channel",
+    "privacy": "A video loads from YouTube when you play it, and YouTube's rules apply.",
+    "carousel": "video carousel",
+    "previous": "Previous video",
+    "next": "Next video",
+    "play": "Play video: {title}",
+    "goTo": "Video {n} of {total}: {title}",
+    "speed": "Playback speed",
+    "mute": "Mute",
+    "unmute": "Turn sound on",
+    "stop": "Stop automatic change",
+    "start": "Start automatic change"
+  },
   "Nav": {
     "home": "Home",
     "catalog": "Catalog",
