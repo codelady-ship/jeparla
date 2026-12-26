@@ -189,7 +189,6 @@ function DocumentLink({ doc }: { doc: VerificationDocument }) {
             variant="outline"
             size="lg"
             className="h-auto w-full justify-start py-2 text-left"
-            aria-label={t("checks.view", { name: label })}
           />
         }
       >
@@ -201,6 +200,7 @@ function DocumentLink({ doc }: { doc: VerificationDocument }) {
               ? doc.fileName
               : `${doc.fileName} · ${t("checks.pages", { count: doc.pages })}`}
           </span>
+          <span className="sr-only">{t("checks.view")}</span>
         </span>
       </DialogTrigger>
       <DialogContent closeLabel={t("confirm.close")}>
@@ -252,7 +252,6 @@ function LiveDocumentLink({ doc }: { doc: VerificationDocument }) {
         variant="outline"
         size="lg"
         className="h-auto w-full justify-start py-2 text-left"
-        aria-label={t("checks.view", { name: label })}
         disabled={busy}
         onClick={() => void open()}
       >
@@ -260,6 +259,7 @@ function LiveDocumentLink({ doc }: { doc: VerificationDocument }) {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-medium">{label}</span>
           <span className="truncate text-xs text-muted-foreground">{doc.fileName}</span>
+          <span className="sr-only">{t("checks.view")}</span>
         </span>
         <ExternalLink aria-hidden className="size-4" />
       </Button>

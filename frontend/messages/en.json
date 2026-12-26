@@ -3020,7 +3020,7 @@
         "expertise": "Product expertise"
       },
       "docs": "Documents",
-      "view": "View document: {name}",
+      "view": "View document",
       "viewText": "Documents are stored privately and open through a short-lived signed link on every view. Demo mode has no files.",
       "pages": "{count, plural, one {# page} other {# pages}}",
       "product": "Product: {name}",

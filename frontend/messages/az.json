@@ -3020,7 +3020,7 @@
         "expertise": "Məhsul ekspertizası"
       },
       "docs": "Sənədlər",
-      "view": "Sənədə bax: {name}",
+      "view": "Sənədə bax",
       "viewText": "Sənədlər gizli saxlanılır və hər baxışda qısa müddətli imzalı linklə açılır. Demo rejimində fayl yoxdur.",
       "pages": "{count, plural, one {# səhifə} other {# səhifə}}",
       "product": "Məhsul: {name}",
