@@ -24,6 +24,10 @@ const STEP_KEYS = ["1", "2"] as const;
 const STEPS = STEP_KEYS.length;
 const noop = () => () => {};
 
+/** The WhatsApp number is still the one filled in from the account, not one the seller chose. */
+const sameNumber = (a: string, b: string) =>
+  a === b || (normalizePhone(a) !== null && normalizePhone(a) === normalizePhone(b));
+
 /**
  * Seller sign-up in two short steps (#562): the account and the store. Documents, products, the
  * Instagram link and the rest come after it, on the last screen and in the cabinet. The step is in
@@ -54,6 +58,7 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
   const [cabinetDone, setCabinetDone] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const alertRef = useRef<HTMLParagraphElement>(null);
 
   const hasAccount = cabinet || draft.accountCreated;
   const submitted = cabinet ? cabinetDone : draft.submitted;
@@ -106,9 +111,11 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
   function fail(errs: FieldErrors) {
     setErrors(errs);
     requestAnimationFrame(() => {
-      formRef.current
-        ?.querySelector<HTMLElement>("[aria-invalid=true], fieldset[aria-describedby]")
-        ?.focus();
+      const field = formRef.current?.querySelector<HTMLElement>(
+        "[aria-invalid=true], fieldset[aria-describedby]",
+      );
+      // Without a wrong field the reason is above the form, out of sight from the button (#569).
+      (field ?? alertRef.current)?.focus();
     });
   }
 
@@ -165,7 +172,13 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
         ...d,
         account: { ...d.account, phone },
         // Most stores use one number: it is filled in, and the seller changes it if needed.
-        store: { ...d.store, whatsapp: d.store.whatsapp || phone },
+        store: {
+          ...d.store,
+          whatsapp:
+            !d.store.whatsapp || sameNumber(d.store.whatsapp, d.account.phone)
+              ? phone
+              : d.store.whatsapp,
+        },
         done: [...new Set([...d.done, 1])],
       }));
       return goTo(2);
@@ -182,6 +195,15 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
   const store = isTaxId(s.taxId) ? { ...s, legalType: taxIdLegalType(s.taxId) } : s;
   const setAccount = (patch: Partial<SellerDraft["account"]>) =>
     update((d) => ({ ...d, account: { ...d.account, ...patch } }));
+  // A corrected account number also corrects the WhatsApp number that was copied from it (#568).
+  const setPhone = (phone: string) =>
+    update((d) => ({
+      ...d,
+      account: { ...d.account, phone },
+      store: sameNumber(d.store.whatsapp, d.account.phone)
+        ? { ...d.store, whatsapp: phone }
+        : d.store,
+    }));
   const setStore = (patch: Partial<SellerDraft["store"]>) =>
     update((d) => ({ ...d, store: { ...d.store, ...patch } }));
 
@@ -226,8 +248,10 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
         )}
         {errors.form && (
           <p
+            ref={alertRef}
+            tabIndex={-1}
             role="alert"
-            className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
+            className="scroll-mt-28 rounded-md border border-destructive/40 p-3 text-sm text-destructive"
           >
             {err(errors.form)}
             {hasAccount && errors.form === "sessionExpired" && (
@@ -260,7 +284,7 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
               autoComplete="tel"
               placeholder="050 123 45 67"
               value={a.phone}
-              onChange={(e) => setAccount({ phone: e.target.value })}
+              onChange={(e) => setPhone(e.target.value)}
               error={err(errors.phone)}
               hint={t("hints.phone")}
             />
