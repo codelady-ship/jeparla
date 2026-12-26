@@ -2,12 +2,12 @@ import { USING_MOCK } from "@/lib/api/mode";
 import { userFetch } from "@/lib/auth/backend";
 import { readJson, requestLocale } from "@/lib/auth/server";
 import { merchantOr401 } from "@/lib/merchant/server";
-import { applyWithStore, demoApplyResult } from "@/lib/seller/apply";
+import { applyWithStore, DEMO_APPLY_RESULT } from "@/lib/seller/apply";
 import { sellerApplication } from "@/lib/seller/schemas";
 
 /**
- * The store application of a signed-in seller (#533): the rest of a sign-up whose store or first
- * product was not saved, and the form a seller without a store sees in the cabinet. Answers what
+ * The store application of a signed-in seller (#533): the rest of a sign-up whose store
+ * was not saved, and the form a seller without a store sees in the cabinet. Answers what
  * was kept, like /api/auth/seller; the backend allows one store per account.
  */
 export async function POST(request: Request) {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     );
   const parsed = sellerApplication.safeParse(await readJson(request));
   if (!parsed.success) return Response.json({ errors: { form: "server" } }, { status: 400 });
-  if (USING_MOCK) return Response.json(demoApplyResult(parsed.data));
+  if (USING_MOCK) return Response.json(DEMO_APPLY_RESULT);
   const locale = requestLocale(request);
   return Response.json(
     await applyWithStore(

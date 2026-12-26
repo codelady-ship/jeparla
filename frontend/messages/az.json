@@ -1281,8 +1281,8 @@
   },
   "Sell": {
     "title": "Satıcı kimi qoşulun",
-    "description": "Zərgərlik mağazanızı Jeparla-ya əlavə edin: hesab, mağaza məlumatları, təsdiq sənədləri və ilk məhsul.",
-    "intro": "Dörd qısa addım. Məlumatlar bu brauzerdə yadda qalır, istədiyiniz vaxt davam edə bilərsiniz.",
+    "description": "Zərgərlik mağazanızı Jeparla-ya iki qısa addımda əlavə edin: hesab və mağaza. Sənədləri və məhsulları sonra əlavə edirsiniz.",
+    "intro": "İki qısa addım: hesab və mağaza. Sənədləri və məhsulları qeydiyyatdan sonra əlavə edirsiniz.",
     "loading": "Forma yüklənir",
     "progress": "Qeydiyyat addımları",
     "stepDone": "tamamlandı",
@@ -1295,17 +1295,7 @@
       },
       "2": {
         "title": "Mağaza",
-        "intro": "Mağazanın adını, WhatsApp nömrəsini və ünvanını yazın: alıcılar bunları görəcək."
-      },
-      "3": {
-        "title": "Sənədlər",
-        "intro": "Qızıl və ya gümüş satırsınızsa, mağaza sənədinin şəklini və ya PDF-ini seçin; sonra kabinetdən də göndərmək olar.",
-        "introFashion": "Bijuteriya və əl işi üçün sənəd lazım deyil: bu addımı keçə bilərsiniz."
-      },
-      "4": {
-        "title": "İlk məhsul",
-        "intro": "İlk məhsulun adını, əyarını, çəkisini və qiymətini yazın və ya bu addımı keçib sonra əlavə edin.",
-        "introFashion": "Məhsulun şəkillərini indi əlavə edə bilərsiniz; adını, materialını və qiymətini qeydiyyatdan sonra kabinetdə yazırsınız."
+        "intro": "Mağazanın nə satdığını, adını və ünvanını yazın: alıcılar mağazanı belə tapacaq."
       }
     },
     "fields": {
@@ -1319,29 +1309,20 @@
       "social": "Instagram və ya sayt",
       "legalType": "Hüquqi forma",
       "taxId": "VÖEN",
-      "productName": "Məhsulun adı",
-      "category": "Kateqoriya",
-      "fineness": "Əyar",
-      "weight": "Çəki (qram)",
-      "price": "Qiymət (AZN)",
-      "codeAccepted": "<link>Satıcı davranış kodeksini</link> və <terms>Satıcı şərtlərini</terms> oxudum və qəbul edirəm.",
-      "photos": "Məhsul şəkilləri"
+      "codeAccepted": "<link>Satıcı davranış kodeksini</link> və <terms>Satıcı şərtlərini</terms> oxudum və qəbul edirəm."
     },
     "hints": {
       "phone": "Məsələn 050 123 45 67. SMS təsdiqi sonra əlavə olunacaq.",
       "whatsapp": "Alıcılar bu nömrəyə yazacaq.",
       "social": "@ad və ya https:// ilə başlayan keçid.",
       "taxId": "10 rəqəm, şəhadətnamədəki kimi. Sistem nömrəni yoxlayır.",
-      "fineness": "Məmulatın üzərindəki damğadakı rəqəm, məsələn 585.",
-      "photos": "İlk şəkil əsas şəkildir. Şəkillər qeydiyyatdan dərhal sonra məhsula yüklənir.",
-      "photosFashion": "Şəkillər qeydiyyatdan dərhal sonra kabinetdə qaralama kimi saxlanılır; hər şəkildən bir məhsul yaradırsınız.",
-      "taxIdFashion": "Bijuteriya və əl işi üçün istəyə bağlıdır. VÖEN-iniz varsa, 10 rəqəmlə yazın."
+      "taxIdFashion": "Bijuteriya və əl işi üçün istəyə bağlıdır. VÖEN-iniz varsa, 10 rəqəmlə yazın.",
+      "whatsappSignup": "Alıcılar bu nömrəyə yazacaq. Hesab nömrənizdən fərqlidirsə, dəyişin."
     },
     "examples": {
       "name": "Məsələn: Aysel Məmmədova",
       "storeName": "Məsələn: Aysel Zərgərlik",
-      "address": "Məsələn: Nizami küçəsi 12",
-      "productName": "Məsələn: Qızıl nişan üzüyü"
+      "address": "Məsələn: Nizami küçəsi 12"
     },
     "legal": {
       "COMPANY": "Hüquqi şəxs (MMC və s.)",
@@ -1358,16 +1339,14 @@
       "badType": "{name}: yalnız PDF, JPG və PNG qəbul olunur.",
       "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
       "tooMany": "Ən çox {max} fayl əlavə etmək olar.",
-      "later": "Fayllar hələ göndərilmir: qeydiyyatın son ekranında bəyanatı təsdiqləyib göndərirsiniz. Səhifəni yeniləsəniz, onları yenidən seçin. Sənədləri sonra kabinetdən də yükləyə bilərsiniz, amma yoxlama onlarsız başlamır.",
+      "later": "Faylı seçəndən sonra bəyanatı təsdiqləyib göndərirsiniz. Sənədləri sonra kabinetdən də yükləyə bilərsiniz, amma yoxlama onlarsız başlamır.",
       "fashion": "Bijuteriya və əl işi satan mağazadan sənəd tələb olunmur. Mağazanı yalnız Jeparla komandası yoxlayır; \"Sənədlər yoxlanılıb\" nişanı göstərilmir.",
       "mixed": "Sənədlər yalnız qiymətli metal və daş məhsulları üçün lazımdır.",
       "demo": "Demo rejimində fayllar heç yerə göndərilmir."
     },
-    "productDraft": "Məhsul qaralama kimi saxlanılır və mağaza təsdiqlənəndən sonra yayımlanır.",
     "back": "Geri",
     "next": "Davam et",
     "finish": "Qeydiyyatı bitir",
-    "skipProduct": "Məhsulsuz bitir",
     "draftNote": "Şifrə təhlükəsizlik üçün yadda saxlanmır; səhifəni yeniləsəniz, sonda onu yenidən yazmaq lazım olacaq.",
     "errors": {
       "phoneInvalid": "Azərbaycan mobil nömrəsi yazın, məsələn 050 123 45 67.",
@@ -1379,11 +1358,8 @@
       "taxIdLegalType": "VÖEN seçdiyiniz hüquqi formaya uyğun deyil: hüquqi şəxsin VÖEN-i 1 ilə, fərdi sahibkarınkı 2 ilə bitir.",
       "taxIdNeeded": "Qiymətli zərgərlik satan mağaza üçün VÖEN lazımdır.",
       "taxIdMakes": "Sifarişlə zərgərlik hazırlayan mağaza üçün VÖEN lazımdır.",
-      "productNameShort": "Məhsulun adı ən azı 3 simvol olmalıdır.",
-      "decimalInvalid": "Müsbət ədəd yazın, məsələn 3,25.",
       "passwordLost": "Təhlükəsizlik üçün şifrə yadda saxlanmır. Onu yenidən yazın.",
-      "codeRequired": "Müraciət üçün davranış kodeksini qəbul edin.",
-      "priceInvalid": "Qiyməti manatla, ən çox 2 onluq rəqəmlə yazın: 1250 və ya 1250,50. Minlikləri nöqtə və ya vergüllə ayırmayın."
+      "codeRequired": "Müraciət üçün davranış kodeksini qəbul edin."
     },
     "done": {
       "title": "Təbriklər! Siz qeydiyyatdan keçdiniz",
@@ -1397,8 +1373,7 @@
       "status": {
         "pending": "Yoxlanılır",
         "waiting": "Gözlənilir",
-        "none": "Əlavə edilməyib",
-        "draft": "Qaralama"
+        "none": "Əlavə edilməyib"
       },
       "nextTitle": "Növbəti addımlar",
       "next": {
@@ -1408,21 +1383,16 @@
         "publish": "Təsdiqdən sonra məhsullar kataloqda yayımlanır."
       },
       "dashboard": "Kabinetə keç",
-      "home": "Ana səhifə",
       "startOver": "Yeni qeydiyyat başlat",
-      "addPhoto": "Şəkil əlavə et və yoxlamaya göndər",
-      "openDraft": "Qaralamanı aç və yoxlamaya göndər",
-      "openPhotoDrafts": "Şəkillərdən məhsul yarat",
-      "photosOnProduct": "{count, plural, one {# şəkil məhsula yükləndi.} other {# şəkil məhsula yükləndi.}}",
-      "photosAsDrafts": "{count, plural, one {# şəkil kabinetdə qaralama kimi saxlandı.} other {# şəkil kabinetdə qaralama kimi saxlandı.}}",
-      "photosMissing": "{total} şəkildən {saved} yükləndi. Qalanlarını kabinetdən yenidən yükləyin.",
       "docs": {
+        "add": "Təsdiq sənədləri",
         "title": "Seçdiyiniz sənədlər hələ göndərilməyib",
         "text": "Hər faylın növünü seçin, bəyanatı təsdiqləyin və göndərin. Sənədləri yalnız Jeparla administratoru görür.",
         "unavailable": "Sənədləri buradan göndərmək indi mümkün deyil. Onları kabinetin \"Sənədlər\" bölməsindən yükləyin.",
         "kindOf": "{name}: sənədin növü",
         "send": "Sənədləri göndər"
-      }
+      },
+      "addProduct": "İlk məhsulu əlavə et"
     },
     "sellerKind": {
       "question": "Rəsmi zərgərlik məhsulları (qızıl, gümüş, platin, brilyant) satırsınız?",
@@ -1434,14 +1404,12 @@
       "MIXED": "Hər ikisi",
       "MIXEDHint": "Hər məhsulda növü seçirsiniz; qiymətli məhsullar üçün sənəd tələb olunur."
     },
-    "fashionProductLater": "Bijuteriya məhsulunu qeydiyyatdan sonra kabinetdə tamamlayırsınız: orada materialı, adı və qiyməti yazırsınız. \"Qeydiyyatı bitir\" düyməsini basın.",
     "apply": {
       "title": "Mağaza müraciəti",
       "text": "Hesabınız var, amma mağazanız hələ yoxdur. Mağaza məlumatlarını yazıb göndərin: bundan sonra kabinet tam açılacaq."
     },
     "partial": {
       "store": "Hesabınız yaradıldı, amma mağaza müraciəti hələ göndərilməyib. Yazdıqlarınız saxlanılıb: yoxlayın və yenidən göndərin.",
-      "product": "Mağaza müraciəti qəbul edildi, amma ilk məhsul saxlanmadı. Düzəldib yenidən göndərin və ya məhsulsuz bitirin.",
       "signIn": "Daxil olun"
     }
   },
@@ -1483,11 +1451,11 @@
     "steps": {
       "1": {
         "title": "Hesab və mağaza",
-        "text": "Ad, telefon, mağaza adı, şəhər, iş saatları və WhatsApp nömrəsi. Bir neçə dəqiqə."
+        "text": "Ad, telefon, mağazanın adı, ünvanı və VÖEN. İki qısa addım."
       },
       "2": {
         "title": "Sənədlər",
-        "text": "VÖEN və mağaza sənədlərini yükləyirsiniz; komanda yoxlayır. Yoxlama nəticəsi kabinetdə görünür."
+        "text": "Qeydiyyatın son ekranında və ya kabinetdə mağaza sənədlərini yükləyirsiniz; komanda yoxlayır. Yoxlama nəticəsi kabinetdə görünür."
       },
       "3": {
         "title": "Məhsullar",

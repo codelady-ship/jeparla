@@ -29,7 +29,7 @@ import {
  */
 const BUYER_TO_WHATSAPP_MAX = 3;
 const STORE_BY_CITY_MAX = 2;
-const SELLER_WIZARD_SCREENS_MAX = 4;
+const SELLER_WIZARD_SCREENS_MAX = 2;
 
 // Each flow walks several screens and runs axe on them: more than one page's worth of time.
 test.describe.configure({ timeout: 90_000 });
@@ -181,7 +181,7 @@ test.describe("usability: seller signs up and adds the first product", () => {
 
     /** The screen says where the seller is and, in one sentence, what to do. */
     async function expectGuidance(step: number, title: string) {
-      await expect(page.getByText(`Addım ${step} / 4`, { exact: true })).toBeVisible();
+      await expect(page.getByText(`Addım ${step} / 2`, { exact: true })).toBeVisible();
       const heading = page.getByRole("heading", { level: 2, name: title, exact: true });
       await expect(heading).toBeVisible();
       const intro = (await heading.locator("xpath=following-sibling::p[1]").innerText()).trim();
@@ -213,26 +213,7 @@ test.describe("usability: seller signs up and adds the first product", () => {
     await page.getByLabel("Ünvan").fill("Nizami küçəsi 12");
     await page.getByLabel("VÖEN").fill(uniqueTaxId());
     await page.getByRole("checkbox", { name: /Satıcı davranış kodeksini/ }).check();
-    await f.tap("2 store", next);
-
-    await expectGuidance(3, "Sənədlər");
-    await page.locator('input[type="file"]').setInputFiles({
-      name: "vöen-şəhadətnaməsi.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4\n%e2e\n"),
-    });
-    await expect(page.getByText("vöen-şəhadətnaməsi.pdf")).toBeVisible();
-    await f.tap("3 documents", next);
-
-    await expectGuidance(4, "İlk məhsul");
-    await expect(page.getByLabel("Məhsulun adı")).toHaveAttribute("placeholder", /.+/);
-    await page.getByLabel("Məhsulun adı").fill(`Qızıl üzük ${uniqueDigits(4)}`);
-    await page.getByLabel("Kateqoriya").selectOption({ index: 1 });
-    await page.getByLabel("Əyar").selectOption({ index: 1 });
-    await page.getByLabel("Çəki").fill("3,25");
-    await page.getByLabel("Qiymət").fill("450,00");
-    // One primary button on the last screen; "finish without a product" is the quiet one.
-    await f.tap("4 first product", page.getByRole("button", { name: "Qeydiyyatı bitir" }));
+    await f.tap("2 store", page.getByRole("button", { name: "Qeydiyyatı bitir" }));
 
     await expect(
       page
@@ -241,10 +222,11 @@ test.describe("usability: seller signs up and adds the first product", () => {
     ).toBeVisible();
     // The seller learns what happens next and has one main way forward.
     await expect(page.getByRole("link", { name: "Kabinetə keç" })).toBeVisible();
-    // The first product is a draft without photos: one tap to it (#301).
-    await expect(
-      page.getByRole("link", { name: "Şəkil əlavə et və yoxlamaya göndər" }),
-    ).toHaveAttribute("href", /\/merchant\/products(\/\d+\/edit)?$/);
+    // The first product is one tap away (#301, #562).
+    await expect(page.getByRole("link", { name: "İlk məhsulu əlavə et" })).toHaveAttribute(
+      "href",
+      /\/merchant\/products\/new$/,
+    );
     await expectNoA11yViolations(page);
 
     f.expectAtMost(SELLER_WIZARD_SCREENS_MAX);
