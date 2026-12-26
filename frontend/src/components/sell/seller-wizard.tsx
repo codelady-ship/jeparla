@@ -102,7 +102,10 @@ export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
     return ta("errors.server");
   };
 
-  const update = (fn: (d: SellerDraft) => SellerDraft) => sellerDraft.update(fn);
+  // In the cabinet there is no store yet, so a draft finished by an earlier sign-up is open again:
+  // a finished one keeps no address, VOEN or phone (#577).
+  const update = (fn: (d: SellerDraft) => SellerDraft) =>
+    sellerDraft.update((d) => fn(cabinet ? { ...d, submitted: false } : d));
   const goTo = (n: number) => {
     setErrors({});
     if (!cabinet) router.push(`/sell?step=${n}`, { scroll: false });

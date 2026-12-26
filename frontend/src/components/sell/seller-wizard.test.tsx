@@ -131,6 +131,10 @@ describe("two-step sign-up (#562)", () => {
   it("moves to the reason when no field is wrong (#569)", async () => {
     answers["/api/auth/seller"] = [{ status: 409, body: { errors: { form: "Hesab artıq var." } } }];
     toStore();
+    // Step 2 first takes the focus to its own heading, a moment after it opens.
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: t.steps["2"].title })).toHaveFocus(),
+    );
     click(t.finish);
     const reason = await screen.findByRole("alert");
     await waitFor(() => expect(reason).toHaveFocus());
@@ -181,6 +185,27 @@ describe("two-step sign-up (#562)", () => {
     expect(sent.map((x) => x.url)).toContain("/api/merchant/store");
     const again = sent.find((x) => x.url === "/api/merchant/store");
     expect(JSON.stringify(again?.body)).not.toContain("parol12345");
+  });
+
+  it("keeps what is typed in the cabinet when an older finished draft is there (#577)", async () => {
+    sellerDraft.update((d) => ({ ...d, accountCreated: true, done: [1, 2], submitted: true }));
+    answers["/api/merchant/store"] = [{ body: { storeSaved: true } }];
+    wizard(true);
+    const type = (label: string | RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    type(t.fields.address, "Nizami küç. 5");
+    type(t.fields.whatsapp, "0552223344");
+    type(t.fields.city, "Bakı");
+    type(new RegExp(t.fields.taxId), "1234567802");
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(screen.getByLabelText(t.fields.address)).toHaveValue("Nizami küç. 5");
+    click(t.finish);
+    await waitFor(() => expect(congratulations()).toBeInTheDocument());
+    expect(sent[0]).toMatchObject({ body: { store: { address: "Nizami küç. 5" } } });
+    // Once saved, the personal data leaves the browser again (#575).
+    expect(localStorage.getItem("jeparla-seller-draft")).not.toMatch(
+      /Nizami|0552223344|1234567802/,
+    );
   });
 
   it("asks a bijouterie store for no documents", async () => {
