@@ -26,7 +26,11 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/veri
       : decideDocument(request, id, read.data);
   const item = await adminApi.verification(id);
   if (!item) return notFound();
-  const status = nextStatus("check", item.status, read.data.action);
+  const status = nextStatus(
+    item.check === "seller" ? "sellerCheck" : "check",
+    item.status,
+    read.data.action,
+  );
   if (!status) return conflict();
   return Response.json({ id, status, note: read.data.reason || null });
 }

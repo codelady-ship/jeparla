@@ -27,7 +27,9 @@ import type { PlanPeriod } from "@/lib/store-plan";
 import type { AdminInterestRow } from "@/types/interest";
 import { toMerchantProduct, type BackendProduct as CabinetProduct } from "@/lib/merchant/backend";
 import type { Page as ApiPage } from "@/types/api";
-import type { AdminApi } from "./admin";
+import { PRODUCT_FILTERS } from "@/lib/admin/filter";
+import type { AdminApi, ListQuery } from "./admin";
+import { ADMIN_PAGE_SIZE } from "./admin-page";
 import { ApiError, isNotFound } from "./http";
 
 /** Shapes of /api/v1/admin/* (backend az.jeparla.admin.dto, verification.dto). */
@@ -131,11 +133,24 @@ type BackendReport = {
   createdAt: string;
 };
 
-/** The admin panel reads up to this many rows per list; filters run in the browser. */
+/** Rows per request of the lists that are read whole. */
 const LIST_SIZE = 100;
 
 const list = <T>(path: string, query: Record<string, string | number | undefined> = {}) =>
   userFetch<Page<T>>(path, { query: { size: LIST_SIZE, ...query } });
+
+/** One page of a list the API filters, searches and pages. */
+async function pageOf<T, R>(
+  path: string,
+  { page = 0, q }: ListQuery,
+  toRow: (row: T) => R,
+  filter: Record<string, string | undefined> = {},
+): Promise<ApiPage<R>> {
+  const found = await userFetch<ApiPage<T>>(path, {
+    query: { ...filter, q: q || undefined, page, size: ADMIN_PAGE_SIZE },
+  });
+  return { ...found, content: found.content.map(toRow) };
+}
 
 const total = async (path: string, status: string) =>
   (await userFetch<Page<unknown>>(path, { query: { status, size: 1 } })).totalElements;
@@ -151,37 +166,42 @@ const orNull = async <T>(read: Promise<T>): Promise<T | null> => {
 
 /** Applications first, then the live stores, then the others. */
 const STORE_STATUSES: StoreStatus[] = ["PENDING", "APPROVED", "BLOCKED", "REJECTED"];
-/** Up to this many pages of one status (1000 stores). */
+const SELLER_STATUSES: CheckStatus[] = ["PENDING", "REJECTED", "VERIFIED"];
+const DOCUMENT_STATUSES: DocumentStatus[] = [
+  "PENDING",
+  "CHANGES_REQUESTED",
+  "REJECTED",
+  "VERIFIED",
+];
+const REPORT_STATUSES: ReportStatus[] = ["OPEN", "RESOLVED", "DISMISSED"];
+/** What the panel lists: a draft is the seller's own and not sent to anybody. */
+const PRODUCT_STATUSES = PRODUCT_FILTERS.filter((s) => s !== "ALL");
+/** Up to this many pages of one status (1000 rows). */
 const MAX_PAGES = 10;
 
 /**
- * Every store: the API lists one status at a time (PENDING without a parameter), and the panel
- * filters in the browser, so a store missing here would be missing from every filter (#397).
+ * Every row of the given statuses, in their order. The API lists one status at a time and without
+ * a parameter only the queue, so each status is asked by its name: one missing here would be
+ * missing from every filter of the panel (#397, #524).
  */
-async function allStores(): Promise<BackendStore[]> {
+async function everyStatus<T>(
+  path: string,
+  statuses: readonly string[],
+  param = "status",
+): Promise<T[]> {
   const perStatus = await Promise.all(
-    STORE_STATUSES.map(async (status) => {
-      const first = await list<BackendStore>("/admin/stores", { status });
+    statuses.map(async (status) => {
+      const first = await list<T>(path, { [param]: status });
       const pages = Math.min(Math.ceil(first.totalElements / LIST_SIZE), MAX_PAGES);
       const rest = await Promise.all(
         Array.from({ length: Math.max(pages - 1, 0) }, (_, i) =>
-          list<BackendStore>("/admin/stores", { status, page: i + 1 }),
+          list<T>(path, { [param]: status, page: i + 1 }),
         ),
       );
       return [first, ...rest].flatMap((p) => p.content);
     }),
   );
   return perStatus.flat();
-}
-
-/** The queue first, then the rest, without duplicates, so a long list never hides the queue. */
-async function queueFirst<T extends { id: number | string }>(
-  path: string,
-  status: string,
-): Promise<T[]> {
-  const [queue, rest] = await Promise.all([list<T>(path, { status }), list<T>(path)]);
-  const seen = new Set(queue.content.map((r) => r.id));
-  return [...queue.content, ...rest.content.filter((r) => !seen.has(r.id))];
 }
 
 export const toAdminStore = (s: BackendStore): AdminStore => ({
@@ -339,7 +359,7 @@ export const httpAdminApi: AdminApi = {
     };
   },
   async stores() {
-    return (await allStores()).map(toAdminStore);
+    return (await everyStatus<BackendStore>("/admin/stores", STORE_STATUSES)).map(toAdminStore);
   },
   async taxIdChecks() {
     const found = await userFetch<Page<unknown>>("/admin/stores/tax-id-checks", {
@@ -351,18 +371,17 @@ export const httpAdminApi: AdminApi = {
     const s = await orNull(userFetch<BackendStore>(`/admin/stores/${id}`));
     return s && toAdminStore(s);
   },
-  async products() {
-    return (await queueFirst<BackendProduct>("/admin/products", "IN_REVIEW")).map(toModerationItem);
-  },
-  async product(id) {
-    return (await this.products()).find((p) => p.id === id) ?? null;
-  },
+  products: ({ status, ...query }) =>
+    pageOf<BackendProduct, ModerationItem>("/admin/products", query, toModerationItem, {
+      // "All" names every status the panel shows: without one the API answers with the queue only.
+      status: status === "ALL" ? PRODUCT_STATUSES.join(",") : status,
+    }),
   async verifications() {
     const [sellers, documents] = await Promise.all([
-      list<BackendStore>("/admin/stores", { sellerStatus: "PENDING" }),
-      queueFirst<BackendDocument>("/admin/documents", "PENDING"),
+      everyStatus<BackendStore>("/admin/stores", SELLER_STATUSES, "sellerStatus"),
+      everyStatus<BackendDocument>("/admin/documents", DOCUMENT_STATUSES),
     ]);
-    return [...sellers.content.map(toSellerCheck), ...documents.map(toVerification)];
+    return [...sellers.map(toSellerCheck), ...documents.map(toVerification)];
   },
   async verification(id) {
     if (id.startsWith(SELLER_CHECK_PREFIX)) {
@@ -381,18 +400,16 @@ export const httpAdminApi: AdminApi = {
   async finenesses() {
     return userFetch<AdminFineness[]>("/admin/finenesses");
   },
-  async synonyms() {
-    return (await list<SynonymPair>("/admin/synonyms")).content;
-  },
-  async users() {
-    return (await list<BackendUser>("/admin/users")).content.map(toAdminUser);
-  },
+  synonyms: (query = {}) =>
+    pageOf<SynonymPair, SynonymPair>("/admin/synonyms", query, (pair) => pair),
+  users: ({ role, ...query } = {}) =>
+    pageOf<BackendUser, AdminUser>("/admin/users", query, toAdminUser, { role }),
   async user(id) {
     const u = await orNull(userFetch<BackendUser>(`/admin/users/${id}`));
     return u && toAdminUser(u);
   },
   async reports() {
-    return (await queueFirst<BackendReport>("/admin/reports", "OPEN")).map(toReport);
+    return (await everyStatus<BackendReport>("/admin/reports", REPORT_STATUSES)).map(toReport);
   },
   async report(id) {
     const r = await orNull(userFetch<BackendReport>(`/admin/reports/${id}`));
@@ -412,8 +429,7 @@ export const httpAdminApi: AdminApi = {
     userFetch<ApiPage<AdminInterestRow>>("/admin/interest", {
       query: { days, page, size, ...(storeId === null ? {} : { storeId }) },
     }),
-  async audit() {
-    return (await list<BackendAudit>("/admin/audit")).content.map(toAuditEntry);
-  },
+  audit: ({ target, ...query }) =>
+    pageOf<BackendAudit, AuditEntry>("/admin/audit", query, toAuditEntry, { targetType: target }),
   metalPrices: () => userFetch<AdminMetalPrice[]>("/admin/metal-prices"),
 };

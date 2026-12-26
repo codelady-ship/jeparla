@@ -183,7 +183,11 @@
       "sampleOnly": "Уведомления работают с настоящим сервером и не показываются на примере данных.",
       "unread": "Новое",
       "open": "Открыть",
-      "readAll": "Отметить все прочитанными"
+      "readAll": "Отметить все прочитанными",
+      "older": "Старые",
+      "newer": "Новые",
+      "page": "Страница {page} из {total}",
+      "pagination": "Страницы уведомлений"
     }
   },
   "Footer": {
@@ -3245,7 +3249,8 @@
       "saved": "{name}: сохранено",
       "moved": "{name}: порядок изменён",
       "moveUp": "{name}: выше",
-      "moveDown": "{name}: ниже"
+      "moveDown": "{name}: ниже",
+      "searchSynonyms": "Поиск синонимов"
     },
     "users": {
       "title": "Пользователи",
@@ -3261,7 +3266,6 @@
       "changeTitle": "Сменить роль: {name}?",
       "changeText": "Новая роль действует со следующего входа.",
       "newRole": "Новая роль",
-      "adminWarning": "Админ управляет всеми магазинами, товарами и ценами.",
       "active": "Активен",
       "blocked": "Заблокирован",
       "block": "Заблокировать",
@@ -3397,7 +3401,36 @@
       "STORE_PLAN_DATE_CHANGED": "Изменён последний день плана",
       "STORE_PLAN_REQUESTED": "Запрошен премиум-план",
       "STORE_PLAN_REQUEST_CLOSED": "Запрос на премиум закрыт",
-      "STORE_TAX_ID_CONFIRMED": "ИНН подтверждён"
+      "STORE_TAX_ID_CONFIRMED": "ИНН подтверждён",
+      "PROMO_SETTINGS": "Настройки промокодов изменены",
+      "PROMO_INFLUENCER_ADDED": "Код инфлюенсера добавлен",
+      "PROMO_INFLUENCER_ON": "Код инфлюенсера включён",
+      "PROMO_INFLUENCER_OFF": "Код инфлюенсера отключён",
+      "AI_MODEL_CREATED": "AI-модель создана",
+      "AI_MODEL_CHANGED": "AI-модель изменена",
+      "AI_MODEL_DEACTIVATED": "AI-модель отключена",
+      "AI_MODEL_DEFAULT": "Выбрана основная AI-модель",
+      "AI_MODEL_IMAGE_ADDED": "Фото AI-модели добавлено",
+      "AI_MODEL_IMAGE_REMOVED": "Фото AI-модели удалено",
+      "AI_STORE_MODELS_CHANGED": "AI-модели магазина изменены",
+      "AI_JOB_CREATED": "AI-задание создано",
+      "AI_RESULT_APPROVED": "Результат AI одобрен",
+      "COLLECTION_CREATED": "Подборка добавлена",
+      "COLLECTION_UPDATED": "Подборка изменена",
+      "COLLECTIONS_REORDERED": "Порядок подборок изменён",
+      "EVIDENCE_PHOTO_ADDED": "Фото клейма или бирки добавлено",
+      "EVIDENCE_PHOTO_REMOVED": "Фото клейма или бирки удалено",
+      "EVIDENCE_PHOTO_VERIFIED": "Фото клейма или бирки подтверждено",
+      "EVIDENCE_PHOTO_REJECTED": "Фото клейма или бирки отклонено",
+      "STORE_SUSPENSION_REQUESTED": "Запрошена приостановка магазина",
+      "STORE_SUSPENDED": "Магазин приостановлен",
+      "STORE_SUSPENSION_DISMISSED": "Запрос на приостановку отклонён",
+      "STORE_SHARE_LINK_REPLACED": "Ссылка для публикации заменена",
+      "SELLER_CODE_ACCEPTED": "Продавец принял правила поведения",
+      "DECLARATIONS_PSEUDONYMISED": "Старые декларации псевдонимизированы",
+      "CATALOG_PDF_IMPORTED": "Загружены фото из PDF-каталога",
+      "METAL_SIBLING_SET": "Связан такой же товар из другого металла",
+      "METAL_SIBLING_REMOVED": "Связь с товаром из другого металла удалена"
     },
     "suspensions": {
       "title": "Запросы на приостановку",
@@ -3659,6 +3692,12 @@
     "notifications": {
       "title": "Уведомления",
       "intro": "Уведомления о периодах планов магазинов и запросах на премиум."
+    },
+    "pager": {
+      "prev": "Назад",
+      "next": "Далее",
+      "page": "Страница {page} из {total}",
+      "pagination": "Страницы"
     }
   },
   "MetalPrices": {

@@ -204,7 +204,9 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - `/api/v1/admin/stores`, `/admin/products`, `/admin/audit` (`ADMIN`): mağaza statusu (`REJECTED`/`BLOCKED`
   üçün ən az 10 simvol səbəb), satıcı yoxlaması, məhsul qərarı (`APPROVE`; `RETURN`/`DEACTIVATE` səbəblə).
   `PRECIOUS` məhsul satıcı bəyanatı təsdiqləməmiş dərc olunmur (`409 admin.declaration_missing`).
-  `GET /admin/stores?sellerStatus=PENDING` satıcı yoxlaması növbəsidir (bütün mağaza statuslarında); siyahıda
+  `GET /admin/stores?sellerStatus=PENDING` satıcı yoxlaması növbəsidir (bütün mağaza statuslarında), `REJECTED`
+  rədd edilənlərdir: məlumatını düzəldən satıcını admin eyni siyahıdan təsdiqləyir (#525). `GET /admin/products`
+  bir neçə `status` və `q` (məhsul və ya mağaza adı) qəbul edir, parametrsiz yalnız `IN_REVIEW` verir. Siyahıda
   mağazanın məhsul sayı (silinməmiş, istənilən status) var. Məhsul kartında ən ucuz canlı variantın qiyməti, əyarı,
   çəkisi və ilk şəkil var; olmayan dəyər `null`-dur, heç vaxt saxta `0` deyil.
 - `/api/v1/admin/evidence-photos` və `/admin/products/{id}/evidence-photos` (`ADMIN`, #106): damğa və etiket
@@ -228,7 +230,7 @@ Hamısı `ADMIN`, hər yazma `audit_logs`-a düşür.
   saytdan və satıcı formundan çıxır, məhsul qeydləri qalır. Satıcı öz məhsulunu `PUT /merchant/products/{id}`
   (`collectionIds`) ilə qeyd edir; sahiblik `ProductAccess.requireOwner` ilə yoxlanılır, yalnız göstərilən seçimlər
   (və məhsulun artıq olan gizli qeydi) qəbul olunur (`400 merchant.collection_unknown`); qeyd məhsulu yoxlamaya qaytarmır.
-- **İstifadəçilər** (`/admin/users`): siyahı (rol, status filtri; e-poçt və ya telefon parçası ilə axtarış), rol
+- **İstifadəçilər** (`/admin/users`): siyahı (rol, status filtri; ad, mağaza, e-poçt və ya telefon ilə axtarış), rol
   (`POST /{id}/role`: `USER` və ya `MERCHANT`) və bloklama (`POST /{id}/status`, bloklamada ən az 10 simvol səbəb).
   Qaydalar: admin öz rolunu və statusunu dəyişmir (`409 admin.self`); ən az bir aktiv admin qalır
   (`409 admin.last_admin`, yoxlama `ADMIN` rol sətrinin kilidi ilə ardıcıl gedir); `ADMIN` rolu API ilə verilmir
@@ -460,7 +462,8 @@ köhnə user id). Actor `null`, ad `deleted account`, IP yazılmır: sətirdə �
 özünü buradan silə bilmir (409 `auth.account_admin`, `auth.account_owns_store`); bloklanmış hesab blokdan əvvəlki
 token ilə də silinmir (403 `auth.account_blocked`, #408); satıcı bəyanatındakı ad və əlaqə
 sübut kimi qalır, `ON DELETE SET NULL` ilə hesabdan ayrılır.
-`GET /api/v1/admin/audit` jurnalı göstərir (`targetType`, `targetId` filtri).
+`GET /api/v1/admin/audit` jurnalı göstərir (`targetType`, `targetId` filtri; `q`: obyekt, icraçı və ya səbəb).
+Paneldə hər kodun üç dildə adı var; yeni kod adsız qalsa `AuditCodeLabelsTests` keçmir (#442).
 
 Hesab əməliyyatları (#131, hədəf `USER`): `EMAIL_VERIFIED`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET`
 (aktor hesabın özüdür, `AuditService.recordAs`), `PASSWORD_RESET_LINK_ISSUED` (aktor admin).

@@ -576,6 +576,18 @@ class DocumentApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.decidedBy").value(second));
         assertThat(jdbc.queryForObject("SELECT status FROM stores WHERE id = ?", String.class, seller.storeId()))
                 .isEqualTo("BLOCKED");
+        // The internal note is for admins; the seller's own API answer does not carry it (#539).
+        mvc.perform(get("/api/v1/admin/stores/" + seller.storeId()).with(admin(second)))
+                .andExpect(jsonPath("$.statusNote").value("AUTHENTICITY review"));
+        MvcResult own = mvc.perform(get("/api/v1/merchant/store").with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("BLOCKED"))
+                .andExpect(jsonPath("$.statusNote").isEmpty()).andReturn();
+        assertThat(body(own)).doesNotContain("AUTHENTICITY");
+        // The reason of an ordinary block or rejection is theirs to read.
+        jdbc.update("UPDATE stores SET status_note = 'Ünvan uyğun gəlmir.' WHERE id = ?", seller.storeId());
+        mvc.perform(get("/api/v1/merchant/store").with(seller.token()))
+                .andExpect(jsonPath("$.statusNote").value("Ünvan uyğun gəlmir."));
         mvc.perform(json(post(decision), "{\"decision\": \"DISMISS\"}").with(admin(second)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("verification.suspension_decided"));

@@ -278,6 +278,12 @@ public class Store extends TimestampedEntity {
     @Column(name = "search_text", insertable = false, updatable = false)
     private String searchText;
 
+    /**
+     * The status note of a store suspended for a suspected forgery (#138): internal, admins only. The seller reads the
+     * neutral notice they were sent (docs/legal/sellers-liability.md), so {@link #getSellerStatusNote} leaves it out.
+     */
+    public static final String SUSPENSION_NOTE = "AUTHENTICITY review";
+
     protected Store() {
     }
 
@@ -709,6 +715,11 @@ public class Store extends TimestampedEntity {
 
     public String getStatusNote() {
         return statusNote;
+    }
+
+    /** What the seller may read: the reason of a reject or block, never {@link #SUSPENSION_NOTE}. */
+    public String getSellerStatusNote() {
+        return SUSPENSION_NOTE.equals(statusNote) ? null : statusNote;
     }
 
     public void setStatusNote(String statusNote) {

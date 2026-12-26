@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adminApi } from "@/lib/api/admin";
+import { bakuStamp } from "@/lib/baku-time";
 import { decisionSchema, nextStatus, REASON_MIN } from "./decisions";
 import { filterList, pickStatus, shortDate, STORE_FILTERS } from "./filter";
 
@@ -27,6 +28,9 @@ describe("nextStatus", () => {
     expect(nextStatus("product", "APPROVED", "deactivate")).toBe("INACTIVE");
     expect(nextStatus("check", "PENDING", "verify")).toBe("VERIFIED");
     expect(nextStatus("check", "PENDING", "return")).toBe("REJECTED");
+    expect(nextStatus("check", "REJECTED", "verify")).toBeNull();
+    expect(nextStatus("sellerCheck", "REJECTED", "verify")).toBe("VERIFIED");
+    expect(nextStatus("sellerCheck", "VERIFIED", "reject")).toBeNull();
   });
 });
 
@@ -66,6 +70,13 @@ describe("filterList", () => {
     expect(pickStatus("<script>", STORE_FILTERS, "ALL")).toBe("ALL");
     expect(shortDate("2026-11-06T12:30:00+04:00")).toBe("06.11.2026");
   });
+
+  it("shows the day in Baku for a time and leaves a plain date as it is (#526)", () => {
+    expect(shortDate("2026-12-23T20:30:00Z")).toBe("24.12.2026");
+    expect(shortDate("2026-12-23T19:59:59.123456Z")).toBe("23.12.2026");
+    expect(shortDate("2026-12-23")).toBe("23.12.2026");
+    expect(bakuStamp("2026-12-23T20:30:00Z")).toBe("24.12.2026 00:30");
+  });
 });
 
 describe("demo admin data", () => {
@@ -74,8 +85,11 @@ describe("demo admin data", () => {
     expect(o.pendingStores).toBeGreaterThan(0);
     expect(o.productsInReview).toBeGreaterThan(0);
     expect(o.pendingChecks).toBeGreaterThan(0);
-    const products = await adminApi.products();
-    expect(products[0].status).toBe("IN_REVIEW");
+    const queue = await adminApi.products({ status: "IN_REVIEW" });
+    expect(queue.content[0].status).toBe("IN_REVIEW");
+    const live = await adminApi.products({ status: "APPROVED", page: 1 });
+    expect(live.content.length).toBeGreaterThan(0);
+    expect(live.content.every((p) => p.status === "APPROVED")).toBe(true);
     expect(await adminApi.store(9999)).toBeNull();
   });
 });

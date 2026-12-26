@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { CHECK_ACTIONS, DOCUMENT_REASONS } from "@/lib/admin/decisions";
+import { CHECK_ACTIONS, DOCUMENT_REASONS, SELLER_CHECK_ACTIONS } from "@/lib/admin/decisions";
 import { sendJson } from "@/lib/merchant/client";
 import { CHECK_FILTERS, filterList, shortDate } from "@/lib/admin/filter";
 import { notices } from "@/lib/notice";
@@ -144,8 +144,8 @@ export function VerificationList({
                 taxId={row.taxId ?? undefined}
                 actions={
                   // The API's seller check is verified or rejected; there is nothing to re-upload.
-                  live && row.check === "seller"
-                    ? CHECK_ACTIONS[row.status].filter((a) => a !== "return")
+                  row.check === "seller"
+                    ? SELLER_CHECK_ACTIONS[row.status].filter((a) => !live || a !== "return")
                     : CHECK_ACTIONS[row.status]
                 }
                 codes={

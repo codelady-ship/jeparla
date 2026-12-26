@@ -6,16 +6,19 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { REASON_MAX, REASON_MIN } from "@/lib/admin/decisions";
-import { filterList, shortDate, USER_FILTERS } from "@/lib/admin/filter";
+import { shortDate, USER_FILTERS } from "@/lib/admin/filter";
 import { ROLES, roleSchema, userStatusSchema } from "@/lib/admin/settings";
 import type { Role } from "@/lib/auth/session";
 import { notices } from "@/lib/notice";
 import type { AdminUser, UserStatus } from "@/types/admin";
+import type { Page } from "@/types/api";
 import { AdminDialog, Field, fieldClass, ReasonField, useAdminForm } from "./admin-dialog";
 import { ResetLinkButton } from "./reset-link-button";
-import { EmptyFiltered, ListToolbar, useListFilter } from "./list-toolbar";
+import { EmptyFiltered, ListToolbar } from "./list-toolbar";
+import { ListPager, useServerFilter, useServerRows } from "./server-list";
 
 type Filter = (typeof USER_FILTERS)[number];
+type AssignableRole = (typeof ROLES)[number];
 
 const VARIANT: Record<Role, "default" | "gold" | "outline"> = {
   ADMIN: "gold",
@@ -28,24 +31,20 @@ const VARIANT: Record<Role, "default" | "gold" | "outline"> = {
  * audit log. A seller who signed up with a phone only gets a one-time reset link here.
  */
 export function UsersList({
-  rows: initial,
+  data,
   initialQuery,
   initialStatus,
 }: {
-  rows: AdminUser[];
+  /** The page the API found for the filters. */
+  data: Page<AdminUser>;
   initialQuery: string;
   initialStatus: Filter;
 }) {
   const t = useTranslations("Admin");
-  const [rows, setRows] = useState(initial);
-  const filter = useListFilter<Filter>(initialQuery, initialStatus, "ALL");
-  // filterList filters on .status; for users the filter is the role.
-  const shown = filterList(
-    rows.map((user) => ({ user, status: user.role })),
-    filter.q,
-    filter.status,
-    ({ user: r }) => `${r.name} ${r.email ?? ""} ${r.phone ?? ""} ${r.storeName ?? ""}`,
-  ).map((r) => r.user);
+  const [rows, setRows] = useServerRows(data.content);
+  const filter = useServerFilter<Filter>(initialQuery, initialStatus, "ALL");
+  // A user whose role was just changed leaves the list of the old role.
+  const shown = rows.filter((r) => initialStatus === "ALL" || r.role === initialStatus);
 
   const update = (id: number, patch: Partial<AdminUser>) =>
     setRows((all) => all.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -78,7 +77,7 @@ export function UsersList({
         labels={{ search: t("users.search"), status: t("users.roleLabel") }}
       />
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {t("users.count", { count: shown.length })}
+        {t("users.count", { count: data.totalElements - (rows.length - shown.length) })}
       </p>
 
       {shown.length === 0 ? (
@@ -153,6 +152,7 @@ export function UsersList({
           </div>
         </>
       )}
+      <ListPager path="/admin/users" data={data} query={initialQuery} status={initialStatus} />
     </div>
   );
 }
@@ -160,7 +160,9 @@ export function UsersList({
 function RoleButton({ user, onDone }: { user: AdminUser; onDone: (role: Role) => void }) {
   const t = useTranslations("Admin");
   const [open, setOpen] = useState(false);
-  const [role, setRole] = useState<Role>(user.role);
+  // An admin can only be given another role: the list starts with the smallest one.
+  const current: AssignableRole = user.role === "ADMIN" ? "USER" : user.role;
+  const [role, setRole] = useState<AssignableRole>(current);
   const [reason, setReason] = useState("");
   const form = useAdminForm();
 
@@ -189,7 +191,7 @@ function RoleButton({ user, onDone }: { user: AdminUser; onDone: (role: Role) =>
         size="lg"
         aria-label={t("actions.named", { action: t("users.change"), name: user.name })}
         onClick={() => {
-          setRole(user.role);
+          setRole(current);
           setReason("");
           form.setErrors({});
           setOpen(true);
@@ -204,7 +206,7 @@ function RoleButton({ user, onDone }: { user: AdminUser; onDone: (role: Role) =>
         title={t("users.changeTitle", { name: user.name })}
         description={t("users.changeText")}
         submitLabel={t("users.change")}
-        destructive={user.role === "ADMIN" || role === "ADMIN"}
+        destructive={user.role === "ADMIN"}
         busy={form.busy}
         formError={form.errors.form}
         onSubmit={() => void save()}
@@ -214,7 +216,7 @@ function RoleButton({ user, onDone }: { user: AdminUser; onDone: (role: Role) =>
             <select
               {...props}
               value={role}
-              onChange={(e) => setRole(e.target.value as Role)}
+              onChange={(e) => setRole(e.target.value as AssignableRole)}
               className={fieldClass}
             >
               {ROLES.map((r) => (
@@ -225,9 +227,6 @@ function RoleButton({ user, onDone }: { user: AdminUser; onDone: (role: Role) =>
             </select>
           )}
         </Field>
-        {role === "ADMIN" && user.role !== "ADMIN" && (
-          <p className="rounded-md bg-muted p-2 text-sm">{t("users.adminWarning")}</p>
-        )}
         <ReasonField
           label={t("reason.audit")}
           hint={t("reason.hint", { min: REASON_MIN, max: REASON_MAX })}

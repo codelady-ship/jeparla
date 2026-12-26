@@ -94,7 +94,9 @@ Faktlar (hansı məlumat saxlanılır, harada, nə qədər, provayderlər, cooki
   15 gün əvvəl saytda elan olunur (şərtlərdə yazılıb).
 - Yeni provayder (məs. e-poçt, analitika) əlavə olunanda məxfilik siyasətindəki provayder siyahısı da yenilənməlidir.
 - Saxlama müddətləri məxfilik siyasətindədir. Bəyanatın IP-si və etiketi 7 ildən sonra avtomatik psevdonimləşdirilir
-  (`DeclarationRetentionJob`, `JEPARLA_PSEUDONYM_KEY` lazımdır); sənədlər, şikayətlər və audit purge hələ əl ilədir.
+  (`DeclarationRetentionJob`, `JEPARLA_PSEUDONYM_KEY` lazımdır); müddəti bitən
+  sənədləri, bağlanmış şikayətləri və audit sətirlərini `RetentionJob` hər gün 04:40-da (Bakı) özü silir (legal hold
+  olan mağazaya toxunmur).
 - Mağaza ilə əməkdaşlıq bitəndə menecerlərin və təmir əlaqəsinin adı və nömrəsi əl ilə silinir (#484), çünki mağaza
   sətri bazadan silinmir. Legal hold olan mağazaya toxunmayın. `:id` mağazanın nömrəsidir, əvvəl mağazanı yoxlayın:
 

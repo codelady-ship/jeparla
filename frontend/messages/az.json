@@ -183,7 +183,11 @@
       "sampleOnly": "Bildirişlər real serverlə işləyir, nümunə datada göstərilmir.",
       "unread": "Yeni",
       "open": "Ətraflı bax",
-      "readAll": "Hamısını oxunmuş et"
+      "readAll": "Hamısını oxunmuş et",
+      "older": "Köhnə bildirişlər",
+      "newer": "Yeni bildirişlər",
+      "page": "Səhifə {page} / {total}",
+      "pagination": "Bildiriş səhifələri"
     }
   },
   "Footer": {
@@ -3245,7 +3249,8 @@
       "saved": "{name} yadda saxlanıldı",
       "moved": "{name} yeri dəyişdi",
       "moveUp": "{name}: yuxarı",
-      "moveDown": "{name}: aşağı"
+      "moveDown": "{name}: aşağı",
+      "searchSynonyms": "Sinonim axtar"
     },
     "users": {
       "title": "İstifadəçilər",
@@ -3261,7 +3266,6 @@
       "changeTitle": "{name}: rol dəyişsin?",
       "changeText": "Yeni rol növbəti girişdə qüvvəyə minir.",
       "newRole": "Yeni rol",
-      "adminWarning": "Admin bütün mağazaları, məhsulları və qiymətləri idarə edə bilir.",
       "active": "Aktiv",
       "blocked": "Bloklanıb",
       "block": "Blokla",
@@ -3397,7 +3401,36 @@
       "STORE_PLAN_DATE_CHANGED": "Planın son günü dəyişdi",
       "STORE_PLAN_REQUESTED": "Premium plan sorğusu göndərildi",
       "STORE_PLAN_REQUEST_CLOSED": "Premium sorğusu bağlandı",
-      "STORE_TAX_ID_CONFIRMED": "VÖEN təsdiqləndi"
+      "STORE_TAX_ID_CONFIRMED": "VÖEN təsdiqləndi",
+      "PROMO_SETTINGS": "Promo kod ayarları dəyişdirildi",
+      "PROMO_INFLUENCER_ADDED": "İnfluenser kodu əlavə edildi",
+      "PROMO_INFLUENCER_ON": "İnfluenser kodu aktiv edildi",
+      "PROMO_INFLUENCER_OFF": "İnfluenser kodu söndürüldü",
+      "AI_MODEL_CREATED": "AI model yaradıldı",
+      "AI_MODEL_CHANGED": "AI model dəyişdirildi",
+      "AI_MODEL_DEACTIVATED": "AI model söndürüldü",
+      "AI_MODEL_DEFAULT": "Əsas AI model seçildi",
+      "AI_MODEL_IMAGE_ADDED": "AI modelə şəkil əlavə edildi",
+      "AI_MODEL_IMAGE_REMOVED": "AI modelin şəkli silindi",
+      "AI_STORE_MODELS_CHANGED": "Mağazanın AI modelləri dəyişdirildi",
+      "AI_JOB_CREATED": "AI tapşırığı yaradıldı",
+      "AI_RESULT_APPROVED": "AI nəticəsi təsdiqləndi",
+      "COLLECTION_CREATED": "Münasibət seçimi əlavə edildi",
+      "COLLECTION_UPDATED": "Münasibət seçimi dəyişdirildi",
+      "COLLECTIONS_REORDERED": "Münasibət seçimlərinin sırası dəyişdi",
+      "EVIDENCE_PHOTO_ADDED": "Damğa və ya etiket şəkli əlavə edildi",
+      "EVIDENCE_PHOTO_REMOVED": "Damğa və ya etiket şəkli silindi",
+      "EVIDENCE_PHOTO_VERIFIED": "Damğa və ya etiket şəkli təsdiqləndi",
+      "EVIDENCE_PHOTO_REJECTED": "Damğa və ya etiket şəkli rədd edildi",
+      "STORE_SUSPENSION_REQUESTED": "Mağazanın dayandırılması istənildi",
+      "STORE_SUSPENDED": "Mağaza dayandırıldı",
+      "STORE_SUSPENSION_DISMISSED": "Dayandırma sorğusu rədd edildi",
+      "STORE_SHARE_LINK_REPLACED": "Paylaşma linki yeniləndi",
+      "SELLER_CODE_ACCEPTED": "Satıcı davranış qaydalarını qəbul etdi",
+      "DECLARATIONS_PSEUDONYMISED": "Köhnə bəyannamələr psevdonimləşdirildi",
+      "CATALOG_PDF_IMPORTED": "PDF kataloqdan şəkillər yükləndi",
+      "METAL_SIBLING_SET": "Başqa metaldakı eyni məhsul bağlandı",
+      "METAL_SIBLING_REMOVED": "Başqa metaldakı məhsulun bağlantısı silindi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -3659,6 +3692,12 @@
     "notifications": {
       "title": "Bildirişlər",
       "intro": "Mağazaların plan müddəti və premium sorğuları haqqında bildirişlər."
+    },
+    "pager": {
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "page": "Səhifə {page} / {total}",
+      "pagination": "Səhifələr"
     }
   },
   "MetalPrices": {

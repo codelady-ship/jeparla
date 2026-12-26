@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   if (read instanceof Response) return read;
   const input = read.data;
   if (!USING_MOCK) return adminCall(request, "/admin/synonyms", { body: input, status: 201 });
-  const all = await adminApi.synonyms();
+  const all = (await adminApi.synonyms()).content;
   const key = (a: string, b: string) => [normalizeQuery(a), normalizeQuery(b)].sort().join("|");
   const wanted = key(input.term, input.synonym);
   if (all.some((p) => key(p.term, p.synonym) === wanted)) return fieldConflict("synonym", "taken");

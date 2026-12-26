@@ -2,35 +2,31 @@
 
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { AUDIT_FILTERS, filterList, shortDate } from "@/lib/admin/filter";
+import { AUDIT_FILTERS } from "@/lib/admin/filter";
+import { bakuStamp } from "@/lib/baku-time";
 import type { AuditEntry } from "@/types/admin";
-import { EmptyFiltered, ListToolbar, useListFilter } from "./list-toolbar";
+import type { Page } from "@/types/api";
+import { EmptyFiltered, ListToolbar } from "./list-toolbar";
+import { ListPager, useServerFilter } from "./server-list";
 
 type Filter = (typeof AUDIT_FILTERS)[number];
 
-/** hh:mm of an ISO time as written (Baku time from the backend), no timezone shift. */
-const time = (iso: string) => iso.slice(11, 16);
-
 /** Read-only log of admin decisions, newest first. The backend writes it; nobody edits it. */
 export function AuditList({
-  rows,
+  data,
   initialQuery,
   initialStatus,
 }: {
-  rows: AuditEntry[];
+  /** The page the API found for the filters. */
+  data: Page<AuditEntry>;
   initialQuery: string;
   initialStatus: Filter;
 }) {
   const t = useTranslations("Admin");
-  const filter = useListFilter<Filter>(initialQuery, initialStatus, "ALL");
-  const shown = filterList(
-    rows.map((r) => ({ ...r, status: r.target })),
-    filter.q,
-    filter.status,
-    (r) => `${r.targetName} ${r.actor} ${r.reason ?? ""}`,
-  );
+  const filter = useServerFilter<Filter>(initialQuery, initialStatus, "ALL");
+  const shown = data.content;
 
-  const when = (r: AuditEntry) => `${shortDate(r.at)} ${time(r.at)}`;
+  const when = (r: AuditEntry) => bakuStamp(r.at);
   // Demo rows carry a message key, API rows an action code such as STORE_APPROVED.
   const action = (r: AuditEntry) => {
     const demo = `auditAction.${r.action}` as "auditAction.approve";
@@ -46,7 +42,7 @@ export function AuditList({
         labels={{ search: t("audit.search"), status: t("audit.targetLabel") }}
       />
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {t("audit.count", { count: shown.length })}
+        {t("audit.count", { count: data.totalElements })}
       </p>
 
       {shown.length === 0 ? (
@@ -118,6 +114,7 @@ export function AuditList({
           </div>
         </>
       )}
+      <ListPager path="/admin/audit" data={data} query={initialQuery} status={initialStatus} />
     </div>
   );
 }

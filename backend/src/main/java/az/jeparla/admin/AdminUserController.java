@@ -35,10 +35,10 @@ public class AdminUserController {
     }
 
     @GetMapping
-    @Operation(summary = "Accounts, newest first; filter by stored role and status, search by email or phone")
+    @Operation(summary = "Accounts, newest first; filter by stored role and status, search by name, store, email or phone")
     public PageDto<AdminUserDto> list(@RequestParam(required = false) RoleName role,
             @RequestParam(required = false) UserStatus status,
-            @Parameter(description = "Part of the email (any case) or of the phone number")
+            @Parameter(description = "Part of the email (any case), of the phone number, or words of the person's or store's name")
             @RequestParam(required = false) @Size(max = 254) String q,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return users.list(role, status, q, page, size);

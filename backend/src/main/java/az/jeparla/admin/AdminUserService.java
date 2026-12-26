@@ -13,10 +13,14 @@ import az.jeparla.auth.UserRepository;
 import az.jeparla.auth.UserStatus;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
+import az.jeparla.common.i18n.SearchText;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +51,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminUserService {
 
     private static final int MIN_REASON = 10;
+    private static final int MAX_WORDS = 8;
 
     private final UserRepository users;
     private final RoleRepository roles;
@@ -65,7 +70,8 @@ public class AdminUserService {
 
     /**
      * Accounts, newest first. {@code q} matches a part of the email (any case) or of the phone digits
-     * ("050 123", "+99450123" and "50123" all find +994501234567).
+     * ("050 123", "+99450123" and "50123" all find +994501234567), or, without an "@", every word of it is part of
+     * the person's name or of their store's name or city (folded, so "gunes" finds "Günəş").
      */
     @Transactional(readOnly = true)
     public PageDto<AdminUserDto> list(RoleName role, UserStatus status, String q, int page, int size) {
@@ -183,10 +189,25 @@ public class AdminUserService {
                 if (digits.length() >= 3) {
                     matches.add(cb.like(root.get("phone"), "%" + digits + "%"));
                 }
+                List<String> words = text.contains("@") ? List.of() : SearchText.words(text, MAX_WORDS);
+                if (!words.isEmpty()) {
+                    matches.add(cb.and(words.stream().map(word -> inNames(root, query, cb, "%" + word + "%"))
+                            .toArray(Predicate[]::new)));
+                }
                 predicates.add(cb.or(matches.toArray(Predicate[]::new)));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    /** {@code part} is in the account's display name or in the name or city of the store it owns. */
+    private static Predicate inNames(Root<User> user, CriteriaQuery<?> query, CriteriaBuilder cb, String part) {
+        Subquery<Long> owned = query.subquery(Long.class);
+        Root<Store> store = owned.from(Store.class);
+        owned.select(store.get("id")).where(cb.equal(store.get("owner").get("id"), user.get("id")),
+                cb.like(store.get("searchText"), part));
+        return cb.or(cb.like(cb.function("jeparla_fold", String.class, user.get("displayName")), part),
+                cb.exists(owned));
     }
 
     private static String escapeLike(String text) {
