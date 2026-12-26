@@ -49,6 +49,16 @@ const nextConfig: NextConfig = {
       : [];
     return [...tokenPages, ...sampleData];
   },
+  // Notices and emails sent before #580 link to a page that never existed.
+  async redirects() {
+    return [
+      {
+        source: `/:locale(${routing.locales.join("|")})/merchant/store`,
+        destination: "/:locale/merchant/profile",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [],
