@@ -1791,6 +1791,7 @@
       "optional": "optional",
       "savedAt": "Draft saved at {time}",
       "notPersisted": "The browser is out of space: the draft lasts only while this page is open. Remove some photos.",
+      "outdated": "This product changed after your draft was saved. Fields you did not change now show the saved product; where both changed, the saved value was kept. Check the form before saving.",
       "saveDraft": "Save as draft",
       "submitReview": "Send to review",
       "discard": "Delete draft",
@@ -1933,6 +1934,7 @@
           "maxPrice": "Maximum price (AZN)"
         },
         "hints": {
+          "perSize": "Differs between the sizes. A new value goes to every size.",
           "markupPercent": "Store markup, for example 15."
         },
         "preview": {
@@ -2249,8 +2251,10 @@
       "sessionExpired": "Your session has expired. Sign in again.",
       "check": "The form has errors, check the fields in red.",
       "moneyInvalid": "Enter 0 or a positive amount, for example 12.50.",
-      "percentInvalid": "Enter a percent between 0 and 1000.",
+      "percentInvalid": "Enter a percent between 0 and 999.99.",
+      "certificateLabRequired": "Name the laboratory of the certificate number.",
       "maxBelowMin": "The maximum price cannot be lower than the minimum.",
+      "maxBelowMinSize": "For one of the sizes the maximum would be below the minimum. Set both limits.",
       "unavailable": "The server is not answering right now. Try again a little later.",
       "network": "Could not connect. Check your internet and try again.",
       "server": "Something went wrong. Try again.",
