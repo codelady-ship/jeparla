@@ -8,14 +8,14 @@ import type { Declaration, DocumentKind } from "@/lib/api/account";
 import { isMessage } from "@/lib/api/problem";
 import { sendDocument } from "@/lib/merchant/send-document";
 
-/** A document chosen in step 3. The file lives in memory only, like the password. */
+/** A document chosen on the last screen. The file lives in memory only, like the password. */
 export type PickedDoc = { id: string; file: File };
 
 /** Business documents of the store; hallmark and lab documents belong to a product (cabinet). */
 const KINDS = ["TAX_ID", "TRADE_LICENSE"] as const satisfies readonly DocumentKind[];
 
 /**
- * Sends the step 3 documents once the store exists (#535): the seller says what each file is and
+ * Sends the chosen documents once the store exists (#535): the seller says what each file is and
  * confirms the declaration, as in the cabinet. A file that was not kept stays in the list.
  */
 export function SellerDocs({
