@@ -17,7 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The price-drop job (#359): first the waiting price targets, then the new {@code price_history} rows
+ * The price-drop job (#359): first the waiting price targets, then the drops of
+ * a day with a stock notice (#428), then the new {@code price_history} rows
  * ({@link PriceDropService}). Runs from cron ({@code jeparla.price-drops.cron}, hourly) under the ShedLock lock
  * {@value #LOCK_NAME}, so it runs on one instance at a time. Each batch is one transaction with its watermark
  * ({@code job_watermarks}), so a restart or a failed batch never sends a notice twice.
@@ -103,6 +104,13 @@ public class PriceDropJob {
         }
         int rows = 0;
         int dropNotices = 0;
+        for (int batch = 0; batch < MAX_BATCHES; batch++) {
+            PriceDropService.BatchResult result = tx.execute(status -> drops.waitingBatch(now));
+            dropNotices += result.notified();
+            if (!result.more()) {
+                break;
+            }
+        }
         for (int batch = 0; batch < MAX_BATCHES; batch++) {
             PriceDropService.BatchResult result = tx.execute(status -> drops.dropBatch(now));
             rows += result.rows();

@@ -22,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <ul>
  *   <li><b>Admins</b> hear once when a store goes from "nothing waits" to "something waits" (a batch), not per photo,
- *       and at most once in {@link #ADMIN_NOTICE_GAP} per store.</li>
+ *       and at most once in {@link #ADMIN_NOTICE_GAP} per store: a batch that starts sooner is told by
+ *       {@link IntakeNoticeJob} when the gap is over.</li>
  *   <li><b>The seller</b> hears once, ever, when the store has {@value #PHOTO_GOAL} original photos. The sentence
  *       about speeding it up is there only when a support phone is configured ({@link SupportProperties#phone}).</li>
  * </ul>
@@ -85,13 +86,10 @@ public class IntakeService {
         if (intake.waiting(storeId).isPresent()) {
             if (!waitedBefore) {
                 intake.startBatch(storeId, now);
+            } else {
+                intake.startFirstBatch(storeId, now);
             }
-            if (intake.claimAdminNotice(storeId, now, now.minus(ADMIN_NOTICE_GAP))) {
-                for (User admin : users.findActiveAdmins()) {
-                    notifications.notify(admin, NotificationKind.STORE_UPLOADS_ARRIVED,
-                            locale -> new Object[] {store.getName()}, null, "/admin/intake/" + storeId);
-                }
-            }
+            tellAdmins(store, now);
         }
         if (intake.originalPhotos(storeId) >= PHOTO_GOAL && intake.claimPhotoNotice(storeId, now)) {
             notifications.notify(store.getOwner(), NotificationKind.CATALOG_PHOTOS_REACHED, locale -> {
@@ -101,5 +99,22 @@ public class IntakeService {
                 return new Object[] {String.valueOf(PHOTO_GOAL), hurry};
             }, null, PRODUCTS_LINK);
         }
+    }
+
+    /** Tells the admins about a batch whose notice had to wait, if its uploads still wait; whether it did. */
+    @Transactional
+    public boolean tellAdminsLater(long storeId, Instant now) {
+        return lockAndCheck(storeId) && tellAdmins(entityManager.find(Store.class, storeId), now);
+    }
+
+    private boolean tellAdmins(Store store, Instant now) {
+        if (!intake.claimAdminNotice(store.getId(), now, now.minus(ADMIN_NOTICE_GAP))) {
+            return false;
+        }
+        for (User admin : users.findActiveAdmins()) {
+            notifications.notify(admin, NotificationKind.STORE_UPLOADS_ARRIVED,
+                    locale -> new Object[] {store.getName()}, null, "/admin/intake/" + store.getId());
+        }
+        return true;
     }
 }

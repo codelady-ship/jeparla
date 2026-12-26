@@ -111,6 +111,36 @@ class PriceDropJobTests extends MerchantApiTestBase {
     }
 
     @Test
+    void aDropOnTheDayOfAStockNoticeIsToldTheNextDayIfItHolds() throws Exception {
+        Instant now = LocalDate.now(PriceDropJob.ZONE).atTime(12, 0).atZone(PriceDropJob.ZONE).toInstant();
+        long saver = newBuyer();
+        long holds = listedProduct("100.00");
+        long rises = listedProduct("100.00");
+        for (long product : new long[] {holds, rises}) {
+            mvc.perform(put("/api/v1/favorites/" + product).with(buyer(saver))).andExpect(status().isNoContent());
+            jdbc.update("INSERT INTO stock_notices (user_id, product_id, status, notified_at)"
+                    + " VALUES (?, ?, 'IN_STOCK', ?)", saver, product,
+                    java.sql.Timestamp.from(now.minus(Duration.ofHours(2))));
+        }
+        watermarkBefore(lowerPrice(holds, "100.00", "90.00", now.minus(Duration.ofHours(1))));
+        lowerPrice(rises, "100.00", "90.00", now.minus(Duration.ofHours(1)));
+
+        job.run(now);
+        job.run(now.plus(Duration.ofHours(1)));
+        assertThat(notifications(saver, "PRICE_DROPPED")).as("one notice a day about a product").isZero();
+
+        // In the night one of them goes up again.
+        jdbc.update("UPDATE product_variants SET price = 100 WHERE product_id = ?", rises);
+        job.run(now.plus(Duration.ofHours(24)));
+        job.run(now.plus(Duration.ofHours(25)));
+
+        assertThat(jdbc.queryForList("SELECT body FROM notifications WHERE user_id = ? AND kind = 'PRICE_DROPPED'",
+                String.class, saver)).singleElement().asString().contains("100 ₼").contains("90 ₼");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM price_drop_waiting WHERE user_id = ?", Long.class,
+                saver)).isZero();
+    }
+
+    @Test
     void aCampaignDayThatStartsAtNightIsToldInTheMorning() throws Exception {
         long saver = newBuyer();
         long product = listedProduct("100.00");

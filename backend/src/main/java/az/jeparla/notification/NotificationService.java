@@ -66,7 +66,7 @@ public class NotificationService {
     /**
      * Notifies {@code recipient}.
      *
-     * @param args the arguments of {@code notification.<kind>.body} for a locale (e.g. a reason in that language)
+     * @param args the arguments of {@code notification.<kind>.title} and {@code .body} for a locale (e.g. a reason in that language)
      * @param note optional free text of the reviewer, added after the body as {@code notification.note}
      * @param link frontend path to act on it, or null
      */
@@ -90,8 +90,11 @@ public class NotificationService {
             String link, boolean email) {
         Language language = recipient.getPreferredLocale();
         Locale locale = Locale.forLanguageTag(language.code());
-        String title = messages.getMessage(kind.messageKey() + ".title", null, locale);
-        String body = messages.getMessage(kind.messageKey() + ".body", args.apply(locale), locale);
+        Object[] arguments = args.apply(locale);
+        // One line: the title is also the subject of the email, and an argument may be a name the seller typed.
+        String title = messages.getMessage(kind.messageKey() + ".title", arguments, locale)
+                .replaceAll("\\s+", " ").strip();
+        String body = messages.getMessage(kind.messageKey() + ".body", arguments, locale);
         if (note != null && !note.isBlank()) {
             body = body + "\n\n" + messages.getMessage("notification.note", new Object[] {note.strip()}, locale);
         }

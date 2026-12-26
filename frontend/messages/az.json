@@ -2337,6 +2337,7 @@
       "pdfLimited": "Gündəlik və ya fayl limiti səbəbindən hamısı götürülmədi.",
       "draftsListTitle": "Qaralamalar",
       "draftsListIntro": "Qaralama yalnız sizə görünür. Məhsul formasında şəkli və məlumatları əlavə edib saxlayın, sonra qaralamanı silin.",
+      "photoTooSmall": "Şəkil çox kiçikdir ({width} x {height} piksel) və məhsula əlavə olunmayacaq. Məhsulun yeni, daha böyük şəklini çəkin; ən azı 600 x 300 piksel lazımdır.",
       "draftsEmpty": "Hələ qaralama yoxdur.",
       "draftLabel": "Qaralama {id}",
       "draftPhotoAlt": "{name}: qaralama şəkli",

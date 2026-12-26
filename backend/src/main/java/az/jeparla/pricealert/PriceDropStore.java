@@ -125,6 +125,32 @@ public class PriceDropStore {
                 Timestamp.from(since)));
     }
 
+    /** A price drop that waits for the next day. */
+    public record WaitingDrop(long userId, long productId, BigDecimal seenPrice, String currency) {
+    }
+
+    /** The buyer hears about the drop from {@code seen} on another day, if it still holds then (#428). The first drop counts. */
+    public void saveWaitingDrop(long userId, long productId, BigDecimal seen, String currency, Instant now) {
+        jdbc.update("""
+                INSERT INTO price_drop_waiting (user_id, product_id, seen_price, currency, since)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (user_id, product_id) DO NOTHING
+                """, userId, productId, seen, currency, Timestamp.from(now));
+    }
+
+    /** Takes up to {@code limit} drops that wait since before {@code before} out of the table. */
+    public List<WaitingDrop> takeWaitingDrops(Instant before, int limit) {
+        return jdbc.query("""
+                DELETE FROM price_drop_waiting w
+                USING (SELECT user_id, product_id FROM price_drop_waiting WHERE since < ?
+                       ORDER BY since, product_id, user_id LIMIT ?) due
+                WHERE w.user_id = due.user_id AND w.product_id = due.product_id
+                RETURNING w.user_id, w.product_id, w.seen_price, w.currency
+                """, (rs, i) -> new WaitingDrop(rs.getLong("user_id"), rs.getLong("product_id"),
+                        rs.getBigDecimal("seen_price"), rs.getString("currency").trim()),
+                Timestamp.from(before), limit);
+    }
+
     /** Remembers the price the buyer was told about. */
     public void saveNotice(long userId, long productId, BigDecimal price, String currency, Instant now) {
         jdbc.update("""
