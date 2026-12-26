@@ -14,6 +14,8 @@ interface ProductDraftRepository extends Repository<ProductDraft, Long> {
 
     List<ProductDraft> findByStoreIdOrderByCreatedAtDescIdDesc(Long storeId);
 
+    List<ProductDraft> findByStoreIdOrderByCreatedAtAscIdAsc(Long storeId);
+
     long countByStoreIdAndCreatedAtAfter(Long storeId, Instant after);
 
     void delete(ProductDraft draft);

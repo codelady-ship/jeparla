@@ -12,7 +12,7 @@ export const generateMetadata = () => merchantMetadata("notifications");
 
 /** Each text was written in the seller's language when the decision was made (#138). */
 async function List() {
-  await merchantContext();
+  await merchantContext({ storeRequired: false });
   const [t, tn, page] = await Promise.all([
     getTranslations("Merchant.notifications"),
     getTranslations("Account.notifications"),

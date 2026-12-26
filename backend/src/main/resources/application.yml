@@ -11,6 +11,14 @@ spring:
     encoding: UTF-8
     # Never fall back to the server OS locale: az is the default via messages.properties.
     fallback-to-system-locale: false
+  task:
+    scheduling:
+      pool:
+        # Threads of the @Scheduled jobs (#537): with the default of one, an AI run of minutes held back the password
+        # reset emails. A job never overlaps itself; jobs that must not run on two instances have a ShedLock lock.
+        # Small on purpose: a job holds at most one connection of the pool below (none while it waits for a provider),
+        # so most of the 10 stay free for requests.
+        size: 4
   servlet:
     multipart:
       # The only multipart endpoint is search by photo (#163, ImageSearchService.MAX_BYTES = 5 MB); product
@@ -280,6 +288,13 @@ jeparla:
   stock-notices:
     cron: ${JEPARLA_STOCK_NOTICES_CRON:0 20 * * * *}
     zone: Asia/Baku
+  # "New product in a store you like" (#365) of products approved in the same quiet hours, hourly (#534). In the day the
+  # notice is sent right after the approval. "-" turns the schedule off: the night's news is then never sent.
+  store-news:
+    cron: ${JEPARLA_STORE_NEWS_CRON:0 15 * * * *}
+  # Notices to the admins about uploads that came within an hour of the store's last notice (#425).
+  intake-notices:
+    cron: ${JEPARLA_INTAKE_NOTICES_CRON:0 */10 * * * *}
   # Campaign prices of the day (#360), hourly; the first run is just after midnight in Baku.
   campaigns:
     cron: ${JEPARLA_CAMPAIGNS_CRON:0 5 * * * *}

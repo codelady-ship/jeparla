@@ -133,6 +133,16 @@ function shownPricing(p: BackendProduct): PricingInput {
   return rule ? ruleInput(rule) : { ...EMPTY_PRICING };
 }
 
+/**
+ * The photos AI Studio can start from, with the numeric id the backend expects (#531). AI photos
+ * are left out: the API refuses them as a source (ai.source_ai_generated).
+ */
+export const aiSourceImages = (images: ProductInput["images"]): { id: number; url: string }[] =>
+  images.flatMap((img) => {
+    const id = backendImageId(img.id);
+    return id === null || img.aiGenerated ? [] : [{ id, url: img.url }];
+  });
+
 export function toProductInput(p: BackendProduct, categories: Category[]): ProductInput {
   const first = p.variants[0];
   return {

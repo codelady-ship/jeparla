@@ -160,7 +160,7 @@ Bunlar audit zamanı tapılıb, bu işdə düzəldilməyib:
 
 | Kod | Tapşırıq (iştirakçıya oxunur)                                 | Uğur meyarı                                             |
 | --- | ------------------------------------------------------------- | ------------------------------------------------------- |
-| T5  | "Mağazanızı Jeparla-da açın."                                 | Sihirbazın dörd addımını bitirir, təbrik ekranını görür |
+| T5  | "Mağazanızı Jeparla-da açın."                                 | Sihirbazın iki addımını bitirir, təbrik ekranını görür  |
 | T6  | "Kabinetə keçin və bir məhsul əlavə edib yoxlamaya göndərin." | Məhsul "Yoxlamada" statusuna keçir                      |
 | T7  | "Mağazanızın linkini müştəriyə göndərmək üçün tapın."         | Paylaşma səhifəsində linki kopyalayır                   |
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Session } from "./session";
+import type { ApplyResult } from "@/lib/seller/apply";
 import { setSession } from "./client";
 import { syncCart } from "@/lib/cart/sync";
 import { syncFavorites } from "@/lib/saved/account-sync";
@@ -28,7 +29,7 @@ export async function signOut() {
 }
 
 export type AuthResult =
-  | { ok: true; session: Session; productId?: number; photosSaved?: number }
+  | { ok: true; session: Session; application?: ApplyResult }
   | { ok: false; errors: Record<string, string> };
 
 /** Posts a form to an auth route. The password is only in the request body. */
@@ -40,10 +41,8 @@ export async function postAuth(path: string, body: unknown): Promise<AuthResult>
   });
   const data = (await res.json().catch(() => ({}))) as {
     session?: Session;
-    productId?: number;
-    photosSaved?: number;
     errors?: Record<string, string>;
-  };
+  } & Partial<ApplyResult>;
   if (res.ok && data.session) {
     setSession(data.session);
     // Push left in this browser by another account stops here (#374).
@@ -56,8 +55,8 @@ export async function postAuth(path: string, body: unknown): Promise<AuthResult>
     return {
       ok: true,
       session: data.session,
-      productId: data.productId,
-      photosSaved: data.photosSaved,
+      // Seller sign-up only: what was kept besides the account (#533).
+      ...(typeof data.storeSaved === "boolean" && { application: data as ApplyResult }),
     };
   }
   return {

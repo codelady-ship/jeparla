@@ -70,6 +70,7 @@
           "Cloudflare R2: backups, or images if they are moved to this storage.",
           "An email delivery service (SMTP): verification, password reset and notification emails. Its name is added to this list when the service is connected.",
           "Sentry: only when it is connected, error reports. IP addresses, cookies, request bodies and user identifiers are not sent.",
+          "YouTube (Google): a video on the home page loads directly from YouTube only when you play it (by pressing it or resting the mouse on it). YouTube then sees your IP address and browser details, and its own rules apply.",
           "WhatsApp (Meta) and Google Maps: only when you press the button or the map link, you go directly to that service, and its own rules apply.",
           "Central Bank of Azerbaijan: metal and currency rates are read; no personal data is sent there.",
           "State authorities and courts: only when the law requires it, on a written request and to the extent requested."

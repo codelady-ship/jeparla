@@ -9,6 +9,7 @@ import az.jeparla.notification.NotificationService;
 import az.jeparla.pricealert.PriceDropStore.HistoryRow;
 import az.jeparla.pricealert.PriceDropStore.Notice;
 import az.jeparla.pricealert.PriceDropStore.PendingAlert;
+import az.jeparla.pricealert.PriceDropStore.WaitingDrop;
 import az.jeparla.pricealert.PriceDropStore.Watcher;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.StockStatus;
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.LongFunction;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -39,8 +41,8 @@ import org.springframework.stereotype.Service;
  *       who saved it or have it in the cart are told when today's cheapest listed price is below the lowest price
  *       they are known to have seen: the price saved with their row or the price of their last notice. Without
  *       either, the previous price of the variant that is now the cheapest stands in, when it dropped in this
- *       batch. At most one notice per buyer and product on a day in Baku (stock notices count), and none on the day the buyer's
- *       target on it was reached. When a running campaign lowered the price below the lowest one of the last 30
+ *       batch. At most one notice per buyer and product on a day in Baku, and none on the day the buyer's target on it was
+ *       reached. After a stock notice the drop waits for the next day and is told then if it still holds (#428). When a running campaign lowered the price below the lowest one of the last 30
  *       days, the same notice says "on discount today" (#360).</li>
  *   <li><b>Target reached</b>: every waiting target at or above today's cheapest listed price (same currency) is
  *       notified once and marked; setting the target again makes it wait again.</li>
@@ -115,7 +117,8 @@ public class PriceDropService {
             for (Map.Entry<Long, Map<Long, BigDecimal>> entry : dropped.entrySet()) {
                 ProductSummaryDto product = listed.get(entry.getKey());
                 if (product != null) {
-                    notified += notifyDrop(product, entry.getValue(), now);
+                    BigDecimal fallback = entry.getValue().get(product.defaultVariantId());
+                    notified += notifyDrop(product, store.watchers(product.id()), userId -> fallback, now);
                 }
             }
         }
@@ -125,28 +128,63 @@ public class PriceDropService {
         return new BatchResult(settled.size(), notified, more, lastId);
     }
 
-    private int notifyDrop(ProductSummaryDto product, Map<Long, BigDecimal> previousByVariant, Instant now) {
+    /**
+     * Tells the drops that had to wait for another day because of a stock notice (#428): only to buyers who still
+     * watch the product, and only when today's price is still below the one they saw. Call inside a transaction.
+     */
+    public BatchResult waitingBatch(Instant now) {
+        List<WaitingDrop> waiting = store.takeWaitingDrops(startOfDay(now), BATCH);
+        if (waiting.isEmpty()) {
+            return new BatchResult(0, 0, false, 0);
+        }
+        Map<Long, Map<Long, WaitingDrop>> byProduct = new LinkedHashMap<>();
+        for (WaitingDrop drop : waiting) {
+            byProduct.computeIfAbsent(drop.productId(), id -> new LinkedHashMap<>()).put(drop.userId(), drop);
+        }
+        int notified = 0;
+        for (ProductSummaryDto product : listed(byProduct.keySet()).values()) {
+            Map<Long, WaitingDrop> drops = byProduct.get(product.id());
+            List<Watcher> watchers = store.watchers(product.id()).stream()
+                    .filter(watcher -> drops.containsKey(watcher.userId())).toList();
+            notified += notifyDrop(product, watchers, userId -> {
+                WaitingDrop drop = drops.get(userId);
+                return drop.currency().equals(product.priceFrom().currency()) ? drop.seenPrice() : null;
+            }, now);
+        }
+        return new BatchResult(waiting.size(), notified, waiting.size() == BATCH, 0);
+    }
+
+    /** By the day, not 24 hours: a run a moment earlier than yesterday's must not skip today's notice (#381). */
+    private static Instant startOfDay(Instant now) {
+        return LocalDate.ofInstant(now, PriceDropJob.ZONE).atStartOfDay(PriceDropJob.ZONE).toInstant();
+    }
+
+    /** @param fallback the price a buyer saw when neither a saved price nor a notice tells it; may give null */
+    private int notifyDrop(ProductSummaryDto product, List<Watcher> watchers, LongFunction<BigDecimal> fallback,
+            Instant now) {
         BigDecimal current = new BigDecimal(product.priceFrom().amount());
         String currency = product.priceFrom().currency();
-        BigDecimal fallback = previousByVariant.get(product.defaultVariantId());
         Map<Long, Notice> notices = store.notices(product.id());
-        // By the day, not 24 hours: a run a moment earlier than yesterday's must not skip today's notice (#381).
-        Instant today = LocalDate.ofInstant(now, PriceDropJob.ZONE).atStartOfDay(PriceDropJob.ZONE).toInstant();
+        Instant today = startOfDay(now);
         Set<Long> targetReached = store.targetReachedSince(product.id(), today);
         Set<Long> stockToday = store.stockNoticeSince(product.id(), today);
         Map<Long, BigDecimal> toNotify = new LinkedHashMap<>();
-        for (Watcher watcher : store.watchers(product.id())) {
+        for (Watcher watcher : watchers) {
             Notice notice = notices.get(watcher.userId());
-            if (notice != null && !notice.notifiedAt().isBefore(today) || stockToday.contains(watcher.userId())) {
+            if (notice != null && !notice.notifiedAt().isBefore(today)) {
                 continue;
             }
-            BigDecimal seen = lowestSeen(watcher, notice, currency, fallback);
+            BigDecimal seen = lowestSeen(watcher, notice, currency, fallback.apply(watcher.userId()));
             if (seen == null || current.compareTo(seen) >= 0) {
                 continue;
             }
             if (targetReached.contains(watcher.userId())) {
                 // Just told that the target was reached: remember the price instead of a second notice.
                 store.saveNotice(watcher.userId(), product.id(), current, currency, now);
+                continue;
+            }
+            if (stockToday.contains(watcher.userId())) {
+                store.saveWaitingDrop(watcher.userId(), product.id(), seen, currency, now);
                 continue;
             }
             toNotify.put(watcher.userId(), seen);

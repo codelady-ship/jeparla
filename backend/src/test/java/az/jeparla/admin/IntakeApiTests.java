@@ -8,11 +8,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import az.jeparla.intake.IntakeNoticeJob;
 import az.jeparla.merchant.MerchantApiTestBase;
 import az.jeparla.product.Metal;
 import az.jeparla.store.SellerKind;
 import az.jeparla.support.AuthIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +27,7 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
@@ -36,6 +41,9 @@ class IntakeApiTests extends MerchantApiTestBase {
     private static final String DRAFTS = "/api/v1/merchant/drafts";
     private static final String MINE = "/api/v1/merchant/store/intake";
     private static final String QUEUE = "/api/v1/admin/intake";
+
+    @Autowired
+    private IntakeNoticeJob noticeJob;
 
     private long admin;
 
@@ -251,6 +259,72 @@ class IntakeApiTests extends MerchantApiTestBase {
         assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'INTAKE_PHOTOS_DONE'"
                 + " AND target_id = ?", Long.class, String.valueOf(seller.storeId()))).isEqualTo(1);
+    }
+
+    /** Single photos as an upload leaves them, one second apart from {@code first} on. */
+    private void addDrafts(Seller seller, int count, Instant first) {
+        for (int i = 0; i < count; i++) {
+            jdbc.update("""
+                    INSERT INTO product_drafts (store_id, source, image_key, content_type, width, height, created_at)
+                    VALUES (?, 'PHOTO', ?, 'image/jpeg', 800, 1000, ?)
+                    """, seller.storeId(), "drafts/" + seller.storeId() + "/" + UUID.randomUUID() + ".jpg",
+                    Timestamp.from(first.plusSeconds(i)));
+        }
+    }
+
+    private String photosDone(Seller seller, String until) throws Exception {
+        return body(mvc.perform(json(post(QUEUE + "/" + seller.storeId() + "/photos-done"),
+                "{\"until\": \"" + until + "\"}").with(AdminTestTokens.admin(admin)))
+                .andExpect(status().isOk()).andReturn());
+    }
+
+    @Test
+    void anAdminMarksOnlyThePhotosThePageShowed() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        Instant first = Instant.parse("2026-12-01T08:00:00Z");
+        addDrafts(seller, 301, first);
+
+        String detail = body(mvc.perform(get(QUEUE + "/" + seller.storeId()).with(AdminTestTokens.admin(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intake.singlePhotos").value(301))
+                .andExpect(jsonPath("$.singlePhotos.length()").value(300))
+                .andExpect(jsonPath("$.singlePhotos[0].createdAt").value(first.toString())).andReturn());
+        String after = photosDone(seller, JsonPath.read(detail, "$.singlePhotos[299].createdAt"));
+
+        assertThat((int) JsonPath.read(after, "$.intake.singlePhotos")).as("the newest was not shown").isEqualTo(1);
+
+        // Another admin's page from before: prepared photos stay prepared.
+        String late = photosDone(seller, first.toString());
+        assertThat((int) JsonPath.read(late, "$.intake.singlePhotos")).isEqualTo(1);
+    }
+
+    @Test
+    void aBatchWithinTheHourIsToldWhenTheHourIsOver() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        assertThat(keepDraft(seller, stagedDraftPhoto(seller))).isLessThan(300);
+        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).isEqualTo(1);
+        photosDone(seller, Instant.now().toString());
+        assertThat(keepDraft(seller, stagedDraftPhoto(seller))).isLessThan(300);
+        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).as("too soon").isEqualTo(1);
+
+        noticeJob.run(Instant.now());
+        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).as("still too soon").isEqualTo(1);
+        noticeJob.run(Instant.now().plus(Duration.ofMinutes(61)));
+        noticeJob.run(Instant.now().plus(Duration.ofMinutes(200)));
+        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).isEqualTo(2);
+    }
+
+    @Test
+    void aStoreThatWaitedBeforeTheIntakeExistedIsTold() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        addDrafts(seller, 2, Instant.now().minus(Duration.ofDays(1)));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM store_intakes WHERE store_id = ?", Long.class,
+                seller.storeId())).isZero();
+
+        keepDraft(seller, stagedDraftPhoto(seller));
+        keepDraft(seller, stagedDraftPhoto(seller));
+
+        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).isEqualTo(1);
     }
 
     @Test

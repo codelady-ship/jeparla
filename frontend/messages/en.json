@@ -76,6 +76,21 @@
       "customers": "registered customers"
     }
   },
+  "HomeVideos": {
+    "title": "Jeparla videos",
+    "channel": "YouTube channel",
+    "privacy": "A video loads from YouTube when you play it, and YouTube's rules apply.",
+    "carousel": "video carousel",
+    "previous": "Previous video",
+    "next": "Next video",
+    "play": "Play video: {title}",
+    "goTo": "Video {n} of {total}: {title}",
+    "speed": "Playback speed",
+    "mute": "Mute",
+    "unmute": "Turn sound on",
+    "stop": "Stop automatic change",
+    "start": "Start automatic change"
+  },
   "Nav": {
     "home": "Home",
     "catalog": "Catalog",
@@ -1281,8 +1296,8 @@
   },
   "Sell": {
     "title": "Join as a seller",
-    "description": "Add your jewelry store to Jeparla: account, store details, verification documents and a first product.",
-    "intro": "Four short steps. Your answers stay in this browser, so you can continue any time.",
+    "description": "Add your jewelry store to Jeparla in two short steps: account and store. You add documents and products afterwards.",
+    "intro": "Two short steps: account and store. You add documents and products after sign-up.",
     "loading": "Loading the form",
     "progress": "Sign-up steps",
     "stepDone": "done",
@@ -1295,17 +1310,7 @@
       },
       "2": {
         "title": "Store",
-        "intro": "Type the store name, WhatsApp number and address: buyers will see them."
-      },
-      "3": {
-        "title": "Documents",
-        "intro": "If you sell gold or silver, upload a photo or PDF of a store document; you can also send it later.",
-        "introFashion": "Bijouterie and handmade items need no documents: you can skip this step."
-      },
-      "4": {
-        "title": "First product",
-        "intro": "Type the name, fineness, weight and price of your first product, or skip this step and add it later.",
-        "introFashion": "You can add the product photos now; you write the name, material and price in the cabinet after sign-up."
+        "intro": "Say what the store sells and type its name and address: this is how buyers will find it."
       }
     },
     "fields": {
@@ -1319,29 +1324,20 @@
       "social": "Instagram or website",
       "legalType": "Legal form",
       "taxId": "Tax ID (VOEN)",
-      "productName": "Product name",
-      "category": "Category",
-      "fineness": "Fineness",
-      "weight": "Weight (grams)",
-      "price": "Price (AZN)",
-      "codeAccepted": "I have read and accept the <link>seller code of conduct</link> and the <terms>Seller terms</terms>.",
-      "photos": "Product photos"
+      "codeAccepted": "I have read and accept the <link>seller code of conduct</link> and the <terms>Seller terms</terms>."
     },
     "hints": {
       "phone": "For example 050 123 45 67. SMS confirmation comes later.",
       "whatsapp": "Buyers will message this number.",
       "social": "@name or a link starting with https://.",
       "taxId": "10 digits, as on your certificate. The system checks the number.",
-      "fineness": "The number stamped on the piece, for example 585.",
-      "photos": "The first photo is the cover. The photos are uploaded to the product right after sign-up.",
-      "photosFashion": "Right after sign-up the photos are kept as drafts in the cabinet; you turn each photo into a product.",
-      "taxIdFashion": "Optional for bijouterie and handmade. If you have a tax ID, write its 10 digits."
+      "taxIdFashion": "Optional for bijouterie and handmade. If you have a tax ID, write its 10 digits.",
+      "whatsappSignup": "Buyers will message this number. Change it if it is not the same as your account number."
     },
     "examples": {
       "name": "For example: Aysel Mammadova",
       "storeName": "For example: Aysel Jewelry",
-      "address": "For example: 12 Nizami Street",
-      "productName": "For example: Gold engagement ring"
+      "address": "For example: 12 Nizami Street"
     },
     "legal": {
       "COMPANY": "Company (LLC etc.)",
@@ -1350,7 +1346,7 @@
     "choose": "Choose",
     "optional": "optional",
     "docs": {
-      "what": "Store registration certificate, tax ID statement or hallmark document.",
+      "what": "Store registration certificate or tax ID statement. A hallmark document belongs to a product: upload it in the dashboard.",
       "drop": "Drop files here or choose them",
       "rules": "PDF, JPG or PNG, up to {max} MB each, at most {count} files.",
       "list": "Chosen documents",
@@ -1358,15 +1354,14 @@
       "badType": "{name}: only PDF, JPG and PNG are accepted.",
       "tooBig": "{name}: the file is larger than {max} MB.",
       "tooMany": "You can add at most {max} files.",
-      "later": "You can also upload documents later from your dashboard, but the check does not start without them. In demo mode files are not sent anywhere.",
+      "later": "After you choose a file, you confirm the declaration and send it. You can also upload documents later from your dashboard, but the check does not start without them.",
       "fashion": "A store that sells bijouterie and handmade pieces needs no documents. Only the Jeparla team checks the store; the \"Documents checked\" badge is not shown.",
-      "mixed": "Documents are needed only for precious metal and stone products."
+      "mixed": "Documents are needed only for precious metal and stone products.",
+      "demo": "In demo mode files are not sent anywhere."
     },
-    "productDraft": "The product is saved as a draft and published after your store is approved.",
     "back": "Back",
     "next": "Continue",
     "finish": "Finish sign-up",
-    "skipProduct": "Finish without a product",
     "draftNote": "For security the password is not saved; if you reload the page you will need to type it again at the end.",
     "errors": {
       "phoneInvalid": "Enter an Azerbaijani mobile number, for example 050 123 45 67.",
@@ -1378,8 +1373,6 @@
       "taxIdLegalType": "The tax ID does not match the legal form: a company's number ends in 1, a sole trader's in 2.",
       "taxIdNeeded": "A store that sells precious jewelry needs a tax ID.",
       "taxIdMakes": "A store that makes jewelry to order needs a tax ID.",
-      "productNameShort": "The product name needs at least 3 characters.",
-      "decimalInvalid": "Enter a positive number, for example 3.25.",
       "passwordLost": "For security the password is not saved. Please type it again.",
       "codeRequired": "Accept the code of conduct to apply."
     },
@@ -1395,25 +1388,26 @@
       "status": {
         "pending": "In review",
         "waiting": "Waiting",
-        "none": "Not added",
-        "draft": "Draft"
+        "none": "Not added"
       },
       "nextTitle": "Next steps",
       "next": {
         "review": "The Jeparla team checks your store details and gets in touch.",
-        "docs": "Upload the verification documents from your dashboard: the check does not start without them.",
+        "docs": "<link>Upload the verification documents from your dashboard</link>: the check does not start without them.",
         "products": "In the dashboard, add your 30 best-selling products first.",
         "publish": "After approval your products are published in the catalog."
       },
       "dashboard": "Go to dashboard",
-      "home": "Home",
       "startOver": "Start a new sign-up",
-      "addPhoto": "Add photos and send for review",
-      "openDraft": "Open the draft and send it for review",
-      "openPhotoDrafts": "Create products from the photos",
-      "photosOnProduct": "{count, plural, one {# photo was uploaded to the product.} other {# photos were uploaded to the product.}}",
-      "photosAsDrafts": "{count, plural, one {# photo was saved as a draft in the cabinet.} other {# photos were saved as drafts in the cabinet.}}",
-      "photosMissing": "{saved} of {total} photos were uploaded. Upload the rest again in the cabinet."
+      "docs": {
+        "add": "Verification documents",
+        "title": "The documents you chose are not sent yet",
+        "text": "Choose the type of each file, confirm the declaration and send them. Only the Jeparla administrator sees the documents.",
+        "unavailable": "The documents cannot be sent from here right now. Upload them in the \"Documents\" section of your dashboard.",
+        "kindOf": "{name}: document type",
+        "send": "Send the documents"
+      },
+      "addProduct": "Add the first product"
     },
     "sellerKind": {
       "question": "Do you sell official jewellery (gold, silver, platinum, diamonds)?",
@@ -1425,7 +1419,14 @@
       "MIXED": "Both",
       "MIXEDHint": "You choose the kind for each product; precious products need documents."
     },
-    "fashionProductLater": "You finish bijouterie products in the cabinet after sign-up: there you write the material, name and price. Press \"Finish sign-up\"."
+    "apply": {
+      "title": "Store application",
+      "text": "You have an account but no store yet. Fill in the store details and send them: the full dashboard opens after that."
+    },
+    "partial": {
+      "store": "Your account was created, but the store application has not been sent yet. What you typed is kept: check it and send it again.",
+      "signIn": "Sign in"
+    }
   },
   "SellLanding": {
     "eyebrow": "For sellers",
@@ -1465,11 +1466,11 @@
     "steps": {
       "1": {
         "title": "Account and store",
-        "text": "Name, phone, store name, city, opening hours and WhatsApp number. A few minutes."
+        "text": "Name, phone, store name, address and tax ID (VÖEN). Two short steps."
       },
       "2": {
         "title": "Documents",
-        "text": "Upload your tax ID (VÖEN) and store documents; the team checks them. The result appears in your dashboard."
+        "text": "Upload your store documents on the last screen of the sign-up or in the dashboard; the team checks them. The result appears in your dashboard."
       },
       "3": {
         "title": "Products",
@@ -2355,6 +2356,7 @@
       "pdfLimited": "Not all were taken because of the daily or file limit.",
       "draftsListTitle": "Drafts",
       "draftsListIntro": "Only you see drafts. Add the photo and details in the product form and save it, then delete the draft.",
+      "photoTooSmall": "The photo is too small ({width} x {height} pixels) and cannot be added to a product. Take a new, larger photo of the item; at least 600 x 300 pixels are needed.",
       "draftsEmpty": "No drafts yet.",
       "draftLabel": "Draft {id}",
       "draftPhotoAlt": "{name}: draft photo",
