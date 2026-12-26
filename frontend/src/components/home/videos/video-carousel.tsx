@@ -204,7 +204,7 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
                   aria-pressed={rate === s}
                   onClick={() => setRate(s)}
                   className={cn(
-                    "h-10 min-w-12 rounded-full px-3 text-sm tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    "h-11 min-w-12 rounded-full px-3 text-sm tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     rate === s ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                   )}
                 >
@@ -260,7 +260,7 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
                   onClick={() => show(i)}
                   aria-label={t("goTo", { n: i + 1, total: videos.length, title: v.title })}
                   aria-current={i === at ? "true" : undefined}
-                  className="group flex h-11 min-w-6 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:min-w-7"
+                  className="group flex h-11 min-w-11 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:min-w-7"
                 >
                   <span
                     className={cn(

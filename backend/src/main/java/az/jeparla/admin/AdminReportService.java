@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminReportService {
 
     private static final int MIN_NOTE = 10;
-    private static final String STORE_LINK = "/merchant/store";
+    private static final String STORE_LINK = "/merchant/profile";
     private static final String PRODUCTS_LINK = "/merchant/products";
 
     private final ProductReportRepository reports;
