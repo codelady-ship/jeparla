@@ -12,8 +12,12 @@ import az.jeparla.common.i18n.Language;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -100,6 +104,37 @@ class NotificationServiceTests {
                     .doesNotContain("destek@jeparla.az");
             assertThat(notification.getLink()).isEqualTo("/merchant/products/7/ai-studio");
         }
+    }
+
+    /** #529: the title of a failed clip named "{0}" instead of the store. */
+    @ParameterizedTest
+    @EnumSource(NotificationKind.class)
+    void noKindShowsAPlaceholderInAnyLanguage(NotificationKind kind) {
+        for (Language language : Language.values()) {
+            Mockito.clearInvocations(outbox);
+            Notification notification = buyerService().notify(buyer(language), kind,
+                    locale -> new Object[] {"Birinci", "İkinci", "Üçüncü", "Dördüncü", "Beşinci"}, null, "/x");
+
+            assertThat(notification.getTitle()).isNotBlank().doesNotStartWith("notification.");
+            assertThat(notification.getTitle() + notification.getBody() + emailBody())
+                    .doesNotContainPattern("\\{\\d");
+        }
+    }
+
+    @Test
+    void theTitleOfAFailedClipNamesTheStoreOnOneLine() {
+        Map<Language, String> titles = Map.of(Language.AZ, "Məhsul videosu alınmadı: Qızıl Ev",
+                Language.EN, "No product video: Qızıl Ev", Language.RU, "Видео изделия не получилось: Qızıl Ev");
+        titles.forEach((language, title) -> {
+            Mockito.clearInvocations(outbox);
+            Notification notification = buyerService().notify(buyer(language), NotificationKind.ADMIN_PHOTO_CLIP_FAILED,
+                    locale -> new Object[] {"Qızıl\r\nEv", "Üzük"}, null, "/admin/products");
+
+            assertThat(notification.getTitle()).isEqualTo(title);
+            ArgumentCaptor<EmailOutboxMessage> email = ArgumentCaptor.forClass(EmailOutboxMessage.class);
+            verify(outbox).save(email.capture());
+            assertThat(email.getValue().getSubject()).isEqualTo(title);
+        });
     }
 
     // ------------------------------------------------------------------ buyer notices (#365)

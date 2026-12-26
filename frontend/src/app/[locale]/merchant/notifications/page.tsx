@@ -16,7 +16,7 @@ type SP = PageProps<"/[locale]/merchant/notifications">["searchParams"];
 
 /** Each text was written in the seller's language when the decision was made (#138). */
 async function List({ searchParams }: { searchParams: SP }) {
-  const [, sp] = await Promise.all([merchantContext(), searchParams]);
+  const [, sp] = await Promise.all([merchantContext({ storeRequired: false }), searchParams]);
   const [t, tn, page] = await Promise.all([
     getTranslations("Merchant.notifications"),
     getTranslations("Account.notifications"),

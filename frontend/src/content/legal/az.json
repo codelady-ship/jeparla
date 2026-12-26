@@ -70,6 +70,7 @@
           "Cloudflare R2: ehtiyat nüsxələr və ya şəkillər bu saxlanca köçürüldükdə.",
           "E-poçt göndərmə xidməti (SMTP): təsdiq, şifrə bərpası və bildiriş məktubları. Xidmət qoşulanda adı bu siyahıya əlavə olunur.",
           "Sentry: yalnız qoşulduqda, xəta hesabatları. IP ünvanı, cookie, sorğu mətni və istifadəçi identifikatoru göndərilmir.",
+          "YouTube (Google): ana səhifədəki video yalnız siz onu oynadanda (üstünə basanda və ya siçanı üzərində saxlayanda) birbaşa YouTube-dan yüklənir. YouTube onda IP ünvanınızı və brauzer məlumatını görür, onun öz qaydaları tətbiq olunur.",
           "WhatsApp (Meta) və Google Maps: yalnız siz düyməni və ya xəritə linkini basanda, birbaşa həmin xidmətə keçirsiniz; onların öz qaydaları tətbiq olunur.",
           "Azərbaycan Mərkəzi Bankı: metal və valyuta məzənnələri oxunur, ora heç bir fərdi məlumat göndərilmir.",
           "Dövlət orqanları və məhkəmə: yalnız qanunla tələb olunanda, yazılı sorğu əsasında və tələb olunan həcmdə."

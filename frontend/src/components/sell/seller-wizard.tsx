@@ -12,39 +12,27 @@ import { fieldErrors, PASSWORD_MIN, type FieldErrors } from "@/lib/auth/schemas"
 import { isTaxId, taxIdLegalType } from "@/lib/seller/tax-id";
 import { CITIES } from "@/lib/seller/cities";
 import { firstOpenStep, sellerDraft, type SellerDraft } from "@/lib/seller/draft";
-import {
-  accountStep,
-  docsStep,
-  LEGAL_TYPES,
-  normalizePhone,
-  PHOTO_MAX_COUNT,
-  productStep,
-  storeStep,
-} from "@/lib/seller/schemas";
-import { ImageUpload } from "@/components/merchant/image-upload";
-import { DocUpload } from "./doc-upload";
+import { accountStep, LEGAL_TYPES, normalizePhone, storeStep } from "@/lib/seller/schemas";
+import { sendJson } from "@/lib/merchant/client";
+import type { ApplyResult } from "@/lib/seller/apply";
 import { PasswordField, RadioGroupField, SelectField, TextField } from "./fields";
 import { SellerDone } from "./seller-done";
 import { Stepper } from "./stepper";
 import { isMessage } from "@/lib/api/problem";
 
-export type Option = { value: string; label: string };
-const STEP_KEYS = ["1", "2", "3", "4"] as const;
+const STEP_KEYS = ["1", "2"] as const;
 const STEPS = STEP_KEYS.length;
 const noop = () => () => {};
 
 /**
- * Seller sign-up in four steps (PLAN 5.6). The step is in the URL (?step=2) so
- * the browser Back button moves between steps; the draft is in localStorage so a
- * refresh loses nothing except the password, which is kept in memory only.
+ * Seller sign-up in two short steps (#562): the account and the store. Documents, products, the
+ * Instagram link and the rest come after it, on the last screen and in the cabinet. The step is in
+ * the URL (?step=2) so the browser Back button moves between steps; the draft is in localStorage so
+ * a refresh loses nothing except the password, which is kept in memory only. When the account
+ * exists but the store was not saved (#533), the form stays, says so and sends only the store.
+ * `cabinet` is the store step alone, on /merchant, for a signed-in seller without a store.
  */
-export function SellerWizard({
-  categories,
-  finenesses,
-}: {
-  categories: Option[];
-  finenesses: Option[];
-}) {
+export function SellerWizard({ cabinet = false }: { cabinet?: boolean }) {
   const t = useTranslations("Sell");
   const ta = useTranslations("Auth");
   const router = useRouter();
@@ -62,12 +50,19 @@ export function SellerWizard({
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
+  // In the cabinet the server says there is no store, so an older draft's progress does not count.
+  const [cabinetDone, setCabinetDone] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
+  const hasAccount = cabinet || draft.accountCreated;
+  const submitted = cabinet ? cabinetDone : draft.submitted;
+  const done = hasAccount ? [...new Set([1, ...draft.done])] : draft.done;
+  // An account that exists cannot be changed here: only the store is left to send.
+  const minStep = hasAccount ? 2 : 1;
   const requested = Number(params.get("step")) || 1;
   // Never past the first unfinished step (a shared or stale link cannot skip ahead).
-  const step = Math.min(Math.max(requested, 1), firstOpenStep(draft.done), STEPS);
+  const step = Math.min(Math.max(requested, minStep), firstOpenStep(done), STEPS);
   const titles = STEP_KEYS.map((n) => t(`steps.${n}.title`));
 
   // Move focus to the new step's heading so screen readers start there.
@@ -88,7 +83,7 @@ export function SellerWizard({
       </div>
     );
   }
-  if (draft.submitted) return <SellerDone draft={draft} />;
+  if (submitted) return <SellerDone draft={draft} cabinet={cabinet} />;
 
   const err = (key: string | undefined) => {
     if (!key) return undefined;
@@ -105,7 +100,7 @@ export function SellerWizard({
   const update = (fn: (d: SellerDraft) => SellerDraft) => sellerDraft.update(fn);
   const goTo = (n: number) => {
     setErrors({});
-    router.push(`/sell?step=${n}`, { scroll: false });
+    if (!cabinet) router.push(`/sell?step=${n}`, { scroll: false });
   };
 
   function fail(errs: FieldErrors) {
@@ -117,13 +112,8 @@ export function SellerWizard({
     });
   }
 
-  function finish(n: number) {
-    update((d) => ({ ...d, done: [...new Set([...d.done, n])] }));
-    goTo(n + 1);
-  }
-
-  async function submit(skipProduct: boolean) {
-    if (!password) {
+  async function submit() {
+    if (!hasAccount && !password) {
       update((d) => ({ ...d, done: d.done.filter((n) => n !== 1) }));
       goTo(1);
       setErrors({ password: "passwordLost" });
@@ -131,32 +121,38 @@ export function SellerWizard({
     }
     setPending(true);
     try {
+      if (hasAccount) {
+        const result = await sendJson<ApplyResult>("POST", "/api/merchant/store", { store });
+        if (result.ok) received(result.data);
+        else fail(result.errors.form ? result.errors : { form: "server" });
+        return;
+      }
       const result = await postAuth("/api/auth/seller", {
         account: { ...draft.account, password },
-        store: draft.store,
-        docs: { docs: draft.docs },
-        product: skipProduct ? null : draft.product,
-        photos: draft.photos,
+        store,
       });
-      if (!result.ok) {
-        fail(result.errors.form ? result.errors : { form: "server" });
+      if (!result.ok || !result.application) {
+        fail(!result.ok && result.errors.form ? result.errors : { form: "server" });
         return;
       }
       setPassword("");
-      update((d) => ({
-        ...d,
-        productSkipped: skipProduct,
-        productId: result.productId ?? null,
-        photosSaved: result.photosSaved ?? 0,
-        done: [1, 2, 3, 4],
-        submitted: true,
-      }));
-      router.replace("/sell", { scroll: true });
+      received(result.application);
     } catch {
       fail({ form: "network" });
     } finally {
       setPending(false);
     }
+  }
+
+  /** Shows what the API kept (#533): the last screen only when the store is really there. */
+  function received(result: ApplyResult) {
+    if (!result.storeSaved) {
+      update((d) => ({ ...d, accountCreated: true }));
+      return fail(result.errors ?? { form: "server" });
+    }
+    update((d) => ({ ...d, accountCreated: true, done: [1, 2], submitted: true }));
+    if (cabinet) setCabinetDone(true);
+    else router.replace("/sell", { scroll: true });
   }
 
   function onNext(e: FormEvent) {
@@ -165,71 +161,47 @@ export function SellerWizard({
       const r = accountStep.safeParse({ ...draft.account, password });
       if (!r.success) return fail(fieldErrors(r.error));
       const phone = normalizePhone(draft.account.phone) ?? draft.account.phone;
-      update((d) => ({ ...d, account: { ...d.account, phone } }));
-      return finish(1);
+      update((d) => ({
+        ...d,
+        account: { ...d.account, phone },
+        // Most stores use one number: it is filled in, and the seller changes it if needed.
+        store: { ...d.store, whatsapp: d.store.whatsapp || phone },
+        done: [...new Set([...d.done, 1])],
+      }));
+      return goTo(2);
     }
-    if (step === 2) {
-      const r = storeStep.safeParse(draft.store);
-      if (!r.success) return fail(fieldErrors(r.error));
-      return finish(2);
-    }
-    if (step === 3) {
-      const r = docsStep.safeParse({ docs: draft.docs });
-      if (!r.success) return fail({ form: "server" });
-      return finish(3);
-    }
-    // A bijouterie store adds its first product in the cabinet (material, not fineness).
-    if (fashionOnly) return void submit(true);
-    const r = productStep.safeParse(draft.product);
+    const r = storeStep.safeParse(store);
     if (!r.success) return fail(fieldErrors(r.error));
-    void submit(false);
+    void submit();
   }
 
   const a = draft.account;
   const s = draft.store;
-  const p = draft.product;
   const fashionOnly = s.sellerKind === "FASHION";
+  // The last digit of a VOEN says whose it is (#469), so the legal form is asked only without one.
+  const store = isTaxId(s.taxId) ? { ...s, legalType: taxIdLegalType(s.taxId) } : s;
   const setAccount = (patch: Partial<SellerDraft["account"]>) =>
     update((d) => ({ ...d, account: { ...d.account, ...patch } }));
   const setStore = (patch: Partial<SellerDraft["store"]>) =>
     update((d) => ({ ...d, store: { ...d.store, ...patch } }));
-  const setProduct = (patch: Partial<SellerDraft["product"]>) =>
-    update((d) => ({ ...d, product: { ...d.product, ...patch } }));
-
-  // Step 4 photos (#317) for both paths. There is no account or store yet, so they wait in
-  // the draft and are uploaded right after sign-up: onto the first product, or as photo
-  // drafts in the cabinet (bijouterie, or no product).
-  const photoField = (
-    <div className="flex flex-col gap-2">
-      <p id="s-photos-label" className="text-sm font-medium">
-        {t("fields.photos")}{" "}
-        <span className="font-normal text-muted-foreground">({t("optional")})</span>
-      </p>
-      <p id="s-photos-hint" className="text-xs text-muted-foreground">
-        {fashionOnly ? t("hints.photosFashion") : t("hints.photos")}
-      </p>
-      <ImageUpload
-        images={draft.photos}
-        onChange={(photos) => update((d) => ({ ...d, photos }))}
-        maxCount={PHOTO_MAX_COUNT}
-        describedBy="s-photos-label s-photos-hint"
-      />
-    </div>
-  );
 
   return (
     <div className="flex flex-col gap-6">
-      <Stepper
-        steps={titles}
-        current={step}
-        done={draft.done}
-        onSelect={goTo}
-        label={t("progress")}
-        doneLabel={t("stepDone")}
-      />
-      <p className="sr-only" aria-live="polite">
-        {t("stepStatus", { step, total: STEPS, title: titles[step - 1] })}
-      </p>
+      {!cabinet && (
+        <>
+          <Stepper
+            steps={titles}
+            current={step}
+            done={done.filter((n) => n >= minStep || n < step)}
+            onSelect={goTo}
+            label={t("progress")}
+            doneLabel={t("stepDone")}
+          />
+          <p className="sr-only" aria-live="polite">
+            {t("stepStatus", { step, total: STEPS, title: titles[step - 1] })}
+          </p>
+        </>
+      )}
 
       <form
         ref={formRef}
@@ -238,23 +210,34 @@ export function SellerWizard({
         className="flex flex-col gap-6 rounded-lg border bg-card p-5 sm:p-8"
       >
         <div className="flex flex-col gap-1">
-          <p className="text-sm text-muted-foreground">{t("stepOf", { step, total: STEPS })}</p>
+          {!cabinet && (
+            <p className="text-sm text-muted-foreground">{t("stepOf", { step, total: STEPS })}</p>
+          )}
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl outline-none">
             {titles[step - 1]}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {(step === 3 || step === 4) && fashionOnly
-              ? t(step === 3 ? "steps.3.introFashion" : "steps.4.introFashion")
-              : t(`steps.${STEP_KEYS[step - 1]}.intro`)}
-          </p>
+          <p className="text-sm text-muted-foreground">{t(`steps.${STEP_KEYS[step - 1]}.intro`)}</p>
         </div>
 
+        {draft.accountCreated && !cabinet && (
+          <p role="status" className="rounded-md border p-3 text-sm">
+            {t("partial.store")}
+          </p>
+        )}
         {errors.form && (
           <p
             role="alert"
             className="rounded-md border border-destructive/40 p-3 text-sm text-destructive"
           >
             {err(errors.form)}
+            {hasAccount && errors.form === "sessionExpired" && (
+              <>
+                {" "}
+                <Link href="/login?next=/merchant" className="link-underline font-medium">
+                  {t("partial.signIn")}
+                </Link>
+              </>
+            )}
           </p>
         )}
 
@@ -330,7 +313,7 @@ export function SellerWizard({
               value={s.whatsapp}
               onChange={(e) => setStore({ whatsapp: e.target.value })}
               error={err(errors.whatsapp)}
-              hint={t("hints.whatsapp")}
+              hint={t("hints.whatsappSignup")}
             />
             <SelectField
               id="s-city"
@@ -351,30 +334,6 @@ export function SellerWizard({
               error={err(errors.address)}
             />
             <TextField
-              id="s-social"
-              label={t("fields.social")}
-              optional={t("optional")}
-              placeholder="@magaza"
-              value={s.social}
-              onChange={(e) => setStore({ social: e.target.value })}
-              error={err(errors.social)}
-              hint={t("hints.social")}
-              className="sm:col-span-2"
-            />
-            <div className="sm:col-span-2">
-              <RadioGroupField
-                id="s-legal"
-                label={t("fields.legalType")}
-                value={s.legalType}
-                onChange={(v) => setStore({ legalType: v as (typeof LEGAL_TYPES)[number] })}
-                error={err(errors.legalType)}
-                options={LEGAL_TYPES.map((v) => ({
-                  value: v,
-                  label: t(`legal.${v}`),
-                }))}
-              />
-            </div>
-            <TextField
               id="s-tax"
               label={t("fields.taxId")}
               optional={fashionOnly ? t("optional") : undefined}
@@ -382,14 +341,23 @@ export function SellerWizard({
               maxLength={10}
               placeholder="1234567802"
               value={s.taxId}
-              onChange={(e) => {
-                const taxId = e.target.value.replace(/\D/g, "");
-                // The number itself says whose it is, so the legal form follows it (#469).
-                setStore(isTaxId(taxId) ? { taxId, legalType: taxIdLegalType(taxId) } : { taxId });
-              }}
+              onChange={(e) => setStore({ taxId: e.target.value.replace(/\D/g, "") })}
               error={err(errors.taxId)}
               hint={fashionOnly ? t("hints.taxIdFashion") : t("hints.taxId")}
+              className="sm:col-span-2"
             />
+            {fashionOnly && !s.taxId && (
+              <div className="sm:col-span-2">
+                <RadioGroupField
+                  id="s-legal"
+                  label={t("fields.legalType")}
+                  value={s.legalType}
+                  onChange={(v) => setStore({ legalType: v as (typeof LEGAL_TYPES)[number] })}
+                  error={err(errors.legalType)}
+                  options={LEGAL_TYPES.map((v) => ({ value: v, label: t(`legal.${v}`) }))}
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-1 sm:col-span-2">
               <label htmlFor="s-code" className="flex items-start gap-3 text-sm">
                 <input
@@ -435,85 +403,8 @@ export function SellerWizard({
           </div>
         )}
 
-        {step === 3 && (
-          <div className="flex flex-col gap-3">
-            {fashionOnly ? (
-              <p className="text-sm">{t("docs.fashion")}</p>
-            ) : (
-              <>
-                <p className="text-sm">{t("docs.what")}</p>
-                {s.sellerKind === "MIXED" && (
-                  <p className="text-sm text-muted-foreground">{t("docs.mixed")}</p>
-                )}
-                <DocUpload docs={draft.docs} onChange={(docs) => update((d) => ({ ...d, docs }))} />
-                <p className="text-xs text-muted-foreground">{t("docs.later")}</p>
-              </>
-            )}
-          </div>
-        )}
-
-        {step === 4 && fashionOnly && (
-          <div className="flex flex-col gap-5">
-            {photoField}
-            <p className="rounded-lg bg-muted p-4 text-sm">{t("fashionProductLater")}</p>
-          </div>
-        )}
-
-        {step === 4 && !fashionOnly && (
-          <div className="grid gap-5 sm:grid-cols-2">
-            <TextField
-              id="s-product"
-              label={t("fields.productName")}
-              placeholder={t("examples.productName")}
-              value={p.productName}
-              onChange={(e) => setProduct({ productName: e.target.value })}
-              error={err(errors.productName)}
-              className="sm:col-span-2"
-            />
-            <SelectField
-              id="s-category"
-              label={t("fields.category")}
-              placeholder={t("choose")}
-              options={categories}
-              value={p.category}
-              onChange={(e) => setProduct({ category: e.target.value })}
-              error={err(errors.category)}
-            />
-            <SelectField
-              id="s-fineness"
-              label={t("fields.fineness")}
-              placeholder={t("choose")}
-              options={finenesses}
-              value={p.fineness}
-              onChange={(e) => setProduct({ fineness: e.target.value })}
-              error={err(errors.fineness)}
-              hint={t("hints.fineness")}
-            />
-            <TextField
-              id="s-weight"
-              label={t("fields.weight")}
-              inputMode="decimal"
-              placeholder="3,25"
-              value={p.weight}
-              onChange={(e) => setProduct({ weight: e.target.value })}
-              error={err(errors.weight)}
-            />
-            <TextField
-              id="s-price"
-              label={t("fields.price")}
-              inputMode="decimal"
-              placeholder="450,00"
-              value={p.price}
-              onChange={(e) => setProduct({ price: e.target.value })}
-              error={err(errors.price)}
-            />
-            <div className="sm:col-span-2">{photoField}</div>
-            <p className="text-xs text-muted-foreground sm:col-span-2">{t("productDraft")}</p>
-          </div>
-        )}
-
         <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-          {step > 1 ? (
+          {step > minStep ? (
             <Button type="button" variant="ghost" onClick={() => goTo(step - 1)}>
               <ArrowLeft aria-hidden />
               {t("back")}
@@ -521,28 +412,23 @@ export function SellerWizard({
           ) : (
             <span />
           )}
-          <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            {step === 4 && !fashionOnly && (
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="h-11"
-                disabled={pending}
-                onClick={() => void submit(true)}
-              >
-                {t("skipProduct")}
-              </Button>
-            )}
-            <Button type="submit" size="lg" className="h-11" disabled={pending}>
-              {pending && <Loader2 aria-hidden className="animate-spin" />}
-              {step === 4 ? t("finish") : t("next")}
-              {step < 4 && <ArrowRight aria-hidden />}
-            </Button>
-          </div>
+          <Button type="submit" size="lg" className="h-11" disabled={pending}>
+            {pending && <Loader2 aria-hidden className="animate-spin" />}
+            {step === STEPS ? t("finish") : t("next")}
+            {step < STEPS && <ArrowRight aria-hidden />}
+          </Button>
         </div>
       </form>
-      <p className="text-xs text-muted-foreground">{t("draftNote")}</p>
+      {!hasAccount && <p className="text-xs text-muted-foreground">{t("draftNote")}</p>}
+      {!cabinet && hasAccount && (
+        <button
+          type="button"
+          onClick={() => sellerDraft.clear()}
+          className="self-center text-xs text-muted-foreground underline-offset-2 hover:underline"
+        >
+          {t("done.startOver")}
+        </button>
+      )}
     </div>
   );
 }

@@ -16,10 +16,38 @@ public class StoreNewsStore {
     /** Most buyers told about one new product; the rest hear about the store's next one. */
     static final int MAX_RECIPIENTS = 5000;
 
+    /** A product published for the first time whose notices were not sent yet (V96). */
+    public record Queued(long productId, long storeId) {
+    }
+
     private final JdbcTemplate jdbc;
 
     public StoreNewsStore(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
+    }
+
+    /** Remembers that the notices about the product are still to be sent. */
+    public void enqueue(long productId, long storeId, Instant now) {
+        jdbc.update("""
+                INSERT INTO store_news_queue (product_id, store_id, published_at) VALUES (?, ?, ?)
+                ON CONFLICT (product_id) DO NOTHING
+                """, productId, storeId, Timestamp.from(now));
+    }
+
+    /** Products that wait, the first published first. */
+    public List<Queued> queued(int limit) {
+        return jdbc.query("SELECT product_id, store_id FROM store_news_queue ORDER BY published_at, product_id LIMIT ?",
+                (rs, i) -> new Queued(rs.getLong("product_id"), rs.getLong("store_id")), limit);
+    }
+
+    /** Takes the product out of the queue; false when it is not there (another transaction handled it). */
+    public boolean dequeue(long productId) {
+        return jdbc.update("DELETE FROM store_news_queue WHERE product_id = ?", productId) == 1;
+    }
+
+    /** Forgets products that wait since before {@code before}; returns how many. */
+    public int dropQueuedBefore(Instant before) {
+        return jdbc.update("DELETE FROM store_news_queue WHERE published_at < ?", Timestamp.from(before));
     }
 
     /**

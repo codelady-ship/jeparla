@@ -1,25 +1,41 @@
 "use client";
 
-import { CircleCheck, CircleDashed, CircleMinus, ImagePlus } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleMinus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { sellerDraft, type SellerDraft } from "@/lib/seller/draft";
+import { USING_MOCK } from "@/lib/api/mode";
 import { cn } from "cn";
+import type { DocMeta } from "@/lib/seller/schemas";
+import { DocUpload } from "./doc-upload";
+import { SellerDocs } from "./seller-docs";
 
-type Status = "pending" | "waiting" | "none" | "draft";
+type Status = "pending" | "waiting" | "none";
 const ICON = {
   pending: CircleDashed,
   waiting: CircleMinus,
   none: CircleMinus,
-  draft: CircleDashed,
 };
 
 /** Last screen: congratulations, what happens next, and the honest check status. */
-export function SellerDone({ draft }: { draft: SellerDraft }) {
+export function SellerDone({
+  draft,
+  cabinet,
+}: {
+  draft: SellerDraft;
+  /** Shown on /merchant itself (#533). */
+  cabinet: boolean;
+}) {
+  const router = useRouter();
   const t = useTranslations("Sell.done");
+  const td = useTranslations("Sell.docs");
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Chosen files live in memory only, never in the draft.
+  const [docs, setDocs] = useState<DocMeta[]>([]);
+  const [files, setFiles] = useState<Record<string, File>>({});
+  const picked = docs.flatMap((d) => (files[d.id] ? [{ id: d.id, file: files[d.id] }] : []));
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -34,32 +50,11 @@ export function SellerDone({ draft }: { draft: SellerDraft }) {
       : [
           {
             label: t("rows.documents"),
-            status: (draft.docs.length ? "pending" : "waiting") as Status,
+            status: (draft.docsSent > 0 ? "pending" : "waiting") as Status,
           },
         ]),
-    { label: t("rows.product"), status: draft.productSkipped ? "none" : "draft" },
+    { label: t("rows.product"), status: "none" },
   ];
-
-  // Step 4 photos (#317): how many the API kept, never more than it said.
-  const photosGiven = draft.photos.length;
-  const photosSaved = Math.min(draft.photosSaved ?? 0, photosGiven);
-  const withProduct = !fashion && !draft.productSkipped;
-
-  // The first product is a draft: one tap to its form (#301). Without an id (sample data,
-  // or the product was not saved) the product list is the way there. Photos without a
-  // product wait as photo drafts on the import page.
-  const draftHref = withProduct
-    ? draft.productId
-      ? `/merchant/products/${draft.productId}/edit`
-      : "/merchant/products"
-    : photosSaved > 0
-      ? "/merchant/import"
-      : null;
-  const draftLink = withProduct
-    ? photosSaved > 0
-      ? t("openDraft")
-      : t("addPhoto")
-    : t("openPhotoDrafts");
 
   return (
     <section className="flex flex-col gap-6 rounded-lg border bg-card p-6 sm:p-10">
@@ -84,9 +79,7 @@ export function SellerDone({ draft }: { draft: SellerDraft }) {
                 <span
                   className={cn(
                     "inline-flex items-center gap-1.5",
-                    r.status === "pending" || r.status === "draft"
-                      ? "text-gold-text"
-                      : "text-muted-foreground",
+                    r.status === "pending" ? "text-gold-text" : "text-muted-foreground",
                   )}
                 >
                   <Icon aria-hidden className="size-4" />
@@ -96,49 +89,75 @@ export function SellerDone({ draft }: { draft: SellerDraft }) {
             );
           })}
         </ul>
-        {draftHref && (
-          <Link
-            href={draftHref}
-            className="touch-target inline-flex items-center gap-2 self-start link-underline text-sm text-gold-text"
-          >
-            <ImagePlus aria-hidden className="size-4" />
-            {draftLink}
-          </Link>
-        )}
-        {photosGiven > 0 && (
-          <p className="text-sm text-muted-foreground">
-            {photosSaved === photosGiven
-              ? t(withProduct ? "photosOnProduct" : "photosAsDrafts", { count: photosSaved })
-              : t("photosMissing", { saved: photosSaved, total: photosGiven })}
-          </p>
-        )}
       </div>
+
+      {!fashion && (
+        <div className="flex flex-col gap-3">
+          <h3 className="text-lg">{t("docs.add")}</h3>
+          <p className="text-sm">{td("what")}</p>
+          {draft.store.sellerKind === "MIXED" && (
+            <p className="text-sm text-muted-foreground">{td("mixed")}</p>
+          )}
+          <DocUpload
+            docs={docs}
+            onChange={setDocs}
+            onFile={(id, file) => setFiles((all) => ({ ...all, [id]: file }))}
+          />
+          <p className="text-xs text-muted-foreground">{td(USING_MOCK ? "demo" : "later")}</p>
+          {/* The sample data has no server to send a document to. */}
+          {!USING_MOCK && picked.length > 0 && (
+            <SellerDocs
+              docs={picked}
+              onSent={(id) => {
+                setDocs((all) => all.filter((d) => d.id !== id));
+                sellerDraft.update((d) => ({ ...d, docsSent: d.docsSent + 1 }));
+              }}
+            />
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <h3 className="text-lg">{t("nextTitle")}</h3>
         <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
           <li>{t("next.review")}</li>
-          {!fashion && !draft.docs.length && <li>{t("next.docs")}</li>}
+          {!fashion && (draft.docsSent === 0 || docs.length > 0) && (
+            <li>
+              {t.rich("next.docs", {
+                link: (chunks) => (
+                  <Link href="/merchant/documents" className="link-underline font-medium">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </li>
+          )}
           <li>{t("next.products")}</li>
           <li>{t("next.publish")}</li>
         </ol>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Link href="/merchant" className={cn(buttonVariants({ size: "lg" }), "h-11")}>
+        <Link href="/merchant/products/new" className={cn(buttonVariants({ size: "lg" }), "h-11")}>
+          {t("addProduct")}
+        </Link>
+        <Link
+          href="/merchant"
+          onClick={cabinet ? () => router.refresh() : undefined}
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}
+        >
           {t("dashboard")}
         </Link>
-        <Link href="/" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}>
-          {t("home")}
-        </Link>
       </div>
-      <button
-        type="button"
-        onClick={() => sellerDraft.clear()}
-        className="self-center text-xs text-muted-foreground underline-offset-2 hover:underline"
-      >
-        {t("startOver")}
-      </button>
+      {!cabinet && (
+        <button
+          type="button"
+          onClick={() => sellerDraft.clear()}
+          className="self-center text-xs text-muted-foreground underline-offset-2 hover:underline"
+        >
+          {t("startOver")}
+        </button>
+      )}
     </section>
   );
 }

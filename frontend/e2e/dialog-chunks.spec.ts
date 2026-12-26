@@ -1,0 +1,39 @@
+import { allowRefusedFiles, expect, test, waitForHydration } from "./fixtures";
+
+/**
+ * A dialog whose code does not arrive (weak connection, a new deploy) must not take the product page with it (#429).
+ * Every script asked for after the page is ready is refused, then allowed again.
+ */
+const PRODUCT = "/az/products/nisan-uzukleri-gold-585-1";
+
+// Files that the service worker asks for do not pass page.route.
+test.use({ serviceWorkers: "block" });
+
+for (const [name, button] of [
+  ["photo", /^Şəkli böyüt/],
+  ["report", /Şikayət/],
+] as const) {
+  test(`the product page survives a missing ${name} dialog`, async ({ page }) => {
+    allowRefusedFiles();
+    await page.goto(PRODUCT, { waitUntil: "networkidle" });
+    const opener = page.getByRole("button", { name: button }).filter({ visible: true }).first();
+    await waitForHydration(opener);
+
+    let refused = 0;
+    await page.route(/\.js(\?|$)/, (route) => {
+      refused++;
+      return route.abort();
+    });
+    await opener.click();
+    // The first load and its own second try.
+    await page.waitForTimeout(1500);
+    expect(refused).toBeGreaterThan(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: /WhatsApp/ }).first()).toBeAttached();
+
+    await page.unroute(/\.js(\?|$)/);
+    await opener.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+}

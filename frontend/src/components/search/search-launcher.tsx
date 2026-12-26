@@ -1,11 +1,11 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { preload, useChunk } from "@/lib/use-chunk";
 import type { SearchLabels } from "./search-dialog";
 import { SEARCH_TRIGGER, SearchTriggerContent } from "./search-trigger";
 
 const load = () => import("./search-dialog");
-const SearchDialog = lazy(load);
 
 /**
  * Header search button. The dialog code (combobox, fetch, keyboard) is a separate
@@ -13,7 +13,12 @@ const SearchDialog = lazy(load);
  * types "/". Keeps every page under the Lighthouse script budget.
  */
 export function SearchLauncher({ labels }: { labels: SearchLabels }) {
-  const [armed, setArmed] = useState<null | "open" | "idle">(null);
+  const [armed, setArmed] = useState(false);
+  const { chunk, request } = useChunk(load);
+  const open = useCallback(async () => {
+    setArmed(true);
+    if (!(await request())) setArmed(false);
+  }, [request]);
 
   useEffect(() => {
     if (armed) return;
@@ -26,12 +31,12 @@ export function SearchLauncher({ labels }: { labels: SearchLabels }) {
         !el.closest("input, textarea, select, [contenteditable]")
       ) {
         e.preventDefault();
-        setArmed("open");
+        void open();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [armed]);
+  }, [armed, open]);
 
   const button = (
     <button
@@ -40,18 +45,15 @@ export function SearchLauncher({ labels }: { labels: SearchLabels }) {
       aria-label={labels.open}
       aria-keyshortcuts="/"
       aria-haspopup="dialog"
-      onPointerEnter={() => void load()}
-      onFocus={() => void load()}
-      onClick={() => setArmed("open")}
+      onPointerEnter={() => preload(load)}
+      onFocus={() => preload(load)}
+      onClick={open}
     >
       <SearchTriggerContent label={labels.open} />
     </button>
   );
 
-  if (!armed) return button;
-  return (
-    <Suspense fallback={button}>
-      <SearchDialog labels={labels} defaultOpen={armed === "open"} />
-    </Suspense>
-  );
+  if (!armed || !chunk) return button;
+  const SearchDialog = chunk.default;
+  return <SearchDialog labels={labels} defaultOpen />;
 }
