@@ -1787,6 +1787,7 @@
       "optional": "istəyə bağlı",
       "savedAt": "Qaralama saxlanıldı, {time}",
       "notPersisted": "Brauzerdə yer qalmadı: qaralama yalnız bu səhifə açıq olanda qalır. Bəzi şəkilləri silin.",
+      "outdated": "Bu məhsul qaralama saxlanandan sonra dəyişib. Dəyişmədiyiniz sahələr saxlanmış məhsuldan götürüldü; eyni sahə hər iki yerdə dəyişibsə, saxlanmış dəyər qaldı. Yadda saxlamazdan əvvəl yoxlayın.",
       "saveDraft": "Qaralama kimi saxla",
       "submitReview": "Yoxlamaya göndər",
       "discard": "Qaralamanı sil",
@@ -1929,6 +1930,7 @@
           "maxPrice": "Maksimum qiymət (AZN)"
         },
         "hints": {
+          "perSize": "Ölçülərdə fərqlidir. Yeni dəyər bütün ölçülərə yazılır.",
           "markupPercent": "Mağaza əlavəsi, məsələn 15."
         },
         "preview": {
@@ -2245,8 +2247,10 @@
       "sessionExpired": "Sessiyanın vaxtı bitib. Yenidən daxil olun.",
       "check": "Formada səhv var, qırmızı sahələri yoxlayın.",
       "moneyInvalid": "0 və ya müsbət məbləğ yazın, məsələn 12,50.",
-      "percentInvalid": "0 ilə 1000 arasında faiz yazın.",
+      "percentInvalid": "0 ilə 999,99 arasında faiz yazın.",
+      "certificateLabRequired": "Sertifikat nömrəsi üçün laboratoriyanı da yazın.",
       "maxBelowMin": "Maksimum qiymət minimumdan az ola bilməz.",
+      "maxBelowMinSize": "Ölçülərdən birində maksimum minimumdan az olur. Hər iki həddi yazın.",
       "unavailable": "Server indi cavab vermir. Bir az sonra yenidən cəhd edin.",
       "network": "Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin.",
       "server": "Nəsə alınmadı. Yenidən cəhd edin.",

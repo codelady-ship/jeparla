@@ -164,6 +164,10 @@ export type VariantInput = {
   weightGrams: string;
   price: string;
   stockStatus: StockStatus;
+  /** The stored METAL_LINKED rule of this size (#530); absent for a new or FIXED one. */
+  rule?: PricingInput;
+  /** The stored fineness id when it is not the product's (#530). */
+  fineness?: string;
 };
 
 export type StoneInput = {
@@ -231,6 +235,11 @@ export type DimensionsInput = Partial<Record<(typeof DIMENSION_KEYS)[number], st
 export type ProductInput = {
   images: ProductImageInput[];
   /**
+   * Ids of the stored photos the form knows about (#528): only these are deleted when they are
+   * missing from `images`, not one added meanwhile, e.g. by AI Studio.
+   */
+  seenImages?: number[];
+  /**
    * AI model of the library (#130) the seller picked to show the piece on (#315): sent with the
    * first photo, the API then queues an on-model image with it. Absent or null: none picked.
    */
@@ -243,10 +252,13 @@ export type ProductInput = {
   fineness: string;
   /**
    * One mode and rule for the whole product in the form; the API stores them on
-   * every variant (PLAN 5.10 prices per variant), each with its own weight.
+   * every variant (PLAN 5.10 prices per variant), each with its own weight. Sizes may have
+   * different rules (#530): see lib/merchant/variant-rules.
    */
   pricingMode: PricingMode;
   pricing: PricingInput;
+  /** `pricing` as the form opened with it: what differs is what the seller changed (#530). */
+  pricingBase?: PricingInput;
   variants: VariantInput[];
   stones: StoneInput[];
   docs: { id: string; name: string; size: number; type: string }[];

@@ -51,6 +51,8 @@ export function previewPrice(
 export function PricingFields({
   mode,
   pricing,
+  rule,
+  mixed,
   variants,
   fineness,
   quote,
@@ -61,6 +63,10 @@ export function PricingFields({
 }: {
   mode: PricingMode;
   pricing: PricingInput;
+  /** The rule of the first size, which the preview shows. */
+  rule: PricingInput;
+  /** Fields whose value is not the same for every size (#530). */
+  mixed: ReadonlySet<keyof PricingInput>;
   variants: VariantInput[];
   fineness: number | null;
   quote: GramQuote | null;
@@ -73,14 +79,14 @@ export function PricingFields({
   const locale = useLocale();
   const money = (v: Decimal) => formatPrice(v, locale);
   const first = variants[0];
-  const breakdown = first ? previewPrice(first, fineness, quote, pricing) : null;
+  const breakdown = first ? previewPrice(first, fineness, quote, rule) : null;
 
   const field = (key: keyof PricingInput, opts: { optional?: boolean; hint?: string } = {}) => (
     <TextField
       id={`pr-${key}`}
       label={t(`fields.${key}`)}
       optional={opts.optional ? t("optional") : undefined}
-      hint={opts.hint}
+      hint={mixed.has(key) ? t("hints.perSize") : opts.hint}
       inputMode="decimal"
       placeholder={opts.optional ? "" : "0"}
       value={pricing[key]}

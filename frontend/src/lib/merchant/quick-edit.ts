@@ -49,13 +49,18 @@ export function quickFromInput(id: number, input: ProductInput): QuickRow {
 export function applyQuick(input: ProductInput, f: QuickFields): ProductInput {
   const fashion = input.materialKind === "FASHION";
   const single = input.variants.length === 1;
+  // Another metal or fineness goes to every size; otherwise each size keeps its own (#530).
+  const moved = !fashion && (f.metal !== input.metal || f.fineness !== input.fineness);
+  const variants = moved
+    ? input.variants.map((v) => ({ ...v, fineness: undefined }))
+    : input.variants;
   return {
     ...input,
     category: f.category,
     ...(!fashion && { metal: f.metal, fineness: f.fineness, pricingMode: f.pricingMode }),
     variants: single
-      ? [{ ...input.variants[0], weightGrams: f.weightGrams.trim().replace(",", ".") }]
-      : input.variants,
+      ? [{ ...variants[0], weightGrams: f.weightGrams.trim().replace(",", ".") }]
+      : variants,
   };
 }
 
