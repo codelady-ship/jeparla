@@ -71,8 +71,9 @@ public class AiStudioController {
     @PutMapping("/store-models")
     @Operation(summary = "Pick the store's AI models (any number of the library, in order; an empty list clears them)",
             description = "400 ai.store_models for a model twice, 400 ai.model_inactive for a model"
-                    + " the library does not offer.")
+                    + " the library does not offer, 429 over the store-change-account rate limit.")
     public List<AiModelDto> updateStoreModels(@Valid @RequestBody StoreModelsRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return studio.updateStoreModels(request.modelIds());
     }
 
