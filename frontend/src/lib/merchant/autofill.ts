@@ -348,17 +348,17 @@ const RING = /(?<!\p{L})uzu[ky]|\brings?\b|кольц/u;
 const PIECES: [string, RegExp][] = [
   [
     "nisan-uzukleri",
-    /(?<!\p{L})nisan\s+uzu[ky]|engagement\s+(?:ring|band)|помолвочн\p{L}*\s+кольц/u,
+    /(?<!\p{L})nisan\s+uzu[ky]|engagement\s+(?:ring|band)|помолвочн\p{L}{0,4}\s+кольц/u,
   ],
   [
     "toy-uzukleri",
-    /(?<!\p{L})toy\s+uzu[ky]|(?<!\p{L})alyans|wedding\s+(?:ring|band)|обручальн\p{L}*\s+кольц/u,
+    /(?<!\p{L})toy\s+uzu[ky]|(?<!\p{L})alyans|wedding\s+(?:ring|band)|обручальн\p{L}{0,4}\s+кольц/u,
   ],
   ["broslar", /(?<!\p{L})bros|brooch|брош/u],
   ["asqilar", /(?<!\p{L})asqi|pendant|кулон|подвес/u],
   ["zencirler", /zencir|\bchain|цепь|цепоч/u],
   ["sirgalar", /sirga|earring|серьг/u],
-  ["ayaq-qolbaqlari", /ayaq\s+(?:qolba|bilerz)|xalxal|anklet|браслет\p{L}*\s+на\s+ногу/u],
+  ["ayaq-qolbaqlari", /ayaq\s+(?:qolba|bilerz)|xalxal|anklet|браслет\p{L}{0,4}\s+на\s+ногу/u],
   ["qolbaqlar", /qolba[qg]|bilerzi[ky]|bracelet|браслет/u],
   ["zaponkalar", /zaponka|cuff\s?link|запонк/u],
 ];
