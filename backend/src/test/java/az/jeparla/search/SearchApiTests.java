@@ -243,7 +243,7 @@ class SearchApiTests {
             JsonNode result = search(q);
             assertThat(result.get("query").stringValue()).isEqualTo(q);
             assertThat(result.get("stores")).hasSize(6);
-            assertThat(result.get("categories")).hasSize(12);
+            assertThat(result.get("categories")).hasSize(17);
             assertThat(result.get("products").get("totalElements").longValue()).isEqualTo(60);
             assertThat(ids(result.get("products").get("content"))).first().isEqualTo(1L);
         }

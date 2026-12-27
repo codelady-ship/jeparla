@@ -263,8 +263,12 @@
     "fashionBadge": "Fashion jewelry",
     "metalLabel": {
       "STAINLESS_STEEL": "Steel",
+      "TITANIUM": "Titanium",
+      "TUNGSTEN": "Tungsten",
+      "ALUMINIUM": "Aluminium",
       "COPPER": "Copper",
       "BRASS": "Brass",
+      "METAL_ALLOY": "Alloy",
       "SILVER_PLATED": "Silver plated",
       "GOLD_PLATED": "Gold plated"
     },
@@ -273,8 +277,12 @@
     "material": {
       "BEADS": "Beads",
       "STAINLESS_STEEL": "Stainless steel",
+      "TITANIUM": "Titanium",
+      "TUNGSTEN": "Tungsten",
+      "ALUMINIUM": "Aluminium",
       "COPPER": "Copper",
       "BRASS": "Brass",
+      "METAL_ALLOY": "Metal alloy",
       "SILVER_PLATED": "Silver plated",
       "GOLD_PLATED": "Gold plated",
       "LEATHER": "Leather",
@@ -2069,11 +2077,12 @@
         "diameterMm": "Diameter (earring, pendant)"
       },
       "fromDraft": "The form starts with the photo of your draft. Fill in the other fields: the photo is added to the product only when you save, and the draft then leaves the list.",
-      "fromDraftSuggested": "The form starts with the photo of your draft and the fields read automatically from the catalog page: {fields}. These are only suggestions: check every field. The photo is added to the product only when you save, and the draft then leaves the list.",
+      "fromDraftSuggested": "The form starts with the photo of your draft and the fields read automatically from the catalog page: {fields}. These are only suggestions: check every field. A field the text does not state clearly stays empty. The photo is added to the product only when you save, and the draft then leaves the list.",
       "autofillFields": {
         "name": "name",
         "category": "category",
         "metal": "metal",
+        "material": "material",
         "fineness": "fineness",
         "weight": "weight",
         "price": "price",
@@ -2081,7 +2090,7 @@
       },
       "autofill": {
         "title": "Fill automatically from text",
-        "hint": "Paste the text about the product (a catalog caption, an Instagram or WhatsApp message): the empty form fields (name, category, metal, fineness, weight, price, description) are filled, and what you already typed is not changed. The text is not sent anywhere. Check every field afterwards.",
+        "hint": "Paste the text about the product (a catalog caption, an Instagram or WhatsApp message): the empty form fields (name, category, metal, material, fineness, weight, price, description) are filled, and what you already typed is not changed. A field the text does not state clearly stays empty. The text is not sent anywhere. Check every field afterwards.",
         "label": "Text about the product",
         "placeholder": "For example:\nLeyla gold engagement ring\n585, 3.2 g\nPrice: 1250 AZN\nClassic ring with a white diamond.",
         "fill": "Fill the form",

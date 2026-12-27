@@ -73,5 +73,6 @@ class ProductImportParsingTests {
         assertThat(ImportColumn.constant(Metal.class, "gold")).contains(Metal.GOLD);
         assertThat(ImportColumn.constant(FashionMaterial.class, "Stainless steel"))
                 .contains(FashionMaterial.STAINLESS_STEEL);
+        assertThat(ImportColumn.constant(FashionMaterial.class, "titanium")).contains(FashionMaterial.TITANIUM);
     }
 }

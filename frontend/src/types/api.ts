@@ -33,8 +33,12 @@ export type SellerKind = "PRECIOUS" | "FASHION" | "MIXED";
 export type FashionMaterial =
   | "BEADS"
   | "STAINLESS_STEEL"
+  | "TITANIUM"
+  | "TUNGSTEN"
+  | "ALUMINIUM"
   | "COPPER"
   | "BRASS"
+  | "METAL_ALLOY"
   | "SILVER_PLATED"
   | "GOLD_PLATED"
   | "LEATHER"
@@ -48,8 +52,12 @@ export type FashionMaterial =
 /** Metals and plated metals: the only materials that replace the "bijouterie" label (#592). */
 export const METAL_MATERIALS = [
   "STAINLESS_STEEL",
+  "TITANIUM",
+  "TUNGSTEN",
+  "ALUMINIUM",
   "COPPER",
   "BRASS",
+  "METAL_ALLOY",
   "SILVER_PLATED",
   "GOLD_PLATED",
 ] as const satisfies readonly FashionMaterial[];

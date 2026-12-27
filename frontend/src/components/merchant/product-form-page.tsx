@@ -93,7 +93,11 @@ export async function ProductFormPage({
   }));
 
   // The PDF page text (catalog auto-fill) is read against what the form offers.
-  const draftOptions: DraftOptions = { categories: options, finenesses: fineOptions };
+  const draftOptions: DraftOptions = {
+    categories: options,
+    finenesses: fineOptions,
+    sellerKind: store.sellerKind ?? "PRECIOUS",
+  };
   const fromDraftInput = fromDraft ? draftInput(fromDraft, draftOptions) : undefined;
   if (fromDraftInput?.category) {
     const audience = options.find((o) => o.value === fromDraftInput.category)?.audience;
