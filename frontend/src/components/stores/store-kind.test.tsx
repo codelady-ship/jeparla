@@ -50,6 +50,25 @@ describe("what a store sells (#128)", () => {
     expect(screen.getByText(az.Stores.kind.MIXED.note)).toBeInTheDocument();
   });
 
+  it("names the metals and never says bijouterie when the API sends them (#592)", () => {
+    for (const locale of ["az", "en", "ru"] as const) {
+      const { container, unmount } = renderIn(
+        <>
+          <StoreKindBadge kind="FASHION" metals={["STAINLESS_STEEL", "BRASS"]} />
+          <StoreKindNote kind="FASHION" metals={["STAINLESS_STEEL", "BRASS"]} />
+        </>,
+        locale,
+      );
+      const { material } = messages[locale].Product;
+      expect(
+        screen.getByText(`${material.STAINLESS_STEEL}, ${material.BRASS}`),
+      ).toBeInTheDocument();
+      expect(screen.getByText(messages[locale].Stores.kind.metalsNote)).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/bijuter|bijou|fashion|бижутер/i);
+      unmount();
+    }
+  });
+
   it("never sounds like a warning about the store", () => {
     // Honest bijouterie is a normal business: no doubt, fake or risk wording in any language.
     const doubt =

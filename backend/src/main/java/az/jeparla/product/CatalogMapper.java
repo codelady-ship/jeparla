@@ -63,7 +63,14 @@ public class CatalogMapper {
                 verification(product),
                 stock,
                 product.getPublishedAt().toString(),
-                ProductVideoDto.of(product, imageUrls));
+                ProductVideoDto.of(product, imageUrls),
+                namesMaterial(product));
+    }
+
+    /** A metal piece of a store without a VOEN is labelled with its metal, not as bijouterie (#592). */
+    private static boolean namesMaterial(Product product) {
+        return product.getMaterialKind() == MaterialKind.FASHION && product.getMaterial() != null
+                && product.getMaterial().isMetal() && product.getStore().getTaxId() == null;
     }
 
     public ProductDto detail(Product product) {

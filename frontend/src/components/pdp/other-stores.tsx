@@ -2,7 +2,7 @@ import { Store as StoreIcon, Truck } from "lucide-react";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AiImageBadge } from "@/components/product/ai-image-badge";
-import { FashionBadge } from "@/components/product/fashion-badge";
+import { FashionBadge, fashionLabel } from "@/components/product/fashion-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
@@ -63,7 +63,7 @@ export async function OtherStores({ products }: { products: ProductSummary[] }) 
                     <Icon aria-hidden className="size-3.5 shrink-0" />
                     {delivers ? t("delivery") : t("askDelivery")}
                   </span>
-                  <FashionBadge product={p} label={tp("fashionBadge")} />
+                  <FashionBadge product={p} label={fashionLabel(p, tp)} />
                   <AiImageBadge image={image} label={tp("aiImage")} />
                 </span>
                 <span className="shrink-0 text-sm font-semibold tabular-nums">

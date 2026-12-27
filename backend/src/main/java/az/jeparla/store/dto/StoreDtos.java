@@ -2,6 +2,7 @@ package az.jeparla.store.dto;
 
 import az.jeparla.common.dto.Decimal;
 import az.jeparla.common.dto.LocalizedTextDto;
+import az.jeparla.product.FashionMaterial;
 import az.jeparla.store.SellerCode;
 import az.jeparla.store.Store;
 import az.jeparla.verification.CheckStatus;
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 
 /** Store entity to public DTOs. The logo URL is built by the caller ({@code ImageUrls}). */
 public final class StoreDtos {
@@ -24,25 +26,27 @@ public final class StoreDtos {
         return new VerificationDto(store.getSellerStatus(), store.getDocumentsStatus(), CheckStatus.NONE);
     }
 
-    public static StoreSummaryDto summary(Store store, String logoUrl, long productCount) {
-        return summary(store, logoUrl, productCount, null);
+    public static StoreSummaryDto summary(Store store, String logoUrl, long productCount,
+            List<FashionMaterial> metals) {
+        return summary(store, logoUrl, productCount, metals, null);
     }
 
     /** A store card with its distance from the buyer ({@code ?near=}, #116); null distance leaves the key out. */
-    public static StoreSummaryDto summary(Store store, String logoUrl, long productCount, BigDecimal distanceKm) {
+    public static StoreSummaryDto summary(Store store, String logoUrl, long productCount,
+            List<FashionMaterial> metals, BigDecimal distanceKm) {
         return new StoreSummaryDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, store.getSellerKind(), orEmpty(store.getOpeningHours()), geo(store),
-                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store));
+                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store), metals);
     }
 
-    public static StoreDto detail(Store store, String logoUrl, long productCount) {
+    public static StoreDto detail(Store store, String logoUrl, long productCount, List<FashionMaterial> metals) {
         return new StoreDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, store.getSellerKind(), LocalizedTextDto.of(store.getDescription()), store.getAddress(),
                 store.getWhatsapp(), orEmpty(store.getPhone()), orEmpty(store.getOpeningHours()), geo(store),
                 store.getCreatedAt().toString(), codeAcceptedOn(store), store.getServices(),
                 store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store), store.getInstagram(),
                 JewelerServicesDto.of(store), store.getContactName(),
-                store.getBranches().stream().map(StoreBranchDto::of).toList());
+                store.getBranches().stream().map(StoreBranchDto::of).toList(), metals);
     }
 
     /** The seller's legal identity (ET 5.3, #249), only when the seller gave the registered name. */

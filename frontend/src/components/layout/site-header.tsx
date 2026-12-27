@@ -1,6 +1,7 @@
 import { Heart, ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FavoritesPriceNote } from "@/components/saved/favorites-price-note";
+import { fashionLabels } from "@/components/product/fashion-badge";
 import { SavedCount } from "@/components/saved/saved-count";
 import { SearchLauncher } from "@/components/search/search-launcher";
 import { AccountMenu } from "@/components/auth/account-menu";
@@ -100,7 +101,7 @@ export function SiteHeader() {
                 empty: t("Search.photo.empty"),
                 notConfigured: t("Search.photo.notConfigured"),
                 aiBadge: t("Search.photo.aiBadge"),
-                fashionBadge: t("Product.fashionBadge"),
+                fashion: fashionLabels((key) => t(`Product.${key}`)),
                 crop: {
                   title: t("Search.photo.crop.title"),
                   hint: t("Search.photo.crop.hint"),

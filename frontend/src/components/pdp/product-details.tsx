@@ -42,6 +42,7 @@ import type { CheckStatus, Dimensions, Product, Store, StoreServiceKind } from "
 import { Gallery } from "./gallery";
 import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
+import { fashionLabel } from "@/components/product/fashion-badge";
 import { MakeInGold } from "./make-in-gold";
 import { ReportButton } from "./report-button";
 import { TermHint } from "./term-hint";
@@ -169,7 +170,7 @@ export async function ProductDetails({
   const facts: [string, ReactNode, ReactNode?][] = [
     ...(fashion
       ? [
-          [t("facts.kind"), t("fashionTitle")] as [string, string],
+          ...(p.materialLabel ? [] : [[t("facts.kind"), t("fashionTitle")] as [string, string]]),
           [t("facts.material"), tp(`material.${p.material ?? "OTHER"}`)] as [string, string],
         ]
       : [
@@ -453,15 +454,21 @@ export async function ProductDetails({
               <Shapes aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
               <div>
                 <p id="fashion" className="font-medium">
-                  {t("fashionTitle")}
+                  {p.materialLabel ? fashionLabel(p, tp) : t("fashionTitle")}
                 </p>
-                <p className="text-muted-foreground">{t("fashionNote")}</p>
-                <RelatedGuides locale={locale} slugs={["bijouterie-vs-precious"]} />
+                <p className="text-muted-foreground">
+                  {t(p.materialLabel ? "metalNote" : "fashionNote")}
+                </p>
+                {!p.materialLabel && (
+                  <RelatedGuides locale={locale} slugs={["bijouterie-vs-precious"]} />
+                )}
               </div>
             </aside>
           )}
 
-          {fashion && <MakeInGold store={p.store} product={name} url={url} />}
+          {fashion && (
+            <MakeInGold store={p.store} product={name} url={url} materialLabel={p.materialLabel} />
+          )}
 
           <section aria-labelledby="facts">
             <h2 id="facts" className="mb-3 text-xl">

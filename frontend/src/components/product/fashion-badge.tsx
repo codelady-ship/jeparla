@@ -1,11 +1,34 @@
 import { Shapes } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import type { ProductSummary } from "@/types/api";
+import { METAL_MATERIALS, type MetalMaterial, type ProductSummary } from "@/types/api";
+
+type LabelKey = "fashionBadge" | `material.${MetalMaterial}`;
+/** The texts of fashionLabel, for a component that gets its labels as a prop. */
+export type FashionLabels = Record<LabelKey, string>;
+
+const isMetal = (m: string | null): m is MetalMaterial =>
+  METAL_MATERIALS.some((metal) => metal === m);
+
+/** "Bijuteriya", or the metal itself when the API asks for it (#592). `t` reads the Product messages. */
+export function fashionLabel(
+  p: Pick<ProductSummary, "material" | "materialLabel">,
+  t: (key: LabelKey) => string,
+): string {
+  return p.materialLabel && isMetal(p.material) ? t(`material.${p.material}`) : t("fashionBadge");
+}
+
+export function fashionLabels(t: (key: LabelKey) => string): FashionLabels {
+  const keys: LabelKey[] = [
+    "fashionBadge",
+    ...METAL_MATERIALS.map((m) => `material.${m}` as const),
+  ];
+  return Object.fromEntries(keys.map((key) => [key, t(key)])) as FashionLabels;
+}
 
 /**
- * "Bijuteriya" on a piece that is not precious metal (#128). Dark in both themes, so it stands out on a
- * light photo and is never taken for the gold "verified" mark (primary is gold in the dark theme).
- * Nothing for precious pieces.
+ * "Bijuteriya" (or its metal, see fashionLabel) on a piece that is not precious metal (#128). Dark in both
+ * themes, so it stands out on a light photo and is never taken for the gold "verified" mark (primary is gold
+ * in the dark theme). Nothing for precious pieces.
  */
 export function FashionBadge({
   product,

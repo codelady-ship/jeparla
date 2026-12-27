@@ -81,7 +81,7 @@ class StoreNewsNotifierTests {
         return new ProductSummaryDto(PRODUCT, "yeni-uzuk-9", new LocalizedTextDto("Yeni üzük", "New ring", "Кольцо"),
                 1L, new StoreRefDto(STORE, "ayzer", "Ayzer", "Bakı", null), MaterialKind.PRECIOUS, null, null,
                 new MoneyDto("120.00", "AZN"), 90L, PricingMode.FIXED, 585, "2.000", List.of(), false, null,
-                StockStatus.IN_STOCK, "2026-12-13T09:00:00Z", null);
+                StockStatus.IN_STOCK, "2026-12-13T09:00:00Z", null, false);
     }
 
     private static User user(long id, UserStatus status, boolean verified) {
