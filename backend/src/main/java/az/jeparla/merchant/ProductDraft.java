@@ -45,17 +45,20 @@ public class ProductDraft extends LongIdEntity {
     @Column(name = "pdf_page", updatable = false)
     private Integer pdfPage;
 
-    @Column(name = "suggested_name", updatable = false)
+    @Column(name = "suggested_name")
     private String suggestedName;
 
-    @Column(name = "suggested_price", updatable = false)
+    @Column(name = "suggested_price")
     private BigDecimal suggestedPrice;
 
-    @Column(name = "suggested_weight", updatable = false)
+    @Column(name = "suggested_weight")
     private BigDecimal suggestedWeight;
 
-    /** The cleaned text of the PDF page (V67): the form reads category, metal, fineness and description from it. */
-    @Column(name = "page_text", updatable = false)
+    /**
+     * The cleaned text of the PDF page (V67), or what the seller wrote about the photo in the chat (#611): the form
+     * reads category, metal, fineness and description from it.
+     */
+    @Column(name = "page_text")
     private String pageText;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -80,6 +83,14 @@ public class ProductDraft extends LongIdEntity {
             this.pageText = suggestions.text();
         }
         this.createdAt = createdAt;
+    }
+
+    /** What the seller wrote about the photo (#611); replaces the text before it. */
+    void describe(DraftSuggestions suggestions) {
+        suggestedName = suggestions.name();
+        suggestedPrice = suggestions.price();
+        suggestedWeight = suggestions.weight();
+        pageText = suggestions.text();
     }
 
     public Long getStoreId() {

@@ -26,6 +26,7 @@ import az.jeparla.store.SellerKind;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.TaxId;
+import az.jeparla.store.VideoSharing;
 import az.jeparla.verification.CheckStatus;
 import az.jeparla.verification.StoreDocumentsRecheck;
 import java.time.Clock;
@@ -155,6 +156,19 @@ public class MerchantStoreService {
     public MerchantStoreDto dismissGuide() {
         Store store = merchantStores.own();
         store.dismissGuide(clock.instant());
+        return MerchantStoreDto.of(store);
+    }
+
+    /** Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. */
+    @Transactional
+    public MerchantStoreDto answerVideoSharing(VideoSharing answer) {
+        Store store = merchantStores.own();
+        locks.lock(store);
+        if (store.getVideoSharing() != answer) {
+            store.answerVideoSharing(answer, clock.instant());
+            audit.record("VIDEO_SHARING_ANSWERED", AuditTargetType.STORE, store.getId(), store.getName(), null,
+                    "{\"answer\":\"" + answer + "\"}");
+        }
         return MerchantStoreDto.of(store);
     }
 

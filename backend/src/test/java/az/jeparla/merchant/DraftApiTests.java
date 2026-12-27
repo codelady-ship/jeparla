@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -55,6 +56,35 @@ class DraftApiTests extends MerchantApiTestBase {
         mvc.perform(delete(DRAFTS + "/" + id).with(other.token())).andExpect(status().isForbidden());
         mvc.perform(delete(DRAFTS + "/" + id).with(seller.token())).andExpect(status().isNoContent());
         assertThat(storage.isPrivate(key)).isFalse();
+    }
+
+    @Test
+    void whatTheSellerWroteStaysWithTheOwnPhoto() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        Seller other = seller(SellerKind.PRECIOUS, false);
+        byte[] png = png(900, 1200);
+        String key = presign(seller, "PHOTO", "image/png", png.length);
+        storage.put(key, png, "image/png");
+        MvcResult created = mvc.perform(json(post(DRAFTS), "{\"key\": \"%s\", \"kind\": \"PHOTO\"}".formatted(key))
+                .with(seller.token())).andExpect(status().isCreated()).andReturn();
+        String path = DRAFTS + "/" + (int) JsonPath.read(body(created), "$.id") + "/text";
+        String text = "{\"text\": \"Leyla üzük\\nQızıl 585\\nÇəki: 3.2 q\\nQiymət: 450 AZN\"}";
+
+        mvc.perform(json(put(path), text).with(other.token())).andExpect(status().isForbidden());
+        mvc.perform(json(put(path), text)).andExpect(status().isUnauthorized());
+        mvc.perform(json(put(path), text).with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.suggestedName").value("Leyla üzük"))
+                .andExpect(jsonPath("$.suggestedPrice").value("450.00"))
+                .andExpect(jsonPath("$.suggestedWeight").value("3.200"));
+        mvc.perform(get(DRAFTS).with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].source").value("PHOTO"))
+                .andExpect(jsonPath("$[0].pageText").value("Leyla üzük\nQızıl 585\nÇəki: 3.2 q\nQiymət: 450 AZN"));
+
+        // A blank text clears what was kept; a longer one than the limit is refused.
+        mvc.perform(json(put(path), "{\"text\": \" \"}").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.suggestedName").isEmpty());
+        mvc.perform(json(put(path), "{\"text\": \"" + "a".repeat(4001) + "\"}").with(seller.token()))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

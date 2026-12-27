@@ -270,6 +270,14 @@ public class Store extends TimestampedEntity {
     @Column(name = "guide_dismissed_at")
     private Instant guideDismissedAt;
 
+    /** Videos of the store's pieces on Jeparla's own pages (#611, V100), or null when the seller was never told. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "video_sharing")
+    private VideoSharing videoSharing;
+
+    @Column(name = "video_sharing_at")
+    private Instant videoSharingAt;
+
     /** Plan and the day it ends (#397, V77); changed only by an admin, with the row locked. */
     @Embedded
     private StorePlanPeriod planPeriod;
@@ -336,6 +344,18 @@ public class Store extends TimestampedEntity {
     public void dismissGuide(Instant now) {
         if (guideDismissedAt == null) {
             guideDismissedAt = now;
+        }
+    }
+
+    public VideoSharing getVideoSharing() {
+        return videoSharing;
+    }
+
+    /** The seller's answer about sharing videos (#611); the time is that of the last change. */
+    public void answerVideoSharing(VideoSharing answer, Instant now) {
+        if (videoSharing != answer) {
+            videoSharing = answer;
+            videoSharingAt = now;
         }
     }
 

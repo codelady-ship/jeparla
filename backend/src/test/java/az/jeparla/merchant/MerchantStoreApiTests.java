@@ -282,6 +282,32 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void theAnswerAboutSharingVideosIsKeptForTheAdmin() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        String path = "/api/v1/merchant/store/video-sharing";
+        mvc.perform(get("/api/v1/merchant/store").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoSharing").doesNotExist());
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoSharing").value("TOLD"));
+        mvc.perform(json(put(path), "{\"answer\": \"DECLINED\"}").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoSharing").value("DECLINED"));
+        var at = jdbc.queryForObject("SELECT video_sharing_at FROM stores WHERE id = ?",
+                java.sql.Timestamp.class, seller.storeId());
+        // The same answer again keeps its time and is not audited twice.
+        mvc.perform(json(put(path), "{\"answer\": \"DECLINED\"}").with(seller.token())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT video_sharing_at FROM stores WHERE id = ?",
+                java.sql.Timestamp.class, seller.storeId())).isEqualTo(at);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'VIDEO_SHARING_ANSWERED'"
+                + " AND target_id = ?", Long.class, seller.storeId())).isEqualTo(2);
+
+        mvc.perform(json(put(path), "{\"answer\": \"MAYBE\"}").with(seller.token())).andExpect(status().isBadRequest());
+        mvc.perform(json(put(path), "{}").with(seller.token())).andExpect(status().isBadRequest());
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}")).andExpect(status().isUnauthorized());
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}").with(buyer(newBuyer())))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void theProfileChangesButNotTheLegalData() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         mvc.perform(json(put("/api/v1/merchant/store"), profileJson("Yeni Ad", SellerKind.MIXED)).with(seller.token()))
