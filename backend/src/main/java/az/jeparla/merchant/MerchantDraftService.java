@@ -193,13 +193,22 @@ public class MerchantDraftService {
         for (CatalogPdf.Photo photo : photos.subList(0, (int) Math.max(0, Math.min(room, photos.size())))) {
             String draftKey = prefix(storeId) + UUID.randomUUID() + ".jpg";
             storage.putPrivate(draftKey, photo.jpeg(), "image/jpeg");
-            DraftSuggestions suggestions = photo.onlyOneOnPage() ? DraftSuggestions.of(photo.pageText()) : null;
+            DraftSuggestions suggestions = photo.onlyOneOnPage() ? suggestions(photo.pageText()) : null;
             created.add(save(storeId, now -> new ProductDraft(storeId, ProductDraft.Source.PDF, draftKey,
                     "image/jpeg", photo.width(), photo.height(), photo.page(), suggestions, now)));
         }
         tx.executeWithoutResult(status -> audit.record("CATALOG_PDF_IMPORTED", AuditTargetType.STORE, storeId,
                 "catalog PDF", null, "{\"drafts\":" + created.size() + ",\"limited\":" + limited + "}"));
         return new PdfResultDto(created, limited);
+    }
+
+    /**
+     * The suggestions of a page, read from its cleaned text (spaces collapsed, at most
+     * {@value DraftSuggestions#MAX_TEXT} characters) and never from the raw one: a page can hold megabytes of
+     * text, and the patterns of {@link DraftSuggestions} are only cheap on short text without runs of spaces.
+     */
+    static DraftSuggestions suggestions(String pageText) {
+        return DraftSuggestions.of(DraftSuggestions.text(pageText.replace('\u00A0', ' ')));
     }
 
     /** The store's drafts, newest first. */
