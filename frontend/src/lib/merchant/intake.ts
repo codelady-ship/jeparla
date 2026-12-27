@@ -7,6 +7,14 @@ import type { MerchantStore } from "@/types/merchant";
  */
 export const INTAKE_HOURS = 24;
 
+/**
+ * Whether sellers are promised a catalog within 24 hours. On unless NEXT_PUBLIC_INTAKE_PROMISE is
+ * "false" (a build value). Off: the seller's texts name no time and nothing is called late. The admin
+ * queue keeps its 24 hour goal either way.
+ */
+export const intakePromised = (value = process.env.NEXT_PUBLIC_INTAKE_PROMISE) =>
+  value?.trim().toLowerCase() !== "false";
+
 const HOUR = 3_600_000;
 
 /** When an upload that waits since `iso` must be ready. */
