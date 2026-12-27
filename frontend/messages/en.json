@@ -1594,6 +1594,8 @@
     },
     "intake": {
       "title": "Your catalog will be ready within 24 hours",
+      "titleNoTime": "We have your uploads",
+      "textNoTime": "We are checking the photos and details and preparing them for the catalog. No need to send them again.",
       "overdueTitle": "Your catalog is late",
       "received": "Photos waiting: {photos}. First upload: {since}.",
       "readyBy": "We check the photos and details and prepare them for the catalog by {until}.",
@@ -1909,6 +1911,7 @@
       "review": {
         "title": "Before sending",
         "ready": "We check the product within 24 hours; once approved it appears in the catalog.",
+        "readyNoTime": "We check the product; once approved it appears in the catalog.",
         "checking": "Your store is still being checked. Send the product now: once the store is approved it goes to review by itself, and until then it is not in the catalog.",
         "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft."
       },
@@ -1919,7 +1922,8 @@
         },
         "IN_REVIEW": {
           "title": "Product sent to review",
-          "text": "We check it within 24 hours. Once approved it appears in the catalog; follow the result in the product list."
+          "text": "We check it within 24 hours. Once approved it appears in the catalog; follow the result in the product list.",
+          "textNoTime": "We are checking it. Once approved it appears in the catalog; follow the result in the product list."
         },
         "REQUESTED": {
           "title": "We have your product",
