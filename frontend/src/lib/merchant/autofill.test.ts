@@ -426,3 +426,63 @@ describe("follow-up of the #595 review", () => {
       expect(read(text).category).toBe("sirgalar");
   });
 });
+
+describe("follow-up of the #607 review", () => {
+  it.each([
+    "Gold plated ring, 18K",
+    "Gold plated ring\n18K\n45 AZN",
+    "Qızıl örtüklü üzük\nƏyar: 750",
+    "Qızıl suyuna salınmış sırğa\nƏyar 585\n45 AZN",
+    "Позолоченное кольцо, 18K",
+    "Позолоченные серьги\n750 проба",
+    "18K gold coated earrings",
+    "18K gold dipped necklace",
+    "18K gold over silver earrings",
+    "Ring, 18K PVD gold coating, steel",
+    "Üzərinə qızıl çəkilmiş üzük 18K",
+    "Qızılla örtülmüş üzük 750",
+    "Серьги, покрытые золотом 18K",
+    "Кольцо с покрытием золотом 750 пробы",
+    "Ring plated in 18K gold",
+    "Gümüş suyuna salınmış üzük\nƏyar 925",
+    "Silver plated ring, 925",
+  ])("names no precious metal for a coating: %s", (text) => {
+    expect(read(text)).toMatchObject({ metal: null, fineness: null });
+  });
+
+  it("keeps the metal of a real gold or silver piece", () => {
+    expect(read("Gümüş üzük 925, 14K qızıl suyuna")).toMatchObject({
+      metal: "SILVER",
+      fineness: "5",
+    });
+    expect(read("Qızıl üzük 585, polad qutuda")).toMatchObject({ metal: "GOLD", fineness: "2" });
+    // "Çəkisi" is the weight, not a coating.
+    expect(read("Üzük 585, qızıl çəkisi 3,2 q")).toMatchObject({ metal: "GOLD", fineness: "2" });
+  });
+
+  it.each<[string, string | null, string | null]>([
+    ["Qiymət 500 AZN, endirimdən sonra 350 AZN", "350", null],
+    ["Qiymət 500 AZN, endirim qiyməti 350 AZN", "350", null],
+    ["Endirim qiyməti: 350 AZN\nQiymət: 500 AZN", "350", null],
+    ["Price 500 AZN, after discount 350 AZN", "350", null],
+    ["Цена 500 манат, после скидки 350 манат", "350", null],
+    ["Üzük 500 AZN, 350 AZN endirimdən sonra", "350", null],
+    ["Üzük 500 AZN endirimdən sonra 350 AZN", "350", null],
+    ["Çatdırılma: Bakı 5 AZN, rayonlar 10 AZN\nQiymət: soruşun", null, null],
+    ["Çatdırılma 5 AZN, qiymət 120 AZN", "120", null],
+    ["Üzük 1 qram 150 AZN", null, null],
+    ["Qızıl üzük, 150 AZN/q, çəki 3,2 q", null, "3.2"],
+    ["Üzük 3,2 q 450 AZN", "450", "3.2"],
+    ["Zümrüd 0,4 q, qızıl üzük 585", null, null],
+    ["Yaqut: 0,3 q\nQızıl üzük 585", null, null],
+    ["Изумруд 0,3 г, золотое кольцо 585", null, null],
+    ["Emerald 0.4 g, gold ring 585", null, null],
+    ["Qızıl üzük 585, 0,3 q brilyant", null, null],
+    ["Brilyant (0,25 q), qızıl üzük 585", null, null],
+    ["Daşın ümumi çəkisi 0,3 q\nQızıl üzük 585", null, null],
+    ["Qızıl üzük 3,2 q brilyant qaşlı", null, "3.2"],
+    ["Qızıl üzük 3,2 q, zümrüd 0,4 q", null, "3.2"],
+  ])("reads only the piece's own price and weight: %s", (text, price, weight) => {
+    expect(read(text)).toMatchObject({ price, weight });
+  });
+});
