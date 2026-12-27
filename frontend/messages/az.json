@@ -1575,6 +1575,8 @@
     },
     "intake": {
       "title": "Kataloqunuz 24 saat ərzində hazır olacaq",
+      "titleNoTime": "Yükləmələriniz bizə çatdı",
+      "textNoTime": "Şəkilləri və məlumatları yoxlayıb kataloqa hazırlayırıq. Yenidən göndərmək lazım deyil.",
       "overdueTitle": "Kataloqunuz gecikir",
       "received": "Gözləyən şəkil: {photos}. İlk yükləmə: {since}.",
       "readyBy": "Şəkilləri və məlumatları {until} tarixinə qədər yoxlayıb kataloqa hazırlayırıq.",
@@ -1890,6 +1892,7 @@
       "review": {
         "title": "Göndərməzdən əvvəl",
         "ready": "Məhsulu 24 saat ərzində yoxlayırıq, təsdiqdən sonra kataloqda görünəcək.",
+        "readyNoTime": "Məhsulu yoxlayırıq, təsdiqdən sonra kataloqda görünəcək.",
         "checking": "Mağazanız hələ yoxlanılır. Məhsulu indi göndərin: mağaza təsdiqlənəndən sonra özü yoxlamaya keçəcək, o vaxta qədər kataloqda görünmür.",
         "docsNeeded": "Yoxlamaya göndərmək üçün ən azı bir sənəd lazımdır. Sənəd olmadan qaralama kimi saxlaya bilərsiniz."
       },
@@ -1900,7 +1903,8 @@
         },
         "IN_REVIEW": {
           "title": "Məhsul yoxlamaya göndərildi",
-          "text": "24 saat ərzində yoxlayırıq. Təsdiqdən sonra məhsul kataloqda görünəcək; nəticəni məhsul siyahısında izləyin."
+          "text": "24 saat ərzində yoxlayırıq. Təsdiqdən sonra məhsul kataloqda görünəcək; nəticəni məhsul siyahısında izləyin.",
+          "textNoTime": "Məhsulu yoxlayırıq. Təsdiqdən sonra kataloqda görünəcək; nəticəni məhsul siyahısında izləyin."
         },
         "REQUESTED": {
           "title": "Məhsul bizə çatdı",

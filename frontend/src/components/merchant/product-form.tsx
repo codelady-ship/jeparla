@@ -42,7 +42,7 @@ import {
   stonesStep,
 } from "@/lib/merchant/schemas";
 import { mixedFields, variantRule, withoutVariant } from "@/lib/merchant/variant-rules";
-import { doneKey, type DoneKey } from "@/lib/merchant/intake";
+import { doneKey, intakePromised, type DoneKey } from "@/lib/merchant/intake";
 import type { DocMeta } from "@/lib/seller/schemas";
 import type { AiModel } from "@/types/ai";
 import type { MetalType, ProductStatus, StockStatus, StoneType } from "@/types/api";
@@ -228,7 +228,11 @@ export function ProductForm({
         <h2 className="text-2xl" tabIndex={-1} ref={(el) => el?.focus()}>
           {t(`done.${done}.title`)}
         </h2>
-        <p className="max-w-md text-muted-foreground">{t(`done.${done}.text`)}</p>
+        <p className="max-w-md text-muted-foreground">
+          {done === "IN_REVIEW" && !intakePromised()
+            ? t("done.IN_REVIEW.textNoTime")
+            : t(`done.${done}.text`)}
+        </p>
         {savedId !== null && (
           <div className="w-full max-w-xl">
             <OnModelPrompt
@@ -1014,7 +1018,15 @@ export function ProductForm({
               <h3 className="font-sans font-semibold">{t("review.title")}</h3>
               {canSend ? (
                 <>
-                  <p>{t(storeChecking ? "review.checking" : "review.ready")}</p>
+                  <p>
+                    {t(
+                      storeChecking
+                        ? "review.checking"
+                        : intakePromised()
+                          ? "review.ready"
+                          : "review.readyNoTime",
+                    )}
+                  </p>
                   {requireDocs &&
                     !fashion &&
                     p.docs.length === 0 &&
