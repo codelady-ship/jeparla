@@ -185,7 +185,10 @@ export default function SearchDialog({
           label: p.name[locale],
           // Bijouterie is named here too: the row has no photo or badge.
           sub: [
-            p.materialKind === "FASHION" && labels.photo.fashionBadge,
+            p.materialKind === "FASHION" &&
+              labels.photo.fashion[
+                p.labelMaterial ? (`metalLabel.${p.labelMaterial}` as const) : "fashionBadge"
+              ],
             formatPrice(p.priceFrom.amount, locale),
           ]
             .filter(Boolean)

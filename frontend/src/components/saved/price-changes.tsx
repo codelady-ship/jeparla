@@ -3,7 +3,7 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
-import { FashionBadge } from "@/components/product/fashion-badge";
+import { FashionBadge, fashionLabel } from "@/components/product/fashion-badge";
 import { markPricesSeen } from "@/lib/price-seen";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -80,7 +80,7 @@ export function PriceChanges({ products }: { products: ProductSummary[] }) {
                   {" · "}
                   <strong className="font-semibold">{t(change.direction, { difference })}</strong>
                 </p>
-                <FashionBadge product={p} label={tp("fashionBadge")} />
+                <FashionBadge product={p} label={fashionLabel(p, tp)} />
                 <p className="text-muted-foreground">{t(`reason.${p.pricingMode}`)}</p>
               </div>
             </li>

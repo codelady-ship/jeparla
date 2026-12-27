@@ -261,6 +261,13 @@
     "compareFull": "Ən çox 4 məhsul müqayisə etmək olar: daha çoxu telefonda oxunmur. Yenisini əlavə etmək üçün əvvəlcə birini çıxarın.",
     "compareOpen": "Müqayisəyə keç",
     "fashionBadge": "Bijuteriya",
+    "metalLabel": {
+      "STAINLESS_STEEL": "Polad",
+      "COPPER": "Mis",
+      "BRASS": "Latun",
+      "SILVER_PLATED": "Gümüş suyu",
+      "GOLD_PLATED": "Qızıl suyu"
+    },
     "fashionSpecs": "{material}",
     "fashionSpecsWeight": "{material} · {weight}",
     "material": {
@@ -526,6 +533,7 @@
     },
     "fashionTitle": "Bijuteriya və əl işi",
     "fashionNote": "Bu məhsul qiymətli metal deyil: satıcı bunu təsdiqləyib. Qiyməti sabitdir, metal məzənnəsindən asılı deyil. Bijuteriya üçün yalnız satıcı yoxlanılır, sənəd və ekspertiza yoxlaması aparılmır.",
+    "metalNote": "Bu məhsul qiymətli metal deyil: satıcı bunu təsdiqləyib. Qiyməti sabitdir, metal məzənnəsindən asılı deyil. Belə məhsullarda yalnız satıcı yoxlanılır, sənəd və ekspertiza yoxlaması aparılmır.",
     "breakdown": {
       "title": "Qiymət necə hesablanıb",
       "metal": "Metal dəyəri",
@@ -599,8 +607,10 @@
     "makeInGold": {
       "title": "Oxşarını qızıldan hazırlatmaq istəyirsiniz?",
       "text": "Bu məhsul bijuteriyadır, qızıl deyil. Qızıldan sifarişlə zərgərlik hazırladığını bildirən mağazaların zərgərinə yaza bilərsiniz.",
+      "metalText": "Bu məhsul qızıl deyil. Qızıldan sifarişlə zərgərlik hazırladığını bildirən mağazaların zərgərinə yaza bilərsiniz.",
       "sameStore": "bu məhsulun mağazası",
       "message": "Salam! Jeparla-da bu bijuteriyanı bəyəndim: {product}. {url} Oxşarını qızıldan hazırlatmaq istəyirəm. Mümkündürmü? Qiyməti və müddəti necə olar?",
+      "metalMessage": "Salam! Jeparla-da bu məhsulu bəyəndim: {product}. {url} Oxşarını qızıldan hazırlatmaq istəyirəm. Mümkündürmü? Qiyməti və müddəti necə olar?",
       "note": "Xidməti mağaza özü bəyan edib. Əyarı, çəkini, qiyməti və müddəti əvvəlcədən yazılı razılaşdırın.",
       "all": "Sifarişlə hazırlayan bütün mağazalar"
     }
@@ -642,6 +652,7 @@
     "distance": "{km} km",
     "codeAccepted": "Davranış kodeksini qəbul edib: {date}",
     "kind": {
+      "metalsNote": "Bu mağazanın məhsulları qızıl, gümüş və ya başqa qiymətli metaldan deyil: hər məhsulun materialı və qiyməti öz səhifəsində yazılıb.",
       "FASHION": {
         "badge": "Bijuteriya və əl işi",
         "note": "Bu mağaza bijuteriya və əl işi zinət əşyaları satır. Məhsullar qızıl, gümüş və ya başqa qiymətli metaldan deyil: hər məhsulun materialı və qiyməti öz səhifəsində yazılıb."

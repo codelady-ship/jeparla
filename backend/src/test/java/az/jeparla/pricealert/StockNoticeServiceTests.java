@@ -67,7 +67,7 @@ class StockNoticeServiceTests {
         when(catalog.byIds(any())).thenReturn(List.of(new ProductSummaryDto(PRODUCT, "uzuk-7",
                 new LocalizedTextDto("Qızıl üzük", "Gold ring", "Кольцо"), 1L, null, MaterialKind.PRECIOUS, null, null,
                 new MoneyDto("95.00", "AZN"), 70L, PricingMode.FIXED, 585, "2.000", List.of(), false, null, stock,
-                "2026-12-01T00:00:00Z", null)));
+                "2026-12-01T00:00:00Z", null, false)));
     }
 
     private void change(StockStatus from, StockStatus to) {

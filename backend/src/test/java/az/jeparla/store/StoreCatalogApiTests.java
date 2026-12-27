@@ -106,6 +106,51 @@ class StoreCatalogApiTests {
         mvc.perform(get("/api/v1/stores/no-such-store/products")).andExpect(status().isNotFound());
     }
 
+    /** #592: without a VOEN a metal piece is labelled with its metal; with one, and for other materials, nothing changes. */
+    @Test
+    void aBijouterieStoreWithoutAVoenIsLabelledWithItsMetals() throws Exception {
+        Object[] steel = (Object[]) em.createNativeQuery("SELECT p.id, p.store_id, s.slug FROM products p"
+                + " JOIN stores s ON s.id = p.store_id WHERE p.material = 'STAINLESS_STEEL' AND p.status = 'APPROVED'"
+                + " ORDER BY p.id LIMIT 1").getSingleResult();
+        String product = "/api/v1/products?ids=" + steel[0];
+        String store = "/api/v1/stores/" + steel[2];
+        voen(steel[1], "1234567891");
+        mvc.perform(get(product)).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].materialLabel").doesNotExist());
+        mvc.perform(get(store)).andExpect(jsonPath("$.metals").doesNotExist());
+
+        voen(steel[1], null);
+        mvc.perform(get(product))
+                .andExpect(jsonPath("$[0].material").value("STAINLESS_STEEL"))
+                .andExpect(jsonPath("$[0].materialLabel").value(true));
+        mvc.perform(get(store))
+                .andExpect(jsonPath("$.metals[0]").value("STAINLESS_STEEL"))
+                .andExpect(jsonPath("$.seller.taxId").doesNotExist());
+        mvc.perform(get("/api/v1/stores"))
+                .andExpect(jsonPath("$[?(@.slug == '" + steel[2] + "')].metals[0]").value("STAINLESS_STEEL"));
+
+        // A name of its own: the suggestions are cached by their words.
+        em.createNativeQuery("UPDATE products SET name_az = 'Metaladsinagi' WHERE id = ?1").setParameter(1, steel[0])
+                .executeUpdate();
+        mvc.perform(get("/api/v1/search/suggest?q=metaladsinagi"))
+                .andExpect(jsonPath("$.products", hasSize(1)))
+                .andExpect(jsonPath("$.products[0].labelMaterial").value("STAINLESS_STEEL"));
+
+        em.createNativeQuery("UPDATE products SET material = 'BEADS' WHERE store_id = ?1 AND material IS NOT NULL")
+                .setParameter(1, steel[1]).executeUpdate();
+        em.clear();
+        mvc.perform(get(product)).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].materialLabel").doesNotExist());
+        mvc.perform(get(store)).andExpect(jsonPath("$.metals").doesNotExist());
+    }
+
+    private void voen(Object storeId, String taxId) {
+        em.createNativeQuery("UPDATE stores SET seller_kind = 'FASHION', makes_gold = false,"
+                + " makes_silver = false, makes_diamond = false, tax_id = CAST(?1 AS varchar) WHERE id = ?2")
+                .setParameter(1, taxId).setParameter(2, storeId).executeUpdate();
+        em.clear();
+    }
+
     @Test
     void storeWithALogoGetsABucketUrl() throws Exception {
         Store store = data.approvedStore(data.merchant());

@@ -48,5 +48,8 @@ public record ProductSummaryDto(
         StockStatus stockStatus,
         @Schema(format = "date-time") String publishedAt,
         @Schema(nullable = true, description = "The short video (#117); left out when the product has none")
-        @JsonInclude(JsonInclude.Include.NON_NULL) ProductVideoDto video) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) ProductVideoDto video,
+        @Schema(description = "The label names the material instead of \"bijouterie\" (#592); left out when false",
+                nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean materialLabel) {
 }

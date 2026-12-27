@@ -261,6 +261,13 @@
     "compareFull": "You can compare up to 4 items: more is unreadable on a phone. Remove one first to add another.",
     "compareOpen": "Go to compare",
     "fashionBadge": "Fashion jewelry",
+    "metalLabel": {
+      "STAINLESS_STEEL": "Steel",
+      "COPPER": "Copper",
+      "BRASS": "Brass",
+      "SILVER_PLATED": "Silver plated",
+      "GOLD_PLATED": "Gold plated"
+    },
     "fashionSpecs": "{material}",
     "fashionSpecsWeight": "{material} · {weight}",
     "material": {
@@ -526,6 +533,7 @@
     },
     "fashionTitle": "Fashion and handmade jewelry",
     "fashionNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For fashion jewelry only the seller is checked; there is no documents or expertise check.",
+    "metalNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For such pieces only the seller is checked; there is no documents or expertise check.",
     "breakdown": {
       "title": "How the price is calculated",
       "metal": "Metal value",
@@ -599,8 +607,10 @@
     "makeInGold": {
       "title": "Want a similar piece made in gold?",
       "text": "This piece is fashion jewelry, not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
+      "metalText": "This piece is not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
       "sameStore": "the store of this piece",
       "message": "Hello! I like this fashion jewelry piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
+      "metalMessage": "Hello! I like this piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
       "note": "The store itself states this service. Agree on the fineness, weight, price and time in writing first.",
       "all": "All stores that make jewelry to order"
     }
@@ -642,6 +652,7 @@
     "distance": "{km} km",
     "codeAccepted": "Accepted the code of conduct: {date}",
     "kind": {
+      "metalsNote": "This store's pieces are not gold, silver or another precious metal: each product page states its material and price.",
       "FASHION": {
         "badge": "Fashion and handmade jewelry",
         "note": "This store sells fashion and handmade jewelry. The pieces are not gold, silver or another precious metal: each product page states its material and price."

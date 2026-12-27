@@ -4,6 +4,7 @@ import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.common.dto.MoneyDto;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.i18n.LocalizedText;
+import az.jeparla.product.FashionMaterial;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.dto.CategoryDto;
@@ -102,9 +103,15 @@ public class SearchService {
                 .stream()
                 .map(r -> new ProductSuggestion((String) r[0], text(r[1], r[2], r[3]),
                         MoneyDto.of((BigDecimal) r[4], Currency.getInstance(r[5].toString().strip())),
-                        MaterialKind.valueOf((String) r[6])))
+                        MaterialKind.valueOf((String) r[6]), labelMetal((String) r[7], (Boolean) r[8])))
                 .toList();
         return new SuggestionsDto("", storeRows, categoryRows, productRows);
+    }
+
+    /** The metal that labels a bijouterie piece of a store without a VOEN (#592), or null for the usual label. */
+    private static FashionMaterial labelMetal(String material, boolean withoutVoen) {
+        FashionMaterial value = material == null || !withoutVoen ? null : FashionMaterial.valueOf(material);
+        return value != null && value.isMetal() ? value : null;
     }
 
     // ------------------------------------------------------------------ groups
