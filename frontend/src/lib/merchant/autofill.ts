@@ -55,7 +55,8 @@ const FINENESS_GROUP = "(?:375|583|585|750|875|916|925|950|999)";
 const NUM = String.raw`((?!${FINENESS_GROUP}[  ]\d{3}(?!\d))\d{1,3}(?:[  ]\d{3})+(?!\d)|\d+)(?:[.,](\d{1,3}))?`;
 const CURRENCY = String.raw`(?:₼|azn|manat|man\.|манат)`;
 const PRICE_AFTER = String.raw`(?<![\d.,])${NUM}\s*${CURRENCY}`;
-const PRICE_BEFORE = String.raw`${CURRENCY}\s*${NUM}`;
+// Not the currency of a number before it: "585 AZN 750 q".
+const PRICE_BEFORE = String.raw`(?<!\d\s*)${CURRENCY}\s*${NUM}`;
 const PRICE_LABEL = String.raw`(?:qiymet|price|цена|стоимость)\s*[:\-]?\s*${NUM}`;
 const GRAM = String.raw`(?:qram|gram|qr|gr|q|g|гр|г)(?![\p{L}\p{N}])`;
 const WEIGHT_UNIT = String.raw`(?<![\d.,])${NUM}\s*${GRAM}`;
@@ -82,27 +83,77 @@ const isContactLine = (line: string) => re(PHONE.source).test(line) || HASHTAGS.
 const decimal = (whole: string, frac: string | undefined) =>
   whole.replace(/[  ]/g, "") + (frac ? `.${frac}` : "");
 
+/** The one value of a list; two different ones do not say which is this piece's. */
+const only = (values: string[]): string | null => {
+  const [first] = values;
+  return first !== undefined && values.every((v) => Number(v) === Number(first)) ? first : null;
+};
+
+// The rules for prices and weights below are the backend's `DraftSuggestions` (#598): keep both alike.
+/** The words of the same part of the line before a number: after the last comma, sentence or price. */
+const before = (text: string, at: number) =>
+  text
+    .slice(Math.max(0, at - 60), at)
+    .split(/[,;|/]\s|\.\s|\n|₼|(?<!\p{L})(?:azn|manat|манат)/u)
+    .at(-1)!;
+/** "3-4 q", "300 - 500 AZN": the second number of a range. */
+const RANGE_BEFORE = /\d\s*[-–—]\s*$/u;
+const OTHER_CURRENCY = /^\s*(?:usd|dollar|\$|eur|€|руб|р\.|₽|rub|tl|₺|try|доллар|евро)/u;
+const NEW_PRICE =
+  /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой/u;
+/** An old price, a discount or a delivery fee. */
+const NOT_THE_PRICE = String.raw`kohne|evvelki|old price|(?<!\p{L})was(?!\p{L})|стар\p{L}*\s+цен|раньше|endirim|discount|скидк|catdirilma|delivery|shipping|доставк`;
+const NOT_THE_PRICE_BEFORE = re(NOT_THE_PRICE);
+const NOT_THE_PRICE_AFTER = re(String.raw`^\s*\(?\s*(?:${NOT_THE_PRICE})`);
+/** "ölçü 17 450 AZN": a size or a model number run into the price. */
+const NUMBERED_BEFORE = /(?:olcu\p{L}*|size|размер\p{L}*|№|model|модель|kod|код)\s*[.:#№]?\s*$/u;
+
 function price(text: string): string | null {
-  for (const source of [PRICE_AFTER, PRICE_BEFORE, PRICE_LABEL]) {
-    for (const m of text.matchAll(re(source, "g"))) {
+  const marked: string[] = [];
+  const plain: string[] = [];
+  for (const sources of [[PRICE_AFTER, PRICE_BEFORE], [PRICE_LABEL]]) {
+    for (const m of sources.flatMap((source) => [...text.matchAll(re(source, "g"))])) {
+      const at = m.index ?? 0;
+      const words = before(text, at);
+      const after = text.slice(at + m[0].length, at + m[0].length + 30);
       // Money has at most 2 decimals; "1.250" is not a price we can read safely.
-      if (m[2] && m[2].length > 2) continue;
+      if ((m[2] && m[2].length > 2) || OTHER_CURRENCY.test(after)) continue;
+      if (RANGE_BEFORE.test(words) || /^\s*[-–—]\s*\d/u.test(after)) return null;
+      if (/\D/u.test(m[1]) && NUMBERED_BEFORE.test(words)) return null;
       const v = decimal(m[1], m[2]);
-      if (Number(v) > 0 && v.replace(".", "").length <= 10) return v;
+      if (!(Number(v) > 0) || v.replace(".", "").length > 10) continue;
+      if (NEW_PRICE.test(words)) marked.push(v);
+      else if (!NOT_THE_PRICE_BEFORE.test(words) && !NOT_THE_PRICE_AFTER.test(after)) plain.push(v);
     }
+    // A labelled number without a currency counts only when no price has one.
+    if (marked.length > 0) return only(marked);
+    if (plain.length > 0) return only(plain);
   }
   return null;
 }
 
+/** "Brilyant 0,25 q", "вес камня 0,3 г": the stone's weight, not the piece's. */
+const STONE_BEFORE =
+  /(?:brilyant\p{L}*|(?<!\p{L})das\p{L}*|(?<!\p{L})qas\p{L}*|almaz\p{L}*|zirkon\p{L}*|mirvari\p{L}*|stones?|diamonds?|pearls?|камн\p{L}*|бриллиант\p{L}*|жемчуг\p{L}*)\s*(?:ceki\p{L}*|weight|вес)?\s*[:\-–—]?\s*$/u;
+const NOT_GRAMS = /^\s*(?:mq|mg|мг|ct|karat|кар)/u;
+
 /** A labelled weight ("Çəki: 3,2") first; a bare "3,2 q" only up to 1000 g (a year is not grams). */
 function weight(text: string): string | null {
-  for (const m of text.matchAll(re(WEIGHT_LABEL, "g"))) {
-    const v = decimal(m[1], m[2]);
-    if (Number(v) > 0 && Number(v) <= 10_000) return v;
-  }
-  for (const m of text.matchAll(re(WEIGHT_UNIT, "g"))) {
-    const v = decimal(m[1], m[2]);
-    if (Number(v) > 0 && Number(v) <= 1000) return v;
+  for (const [source, max] of [
+    [WEIGHT_LABEL, 10_000],
+    [WEIGHT_UNIT, 1000],
+  ] as const) {
+    const found: string[] = [];
+    for (const m of text.matchAll(re(source, "g"))) {
+      const at = m.index ?? 0;
+      const words = before(text, at);
+      const after = text.slice(at + m[0].length, at + m[0].length + 10);
+      if (STONE_BEFORE.test(words) || NOT_GRAMS.test(after)) continue;
+      if (RANGE_BEFORE.test(words) || /^\s*[-–—]\s*\d/u.test(after)) return null;
+      const v = decimal(m[1], m[2]);
+      if (Number(v) > 0 && Number(v) <= max) found.push(v);
+    }
+    if (found.length > 0) return only(found);
   }
   return null;
 }
@@ -114,14 +165,41 @@ const METAL_WORDS: [MetalType, RegExp][] = [
   ["PLATINUM", /platin|платин/gu],
   ["PALLADIUM", /palladi|паллади/gu],
 ];
+/** Parts of a text that say one thing each: lines, sentences, "a, b" (never "3,2"). */
+const CLAUSE = /[,;](?!\d)|\.(?=\s|$)|\n/u;
 /** "gold plated", "qızıl suyuna", "qızıl örtüklü", "polad rəngli", "gold-filled": a coating or a colour. */
 const COATING_AFTER =
-  /^\p{L}*[\s-]*(?:plated|plating|filled|tone|vermeil|suy|ortu|reng|colou?r|цвет|покрыт|напылен)/u;
-/** "polad deyil", "nikelsiz", "not gold", "не золото": the text says it is not this metal. */
-const NOT_AFTER = /^\p{L}*\s+(?:deyil|yoxdur|yoxdu)|^s[iu]z(?!\p{L})/u;
-const NOT_BEFORE = /(?:^|[^\p{L}])(?:not|no|non|without|не|без|нет)[\s-]+$/u;
+  /^\p{L}*[\s-]*(?:plated|plating|filled|tone|vermeil|suy|ortu|ile\s+ortul|kaplama|vari|kimi|reng|colou?r|цвет|покрыт|напылен)/u;
+/** "nikelsiz"; "polad qutuda", "polad iynə": the box or a small part, not the piece. */
+const NOT_AFTER =
+  /^s[iu]z(?!\p{L})|^\p{L}*\s+(?:qutu|iyne|qifil|qarmaq|box|clasp|pins?(?!\p{L})|posts?(?!\p{L})|hook|короб|зам[ок]|застеж|швенз)/u;
+const NOT_BEFORE =
+  /(?:^|[^\p{L}])(?:no|non|под|цвета?|покрыти\p{L}*|plated (?:with|in)|nickel|german|tibetan)[\s-]+$/u;
+/** A part of the text that denies something ("qızıl və ya gümüş deyil") names no metal, set or wearer. */
+const DENIED = /(?<!\p{L})(?:deyil\p{L}*|yoxdur?|olmayan|not|without|не|без|нет)(?!\p{L})/u;
+/** An imitation: no metal the text names can be trusted. */
+const IMITATION =
+  /imitation|imitasiya|(?<!\p{L})(?:fake|faux|saxta)(?!\p{L})|yalanci|имитац|искусственн\p{L}* (?:золот|серебр)/u;
+const COSTUME = /bijuter|бижутер|costume jewel|fashion jewel/u;
+/** Shop names, web addresses and "@" names may hold a metal word ("Gold Baku mağazası"). */
+const SHOP_LINE = /magazasi|zergerlik evi|(?<!\p{L})(?:shop|store|магазин|салон)(?!\p{L})/u;
+const ADDRESS = /(?:https?:\/\/|www\.)\S+|@[\w.]+|\b[\w-]+\.(?:az|com|net|ru)\b/gu;
 
-/** Where the text names one of these as what the piece is made of; coatings, colours and denials do not count. */
+/** The text without the lines and parts that say nothing sure about what the piece is. */
+const stated = (text: string) =>
+  text
+    .split("\n")
+    .filter((line) => !SHOP_LINE.test(line))
+    .map((line) =>
+      line
+        .replace(ADDRESS, " ")
+        .split(CLAUSE)
+        .filter((part) => !DENIED.test(part))
+        .join(" ; "),
+    )
+    .join("\n");
+
+/** Where the text names one of these as what the piece is made of; coatings, colours and parts do not count. */
 function mentions<T>(text: string, words: [T, RegExp][]): T[] {
   const found: { what: T; at: number }[] = [];
   for (const [what, pattern] of words)
@@ -137,8 +215,8 @@ function mentions<T>(text: string, words: [T, RegExp][]): T[] {
 
 /** Bijouterie metals (backend `FashionMaterial`), as whole words where they are short. */
 const MATERIAL_WORDS: [MetalMaterial, RegExp][] = [
-  ["STAINLESS_STEEL", /(?<!\p{L})polad|stainless|\bsteel\b|(?<!\p{L})стал(?:ь|и|ьн)|нержав/gu],
-  ["TITANIUM", /(?<!\p{L})titan|титан/gu],
+  ["STAINLESS_STEEL", /(?<!\p{L})polad|stainless|\bsteel\b|(?<!\p{L})сталь|из стали|нержав/gu],
+  ["TITANIUM", /(?<!\p{L})titan(?!ik)|титан(?!ик)/gu],
   ["TUNGSTEN", /volfram|tungsten|вольфрам/gu],
   ["ALUMINIUM", /al[iu]mini|aluminum|алюмини/gu],
   ["COPPER", /(?<!\p{L})mis(?:den|dir)?(?!\p{L})|\bcopper|(?<!\p{L})мед(?:ь|и|н\p{L}*)(?!\p{L})/gu],
@@ -148,16 +226,16 @@ const MATERIAL_WORDS: [MetalMaterial, RegExp][] = [
 const PLATED_WORDS: [MetalMaterial, RegExp][] = [
   [
     "GOLD_PLATED",
-    /qizil\s*(?:suy|ortu)|gold[\s-]*(?:plat|filled)|vermeil|позоло[тч]|золот\p{L}*\s+(?:покрыт|напылен)/gu,
+    /qizil\s*(?:suy|ortu|ile\s+ortul|kaplama)|gold[\s-]*(?:plat|filled)|vermeil|позоло[тч]|золот\p{L}*\s+(?:покрыт|напылен)/gu,
   ],
   [
     "SILVER_PLATED",
-    /gumus\s*(?:suy|ortu)|silver[\s-]*plat|посеребр|серебр\p{L}*\s+(?:покрыт|напылен)/gu,
+    /gumus\s*(?:suy|ortu|ile\s+ortul|kaplama)|silver[\s-]*plat|посеребр|серебр\p{L}*\s+(?:покрыт|напылен)/gu,
   ],
 ];
 /** Other materials: next to one of these a metal may be only the clasp, so none is chosen. */
 const OTHER_MATERIAL =
-  /(?<!\p{L})(?:deri|muncuq|taxta|agac|suse|keramik|qatran|parca|leather|bead|wood|glass|ceramic|resin|textile)|tebii das|natural stone|(?<!\p{L})(?:кож[аеу]|бисер|бусин|дерев|стекл|керами|смол|ткан)|натуральн\p{L}* кам/u;
+  /(?<!\p{L})(?:deri|mirvari|kaucuk|silikon|plasti|emal|kristal|muncuq|taxta|agac|suse|keramik|qatran|parca|leather|bead|wood|glass|ceramic|resin|textile|pearl|rubber|silicone|enamel|crystal)|tebii das|natural stone|(?<!\p{L})(?:кож[аеу]|бисер|бусин|дерев|стекл|керами|смол|ткан|жемч|каучук|силикон|пласт|эмал|кристал)|натуральн\p{L}* кам/u;
 
 /** Base metals the text names, each once. */
 const baseMetals = (text: string) => [...new Set(mentions(text, MATERIAL_WORDS))];
@@ -167,6 +245,7 @@ const baseMetals = (text: string) => [...new Set(mentions(text, MATERIAL_WORDS))
  * precious metal next to it leave the choice to the seller.
  */
 function material(text: string): MetalMaterial | null {
+  if (IMITATION.test(text)) return null;
   const plated = PLATED_WORDS.filter(([, pattern]) => text.search(pattern) >= 0).map(([m]) => m);
   const found = [...new Set([...baseMetals(text), ...plated])];
   if (found.length !== 1 || OTHER_MATERIAL.test(text)) return null;
@@ -175,53 +254,85 @@ function material(text: string): MetalMaterial | null {
 
 /** Gold karats as finenesses: 9K = 375, 14K = 585, 18K = 750, 22K = 916, 24K = 999. */
 const KARAT: Record<string, number> = { "9": 375, "14": 585, "18": 750, "22": 916, "24": 999 };
-const KARAT_RE = /(?<![\d.,])(9|14|18|22|24)\s?(?:k|kt|karat|карат)(?![\p{L}\p{N}])/u;
+const KARAT_RE = /(?<![\d.,])(9|14|18|22|24)\s?(?:k|kt|karat|карат)(?![\p{L}\p{N}])/gu;
 /** A bare "585" counts only on a line that names a metal or the word for fineness. */
 const FINENESS_WORD =
   /eyar|ayar|proba|проб|fineness|hallmark|damga|qizil|gold|золот|gumus|silver|серебр|platin|платин|palladi|паллади/u;
 
-/** Three-digit finenesses that stand alone, next to a metal or fineness word. */
-function finenessNumbers(text: string): number[] {
+/** "model 750", "kod 925", "ölçü 750": a number of something else. */
+const LABELLED_NUMBER =
+  /(?:model\p{L}*|kod\p{L}*|code|sku|art\p{L}*|olcu\p{L}*|size|модель|код|арт\p{L}*|размер|№)\s*[.:#№-]?\s*$/u;
+
+type FinenessFound = { value: number; gold?: boolean; part: string };
+
+/** Karats, and three-digit finenesses that stand alone on a line with a metal or fineness word. */
+function finenessNumbers(text: string): FinenessFound[] {
   // Prices, weights (also labelled ones without a unit) are blanked out first.
   let rest = text;
   for (const source of [PRICE_AFTER, PRICE_BEFORE, PRICE_LABEL, WEIGHT_LABEL, WEIGHT_UNIT])
     rest = rest.replace(re(source, "g"), (s) => " ".repeat(s.length));
-  const found: number[] = [];
-  for (const line of rest.split("\n")) {
-    if (!FINENESS_WORD.test(line)) continue;
-    for (const m of line.matchAll(/(?<![\d.,])(\d{3})(?![\d]|[.,]\d)/gu)) {
-      if (UNIT_AFTER.test(line.slice((m.index ?? 0) + m[0].length))) continue;
-      found.push(Number(m[1]));
+  const found: FinenessFound[] = [];
+  for (const line of rest.split("\n"))
+    for (const part of line.split(CLAUSE)) {
+      for (const m of part.matchAll(KARAT_RE)) found.push({ value: KARAT[m[1]], gold: true, part });
+      if (!FINENESS_WORD.test(line)) continue;
+      for (const m of part.matchAll(/(?<![\d.,])(\d{3})(?![\d]|[.,]\d)/gu)) {
+        const at = m.index ?? 0;
+        if (UNIT_AFTER.test(part.slice(at + m[0].length))) continue;
+        const isFineness = /^[\s-]*(?:eyar|ayar|proba|проб)/u.test(part.slice(at + m[0].length));
+        if (!isFineness && LABELLED_NUMBER.test(part.slice(0, at))) continue;
+        found.push({ value: Number(m[1]), part });
+      }
     }
-  }
   return found;
 }
+
+const PLATING_OF: Partial<Record<MetalType, RegExp>> = {
+  GOLD: re(PLATED_WORDS[0][1].source),
+  SILVER: re(PLATED_WORDS[1][1].source),
+};
 
 function metalAndFineness(
   text: string,
   finenesses: AutofillFineness[],
 ): { metal: MetalType | null; fineness: string | null } {
+  const none = { metal: null, fineness: null };
+  if (IMITATION.test(text) || COSTUME.test(text)) return none;
   const words = [...new Set(mentions(text, METAL_WORDS))];
-  const named = words[0] ?? null;
-  const karat = KARAT_RE.exec(text);
-  const candidates: { value: number; gold?: boolean }[] = [
-    ...(karat ? [{ value: KARAT[karat[1]], gold: true }] : []),
-    ...finenessNumbers(text).map((value) => ({ value })),
-  ];
-  let conflict = false;
-  for (const c of candidates) {
+  const base = mentions(text, MATERIAL_WORDS).length > 0;
+  const read = new Map<string, AutofillFineness>();
+  for (const c of finenessNumbers(text)) {
     const options = finenesses.filter(
-      (f) => f.fineness === c.value && (!c.gold || f.metal === "GOLD"),
+      (f) =>
+        f.fineness === c.value &&
+        (!c.gold || f.metal === "GOLD") &&
+        // "18K qızıl örtük": the fineness of the coating.
+        !PLATING_OF[f.metal]?.test(c.part),
     );
-    const mine = named ? options.filter((f) => f.metal === named) : options;
-    // Without a metal word the number must belong to one metal only (999 is gold or silver).
-    if (mine.length === 1) return { metal: mine[0].metal, fineness: mine[0].value };
+    const mine = words.length > 0 ? options.filter((f) => words.includes(f.metal)) : options;
     // "Qızıl sırğa 925": the word and the number disagree, so neither is trusted.
-    if (named && mine.length === 0 && options.length > 0) conflict = true;
+    if (words.length > 0 && mine.length === 0 && options.length > 0) return none;
+    // Without a metal word the number must belong to one metal only (999 is gold or silver).
+    if (mine.length !== 1) continue;
+    // Next to steel or brass the number must stand with its own metal: "qızıl üzük 585, polad ...".
+    if (base) {
+      const metals = mentions(c.part, METAL_WORDS);
+      const own = metals.length === 1 && metals[0] === mine[0].metal;
+      const start = text.indexOf(c.part.trim());
+      const first = start < 0 || mentions(text.slice(0, start), MATERIAL_WORDS).length > 0;
+      if (!own || first || mentions(c.part, MATERIAL_WORDS).length > 0) return none;
+    }
+    read.set(mine[0].value, mine[0]);
   }
+  const found = [...read.values()];
+  if (found.length === 1) return { metal: found[0].metal, fineness: found[0].value };
+  // "14K və ya 18K": gold, but which fineness is the seller's to say.
+  if (found.length > 1)
+    return found.every((f) => f.metal === found[0].metal)
+      ? { metal: found[0].metal, fineness: null }
+      : none;
   // Without a fineness, "polad üzük, qızıl detallı" or "qızıl və gümüş" does not say which one it is.
-  const unclear = conflict || words.length > 1 || baseMetals(text).length > 0;
-  return { metal: unclear ? null : named, fineness: null };
+  return words.length === 1 && !base ? { metal: words[0], fineness: null } : none;
 }
 
 /** Who it is for: anywhere in the text ("Uşaqlar üçün"), but not "uşaqlardan uzaq saxlayın". */
@@ -230,7 +341,7 @@ const MEN = /(?<!\p{L})kisi|\bmen'?s\b|мужск/u;
 const WOMEN = /(?<!\p{L})qadin|\bwom[ae]n|женск/u;
 /** "dəsti", "set"; not "dəstək" (support) or "set with diamonds". */
 const SET =
-  /(?<!\p{L})dest(?:i|ini|in|de|den|ler\p{L}*)?(?!\p{L})|\bset\b(?! (?:with|in)\b)|комплект|гарнитур/u;
+  /(?<!\p{L})dest(?:i|ini|in|de|den|ler\p{L}*)?(?!\p{L})|\bset\b(?! (?:with|in)\b)|(?<!(?<!\p{L})в )комплект|гарнитур/u;
 const RING = /(?<!\p{L})uzu[ky]|\brings?\b|кольц/u;
 
 /** Pieces by category. An engagement or wedding word counts only next to a ring. */
@@ -269,16 +380,26 @@ function pieces(text: string): string[] {
  * rest of the text; two different pieces, a plain "üzük" and a plain "boyunbağı" choose nothing.
  */
 function category(text: string, title: string, categories: AutofillCategory[]): string | null {
+  // "Dəst halında deyil" is no set, "kişi üçün hədiyyə" is no men's piece.
+  const said = (part: string) =>
+    part
+      .split(CLAUSE)
+      .filter((p) => !DENIED.test(p))
+      .join("\n");
+  const men = said(text)
+    .split("\n")
+    .filter((p) => !/hediyye|gift|подар/u.test(p))
+    .join("\n");
   const offered = (slug: string) => (categories.some((c) => c.value === slug) ? slug : null);
   const inTitle = pieces(title);
-  if (KIDS.test(text)) return offered("usaq-zergerliyi");
+  if (KIDS.test(said(text))) return offered("usaq-zergerliyi");
   if (inTitle.length === 1 && inTitle[0] === "zaponkalar") return offered("zaponkalar");
-  if (MEN.test(text) && !WOMEN.test(text)) return offered("kisi-zergerliyi");
+  if (MEN.test(men) && !WOMEN.test(text)) return offered("kisi-zergerliyi");
   for (const [part, found] of [
     [title, inTitle],
     [text, pieces(text)],
   ] as const) {
-    if (SET.test(part)) return offered("destler");
+    if (SET.test(said(part))) return offered("destler");
     if (found.length > 0) return found.length === 1 ? offered(found[0]) : null;
   }
   // A category an admin added later: its own name in the text.
@@ -358,12 +479,13 @@ export function readProductText(
       .map((l) => l.replace(PHONE, " ").replace(YEAR, " "))
       .join("\n"),
   );
-  const { metal, fineness } = metalAndFineness(folded, options.finenesses);
+  const sure = stated(folded);
+  const { metal, fineness } = metalAndFineness(sure, options.finenesses);
   return {
     name: title,
     category: category(folded, fold(title ?? ""), options.categories),
     metal,
-    material: metal ? null : material(folded),
+    material: metal ? null : material(sure),
     fineness,
     weight: weight(folded),
     price: price(folded),

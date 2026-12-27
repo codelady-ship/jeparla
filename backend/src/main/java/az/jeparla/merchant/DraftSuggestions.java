@@ -2,6 +2,9 @@ package az.jeparla.merchant;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -57,6 +60,28 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static final Pattern CURRENCY_WORD = Pattern.compile(
             "₼|(?<!\\p{L})(?:azn|manat|man\\.|манат)(?!\\p{L})", FLAGS);
 
+    // Context of a number, on folded text (#598): the same rules as frontend lib/merchant/autofill.ts, keep both alike.
+    private static final Pattern PART_END = Pattern.compile(
+            "[,;|/]\\s|\\.\\s|\\n|₼|(?<!\\p{L})(?:azn|manat|манат)");
+    private static final Pattern RANGE_BEFORE = Pattern.compile("\\d\\s*[-–—]\\s*$");
+    private static final Pattern RANGE_AFTER = Pattern.compile("^\\s*[-–—]\\s*\\d");
+    private static final Pattern OTHER_CURRENCY = Pattern.compile(
+            "^\\s*(?:usd|dollar|\\$|eur|€|руб|р\\.|₽|rub|tl|₺|try|доллар|евро)");
+    private static final Pattern NEW_PRICE = Pattern.compile("yeni\\s+qiymet|yeni\\s*:?\\s*$|endiriml[ie]|new price"
+            + "|(?<!\\p{L})now(?!\\p{L})|нов\\p{L}*\\s+цен|со скидкой");
+    /** An old price, a discount or a delivery fee. */
+    private static final String NOT_PRICE_WORDS = "kohne|evvelki|old price|(?<!\\p{L})was(?!\\p{L})|стар\\p{L}*\\s+цен"
+            + "|раньше|endirim|discount|скидк|catdirilma|delivery|shipping|доставк";
+    private static final Pattern NOT_THE_PRICE = Pattern.compile(NOT_PRICE_WORDS);
+    private static final Pattern NOT_THE_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:" + NOT_PRICE_WORDS + ")");
+    /** "ölçü 17 450 AZN": a size or a model number run into the price. */
+    private static final Pattern NUMBERED_BEFORE = Pattern.compile(
+            "(?:olcu\\p{L}*|size|размер\\p{L}*|№|model|модель|kod|код)\\s*[.:#№]?\\s*$");
+    private static final Pattern STONE_BEFORE = Pattern.compile("(?:brilyant\\p{L}*|(?<!\\p{L})das\\p{L}*"
+            + "|(?<!\\p{L})qas\\p{L}*|almaz\\p{L}*|zirkon\\p{L}*|mirvari\\p{L}*|stones?|diamonds?|pearls?|камн\\p{L}*"
+            + "|бриллиант\\p{L}*|жемчуг\\p{L}*)\\s*(?:ceki\\p{L}*|weight|вес)?\\s*[:\\-–—]?\\s*$");
+    private static final Pattern NOT_GRAMS = Pattern.compile("^\\s*(?:mq|mg|мг|ct|karat|кар)");
+
     private static final Pattern HASHTAGS = Pattern.compile("(?:#[\\p{L}\\p{N}_]+[\\s,.]*)+");
 
     static DraftSuggestions of(String pageText) {
@@ -73,15 +98,65 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
         return YEAR.matcher(PHONE.matcher(text).replaceAll(" ")).replaceAll(" ");
     }
 
-    static Optional<BigDecimal> price(String text) {
-        Matcher m = PRICE.matcher(text);
-        if (m.find()) {
-            String whole = m.group(1) != null ? m.group(1) : m.group(3);
-            String cents = m.group(1) != null ? m.group(2) : m.group(4);
-            return money(whole, cents);
+    /** Lower case with Azerbaijani letters as ASCII, one character for one, so positions stay the same. */
+    private static String fold(String text) {
+        return text.replace('İ', 'i').toLowerCase(Locale.ROOT).replace('ə', 'e').replace('ı', 'i').replace('ş', 's')
+                .replace('ç', 'c').replace('ğ', 'g').replace('ö', 'o').replace('ü', 'u');
+    }
+
+    /** The words of the same part of the line before a number: after the last comma, sentence or price. */
+    private static String before(String text, int at) {
+        String[] parts = PART_END.split(text.substring(Math.max(0, at - 60), at), -1);
+        return parts[parts.length - 1];
+    }
+
+    private static String after(String text, int end) {
+        return text.substring(end, Math.min(text.length(), end + 30));
+    }
+
+    /** The one value of a list; two different ones do not say which is this piece's. */
+    private static Optional<BigDecimal> only(List<BigDecimal> values) {
+        BigDecimal first = values.getFirst();
+        return values.stream().allMatch(v -> v.compareTo(first) == 0) ? Optional.of(first) : Optional.empty();
+    }
+
+    /**
+     * The price of the piece (#598): the one marked as new or discounted, else the only one left without old
+     * prices, discounts and delivery fees. Two different prices, a range or another currency give nothing.
+     */
+    static Optional<BigDecimal> price(String raw) {
+        String text = fold(raw);
+        for (Pattern pattern : List.of(PRICE, PRICE_LABEL)) {
+            List<BigDecimal> marked = new ArrayList<>();
+            List<BigDecimal> plain = new ArrayList<>();
+            Matcher m = pattern.matcher(text);
+            while (m.find()) {
+                boolean first = pattern == PRICE_LABEL || m.group(1) != null;
+                String whole = first ? m.group(1) : m.group(3);
+                String words = before(text, m.start());
+                String after = after(text, m.end());
+                if (OTHER_CURRENCY.matcher(after).find()) {
+                    continue;
+                }
+                if (RANGE_BEFORE.matcher(words).find() || RANGE_AFTER.matcher(after).find()
+                        || (!whole.chars().allMatch(Character::isDigit) && NUMBERED_BEFORE.matcher(words).find())) {
+                    return Optional.empty();
+                }
+                Optional<BigDecimal> value = money(whole, first ? m.group(2) : m.group(4));
+                if (value.isEmpty()) {
+                    continue;
+                }
+                if (NEW_PRICE.matcher(words).find()) {
+                    marked.add(value.get());
+                } else if (!NOT_THE_PRICE.matcher(words).find() && !NOT_THE_PRICE_AFTER.matcher(after).find()) {
+                    plain.add(value.get());
+                }
+            }
+            if (!marked.isEmpty() || !plain.isEmpty()) {
+                return only(marked.isEmpty() ? plain : marked);
+            }
         }
-        Matcher label = PRICE_LABEL.matcher(text);
-        return label.find() ? money(label.group(1), label.group(2)) : Optional.empty();
+        return Optional.empty();
     }
 
     private static Optional<BigDecimal> money(String whole, String cents) {
@@ -90,19 +165,26 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
         return value.signum() > 0 && value.precision() - value.scale() <= 10 ? Optional.of(value) : Optional.empty();
     }
 
-    static Optional<BigDecimal> weight(String text) {
-        Matcher label = WEIGHT_LABEL.matcher(text);
-        while (label.find()) {
-            Optional<BigDecimal> value = grams(label, BigDecimal.valueOf(10_000));
-            if (value.isPresent()) {
-                return value;
+    /** The piece's weight: labelled first; never a stone's, milligrams, a range or one of two different weights. */
+    static Optional<BigDecimal> weight(String raw) {
+        String text = fold(raw);
+        for (Pattern pattern : List.of(WEIGHT_LABEL, WEIGHT)) {
+            List<BigDecimal> found = new ArrayList<>();
+            Matcher m = pattern.matcher(text);
+            while (m.find()) {
+                String words = before(text, m.start());
+                String after = after(text, m.end());
+                if (STONE_BEFORE.matcher(words).find() || NOT_GRAMS.matcher(after).find()) {
+                    continue;
+                }
+                if (RANGE_BEFORE.matcher(words).find() || RANGE_AFTER.matcher(after).find()) {
+                    return Optional.empty();
+                }
+                grams(m, pattern == WEIGHT_LABEL ? BigDecimal.valueOf(10_000) : MAX_UNLABELLED_WEIGHT)
+                        .ifPresent(found::add);
             }
-        }
-        Matcher m = WEIGHT.matcher(text);
-        while (m.find()) {
-            Optional<BigDecimal> value = grams(m, MAX_UNLABELLED_WEIGHT);
-            if (value.isPresent()) {
-                return value;
+            if (!found.isEmpty()) {
+                return only(found);
             }
         }
         return Optional.empty();

@@ -125,4 +125,23 @@ describe("pressing fill again", () => {
     expect(again.kept).toEqual(["name"]);
     expect(again.same).toContain("description");
   });
+
+  it("chooses bijouterie in a mixed store when the text names only its metal (#599)", () => {
+    const titan: Autofill = { ...reading, metal: null, fineness: null, material: "TITANIUM" };
+    const { patch, filled } = applyAutofill(form(), titan, categories, false, true);
+    expect(patch).toMatchObject({
+      materialKind: "FASHION",
+      material: "TITANIUM",
+      pricingMode: "FIXED",
+    });
+    expect(patch.notPreciousConfirmed).toBeUndefined();
+    expect(filled).toContain("material");
+    // A kind or a metal the seller chose stays, and a precious store has no material.
+    for (const [p, mixed] of [
+      [form({ materialKind: "PRECIOUS" }), true],
+      [form({ metal: "GOLD" }), true],
+      [form(), false],
+    ] as const)
+      expect(applyAutofill(p, titan, categories, false, mixed).patch.material).toBeUndefined();
+  });
 });
