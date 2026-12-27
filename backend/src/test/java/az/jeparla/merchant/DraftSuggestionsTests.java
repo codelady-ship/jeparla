@@ -50,7 +50,19 @@ class DraftSuggestionsTests {
             "'Brilyant (0,25 q), qızıl üzük 585' |  | ",
             "'Daşın ümumi çəkisi 0,3 q\nQızıl üzük 585' |  | ",
             "'Qızıl üzük 3,2 q brilyant qaşlı' |  | 3.2",
-            "'Qızıl üzük 3,2 q, zümrüd 0,4 q' |  | 3.2"
+            "'Qızıl üzük 3,2 q, zümrüd 0,4 q' |  | 3.2",
+            // #613
+            "'Gümüş üzük 925\n4,1 q\nSirkon daş\n60 AZN' | 60 | 4.1",
+            "'Qızıl üzük\nƏyar: 585\nÇəkisi: 3,2 q\nDaş: brilyant' |  | 3.2",
+            "'Qızıl üzük\nƏyar: 585\nÇəkisi: 3,2 q\nDaşlar: 5 ədəd, 0,3 q' |  | 3.2",
+            "'350 AZN endirimdən sonra\n500 AZN' | 350 | ",
+            "'Endirim qiymətdən 50 AZN, qiymət 500 AZN' | 500 | ",
+            "'Çatdırılma: Bakı 5 AZN\nRayonlar 10 AZN\nQiymət: soruşun' |  | ",
+            "'Qızıl sırğa 585, 1,0 q 150 AZN' | 150 | 1.0",
+            "'Üzük 450 AZN\nÇatdırılma pulsuz' | 450 | ",
+            "'Üzük 450 AZN, çatdırılma pulsuz' | 450 | ",
+            "'Üzük 450 AZN çatdırılma var' | 450 | ",
+            "'Çəki 1 q\n150 AZN' | 150 | 1"
     })
     void onlyThePieceItselfIsRead(String text, BigDecimal price, BigDecimal weight) {
         DraftSuggestions read = DraftSuggestions.of(text);

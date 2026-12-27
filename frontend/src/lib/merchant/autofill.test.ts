@@ -486,3 +486,52 @@ describe("follow-up of the #607 review", () => {
     expect(read(text)).toMatchObject({ price, weight });
   });
 });
+
+describe("follow-up of the #610 review: text line by line", () => {
+  it.each<[string, string | null, string | null]>([
+    ["Üzük\nMetal: gümüş\nÖrtük: rodium\nƏyar: 925", "SILVER", "5"],
+    ["Gümüş üzük\nMetal: gümüş\nÖrtük: rodium\nƏyar: 925", "SILVER", "5"],
+    ["Üzük\nMetal: ağ qızıl\nÖrtük: rodium\nƏyar: 585", "GOLD", "2"],
+    ["Кольцо\nМеталл: серебро\nПокрытие: родий\nПроба: 925", "SILVER", "5"],
+    ["Üzük\nMetal: gümüş\nÖrtük: 18K qızıl\nƏyar: 925", "SILVER", "5"],
+    ["Üzük\nMaterial: polad\nÖrtük: 18K qızıl", null, null],
+    ["Кольцо\nМатериал: сталь\nПокрытие: золото 18K", null, null],
+    ["Üzük\nÖrtük: 18K qızıl", null, null],
+    ["Ring\nMaterial: Silver\nPlating: rhodium\nFineness: 925", "SILVER", "5"],
+    ["Qızıl üzük\nƏyar: 585\nÇəki: 3,2 q\nQiymət: 450 AZN", "GOLD", "2"],
+    ["Üzük\nƏyar: 585\nÇəki: 3,2 q", "GOLD", "2"],
+    ["Ring, 18K plated", null, null],
+    ["18K örtüklü üzük", null, null],
+    ["14K suyuna salınmış sırğa", null, null],
+    ["Qızıl rəngli üzük, 18K", null, null],
+    ["Gold tone ring, 18K", null, null],
+    ["18K gold layered necklace", null, null],
+    ["Ring 18K GP", null, null],
+    ["Кольцо с напылением золота 585", null, null],
+    ["No 12 qızıl üzük", "GOLD", null],
+    ["Platin üzük 950", "PLATINUM", "6"],
+    ["Qızıl üzük, rəngi sarı\nƏyar 585", "GOLD", "2"],
+  ])("reads the metal of the piece, not of its coating: %s", (text, metal, fineness) => {
+    expect(read(text)).toMatchObject({ metal, fineness });
+  });
+
+  it("does not turn rhodium-plated silver into a plated bijouterie piece", () => {
+    expect(read("Üzük\nMetal: gümüş\nÖrtük: rodium").material).toBeNull();
+  });
+
+  it.each<[string, string | null, string | null]>([
+    ["Gümüş üzük 925\n4,1 q\nSirkon daş\n60 AZN", "60", "4.1"],
+    ["Qızıl üzük\nƏyar: 585\nÇəkisi: 3,2 q\nDaş: brilyant", null, "3.2"],
+    ["Qızıl üzük\nƏyar: 585\nÇəkisi: 3,2 q\nDaşlar: 5 ədəd, 0,3 q", null, "3.2"],
+    ["350 AZN endirimdən sonra\n500 AZN", "350", null],
+    ["Endirim qiymətdən 50 AZN, qiymət 500 AZN", "500", null],
+    ["Çatdırılma: Bakı 5 AZN\nRayonlar 10 AZN\nQiymət: soruşun", null, null],
+    ["Qızıl sırğa 585, 1,0 q 150 AZN", "150", "1.0"],
+    ["Üzük 450 AZN\nÇatdırılma pulsuz", "450", null],
+    ["Üzük 450 AZN, çatdırılma pulsuz", "450", null],
+    ["Üzük 450 AZN çatdırılma var", "450", null],
+    ["Çəki 1 q\n150 AZN", "150", "1"],
+  ])("reads price and weight within their lines: %s", (text, price, weight) => {
+    expect(read(text)).toMatchObject({ price, weight });
+  });
+});

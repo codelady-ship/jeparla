@@ -96,16 +96,18 @@ const before = (text: string, at: number) =>
     .slice(Math.max(0, at - 60), at)
     .split(/[,;|/]\s|\.\s|\n|₼|(?<!\p{L})(?:azn|manat|манат)/u)
     .at(-1)!;
+/** The words after a number, on its own line. */
+const after = (text: string, end: number) => text.slice(end, end + 30).split("\n")[0];
 /** "3-4 q", "300 - 500 AZN": the second number of a range. */
 const RANGE_BEFORE = /\d\s*[-–—]\s*$/u;
 const OTHER_CURRENCY = /^\s*(?:usd|dollar|\$|eur|€|руб|р\.|₽|rub|tl|₺|try|доллар|евро)/u;
 const NEW_PRICE =
-  /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой|endirim(?:den)?\s+(?:sonra|qiymet)|after discount|sale price|после скидк/u;
+  /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой|endirim(?:den\s+sonra|\s+qiymeti?(?!\p{L}))|after discount|sale price|после скидк/u;
 /** "500 AZN, 350 AZN endirimdən sonra"; not "500 AZN endirimdən sonra 350 AZN". */
 const NEW_PRICE_AFTER =
   /^\s*\(?\s*(?:endirimden\s+sonra|endirim\s+qiymeti|after discount|после скидки)(?!\s*[:\-–—]?\s*\d)/u;
 /** An old price, a discount or a delivery fee. */
-const NOT_THE_PRICE = String.raw`kohne|evvelki|old price|(?<!\p{L})was(?!\p{L})|стар\p{L}*\s+цен|раньше|endirim|discount|скидк|catdirilma|delivery|shipping|доставк`;
+const NOT_THE_PRICE = String.raw`kohne|evvelki|old price|(?<!\p{L})was(?!\p{L})|стар\p{L}*\s+цен|раньше|endirim|discount|скидк|(?:catdirilma|delivery|shipping|доставк)(?!\p{L}*\s+(?:pulsuz|odenissiz|var(?!\p{L})|free|бесплатн))|(?<!\p{L})(?:rayon|bolge|region|район|регион)`;
 const NOT_THE_PRICE_BEFORE = re(NOT_THE_PRICE);
 const NOT_THE_PRICE_AFTER = re(String.raw`^\s*\(?\s*(?:${NOT_THE_PRICE})`);
 /** "Çatdırılma: Bakı 5 AZN, rayonlar 10 AZN": the later amounts of a delivery list. */
@@ -128,17 +130,17 @@ function price(text: string): string | null {
     for (const m of sources.flatMap((source) => [...text.matchAll(re(source, "g"))])) {
       const at = m.index ?? 0;
       const words = before(text, at);
-      const after = text.slice(at + m[0].length, at + m[0].length + 30);
+      const next = after(text, at + m[0].length);
       // Money has at most 2 decimals; "1.250" is not a price we can read safely.
-      if ((m[2] && m[2].length > 2) || OTHER_CURRENCY.test(after)) continue;
-      if (RANGE_BEFORE.test(words) || /^\s*[-–—]\s*\d/u.test(after)) return null;
+      if ((m[2] && m[2].length > 2) || OTHER_CURRENCY.test(next)) continue;
+      if (RANGE_BEFORE.test(words) || /^\s*[-–—]\s*\d/u.test(next)) return null;
       if (/\D/u.test(m[1]) && NUMBERED_BEFORE.test(words)) return null;
       const v = decimal(m[1], m[2]);
       if (!(Number(v) > 0) || v.replace(".", "").length > 10) continue;
-      if (PER_GRAM_BEFORE.test(words) || PER_GRAM_AFTER.test(after)) continue;
-      if (NEW_PRICE.test(words) || NEW_PRICE_AFTER.test(after)) marked.push(v);
+      if (PER_GRAM_BEFORE.test(words) || PER_GRAM_AFTER.test(next)) continue;
+      if (NEW_PRICE.test(words) || NEW_PRICE_AFTER.test(next)) marked.push(v);
       else if (DELIVERY_LIST.test(lineBefore(text, at))) continue;
-      else if (!NOT_THE_PRICE_BEFORE.test(words) && !NOT_THE_PRICE_AFTER.test(after)) plain.push(v);
+      else if (!NOT_THE_PRICE_BEFORE.test(words) && !NOT_THE_PRICE_AFTER.test(next)) plain.push(v);
     }
     // A labelled number without a currency counts only when no price has one.
     if (marked.length > 0) return only(marked);
@@ -153,6 +155,8 @@ const STONE = String.raw`(?<!\p{L})(?:brilyant|das|qas|almaz|zirkon|sirkon|mirva
 const STONE_BEFORE = re(
   String.raw`${STONE}\s*(?:umumi\s*|total\s*|общ\p{L}*\s*)?(?:ceki\p{L}*|weight|вес)?\s*[(:\-–—]*\s*$`,
 );
+/** "Daşlar: 5 ədəd, 0,3 q": a line about the stones. */
+const STONE_LINE = re(String.raw`^\s*${STONE}\s*:`);
 /** "0,3 q brilyant"; not "3,2 q brilyant qaşlı", "3,2 q daşlı": there the piece is weighed. */
 const STONE_AFTER = re(
   String.raw`^\s*\(?\s*(?!\p{L}*l[iu](?!\p{L})|\p{L}+\s+(?:qas|das)\p{L}*l[iu](?!\p{L}))${STONE}`,
@@ -171,11 +175,17 @@ function weight(text: string): string | null {
     for (const m of text.matchAll(re(source, "g"))) {
       const at = m.index ?? 0;
       const words = before(text, at);
-      const after = text.slice(at + m[0].length, at + m[0].length + 30);
-      if (STONE_BEFORE.test(words) || STONE_AFTER.test(after) || NOT_GRAMS.test(after)) continue;
-      if (RANGE_BEFORE.test(words) || /^\s*[-–—]\s*\d/u.test(after)) return null;
+      const next = after(text, at + m[0].length);
+      if (
+        STONE_LINE.test(lineBefore(text, at)) ||
+        STONE_BEFORE.test(words) ||
+        STONE_AFTER.test(next) ||
+        NOT_GRAMS.test(next)
+      )
+        continue;
+      if (RANGE_BEFORE.test(words) || /^\s*[-–—]\s*\d/u.test(next)) return null;
       const v = decimal(m[1], m[2]);
-      if (Number(v) === 1 && source === WEIGHT_UNIT && PRICE_FOLLOWS.test(after)) continue;
+      if (v === "1" && source === WEIGHT_UNIT && PRICE_FOLLOWS.test(next)) continue;
       if (Number(v) > 0 && Number(v) <= max) found.push(v);
     }
     if (found.length > 0) return only(found);
@@ -187,19 +197,19 @@ const METAL_WORDS: [MetalType, RegExp][] = [
   // Not "qızılı" (golden), "qızılgül" (rose), "golden", "золотистый".
   ["GOLD", /qizil(?!i(?!\p{L})|\s?gul)|\bgold(?!en)|(?<!по)золот(?!ист)/gu],
   ["SILVER", /gumus(?!u(?!\p{L}))|silver|(?<!по)серебр(?!ист)/gu],
-  ["PLATINUM", /platin|платин/gu],
+  ["PLATINUM", /platin(?!g)|платин/gu],
   ["PALLADIUM", /palladi|паллади/gu],
 ];
 /** Parts of a text that say one thing each: lines, sentences, "a, b" (never "3,2"). */
 const CLAUSE = /[,;](?!\d)|\.(?=\s|$)|\n/u;
 /** "gold plated", "qızıl suyuna", "qızıl örtüklü", "polad rəngli", "gold-filled": a coating or a colour. */
 const COATING_AFTER =
-  /^\p{L}*[\s-]*(?:plated|plating|electroplat|filled|coat|dipp|over(?!\p{L})|pvd|tone|vermeil|suy|ortu|ile\s+ortul|cekil|salin|kaplama|vari|kimi|reng|colou?r|цвет|покрыт|напылен)/u;
+  /^\p{L}*[\s-]*(?:plated|plating|electroplat|filled|layer|coat|dipp|over(?!\p{L})|pvd|tone|vermeil|suy|ortu|ile\s+ortul|cekil|salin|kaplama|vari|kimi|reng|colou?r|цвет|покрыт|напылен)/u;
 /** "nikelsiz"; "polad qutuda", "polad iynə": the box or a small part, not the piece. */
 const NOT_AFTER =
   /^s[iu]z(?!\p{L})|^\p{L}*\s+(?:qutu|iyne|qifil|qarmaq|box|clasp|pins?(?!\p{L})|posts?(?!\p{L})|hook|короб|зам[ок]|застеж|швенз)/u;
 const NOT_BEFORE =
-  /(?:^|[^\p{L}])(?:no|non|под|цвета?|покрыт\p{L}*|(?:plated|coated|dipped|covered) (?:with|in)|pvd|over|nickel|german|tibetan)[\s-]+(?:\d+\s?\p{L}*\s+)?$/u;
+  /(?:^|[^\p{L}])(?:(?:no|non|nickel|german|tibetan)[\s-]+|(?:под|цвета?|покрыт\p{L}*|напылен\p{L}*|(?:plated|coated|dipped|covered) (?:with|in)|pvd|over)[\s-]+(?:\d+\s?\p{L}*\s+)?)$/u;
 /** A part of the text that denies something ("qızıl və ya gümüş deyil") names no metal, set or wearer. */
 const DENIED = /(?<!\p{L})(?:deyil\p{L}*|yoxdur?|olmayan|not|without|не|без|нет)(?!\p{L})/u;
 /** An imitation: no metal the text names can be trusted. */
@@ -210,19 +220,32 @@ const COSTUME = /bijuter|бижутер|costume jewel|fashion jewel/u;
 const SHOP_LINE = /magazasi|zergerlik evi|(?<!\p{L})(?:shop|store|магазин|салон)(?!\p{L})/u;
 const ADDRESS = /(?:https?:\/\/|www\.)\S+|@[\w.]+|\b[\w-]+\.(?:az|com|net|ru)\b/gu;
 
+/** "Örtük: 18K qızıl", "Plating: rhodium": a line about the coating only. */
+const COATING_LINE =
+  /^\s*(?:ortuk|ortuyu|uz ortuyu|kaplama|(?:gold |silver )?(?:plating|coating)|finish|покрытие|напыление)\s*[:\-–—]/u;
+/** Said the way the rules below know: "qızıl örtüklü"; rhodium and other coatings say nothing. */
+const coatingLine = (line: string) =>
+  [
+    /qizil|gold|золот/u.test(line) && "qizil ortuklu",
+    /gumus|silver|серебр/u.test(line) && "gumus ortuklu",
+  ]
+    .filter(Boolean)
+    .join(" ; ");
+
 /** The text without the lines and parts that say nothing sure about what the piece is. */
 const stated = (text: string) =>
   text
     .split("\n")
     .filter((line) => !SHOP_LINE.test(line))
     .map((line) =>
-      line
+      (COATING_LINE.test(line) ? coatingLine(line) : line)
         .replace(ADDRESS, " ")
         .split(CLAUSE)
         .filter((part) => !DENIED.test(part))
         .join(" ; "),
     )
-    .join("\n");
+    // The ";" keeps words and numbers of different lines apart: "Metal: gümüş / Örtük: rodium".
+    .join(" ;\n");
 
 /** Where the text names one of these as what the piece is made of; coatings, colours and parts do not count. */
 function mentions<T>(text: string, words: [T, RegExp][]): T[] {
@@ -251,7 +274,7 @@ const MATERIAL_WORDS: [MetalMaterial, RegExp][] = [
 const PLATED_WORDS: [MetalMaterial, RegExp][] = [
   [
     "GOLD_PLATED",
-    /qizil(?:la|a|le|e)?\s*(?:suy|ortu|ile\s+ortul|kaplama|cekil|salin)|gold[\s-]*(?:plat|electroplat|filled|coat|dipp|over(?!\p{L})|pvd)|(?:(?:plated|coated|dipped|covered)\s(?:with|in)|pvd)\s(?:\S{1,6}\s)?gold|vermeil|позоло[тч]|золот\p{L}{0,4}\s+(?:покрыт|напылен)|покрыт\p{L}{0,4}\s(?:\S{1,6}\s)?золот/gu,
+    /qizil(?:la|a|le|e)?\s*(?:suy|ortu|ile\s+ortul|kaplama|cekil|salin)|gold[\s-]*(?:plat|electroplat|filled|layer|coat|dipp|over(?!\p{L})|pvd)|(?:(?:plated|coated|dipped|covered)\s(?:with|in)|pvd)\s(?:\S{1,6}\s)?gold|vermeil|позоло[тч]|золот\p{L}{0,4}\s+(?:покрыт|напылен)|покрыт\p{L}{0,4}\s(?:\S{1,6}\s)?золот|напылен\p{L}{0,4}\s(?:\S{1,6}\s)?золот|(?<![\d.,])\d{1,2}\s?(?:k|kt|karat|карат)\s*(?:gp(?!\p{L})|plat(?!in(?!g))|ortu|suy|filled|layer|coat)/gu,
   ],
   [
     "SILVER_PLATED",
@@ -310,12 +333,19 @@ function finenessNumbers(text: string): FinenessFound[] {
         found.push({ value: Number(m[1]), part });
       }
     }
-  return found;
+  // The same number said again in the same part adds nothing.
+  return [...new Map(found.map((f) => [`${f.value} ${f.gold ?? ""} ${f.part}`, f])).values()];
 }
 
 const PLATING_OF: Partial<Record<MetalType, RegExp>> = {
   GOLD: re(PLATED_WORDS[0][1].source),
   SILVER: re(PLATED_WORDS[1][1].source),
+};
+
+/** "Qızıl rəngli üzük, 18K", "gold tone": a colour; not "qızıl rəngi: sarı". */
+const COLOUR_OF: Partial<Record<MetalType, RegExp>> = {
+  GOLD: /(?:qizil|gold)[\s-]*(?:rengli|rengde|tone|colou?red)/u,
+  SILVER: /(?:gumus|silver)[\s-]*(?:rengli|rengde|tone|colou?red)/u,
 };
 
 function metalAndFineness(
@@ -330,8 +360,8 @@ function metalAndFineness(
   // a number is the piece's own only in a part that names the metal itself.
   const ofCoating = (metal: MetalType, part: string) => {
     const coating = PLATING_OF[metal];
-    if (!coating?.test(text)) return false;
-    return coating.test(part) || !mentions(part, METAL_WORDS).includes(metal);
+    if (!coating?.test(text) && !COLOUR_OF[metal]?.test(text)) return false;
+    return coating?.test(part) || !mentions(part, METAL_WORDS).includes(metal);
   };
   const read = new Map<string, AutofillFineness>();
   for (const c of finenessNumbers(text)) {
