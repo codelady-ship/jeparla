@@ -322,3 +322,107 @@ describe("only what the text says (#594)", () => {
     expect(read(text).category).toBe(category);
   });
 });
+
+/** The same texts as backend `DraftSuggestionsTests` (#598). */
+const PRICES_AND_WEIGHTS: [string, string | null, string | null][] = [
+  ["Köhnə qiymət: 500 AZN\nYeni qiymət: 350 AZN", "350", null],
+  ["Старая цена 500 манат, новая цена 350 манат", "350", null],
+  ["Endirim 50 AZN, qiymət 450 AZN", "450", null],
+  ["Çatdırılma 5 AZN. Qiymət 120 AZN", "120", null],
+  ["Üzük 120 AZN, 5 AZN çatdırılma", "120", null],
+  ["Qiymət: 100 USD", null, null],
+  ["Цена: 5000 руб", null, null],
+  ["Üzük ölçü 17 450 AZN", null, null],
+  ["Üzük № 12 450 AZN", null, null],
+  ["Üzük 300-500 AZN", null, null],
+  ["Üzük 300 AZN, sırğa 200 AZN", null, null],
+  ["Brilyant 0,25 q, qızıl üzük 585, 3,2 q", null, "3.2"],
+  ["Вес камня 0,3 г, вес изделия 4 г", null, "4"],
+  ["Çəki: 500 mq", null, null],
+  ["Üzüklər 4,00 q və 5,29 q", null, null],
+  ["Brilyant üzük 3,2 q", null, "3.2"],
+  ["Qiymət: 1 250 AZN\nÇəki: 3,2 q", "1250", "3.2"],
+];
+
+describe("follow-up of the #595 review", () => {
+  it.each(PRICES_AND_WEIGHTS)("reads the price and the weight of %j", (text, price, weight) => {
+    expect(read(text)).toMatchObject({ price, weight });
+  });
+
+  it.each([
+    // The fineness of a coating (#596).
+    "Stainless steel ring\n18K gold plated\n45 AZN",
+    "Stainless steel ring 18K, gold plated",
+    "Paslanmayan polad boyunbağı, 18K qızıl örtük",
+    "Paslanmayan polad sırğa\n18K qızıl suyuna salınıb",
+    "Brass earrings, 14k gold plated",
+    "Latun üzük\nQızıl örtük 750 əyar",
+    "Серьги, сталь, позолота 18K",
+    "Кольцо, сталь с позолотой 750 пробы",
+    "18K gold-plated earrings",
+    "Polad üzük, 14K qızıl detallı",
+    // Imitations, denials and shop names (#597).
+    "Imitation gold ring",
+    "Fake gold chain",
+    "Yalançı qızıl zəncir",
+    "Имитация золота, кольцо",
+    "Серьги под золото",
+    "Серьги цвета золота",
+    "Серьги, покрытие золото",
+    "Qızıl ilə örtülmüş sırğa",
+    "Qızıl kaplama kolye",
+    "Qızılvari sırğa",
+    "Gümüş kimi parlayır, qaralmır. Sırğa",
+    "Bu üzük qızıl və ya gümüş deyil",
+    "Qızıl olmayan üzük",
+    "Not made of gold",
+    "Не из золота",
+    "Nickel silver ring",
+    "German silver ring",
+    "Tibetan silver bracelet",
+    "Gold Baku mağazası\nSırğa",
+    "www.goldshop.az sırğa",
+    "Üzük\nİnstagram: @gold_baku",
+  ])("does not read a precious metal from %j", (text) => {
+    expect(read(text)).toMatchObject({ metal: null, fineness: null });
+  });
+
+  it.each([
+    "Эти серьги стали хитом",
+    "Mirvari sırğa, polad iynə",
+    "Kauçuk qolbaq, polad qıfıl",
+    "Pearl bracelet with steel clasp",
+    "Mis və nikel yoxdur, sırğa",
+    "Polad qutuda qolbaq",
+    "Titanik asqı",
+  ])("does not read a material from %j", (text) => {
+    expect(read(text).material).toBeNull();
+  });
+
+  it("keeps the real metal next to a coating or a box", () => {
+    expect(read("Gümüş üzük 925, 14K qızıl suyuna")).toMatchObject({
+      metal: "SILVER",
+      fineness: "5",
+    });
+    expect(read("Кольцо из нержавеющей стали").material).toBe("STAINLESS_STEEL");
+  });
+
+  it("leaves the fineness empty when there are two, or the number is a model", () => {
+    for (const text of [
+      "14K və ya 18K qızıl üzük",
+      "Qızıl 585 və 750 əyar mövcuddur",
+      "Qızıl üzük, model 750",
+    ])
+      expect(read(text)).toMatchObject({ metal: "GOLD", fineness: null });
+    expect(read("Gümüş üzük kod 925")).toMatchObject({ metal: "SILVER", fineness: null });
+  });
+
+  it("reads the piece, not the box, a denied set or a gift for him", () => {
+    for (const text of [
+      "В комплекте коробка\nСерьги",
+      "Dəst halında deyil, sırğa",
+      "Kişi üçün hədiyyə: sevgilinizə sırğa",
+    ])
+      expect(read(text).category).toBe("sirgalar");
+  });
+});
