@@ -13,6 +13,7 @@ const reading: Autofill = {
   name: "Leyla — qızıl nişan üzüyü",
   category: "nisan-uzukleri",
   metal: "GOLD",
+  material: null,
   fineness: "2",
   weight: "3.2",
   price: "1250",

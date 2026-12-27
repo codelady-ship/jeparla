@@ -210,8 +210,12 @@ export type MaterialKind = "PRECIOUS" | "FASHION";
 export const FASHION_MATERIALS = [
   "BEADS",
   "STAINLESS_STEEL",
+  "TITANIUM",
+  "TUNGSTEN",
+  "ALUMINIUM",
   "COPPER",
   "BRASS",
+  "METAL_ALLOY",
   "SILVER_PLATED",
   "GOLD_PLATED",
   "LEATHER",

@@ -15,7 +15,7 @@ export type AutofillApplied = {
 /**
  * "Fill from text" (#329) on the product form: only empty fields are filled; what the seller
  * already typed or chose is kept and reported back, so nothing she wrote is lost. Metal and
- * fineness are left out for bijouterie (FASHION).
+ * fineness are left out for bijouterie (FASHION), which has a material instead.
  */
 export function applyAutofill(
   p: ProductInput,
@@ -55,6 +55,10 @@ export function applyAutofill(
   if (!fashion && a.metal) {
     const metal = a.metal;
     put("metal", p.metal, metal, !p.metal, () => (patch.metal = metal));
+  }
+  if (fashion && a.material) {
+    const material = a.material;
+    put("material", p.material ?? "", material, !p.material, () => (patch.material = material));
   }
   if (!fashion && a.fineness) {
     const fineness = a.fineness;

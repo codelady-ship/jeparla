@@ -12,6 +12,9 @@ const categories = [
   { value: "broslar", label: "Broşlar" },
   { value: "kisi-zergerliyi", label: "Kişi zərgərliyi" },
   { value: "usaq-zergerliyi", label: "Uşaq zərgərliyi" },
+  { value: "diger-uzukler", label: "Digər üzüklər" },
+  { value: "ayaq-qolbaqlari", label: "Ayaq qolbaqları" },
+  { value: "zaponkalar", label: "Zaponkalar" },
 ];
 
 const finenesses: AutofillFineness[] = [
@@ -41,6 +44,7 @@ describe("reading a product's text", () => {
       name: "Leyla — qızıl nişan üzüyü",
       category: "nisan-uzukleri",
       metal: "GOLD",
+      material: null,
       fineness: "2",
       weight: "3.2",
       price: "1250.50",
@@ -260,5 +264,61 @@ describe("follow-up of the #330 re-review", () => {
   it("does not let hashtags decide the metal or the category", () => {
     expect(read("Sırğa 3 q\n#qizil #uzuk")).toMatchObject({ metal: null, category: "sirgalar" });
     expect(read("Yeni model\n#gumus #sirga")).toMatchObject({ metal: null, category: null });
+  });
+});
+
+describe("only what the text says (#594)", () => {
+  it.each([
+    ["Titan alyans\n120 AZN", "TITANIUM", "toy-uzukleri"],
+    ["Volfram nişan üzüyü", "TUNGSTEN", "nisan-uzukleri"],
+    ["Paslanmayan polad qolbaq, 316L", "STAINLESS_STEEL", "qolbaqlar"],
+    ["Polad zəncir, qızılı rəng", "STAINLESS_STEEL", "zencirler"],
+    ["Mis sırğa", "COPPER", "sirgalar"],
+    ["Titanium wedding band", "TITANIUM", "toy-uzukleri"],
+    ["Обручальное кольцо из вольфрама", "TUNGSTEN", "toy-uzukleri"],
+    ["Стальные запонки", "STAINLESS_STEEL", "zaponkalar"],
+    ["Qızıl suyuna salınmış ayaq qolbağı", "GOLD_PLATED", "ayaq-qolbaqlari"],
+  ])("reads the material and the category of %j", (text, material, category) => {
+    expect(read(text)).toMatchObject({ metal: null, material, category });
+  });
+
+  it.each([
+    "Polad sırğa, qızıl detallı",
+    "Polad sırğa, qızıl suyuna",
+    "Dəri qolbaq, polad qıfıl",
+    "Titan ərintisi üzük",
+    "Polad deyil",
+    "Titan rəngli üzük",
+    "Misal üçün üzük",
+    "Bürünc üzük",
+  ])("leaves metal and material empty for %j", (text) => {
+    expect(read(text)).toMatchObject({ metal: null, material: null, fineness: null });
+  });
+
+  it.each(["Qızılı qolbaq", "Golden bracelet", "Qızıl deyil", "Qızıl və gümüş üzük", "Не золото"])(
+    "does not call %j gold",
+    (text) => {
+      expect(read(text).metal).toBeNull();
+    },
+  );
+
+  it("keeps a precious metal its fineness confirms", () => {
+    expect(read("Gümüş üzük 925, qızıl suyuna")).toMatchObject({ metal: "SILVER", material: null });
+    expect(read("Qızıl üzük 585, polad qutuda")).toMatchObject({ metal: "GOLD", material: null });
+  });
+
+  it.each([
+    ["Müştəri dəstəyi 24 saat", null],
+    ["Keyfiyyət nişanı olan sırğa", "sirgalar"],
+    ["Toy sırğası", "sirgalar"],
+    ["Nişan və toy üzüyü", "toy-uzukleri"],
+    ["Üzük və sırğa", null],
+    ["Sırğa\nQolbaqlarımızla da gözəl görünür", "sirgalar"],
+    ["Sırğa\nUşaqlardan uzaq saxlayın", "sirgalar"],
+    ["Kişi və qadın üçün qolbaq", "qolbaqlar"],
+    ["Zəncirli asqı", "asqilar"],
+    ["Ring set with zircon", null],
+  ])("reads the category of %j as %j", (text, category) => {
+    expect(read(text).category).toBe(category);
   });
 });

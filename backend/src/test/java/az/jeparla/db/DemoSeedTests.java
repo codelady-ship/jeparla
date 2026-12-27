@@ -67,7 +67,7 @@ class DemoSeedTests {
     @Test
     void seedHasTheFixtureCounts() {
         assertThat(count("stores")).isEqualTo(6);
-        assertThat(count("categories")).isEqualTo(12);
+        assertThat(count("categories")).as("V61 and V99").isEqualTo(17);
         assertThat(count("finenesses")).as("the 10 reference finenesses of V61").isEqualTo(10);
         assertThat(count("products")).isEqualTo(60);
         assertThat(count("product_variants")).isEqualTo(60);
@@ -181,7 +181,7 @@ class DemoSeedTests {
     void everyDemoProductIsPublicAndCategoriesAreTranslated() {
         assertThat(products.findPublic(PageRequest.of(0, 100, Sort.by("id"))).getTotalElements()).isEqualTo(60);
         assertThat(categories.findByActiveTrueOrderBySortOrderAscIdAsc())
-                .hasSize(12)
+                .hasSize(17)
                 .allSatisfy(category -> {
                     assertThat(category.getName().az()).isNotBlank();
                     assertThat(category.getName().en()).isNotBlank();
@@ -189,7 +189,7 @@ class DemoSeedTests {
                 });
         Category rings = categories.findBySlug("uzukler").orElseThrow();
         assertThat(categories.findByParentIdOrderBySortOrderAscIdAsc(rings.getId()))
-                .extracting(Category::getSlug).containsExactly("nisan-uzukleri", "toy-uzukleri");
+                .extracting(Category::getSlug).containsExactly("nisan-uzukleri", "toy-uzukleri", "diger-uzukler");
     }
 
     /** The two exceptions of the rules, as in fixtures.ts: bijouterie product 60 (#128), photos of product 13 (#106). */
@@ -237,12 +237,12 @@ class DemoSeedTests {
         assertThat(count("products")).isEqualTo(60);
         assertThat(count("product_images")).isEqualTo(73);
 
-        // Identity sequences continue after the fixture ids (V61 created categories 1..12).
+        // Identity sequences continue after the fixture ids (V61 and V99 created categories 1..17).
         Long next = jdbc.queryForObject("""
                 INSERT INTO categories (slug, name_az, name_en, name_ru) VALUES ('seed-test', 'Test', 'Test', 'Тест')
                 RETURNING id
                 """, Long.class);
-        assertThat(next).isGreaterThan(12L);
+        assertThat(next).isGreaterThan(17L);
         jdbc.update("DELETE FROM categories WHERE id = ?", next);
     }
 }

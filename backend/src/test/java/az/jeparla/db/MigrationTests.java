@@ -89,13 +89,16 @@ class MigrationTests {
         String byParent = """
                 SELECT coalesce(p.slug, '-') || '/' || c.slug FROM categories c LEFT JOIN categories p ON p.id = c.parent_id
                 WHERE c.slug IN ('uzukler', 'nisan-uzukleri', 'toy-uzukleri', 'sirgalar', 'boyunbagilar', 'zencirler',
-                                 'asqilar', 'qolbaqlar', 'destler', 'broslar', 'kisi-zergerliyi', 'usaq-zergerliyi')
+                                 'asqilar', 'qolbaqlar', 'destler', 'broslar', 'kisi-zergerliyi', 'usaq-zergerliyi',
+                                 'diger-uzukler', 'diger-boyunbagilar', 'ayaq-qolbaqlari', 'zaponkalar',
+                                 'diger-zinet-esyalari')
                 ORDER BY c.sort_order
                 """;
         String finenesses = "SELECT metal || ' ' || value FROM finenesses WHERE label NOT LIKE 'test %' ORDER BY sort_order";
         List<String> tree = List.of("-/uzukler", "uzukler/nisan-uzukleri", "uzukler/toy-uzukleri", "-/sirgalar",
                 "-/boyunbagilar", "boyunbagilar/zencirler", "boyunbagilar/asqilar", "-/qolbaqlar", "-/destler",
-                "-/broslar", "-/kisi-zergerliyi", "-/usaq-zergerliyi");
+                "-/broslar", "-/kisi-zergerliyi", "-/usaq-zergerliyi", "uzukler/diger-uzukler",
+                "boyunbagilar/diger-boyunbagilar", "-/ayaq-qolbaqlari", "-/zaponkalar", "-/diger-zinet-esyalari");
         List<String> metals = List.of("GOLD 375", "GOLD 583", "GOLD 585", "GOLD 750", "GOLD 916", "GOLD 999",
                 "SILVER 875", "SILVER 925", "SILVER 999", "PLATINUM 950");
         assertThat(jdbc.queryForList(byParent, String.class)).containsExactlyElementsOf(tree);

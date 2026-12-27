@@ -10580,6 +10580,61 @@
             "ru": "Детские украшения"
           },
           "productCount": 5
+        },
+        {
+          "id": 13,
+          "slug": "diger-uzukler",
+          "parentId": 1,
+          "name": {
+            "az": "Digər üzüklər",
+            "en": "Other rings",
+            "ru": "Другие кольца"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 14,
+          "slug": "diger-boyunbagilar",
+          "parentId": 5,
+          "name": {
+            "az": "Digər boyunbağılar",
+            "en": "Other necklaces",
+            "ru": "Другие колье"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 15,
+          "slug": "ayaq-qolbaqlari",
+          "parentId": null,
+          "name": {
+            "az": "Ayaq qolbaqları",
+            "en": "Anklets",
+            "ru": "Браслеты на ногу"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 16,
+          "slug": "zaponkalar",
+          "parentId": null,
+          "name": {
+            "az": "Zaponkalar",
+            "en": "Cufflinks",
+            "ru": "Запонки"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 17,
+          "slug": "diger-zinet-esyalari",
+          "parentId": null,
+          "name": {
+            "az": "Digər zinət əşyaları",
+            "en": "Other jewelry",
+            "ru": "Другие украшения"
+          },
+          "productCount": 0
         }
       ]
     },
@@ -14967,6 +15022,17 @@
               "ru": "Обручальные кольца"
             },
             "productCount": 6
+          },
+          {
+            "id": 13,
+            "slug": "diger-uzukler",
+            "parentId": 1,
+            "name": {
+              "az": "Digər üzüklər",
+              "en": "Other rings",
+              "ru": "Другие кольца"
+            },
+            "productCount": 0
           }
         ]
       }
@@ -16615,6 +16681,61 @@
               "ru": "Детские украшения"
             },
             "productCount": 5
+          },
+          {
+            "id": 13,
+            "slug": "diger-uzukler",
+            "parentId": 1,
+            "name": {
+              "az": "Digər üzüklər",
+              "en": "Other rings",
+              "ru": "Другие кольца"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 14,
+            "slug": "diger-boyunbagilar",
+            "parentId": 5,
+            "name": {
+              "az": "Digər boyunbağılar",
+              "en": "Other necklaces",
+              "ru": "Другие колье"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 15,
+            "slug": "ayaq-qolbaqlari",
+            "parentId": null,
+            "name": {
+              "az": "Ayaq qolbaqları",
+              "en": "Anklets",
+              "ru": "Браслеты на ногу"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 16,
+            "slug": "zaponkalar",
+            "parentId": null,
+            "name": {
+              "az": "Zaponkalar",
+              "en": "Cufflinks",
+              "ru": "Запонки"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 17,
+            "slug": "diger-zinet-esyalari",
+            "parentId": null,
+            "name": {
+              "az": "Digər zinət əşyaları",
+              "en": "Other jewelry",
+              "ru": "Другие украшения"
+            },
+            "productCount": 0
           }
         ]
       }
