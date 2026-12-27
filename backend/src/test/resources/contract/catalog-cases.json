@@ -155,17 +155,6 @@
             "weightGrams": "8.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-3.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -718,17 +707,6 @@
             "weightGrams": "9.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -802,18 +780,6 @@
                 "width": 800,
                 "height": 1000,
                 "aiGenerated": false
-              },
-              {
-                "url": "/demo/models/model-0.webp",
-                "alt": {
-                  "az": "Xəzər — gümüş zəncir 925",
-                  "en": "Khazar — silver chain 925",
-                  "ru": "Хазар — цепочка из серебра 925"
-                },
-                "width": 600,
-                "height": 750,
-                "aiGenerated": true,
-                "onModel": true
               }
             ],
             "hasStones": false,
@@ -1134,17 +1100,6 @@
             "weightGrams": "8.500",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Ay işığı — qızıl uşaq sırğası 999",
-                  "en": "Moonlight — gold kids' earrings 999",
-                  "ru": "Лунный свет — детские серьги из золота 999"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
                   "az": "Ay işığı — qızıl uşaq sırğası 999",
@@ -1314,17 +1269,6 @@
             "fineness": 585,
             "weightGrams": "1.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
@@ -1839,17 +1783,6 @@
             "weightGrams": "1.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -1966,17 +1899,6 @@
             "fineness": 999,
             "weightGrams": "1.500",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Ay işığı — qızıl uşaq sırğası 999",
-                  "en": "Moonlight — gold kids' earrings 999",
-                  "ru": "Лунный свет — детские серьги из золота 999"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
@@ -2331,17 +2253,6 @@
             "fineness": 999,
             "weightGrams": "8.500",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Ay işığı — qızıl uşaq sırğası 999",
-                  "en": "Moonlight — gold kids' earrings 999",
-                  "ru": "Лунный свет — детские серьги из золота 999"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
@@ -2845,17 +2756,6 @@
             "weightGrams": "1.500",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Ay işığı — qızıl uşaq sırğası 999",
-                  "en": "Moonlight — gold kids' earrings 999",
-                  "ru": "Лунный свет — детские серьги из золота 999"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
                   "az": "Ay işığı — qızıl uşaq sırğası 999",
@@ -2919,17 +2819,6 @@
             "fineness": 585,
             "weightGrams": "1.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
@@ -3259,17 +3148,6 @@
             "fineness": 585,
             "weightGrams": "2.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-3.jpg",
                 "alt": {
@@ -4371,17 +4249,6 @@
             "fineness": 585,
             "weightGrams": "4.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
@@ -5655,17 +5522,6 @@
             "weightGrams": "9.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -5899,17 +5755,6 @@
             "fineness": 585,
             "weightGrams": "3.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
@@ -6318,17 +6163,6 @@
             "weightGrams": "4.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -6487,17 +6321,6 @@
             "fineness": 585,
             "weightGrams": "3.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
@@ -7095,17 +6918,6 @@
             "weightGrams": "9.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -7179,18 +6991,6 @@
                 "width": 800,
                 "height": 1000,
                 "aiGenerated": false
-              },
-              {
-                "url": "/demo/models/model-0.webp",
-                "alt": {
-                  "az": "Xəzər — gümüş zəncir 925",
-                  "en": "Khazar — silver chain 925",
-                  "ru": "Хазар — цепочка из серебра 925"
-                },
-                "width": 600,
-                "height": 750,
-                "aiGenerated": true,
-                "onModel": true
               }
             ],
             "hasStones": false,
@@ -7341,17 +7141,6 @@
             "weightGrams": "8.500",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Ay işığı — qızıl uşaq sırğası 999",
-                  "en": "Moonlight — gold kids' earrings 999",
-                  "ru": "Лунный свет — детские серьги из золота 999"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
                   "az": "Ay işığı — qızıl uşaq sırğası 999",
@@ -7404,17 +7193,6 @@
             "fineness": 585,
             "weightGrams": "1.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
@@ -7968,17 +7746,6 @@
             "weightGrams": "3.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -8201,17 +7968,6 @@
             "fineness": 585,
             "weightGrams": "4.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
@@ -9682,17 +9438,6 @@
           "weightGrams": "8.600",
           "images": [
             {
-              "url": "/demo/earrings-gold-6.webp",
-              "alt": {
-                "az": "Səma — qızıl sırğa 585",
-                "en": "Sama — gold earrings 585",
-                "ru": "Сама — серьги из золота 585"
-              },
-              "width": 800,
-              "height": 1000,
-              "aiGenerated": false
-            },
-            {
               "url": "/demo/earrings-gold-3.jpg",
               "alt": {
                 "az": "Səma — qızıl sırğa 585",
@@ -10319,17 +10064,6 @@
         "fineness": 585,
         "weightGrams": "8.600",
         "images": [
-          {
-            "url": "/demo/earrings-gold-6.webp",
-            "alt": {
-              "az": "Səma — qızıl sırğa 585",
-              "en": "Sama — gold earrings 585",
-              "ru": "Сама — серьги из золота 585"
-            },
-            "width": 800,
-            "height": 1000,
-            "aiGenerated": false
-          },
           {
             "url": "/demo/earrings-gold-3.jpg",
             "alt": {
@@ -11078,17 +10812,6 @@
             "weightGrams": "8.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-3.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -11258,17 +10981,6 @@
             "fineness": 585,
             "weightGrams": "9.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
@@ -11685,17 +11397,6 @@
             "weightGrams": "2.600",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-3.jpg",
                 "alt": {
                   "az": "Səma — qızıl sırğa 585",
@@ -11865,17 +11566,6 @@
             "fineness": 585,
             "weightGrams": "3.600",
             "images": [
-              {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Səma — qızıl sırğa 585",
-                  "en": "Sama — gold earrings 585",
-                  "ru": "Сама — серьги из золота 585"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
               {
                 "url": "/demo/earrings-gold-1.jpg",
                 "alt": {
@@ -12693,26 +12383,7 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          },
-          "contactName": "Nümunə Menecer",
-          "branches": [
-            {
-              "name": "Nümunə filial",
-              "city": "Bakı",
-              "address": "Nümunə küçəsi 12",
-              "contactName": "Nümunə Filial Meneceri",
-              "phone": "+994500000021",
-              "hasWhatsapp": true
-            },
-            {
-              "name": null,
-              "city": "Gəncə",
-              "address": "Nümunə prospekti 34",
-              "contactName": null,
-              "phone": "+994500000022",
-              "hasWhatsapp": false
-            }
-          ]
+          }
         },
         {
           "id": 6,
@@ -12812,26 +12483,7 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          },
-          "contactName": "Nümunə Menecer",
-          "branches": [
-            {
-              "name": "Nümunə filial",
-              "city": "Bakı",
-              "address": "Nümunə küçəsi 12",
-              "contactName": "Nümunə Filial Meneceri",
-              "phone": "+994500000021",
-              "hasWhatsapp": true
-            },
-            {
-              "name": null,
-              "city": "Gəncə",
-              "address": "Nümunə prospekti 34",
-              "contactName": null,
-              "phone": "+994500000022",
-              "hasWhatsapp": false
-            }
-          ]
+          }
         }
       ]
     },
@@ -12888,26 +12540,7 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          },
-          "contactName": "Nümunə Menecer",
-          "branches": [
-            {
-              "name": "Nümunə filial",
-              "city": "Bakı",
-              "address": "Nümunə küçəsi 12",
-              "contactName": "Nümunə Filial Meneceri",
-              "phone": "+994500000021",
-              "hasWhatsapp": true
-            },
-            {
-              "name": null,
-              "city": "Gəncə",
-              "address": "Nümunə prospekti 34",
-              "contactName": null,
-              "phone": "+994500000022",
-              "hasWhatsapp": false
-            }
-          ]
+          }
         }
       ]
     },
@@ -12975,26 +12608,7 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          },
-          "contactName": "Nümunə Menecer",
-          "branches": [
-            {
-              "name": "Nümunə filial",
-              "city": "Bakı",
-              "address": "Nümunə küçəsi 12",
-              "contactName": "Nümunə Filial Meneceri",
-              "phone": "+994500000021",
-              "hasWhatsapp": true
-            },
-            {
-              "name": null,
-              "city": "Gəncə",
-              "address": "Nümunə prospekti 34",
-              "contactName": null,
-              "phone": "+994500000022",
-              "hasWhatsapp": false
-            }
-          ]
+          }
         }
       ]
     },
@@ -13027,23 +12641,6 @@
         "openingHours": "Mo-Sa 10:00-20:00",
         "geo": null,
         "createdAt": "2026-09-01T09:00:00+04:00",
-        "jewelerServices": {
-          "buys": [
-            "GOLD"
-          ],
-          "repairs": [
-            "GOLD",
-            "DIAMOND"
-          ],
-          "makes": [
-            "GOLD",
-            "SILVER"
-          ],
-          "repairContact": {
-            "name": "Nümunə Usta",
-            "phone": "+994500000011"
-          }
-        },
         "contactName": "Nümunə Menecer",
         "branches": [
           {
@@ -13062,7 +12659,24 @@
             "phone": "+994500000022",
             "hasWhatsapp": false
           }
-        ]
+        ],
+        "jewelerServices": {
+          "buys": [
+            "GOLD"
+          ],
+          "repairs": [
+            "GOLD",
+            "DIAMOND"
+          ],
+          "makes": [
+            "GOLD",
+            "SILVER"
+          ],
+          "repairContact": {
+            "name": "Nümunə Usta",
+            "phone": "+994500000011"
+          }
+        }
       }
     },
     {
@@ -13320,18 +12934,6 @@
                 "width": 800,
                 "height": 1000,
                 "aiGenerated": false
-              },
-              {
-                "url": "/demo/models/model-0.webp",
-                "alt": {
-                  "az": "Xəzər — gümüş zəncir 925",
-                  "en": "Khazar — silver chain 925",
-                  "ru": "Хазар — цепочка из серебра 925"
-                },
-                "width": 600,
-                "height": 750,
-                "aiGenerated": true,
-                "onModel": true
               }
             ],
             "hasStones": false,
@@ -13649,17 +13251,6 @@
             "weightGrams": "8.500",
             "images": [
               {
-                "url": "/demo/earrings-gold-6.webp",
-                "alt": {
-                  "az": "Ay işığı — qızıl uşaq sırğası 999",
-                  "en": "Moonlight — gold kids' earrings 999",
-                  "ru": "Лунный свет — детские серьги из золота 999"
-                },
-                "width": 800,
-                "height": 1000,
-                "aiGenerated": false
-              },
-              {
                 "url": "/demo/earrings-gold-2.jpg",
                 "alt": {
                   "az": "Ay işığı — qızıl uşaq sırğası 999",
@@ -13845,17 +13436,6 @@
               "fineness": 585,
               "weightGrams": "9.600",
               "images": [
-                {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
                 {
                   "url": "/demo/earrings-gold-1.jpg",
                   "alt": {
@@ -14155,17 +13735,6 @@
               "weightGrams": "3.600",
               "images": [
                 {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
-                {
                   "url": "/demo/earrings-gold-1.jpg",
                   "alt": {
                     "az": "Səma — qızıl sırğa 585",
@@ -14383,17 +13952,6 @@
               "weightGrams": "8.600",
               "images": [
                 {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
-                {
                   "url": "/demo/earrings-gold-3.jpg",
                   "alt": {
                     "az": "Səma — qızıl sırğa 585",
@@ -14500,17 +14058,6 @@
               "weightGrams": "9.600",
               "images": [
                 {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
-                {
                   "url": "/demo/earrings-gold-1.jpg",
                   "alt": {
                     "az": "Səma — qızıl sırğa 585",
@@ -14575,17 +14122,6 @@
               "weightGrams": "8.500",
               "images": [
                 {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Ay işığı — qızıl uşaq sırğası 999",
-                    "en": "Moonlight — gold kids' earrings 999",
-                    "ru": "Лунный свет — детские серьги из золота 999"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
-                {
                   "url": "/demo/earrings-gold-2.jpg",
                   "alt": {
                     "az": "Ay işığı — qızıl uşaq sırğası 999",
@@ -14638,17 +14174,6 @@
               "fineness": 585,
               "weightGrams": "1.600",
               "images": [
-                {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
                 {
                   "url": "/demo/earrings-gold-2.jpg",
                   "alt": {
@@ -14756,17 +14281,6 @@
               "weightGrams": "2.600",
               "images": [
                 {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
-                {
                   "url": "/demo/earrings-gold-3.jpg",
                   "alt": {
                     "az": "Səma — qızıl sırğa 585",
@@ -14819,17 +14333,6 @@
               "fineness": 999,
               "weightGrams": "1.500",
               "images": [
-                {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Ay işığı — qızıl uşaq sırğası 999",
-                    "en": "Moonlight — gold kids' earrings 999",
-                    "ru": "Лунный свет — детские серьги из золота 999"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
                 {
                   "url": "/demo/earrings-gold-1.jpg",
                   "alt": {
@@ -14894,17 +14397,6 @@
               "fineness": 585,
               "weightGrams": "3.600",
               "images": [
-                {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
                 {
                   "url": "/demo/earrings-gold-1.jpg",
                   "alt": {
@@ -15022,17 +14514,6 @@
               "fineness": 585,
               "weightGrams": "4.600",
               "images": [
-                {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
                 {
                   "url": "/demo/earrings-gold-2.jpg",
                   "alt": {
@@ -15487,26 +14968,7 @@
                 "name": "Nümunə Usta",
                 "phone": "+994500000011"
               }
-            },
-            "contactName": "Nümunə Menecer",
-            "branches": [
-              {
-                "name": "Nümunə filial",
-                "city": "Bakı",
-                "address": "Nümunə küçəsi 12",
-                "contactName": "Nümunə Filial Meneceri",
-                "phone": "+994500000021",
-                "hasWhatsapp": true
-              },
-              {
-                "name": null,
-                "city": "Gəncə",
-                "address": "Nümunə prospekti 34",
-                "contactName": null,
-                "phone": "+994500000022",
-                "hasWhatsapp": false
-              }
-            ]
+            }
           }
         ],
         "categories": []
@@ -15766,17 +15228,6 @@
               "fineness": 585,
               "weightGrams": "8.600",
               "images": [
-                {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
                 {
                   "url": "/demo/earrings-gold-3.jpg",
                   "alt": {
@@ -16330,17 +15781,6 @@
               "weightGrams": "9.600",
               "images": [
                 {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
-                {
                   "url": "/demo/earrings-gold-1.jpg",
                   "alt": {
                     "az": "Səma — qızıl sırğa 585",
@@ -16414,18 +15854,6 @@
                   "width": 800,
                   "height": 1000,
                   "aiGenerated": false
-                },
-                {
-                  "url": "/demo/models/model-0.webp",
-                  "alt": {
-                    "az": "Xəzər — gümüş zəncir 925",
-                    "en": "Khazar — silver chain 925",
-                    "ru": "Хазар — цепочка из серебра 925"
-                  },
-                  "width": 600,
-                  "height": 750,
-                  "aiGenerated": true,
-                  "onModel": true
                 }
               ],
               "hasStones": false,
@@ -16746,17 +16174,6 @@
               "weightGrams": "8.500",
               "images": [
                 {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Ay işığı — qızıl uşaq sırğası 999",
-                    "en": "Moonlight — gold kids' earrings 999",
-                    "ru": "Лунный свет — детские серьги из золота 999"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
-                {
                   "url": "/demo/earrings-gold-2.jpg",
                   "alt": {
                     "az": "Ay işığı — qızıl uşaq sırğası 999",
@@ -16926,17 +16343,6 @@
               "fineness": 585,
               "weightGrams": "1.600",
               "images": [
-                {
-                  "url": "/demo/earrings-gold-6.webp",
-                  "alt": {
-                    "az": "Səma — qızıl sırğa 585",
-                    "en": "Sama — gold earrings 585",
-                    "ru": "Сама — серьги из золота 585"
-                  },
-                  "width": 800,
-                  "height": 1000,
-                  "aiGenerated": false
-                },
                 {
                   "url": "/demo/earrings-gold-2.jpg",
                   "alt": {
@@ -17124,26 +16530,7 @@
                 "name": "Nümunə Usta",
                 "phone": "+994500000011"
               }
-            },
-            "contactName": "Nümunə Menecer",
-            "branches": [
-              {
-                "name": "Nümunə filial",
-                "city": "Bakı",
-                "address": "Nümunə küçəsi 12",
-                "contactName": "Nümunə Filial Meneceri",
-                "phone": "+994500000021",
-                "hasWhatsapp": true
-              },
-              {
-                "name": null,
-                "city": "Gəncə",
-                "address": "Nümunə prospekti 34",
-                "contactName": null,
-                "phone": "+994500000022",
-                "hasWhatsapp": false
-              }
-            ]
+            }
           },
           {
             "id": 6,

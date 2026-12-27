@@ -88,7 +88,8 @@ class SearchApiTests {
     @Test
     void uzukUzukAndUzkFindTheSameRings() throws Exception {
         JsonNode exact = search("üzük", "size", "96");
-        assertThat(slugs(exact.get("categories"))).containsExactly("uzukler", "nisan-uzukleri", "toy-uzukleri");
+        assertThat(slugs(exact.get("categories")))
+                .containsExactly("uzukler", "nisan-uzukleri", "toy-uzukleri", "diger-uzukler");
         assertThat(exact.get("products").get("totalElements").longValue()).isPositive();
         for (String q : List.of("uzuk", "UZUK", "Üzük", "uzk")) {
             JsonNode other = search(q, "size", "96");
@@ -233,7 +234,7 @@ class SearchApiTests {
 
         JsonNode categories = search("üzük", "type", "categories");
         assertThat(categories.get("stores")).isEmpty();
-        assertThat(categories.get("categories")).hasSize(3);
+        assertThat(categories.get("categories")).hasSize(4);
         assertThat(categories.get("products").get("totalElements").longValue()).isZero();
     }
 
