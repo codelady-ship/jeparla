@@ -68,7 +68,24 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static final Pattern OTHER_CURRENCY = Pattern.compile(
             "^\\s*(?:usd|dollar|\\$|eur|€|руб|р\\.|₽|rub|tl|₺|try|доллар|евро)");
     private static final Pattern NEW_PRICE = Pattern.compile("yeni\\s+qiymet|yeni\\s*:?\\s*$|endiriml[ie]|new price"
-            + "|(?<!\\p{L})now(?!\\p{L})|нов\\p{L}*\\s+цен|со скидкой");
+            + "|(?<!\\p{L})now(?!\\p{L})|нов\\p{L}*\\s+цен|со скидкой|endirim(?:den)?\\s+(?:sonra|qiymet)|after discount"
+            + "|sale price|после скидк");
+    /** "500 AZN, 350 AZN endirimdən sonra"; not "500 AZN endirimdən sonra 350 AZN". */
+    private static final Pattern NEW_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:endirimden\\s+sonra"
+            + "|endirim\\s+qiymeti|after discount|после скидки)(?!\\s*[:\\-–—]?\\s*\\d)");
+    private static final String MONEY_WORD = "(?:₼|azn|manat|man\\.|манат)";
+    /** "Çatdırılma: Bakı 5 AZN, rayonlar 10 AZN": the later amounts of a delivery list. */
+    private static final Pattern DELIVERY_LIST = Pattern.compile("(?:catdirilma|delivery|shipping|доставк)[^\\n]*\\d\\s*"
+            + MONEY_WORD + "(?![^\\n]*(?:qiymet|price|цен|стоимост))");
+    /** "1 qram 150 AZN", "150 AZN/q": the price of a gram, not of the piece. */
+    private static final Pattern PER_GRAM_BEFORE = Pattern.compile("(?:(?:(?<![\\d.,])1\\s*|(?<!\\p{L})bir\\s+)"
+            + "(?:qram\\p{L}*|gram\\p{L}*|qr|gr|q|g|грам\\p{L}*|гр|г)|(?<!\\p{L})(?:qrami|per gram|за грамм))"
+            + "\\s*[:=\\-–—]?\\s*$");
+    private static final Pattern PER_GRAM_AFTER = Pattern.compile(
+            "^\\s*(?:/|per\\s|за\\s|bir\\s)\\s*(?:1\\s*)?(?:qr|gr|q|g|г)");
+    /** "1 qram 150 AZN": the unit of a price. */
+    private static final Pattern PRICE_FOLLOWS = Pattern.compile(
+            "^\\s*[:=\\-–—]?\\s*" + NUM + "(?:[.,]\\d{1,3})?\\s*" + MONEY_WORD);
     /** An old price, a discount or a delivery fee. */
     private static final String NOT_PRICE_WORDS = "kohne|evvelki|old price|(?<!\\p{L})was(?!\\p{L})|стар\\p{L}*\\s+цен"
             + "|раньше|endirim|discount|скидк|catdirilma|delivery|shipping|доставк";
@@ -77,9 +94,20 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     /** "ölçü 17 450 AZN": a size or a model number run into the price. */
     private static final Pattern NUMBERED_BEFORE = Pattern.compile(
             "(?:olcu\\p{L}*|size|размер\\p{L}*|№|model|модель|kod|код)\\s*[.:#№]?\\s*$");
-    private static final Pattern STONE_BEFORE = Pattern.compile("(?:brilyant\\p{L}*|(?<!\\p{L})das\\p{L}*"
-            + "|(?<!\\p{L})qas\\p{L}*|almaz\\p{L}*|zirkon\\p{L}*|mirvari\\p{L}*|stones?|diamonds?|pearls?|камн\\p{L}*"
-            + "|бриллиант\\p{L}*|жемчуг\\p{L}*)\\s*(?:ceki\\p{L}*|weight|вес)?\\s*[:\\-–—]?\\s*$");
+    /** Stones and pearls by their first letters. */
+    private static final String STONE = "(?<!\\p{L})(?:"
+            + "brilyant|das|qas|almaz|zirkon|sirkon|mirvari|zumrud|yaqut|rubin|sapfir|safir"
+            + "|ametist|topaz|opal|granat|firuze|eqiq|oniks|moissanit|stones?|diamonds?|pearls?"
+            + "|emerald|ruby|rubies|sapphire|amethyst|garnet|turquoise|камн|камен|бриллиант"
+            + "|алмаз|жемчуг|изумруд|рубин|сапфир|аметист|топаз|опал|гранат|бирюз|циркон|фианит"
+            + "|муассанит"
+            + ")\\p{L}*";
+    /** "Brilyant (0,25 q)", "вес камня 0,3 г", "daşın ümumi çəkisi 0,3 q": the stone's weight, not the piece's. */
+    private static final Pattern STONE_BEFORE = Pattern.compile(STONE + "\\s*(?:umumi\\s*|total\\s*|общ\\p{L}*\\s*)?"
+            + "(?:ceki\\p{L}*|weight|вес)?\\s*[(:\\-–—]*\\s*$");
+    /** "0,3 q brilyant"; not "3,2 q brilyant qaşlı", "3,2 q daşlı": there the piece is weighed. */
+    private static final Pattern STONE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?!\\p{L}*l[iu](?!\\p{L})"
+            + "|\\p{L}+\\s+(?:qas|das)\\p{L}*l[iu](?!\\p{L}))" + STONE);
     private static final Pattern NOT_GRAMS = Pattern.compile("^\\s*(?:mq|mg|мг|ct|karat|кар)");
 
     private static final Pattern HASHTAGS = Pattern.compile("(?:#[\\p{L}\\p{N}_]+[\\s,.]*)+");
@@ -108,6 +136,10 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static String before(String text, int at) {
         String[] parts = PART_END.split(text.substring(Math.max(0, at - 60), at), -1);
         return parts[parts.length - 1];
+    }
+
+    private static String lineBefore(String text, int at) {
+        return text.substring(Math.max(text.lastIndexOf('\n', at - 1) + 1, at - 120), at);
     }
 
     private static String after(String text, int end) {
@@ -146,8 +178,13 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
                 if (value.isEmpty()) {
                     continue;
                 }
-                if (NEW_PRICE.matcher(words).find()) {
+                if (PER_GRAM_BEFORE.matcher(words).find() || PER_GRAM_AFTER.matcher(after).find()) {
+                    continue;
+                }
+                if (NEW_PRICE.matcher(words).find() || NEW_PRICE_AFTER.matcher(after).find()) {
                     marked.add(value.get());
+                } else if (DELIVERY_LIST.matcher(lineBefore(text, m.start())).find()) {
+                    continue;
                 } else if (!NOT_THE_PRICE.matcher(words).find() && !NOT_THE_PRICE_AFTER.matcher(after).find()) {
                     plain.add(value.get());
                 }
@@ -174,11 +211,16 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
             while (m.find()) {
                 String words = before(text, m.start());
                 String after = after(text, m.end());
-                if (STONE_BEFORE.matcher(words).find() || NOT_GRAMS.matcher(after).find()) {
+                if (STONE_BEFORE.matcher(words).find() || STONE_AFTER.matcher(after).find()
+                        || NOT_GRAMS.matcher(after).find()) {
                     continue;
                 }
                 if (RANGE_BEFORE.matcher(words).find() || RANGE_AFTER.matcher(after).find()) {
                     return Optional.empty();
+                }
+                if (pattern == WEIGHT && "1".equals(m.group(1)) && m.group(2) == null
+                        && PRICE_FOLLOWS.matcher(after).find()) {
+                    continue;
                 }
                 grams(m, pattern == WEIGHT_LABEL ? BigDecimal.valueOf(10_000) : MAX_UNLABELLED_WEIGHT)
                         .ifPresent(found::add);

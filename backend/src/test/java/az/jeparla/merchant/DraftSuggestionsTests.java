@@ -28,7 +28,29 @@ class DraftSuggestionsTests {
             "'Çəki: 500 mq' |  | ",
             "'Üzüklər 4,00 q və 5,29 q' |  | ",
             "'Brilyant üzük 3,2 q' |  | 3.2",
-            "'Qiymət: 1 250 AZN\nÇəki: 3,2 q' | 1250 | 3.2"
+            "'Qiymət: 1 250 AZN\nÇəki: 3,2 q' | 1250 | 3.2",
+            // #609
+            "'Qiymət 500 AZN, endirimdən sonra 350 AZN' | 350 | ",
+            "'Qiymət 500 AZN, endirim qiyməti 350 AZN' | 350 | ",
+            "'Endirim qiyməti: 350 AZN\nQiymət: 500 AZN' | 350 | ",
+            "'Price 500 AZN, after discount 350 AZN' | 350 | ",
+            "'Цена 500 манат, после скидки 350 манат' | 350 | ",
+            "'Üzük 500 AZN, 350 AZN endirimdən sonra' | 350 | ",
+            "'Üzük 500 AZN endirimdən sonra 350 AZN' | 350 | ",
+            "'Çatdırılma: Bakı 5 AZN, rayonlar 10 AZN\nQiymət: soruşun' |  | ",
+            "'Çatdırılma 5 AZN, qiymət 120 AZN' | 120 | ",
+            "'Üzük 1 qram 150 AZN' |  | ",
+            "'Qızıl üzük, 150 AZN/q, çəki 3,2 q' |  | 3.2",
+            "'Üzük 3,2 q 450 AZN' | 450 | 3.2",
+            "'Zümrüd 0,4 q, qızıl üzük 585' |  | ",
+            "'Yaqut: 0,3 q\nQızıl üzük 585' |  | ",
+            "'Изумруд 0,3 г, золотое кольцо 585' |  | ",
+            "'Emerald 0.4 g, gold ring 585' |  | ",
+            "'Qızıl üzük 585, 0,3 q brilyant' |  | ",
+            "'Brilyant (0,25 q), qızıl üzük 585' |  | ",
+            "'Daşın ümumi çəkisi 0,3 q\nQızıl üzük 585' |  | ",
+            "'Qızıl üzük 3,2 q brilyant qaşlı' |  | 3.2",
+            "'Qızıl üzük 3,2 q, zümrüd 0,4 q' |  | 3.2"
     })
     void onlyThePieceItselfIsRead(String text, BigDecimal price, BigDecimal weight) {
         DraftSuggestions read = DraftSuggestions.of(text);
