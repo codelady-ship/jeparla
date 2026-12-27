@@ -261,6 +261,13 @@
     "compareFull": "Сравнивать можно до 4 товаров: больше не читается на телефоне. Чтобы добавить новый, сначала уберите один.",
     "compareOpen": "Перейти к сравнению",
     "fashionBadge": "Бижутерия",
+    "metalLabel": {
+      "STAINLESS_STEEL": "Сталь",
+      "COPPER": "Медь",
+      "BRASS": "Латунь",
+      "SILVER_PLATED": "Посеребрение",
+      "GOLD_PLATED": "Позолота"
+    },
     "fashionSpecs": "{material}",
     "fashionSpecsWeight": "{material} · {weight}",
     "material": {

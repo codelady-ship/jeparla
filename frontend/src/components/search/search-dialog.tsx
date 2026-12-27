@@ -187,7 +187,7 @@ export default function SearchDialog({
           sub: [
             p.materialKind === "FASHION" &&
               labels.photo.fashion[
-                p.labelMaterial ? (`material.${p.labelMaterial}` as const) : "fashionBadge"
+                p.labelMaterial ? (`metalLabel.${p.labelMaterial}` as const) : "fashionBadge"
               ],
             formatPrice(p.priceFrom.amount, locale),
           ]

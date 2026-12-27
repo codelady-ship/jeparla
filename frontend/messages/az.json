@@ -261,6 +261,13 @@
     "compareFull": "Ən çox 4 məhsul müqayisə etmək olar: daha çoxu telefonda oxunmur. Yenisini əlavə etmək üçün əvvəlcə birini çıxarın.",
     "compareOpen": "Müqayisəyə keç",
     "fashionBadge": "Bijuteriya",
+    "metalLabel": {
+      "STAINLESS_STEEL": "Polad",
+      "COPPER": "Mis",
+      "BRASS": "Latun",
+      "SILVER_PLATED": "Gümüş suyu",
+      "GOLD_PLATED": "Qızıl suyu"
+    },
     "fashionSpecs": "{material}",
     "fashionSpecsWeight": "{material} · {weight}",
     "material": {

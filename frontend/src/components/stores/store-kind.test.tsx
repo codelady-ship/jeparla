@@ -59,9 +59,9 @@ describe("what a store sells (#128)", () => {
         </>,
         locale,
       );
-      const { material } = messages[locale].Product;
+      const { metalLabel } = messages[locale].Product;
       expect(
-        screen.getByText(`${material.STAINLESS_STEEL}, ${material.BRASS}`),
+        screen.getByText(`${metalLabel.STAINLESS_STEEL}, ${metalLabel.BRASS}`),
       ).toBeInTheDocument();
       expect(screen.getByText(messages[locale].Stores.kind.metalsNote)).toBeInTheDocument();
       expect(container.textContent).not.toMatch(/bijuter|bijou|fashion|бижутер/i);

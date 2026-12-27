@@ -589,7 +589,7 @@ export const en: GuideTexts = {
           {
             type: "ul",
             items: [
-              'A fashion jewelry product has a "Fashion jewelry" badge, or the name of its metal (for example "Stainless steel"), on its card and page; the material is shown instead of metal and fineness.',
+              'A fashion jewelry product has a "Fashion jewelry" badge, or the name of its metal (for example "Steel"), on its card and page; the material is shown instead of metal and fineness.',
               "Fashion jewelry has a fixed price: the store sets it, and it is not linked to metal rates.",
               'Stores that sell fashion jewelry do not upload documents. The Jeparla team checks the seller, and the "Documents checked" badge is not shown.',
             ],

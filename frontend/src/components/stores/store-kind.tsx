@@ -13,7 +13,7 @@ type Props = { kind: SellerKind; metals?: MetalMaterial[] };
 
 export function StoreKindBadge({ kind, metals = [] }: Props) {
   const t = useTranslations("Stores.kind");
-  const tp = useTranslations("Product.material");
+  const tp = useTranslations("Product.metalLabel");
   if (kind === "PRECIOUS") return null;
   return (
     <Badge variant="secondary">

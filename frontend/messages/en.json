@@ -261,6 +261,13 @@
     "compareFull": "You can compare up to 4 items: more is unreadable on a phone. Remove one first to add another.",
     "compareOpen": "Go to compare",
     "fashionBadge": "Fashion jewelry",
+    "metalLabel": {
+      "STAINLESS_STEEL": "Steel",
+      "COPPER": "Copper",
+      "BRASS": "Brass",
+      "SILVER_PLATED": "Silver plated",
+      "GOLD_PLATED": "Gold plated"
+    },
     "fashionSpecs": "{material}",
     "fashionSpecsWeight": "{material} · {weight}",
     "material": {

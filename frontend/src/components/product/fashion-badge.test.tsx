@@ -17,11 +17,11 @@ it("names the metal only when the API asks for it (#592)", () => {
   const texts = fashionLabels((key) =>
     key === "fashionBadge"
       ? az.Product.fashionBadge
-      : az.Product.material[key.replace("material.", "") as keyof typeof az.Product.material],
+      : az.Product.metalLabel[key.replace("metalLabel.", "") as keyof typeof az.Product.metalLabel],
   );
   const label = (p: Parameters<typeof fashionLabel>[0]) => fashionLabel(p, (key) => texts[key]);
   for (const material of METAL_MATERIALS) {
-    expect(label({ material, materialLabel: true })).toBe(az.Product.material[material]);
+    expect(label({ material, materialLabel: true })).toBe(az.Product.metalLabel[material]);
     expect(label({ material })).toBe(az.Product.fashionBadge);
   }
   expect(label({ material: "OTHER", materialLabel: true })).toBe(az.Product.fashionBadge);

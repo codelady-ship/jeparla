@@ -2,7 +2,7 @@ import { Shapes } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { METAL_MATERIALS, type MetalMaterial, type ProductSummary } from "@/types/api";
 
-type LabelKey = "fashionBadge" | `material.${MetalMaterial}`;
+type LabelKey = "fashionBadge" | `metalLabel.${MetalMaterial}`;
 /** The texts of fashionLabel, for a component that gets its labels as a prop. */
 export type FashionLabels = Record<LabelKey, string>;
 
@@ -14,13 +14,13 @@ export function fashionLabel(
   p: Pick<ProductSummary, "material" | "materialLabel">,
   t: (key: LabelKey) => string,
 ): string {
-  return p.materialLabel && isMetal(p.material) ? t(`material.${p.material}`) : t("fashionBadge");
+  return p.materialLabel && isMetal(p.material) ? t(`metalLabel.${p.material}`) : t("fashionBadge");
 }
 
 export function fashionLabels(t: (key: LabelKey) => string): FashionLabels {
   const keys: LabelKey[] = [
     "fashionBadge",
-    ...METAL_MATERIALS.map((m) => `material.${m}` as const),
+    ...METAL_MATERIALS.map((m) => `metalLabel.${m}` as const),
   ];
   return Object.fromEntries(keys.map((key) => [key, t(key)])) as FashionLabels;
 }
