@@ -115,23 +115,32 @@ class StoreCatalogApiTests {
         String product = "/api/v1/products?ids=" + steel[0];
         String store = "/api/v1/stores/" + steel[2];
         voen(steel[1], "1234567891");
-        mvc.perform(get(product)).andExpect(jsonPath("$.content[0].materialLabel").doesNotExist());
+        mvc.perform(get(product)).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].materialLabel").doesNotExist());
         mvc.perform(get(store)).andExpect(jsonPath("$.metals").doesNotExist());
 
         voen(steel[1], null);
         mvc.perform(get(product))
-                .andExpect(jsonPath("$.content[0].material").value("STAINLESS_STEEL"))
-                .andExpect(jsonPath("$.content[0].materialLabel").value(true));
+                .andExpect(jsonPath("$[0].material").value("STAINLESS_STEEL"))
+                .andExpect(jsonPath("$[0].materialLabel").value(true));
         mvc.perform(get(store))
                 .andExpect(jsonPath("$.metals[0]").value("STAINLESS_STEEL"))
                 .andExpect(jsonPath("$.seller.taxId").doesNotExist());
         mvc.perform(get("/api/v1/stores"))
                 .andExpect(jsonPath("$[?(@.slug == '" + steel[2] + "')].metals[0]").value("STAINLESS_STEEL"));
 
+        // A name of its own: the suggestions are cached by their words.
+        em.createNativeQuery("UPDATE products SET name_az = 'Metaladsinagi' WHERE id = ?1").setParameter(1, steel[0])
+                .executeUpdate();
+        mvc.perform(get("/api/v1/search/suggest?q=metaladsinagi"))
+                .andExpect(jsonPath("$.products", hasSize(1)))
+                .andExpect(jsonPath("$.products[0].labelMaterial").value("STAINLESS_STEEL"));
+
         em.createNativeQuery("UPDATE products SET material = 'BEADS' WHERE store_id = ?1 AND material IS NOT NULL")
                 .setParameter(1, steel[1]).executeUpdate();
         em.clear();
-        mvc.perform(get(product)).andExpect(jsonPath("$.content[0].materialLabel").doesNotExist());
+        mvc.perform(get(product)).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].materialLabel").doesNotExist());
         mvc.perform(get(store)).andExpect(jsonPath("$.metals").doesNotExist());
     }
 
