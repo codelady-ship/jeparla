@@ -1,10 +1,10 @@
+import { PRODUCT_CHAT_KEY as KEY } from "./forget";
 import { emptyChat, type ChatState } from "./machine";
 
 /**
  * The chat kept in this browser, one per store, so a closed tab goes on where it stopped. The photos and their values
  * are private drafts on the server as well; no password, phone or tax number is ever written here.
  */
-const KEY = "jeparla-product-chat:";
 const KEEP_MESSAGES = 150;
 
 /** Runs of digits as long as a phone or a tax number. */

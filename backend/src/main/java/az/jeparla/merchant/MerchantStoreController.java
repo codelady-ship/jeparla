@@ -82,7 +82,7 @@ public class MerchantStoreController {
                     + "the answer with the store. Nothing is shared automatically.")
     public MerchantStoreDto answerVideoSharing(@Valid @RequestBody VideoSharingRequest request) {
         rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
-        return stores.answerVideoSharing(request.answer());
+        return stores.answerVideoSharing(request.answer(), Boolean.TRUE.equals(request.onlyIfUnanswered()));
     }
 
     @GetMapping("/dashboard")

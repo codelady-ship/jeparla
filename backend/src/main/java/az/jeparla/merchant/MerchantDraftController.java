@@ -74,6 +74,7 @@ public class MerchantDraftController {
             description = "Kept with the private draft, so an interrupted chat goes on and the product form starts "
                     + "filled. Name, price and weight are read from it as from a PDF page. Another store's draft: 403.")
     public DraftDto describe(@PathVariable long id, @Valid @RequestBody TextRequest request) {
+        rateLimits.check(RateLimitPolicy.DRAFT_TEXT_ACCOUNT, "user:" + CurrentUser.id());
         return drafts.describe(id, request.text());
     }
 

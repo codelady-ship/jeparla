@@ -159,12 +159,16 @@ public class MerchantStoreService {
         return MerchantStoreDto.of(store);
     }
 
-    /** Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. */
+    /**
+     * Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. With
+     * {@code onlyIfUnanswered} an earlier answer stays, so a page opened before never undoes a refusal.
+     */
     @Transactional
-    public MerchantStoreDto answerVideoSharing(VideoSharing answer) {
+    public MerchantStoreDto answerVideoSharing(VideoSharing answer, boolean onlyIfUnanswered) {
         Store store = merchantStores.own();
         locks.lock(store);
-        if (store.getVideoSharing() != answer) {
+        boolean keep = onlyIfUnanswered && store.getVideoSharing() != null;
+        if (!keep && store.getVideoSharing() != answer) {
             store.answerVideoSharing(answer, clock.instant());
             audit.record("VIDEO_SHARING_ANSWERED", AuditTargetType.STORE, store.getId(), store.getName(), null,
                     "{\"answer\":\"" + answer + "\"}");

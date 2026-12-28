@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.store.SellerKind;
 import az.jeparla.support.AuthIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
@@ -85,6 +86,20 @@ class DraftApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.suggestedName").isEmpty());
         mvc.perform(json(put(path), "{\"text\": \"" + "a".repeat(4001) + "\"}").with(seller.token()))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void textsOfOneAccountAreLimited() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        Seller other = seller(SellerKind.PRECIOUS, false);
+        String missing = DRAFTS + "/999999999/text";
+        String text = "{\"text\": \"Leyla\"}";
+        for (int i = 0; i < RateLimitPolicy.DRAFT_TEXT_ACCOUNT.defaultLimit(); i++) {
+            mvc.perform(json(put(missing), text).with(seller.token())).andExpect(status().isNotFound());
+        }
+        mvc.perform(json(put(missing), text).with(seller.token()))
+                .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("rate_limited"));
+        mvc.perform(json(put(missing), text).with(other.token())).andExpect(status().isNotFound());
     }
 
     @Test

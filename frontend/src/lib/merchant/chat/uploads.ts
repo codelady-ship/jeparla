@@ -1,6 +1,7 @@
 "use client";
 
 import { sendJson } from "@/lib/merchant/client";
+import { onForget } from "./forget";
 import type { ChatEvent, ChatState } from "./machine";
 import { uploadPhoto } from "./photo";
 import type { ChatSession } from "./session";
@@ -13,6 +14,12 @@ export const localPhotos = new Map<string, LocalPhoto>();
 const AT_ONCE = 3;
 const queue: (() => Promise<void>)[] = [];
 let running = 0;
+/** Signed out: a waiting photo must not go to the account that signs in next. */
+onForget(() => {
+  queue.length = 0;
+  localPhotos.forEach((p) => URL.revokeObjectURL(p.url));
+  localPhotos.clear();
+});
 function next() {
   while (running < AT_ONCE && queue.length > 0) {
     running++;

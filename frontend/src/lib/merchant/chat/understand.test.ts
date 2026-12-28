@@ -284,3 +284,15 @@ describe("what the store tests of #611 found", () => {
     ).toBeUndefined();
   });
 });
+
+describe("hostile text", () => {
+  // Took more than 20 times as long before runs of other spaces were collapsed.
+  it.each(["\u2003", "\u3000", "\t", " \u2003"])("a long run of %j is read at once", (space) => {
+    const text = `çəkisi 4 və ${space.repeat(4000)}450 AZN`;
+    const start = performance.now();
+    readMessage(text, options);
+    readAnswer("price", text, EMPTY_VALUES, options);
+    expect(performance.now() - start).toBeLessThan(150);
+    expect(readMessage(`qızıl üzük 585,${space.repeat(50)}3,2 q`, options).weight).toBe("3.2");
+  });
+});

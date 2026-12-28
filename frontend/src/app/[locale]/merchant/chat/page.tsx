@@ -70,7 +70,9 @@ async function Chat() {
   };
   return (
     <IntlProvider locale={locale} messages={messages}>
+      {/* Another store in the same tab is another chat. */}
       <ProductChat
+        key={store.id}
         store={{
           id: store.id,
           name: store.name,

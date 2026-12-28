@@ -10,6 +10,7 @@ import { postAuth } from "@/lib/auth/actions";
 import { useSession } from "@/lib/auth/client";
 import { PASSWORD_MIN } from "@/lib/auth/schemas";
 import { sendJson } from "@/lib/merchant/client";
+import { onForget, timesForgotten } from "@/lib/merchant/chat/forget";
 import { cleanMessage } from "@/lib/merchant/chat/understand";
 import type { ApplyResult } from "@/lib/seller/apply";
 import {
@@ -48,9 +49,13 @@ const useInBrowser = () =>
  * the password, so an interrupted sign-up goes on in the cabinet.
  */
 export function SignupChat(props: { hasAccount?: boolean; phone?: string }) {
-  // The key makes the chat start again with what the browser kept.
+  // The key makes the chat start again with what the browser kept, and empty after a sign-out: the page keeps its
+  // state while another one is open.
   const inBrowser = useInBrowser();
-  return <Signup key={String(inBrowser)} {...props} kept={inBrowser ? keptSignup() : {}} />;
+  const forgotten = useSyncExternalStore(onForget, timesForgotten, () => 0);
+  return (
+    <Signup key={`${inBrowser}:${forgotten}`} {...props} kept={inBrowser ? keptSignup() : {}} />
+  );
 }
 
 function Signup({
