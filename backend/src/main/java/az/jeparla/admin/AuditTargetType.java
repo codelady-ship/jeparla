@@ -10,5 +10,7 @@ public enum AuditTargetType {
     PRICE,
     REPORT,
     /** A verification document (#40, #138); the id is its UUID. */
-    DOCUMENT
+    DOCUMENT,
+    /** A sample store page (#646). */
+    SAMPLE_STORE
 }

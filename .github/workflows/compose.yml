@@ -64,6 +64,12 @@ jobs:
             echo "production compose accepted empty passwords"; exit 1
           fi
 
+      - name: Validate the Caddyfile (deploy/)
+        run: |
+          docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -e SITE_DOMAIN=jeparla.test -e API_DOMAIN=api.jeparla.test -e S3_DOMAIN=s3.jeparla.test \
+            caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile
+
       - name: Missing secrets are refused
         run: |
           if docker compose --env-file .env.example config -q 2>/dev/null; then

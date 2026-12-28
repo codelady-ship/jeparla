@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { backendImageId, draftImageId } from "./backend";
 import type { MerchantDraft } from "./bulk";
 import { productDraft } from "./draft";
-import { draftFilledFields, draftInput } from "./from-draft";
+import { draftFilledFields, draftInput, draftPhotoTooSmall } from "./from-draft";
 
 const draft: MerchantDraft = {
   id: 42,
@@ -17,6 +17,15 @@ const draft: MerchantDraft = {
   suggestedWeight: "4.200",
   createdAt: "2026-11-16T10:00:00Z",
 };
+
+describe("a draft photo the product will not take (#427)", () => {
+  it("follows the backend's limits: longer side 600, shorter side 300", () => {
+    expect(draftPhotoTooSmall({ width: 400, height: 400 })).toBe(true);
+    expect(draftPhotoTooSmall({ width: 900, height: 299 })).toBe(true);
+    expect(draftPhotoTooSmall({ width: 600, height: 300 })).toBe(false);
+    expect(draftPhotoTooSmall({ width: 300, height: 600 })).toBe(false);
+  });
+});
 
 describe("product form from a draft", () => {
   it("starts with the draft photo and the page's suggestions", () => {
@@ -76,6 +85,22 @@ describe("product form from a draft", () => {
         suggestedWeight: null,
       }),
     ).toEqual([]);
+  });
+
+  it("fills the material only for a store that sells bijouterie (#594)", () => {
+    const options = { categories: [], finenesses: [] };
+    const steel = { ...draft, suggestedName: "Titan üzük", pageText: "Titan üzük\n120 AZN" };
+    for (const sellerKind of ["FASHION", "MIXED"] as const) {
+      const input = draftInput(steel, { ...options, sellerKind });
+      expect(input).toMatchObject({ materialKind: "FASHION", material: "TITANIUM", metal: "" });
+      expect(input.notPreciousConfirmed).not.toBe(true);
+    }
+    const precious = draftInput(steel, { ...options, sellerKind: "PRECIOUS" });
+    expect(precious.material).toBeFalsy();
+    expect(precious.materialKind).not.toBe("FASHION");
+    expect(draftFilledFields(steel, { ...options, sellerKind: "PRECIOUS" })).not.toContain(
+      "material",
+    );
   });
 
   it("starts the form of a draft at the first step, like a new product", () => {

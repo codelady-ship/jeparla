@@ -193,7 +193,7 @@ public class MerchantDraftService {
         for (CatalogPdf.Photo photo : photos.subList(0, (int) Math.max(0, Math.min(room, photos.size())))) {
             String draftKey = prefix(storeId) + UUID.randomUUID() + ".jpg";
             storage.putPrivate(draftKey, photo.jpeg(), "image/jpeg");
-            DraftSuggestions suggestions = photo.onlyOneOnPage() ? DraftSuggestions.of(photo.pageText()) : null;
+            DraftSuggestions suggestions = photo.onlyOneOnPage() ? suggestions(photo.pageText()) : null;
             created.add(save(storeId, now -> new ProductDraft(storeId, ProductDraft.Source.PDF, draftKey,
                     "image/jpeg", photo.width(), photo.height(), photo.page(), suggestions, now)));
         }
@@ -202,11 +202,34 @@ public class MerchantDraftService {
         return new PdfResultDto(created, limited);
     }
 
+    /**
+     * The suggestions of a page, read from its cleaned text (spaces collapsed, at most
+     * {@value DraftSuggestions#MAX_TEXT} characters) and never from the raw one: a page can hold megabytes of
+     * text, and the patterns of {@link DraftSuggestions} are only cheap on short text without runs of spaces.
+     */
+    static DraftSuggestions suggestions(String pageText) {
+        return DraftSuggestions.of(DraftSuggestions.text(pageText.replace('\u00A0', ' ')));
+    }
+
     /** The store's drafts, newest first. */
     public List<DraftDto> list() {
         long storeId = tx.execute(status -> merchantStores.own().getId());
         return tx.execute(status -> drafts.findByStoreIdOrderByCreatedAtDescIdDesc(storeId)).stream()
                 .map(views::draft).toList();
+    }
+
+    /** Keeps what the seller wrote about a photo (#611); nothing is published and nothing starts to wait. */
+    public DraftDto describe(long id, String text) {
+        long storeId = writableStoreId();
+        DraftSuggestions read = suggestions(text);
+        return tx.execute(status -> {
+            ProductDraft draft = drafts.findById(id).orElseThrow(ApiException::notFound);
+            if (!draft.getStoreId().equals(storeId)) {
+                throw new AccessDeniedException("Another store's draft");
+            }
+            draft.describe(read);
+            return views.draft(draft);
+        });
     }
 
     /** Deletes a draft (made into a product, or not wanted) and its private photo. */
@@ -220,6 +243,9 @@ public class MerchantDraftService {
             drafts.delete(draft);
             return draft.getImageKey();
         });
+        if (key == null) {
+            return;
+        }
         try {
             storage.deletePrivate(key);
         } catch (RuntimeException e) {

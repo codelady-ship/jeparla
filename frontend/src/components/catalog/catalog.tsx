@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid";
+import { SampleProductSection } from "@/components/samples/sample-sections";
+import { sampleItems } from "@/lib/samples/catalog";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
@@ -42,7 +44,7 @@ export async function Catalog({
   // UI state (chips, links) leaves the fixed category out; the API query includes it. The
   // collection is never a URL parameter (parseFilters drops it): it is the page itself.
   const filters = category ? { ...parsed, category: undefined } : parsed;
-  const [t, tc, locale, page, categories, stores, finenesses] = await Promise.all([
+  const [t, tc, locale, page, categories, stores, finenesses, prepared] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Common"),
     getLocale(),
@@ -55,6 +57,8 @@ export async function Catalog({
     api.listCategories(),
     api.listStores(),
     api.listFinenesses(),
+    // Extra (#646): the catalog never fails because of it. Not in the preview, which has only the first results.
+    preview || collection ? [] : api.listSampleStores().catch(() => []),
   ]);
   const data: FilterData = {
     categories,
@@ -62,6 +66,12 @@ export async function Catalog({
     finenesses,
     cities: [...new Set(stores.map((s) => s.city))].sort((a, b) => a.localeCompare(b, locale)),
   };
+  const samples = sampleItems(
+    prepared,
+    { ...filters, ...(category && { category }) },
+    categories,
+    PAGE_SIZE,
+  );
   const activeCount = activeFilters(filters).length;
   const suggestions = categories
     .filter((c) => c.parentId === null && c.productCount > 0)
@@ -148,6 +158,8 @@ export async function Catalog({
             page={page.page}
             totalPages={page.totalPages}
           />
+
+          <SampleProductSection items={samples} />
         </div>
       </div>
     </FiltersProvider>

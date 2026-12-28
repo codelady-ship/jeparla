@@ -1,0 +1,32 @@
+package az.jeparla.sample.dto;
+
+import az.jeparla.common.dto.LocalizedTextDto;
+import az.jeparla.common.dto.MoneyDto;
+import az.jeparla.product.Metal;
+import az.jeparla.product.FashionMaterial;
+import az.jeparla.store.SellerKind;
+import az.jeparla.product.dto.ProductVideoDto;
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * A public sample page. A value the store has not given is null and the page says so; nothing is estimated. The
+ * WhatsApp number is left out on purpose: until the store joins, buyers are sent to its Instagram.
+ */
+public record SampleStoreDto(String slug, String name, String city, String address, String instagram,
+        String instagramUrl, SellerKind sellerKind, LocalizedTextDto description, List<Product> products) {
+
+    /**
+     * @param ref  the product's number on the page
+     * @param postUrl the Instagram post the values come from
+     * @param video the product's clip, or null
+     * @param postDate its date: the price is of that day
+     */
+    public record Product(String ref, LocalizedTextDto name, LocalizedTextDto description, String categorySlug,
+            Metal metal, FashionMaterial material, Integer fineness, String weightGrams, String size, MoneyDto price,
+            String postUrl, LocalDate postDate, List<Image> images, ProductVideoDto video) {
+    }
+
+    public record Image(String url, int width, int height) {
+    }
+}

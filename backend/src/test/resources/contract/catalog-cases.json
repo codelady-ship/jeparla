@@ -10580,6 +10580,61 @@
             "ru": "Детские украшения"
           },
           "productCount": 5
+        },
+        {
+          "id": 13,
+          "slug": "diger-uzukler",
+          "parentId": 1,
+          "name": {
+            "az": "Digər üzüklər",
+            "en": "Other rings",
+            "ru": "Другие кольца"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 14,
+          "slug": "diger-boyunbagilar",
+          "parentId": 5,
+          "name": {
+            "az": "Digər boyunbağılar",
+            "en": "Other necklaces",
+            "ru": "Другие колье"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 15,
+          "slug": "ayaq-qolbaqlari",
+          "parentId": null,
+          "name": {
+            "az": "Ayaq qolbaqları",
+            "en": "Anklets",
+            "ru": "Браслеты на ногу"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 16,
+          "slug": "zaponkalar",
+          "parentId": null,
+          "name": {
+            "az": "Zaponkalar",
+            "en": "Cufflinks",
+            "ru": "Запонки"
+          },
+          "productCount": 0
+        },
+        {
+          "id": 17,
+          "slug": "diger-zinet-esyalari",
+          "parentId": null,
+          "name": {
+            "az": "Digər zinət əşyaları",
+            "en": "Other jewelry",
+            "ru": "Другие украшения"
+          },
+          "productCount": 0
         }
       ]
     },
@@ -12344,7 +12399,10 @@
           "productCount": 10,
           "sellerKind": "MIXED",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "materials": [
+            "STAINLESS_STEEL"
+          ]
         }
       ]
     },
@@ -14967,6 +15025,17 @@
               "ru": "Обручальные кольца"
             },
             "productCount": 6
+          },
+          {
+            "id": 13,
+            "slug": "diger-uzukler",
+            "parentId": 1,
+            "name": {
+              "az": "Digər üzüklər",
+              "en": "Other rings",
+              "ru": "Другие кольца"
+            },
+            "productCount": 0
           }
         ]
       }
@@ -16480,7 +16549,10 @@
             "productCount": 10,
             "sellerKind": "MIXED",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "materials": [
+              "STAINLESS_STEEL"
+            ]
           }
         ],
         "categories": [
@@ -16615,6 +16687,61 @@
               "ru": "Детские украшения"
             },
             "productCount": 5
+          },
+          {
+            "id": 13,
+            "slug": "diger-uzukler",
+            "parentId": 1,
+            "name": {
+              "az": "Digər üzüklər",
+              "en": "Other rings",
+              "ru": "Другие кольца"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 14,
+            "slug": "diger-boyunbagilar",
+            "parentId": 5,
+            "name": {
+              "az": "Digər boyunbağılar",
+              "en": "Other necklaces",
+              "ru": "Другие колье"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 15,
+            "slug": "ayaq-qolbaqlari",
+            "parentId": null,
+            "name": {
+              "az": "Ayaq qolbaqları",
+              "en": "Anklets",
+              "ru": "Браслеты на ногу"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 16,
+            "slug": "zaponkalar",
+            "parentId": null,
+            "name": {
+              "az": "Zaponkalar",
+              "en": "Cufflinks",
+              "ru": "Запонки"
+            },
+            "productCount": 0
+          },
+          {
+            "id": 17,
+            "slug": "diger-zinet-esyalari",
+            "parentId": null,
+            "name": {
+              "az": "Digər zinət əşyaları",
+              "en": "Other jewelry",
+              "ru": "Другие украшения"
+            },
+            "productCount": 0
           }
         ]
       }
@@ -16646,7 +16773,9 @@
               "amount": "508.75",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 585
           },
           {
             "slug": "destler-gold-750-7",
@@ -16659,7 +16788,9 @@
               "amount": "1433.21",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 750
           },
           {
             "slug": "sirgalar-gold-585-13",
@@ -16672,7 +16803,9 @@
               "amount": "1896.48",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 585
           },
           {
             "slug": "kisi-zergerliyi-gold-375-19",
@@ -16685,7 +16818,9 @@
               "amount": "842.60",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 375
           },
           {
             "slug": "asqilar-gold-999-25",
@@ -16698,7 +16833,9 @@
               "amount": "2761.69",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 999
           }
         ]
       }
@@ -16733,7 +16870,9 @@
               "amount": "104.86",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "SILVER",
+            "fineness": 925
           },
           {
             "slug": "toy-uzukleri-gold-750-12",
@@ -16746,7 +16885,9 @@
               "amount": "1250.00",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 750
           },
           {
             "slug": "toy-uzukleri-silver-925-22",
@@ -16759,7 +16900,9 @@
               "amount": "138.28",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "SILVER",
+            "fineness": 925
           },
           {
             "slug": "toy-uzukleri-gold-750-32",
@@ -16772,7 +16915,9 @@
               "amount": "1665.49",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 750
           },
           {
             "slug": "toy-uzukleri-silver-925-42",
@@ -16785,7 +16930,9 @@
               "amount": "170.00",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "SILVER",
+            "fineness": 925
           }
         ]
       }
@@ -16832,7 +16979,9 @@
               "amount": "1440.00",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 585
           },
           {
             "slug": "usaq-zergerliyi-silver-925-10",
@@ -16845,7 +16994,9 @@
               "amount": "148.30",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "SILVER",
+            "fineness": 925
           },
           {
             "slug": "sirgalar-gold-585-13",
@@ -16858,7 +17009,9 @@
               "amount": "1896.48",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 585
           },
           {
             "slug": "usaq-zergerliyi-gold-999-20",
@@ -16871,7 +17024,9 @@
               "amount": "2338.01",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 999
           },
           {
             "slug": "sirgalar-gold-585-23",
@@ -16884,7 +17039,9 @@
               "amount": "287.33",
               "currency": "AZN"
             },
-            "materialKind": "PRECIOUS"
+            "material": null,
+            "metal": "GOLD",
+            "fineness": 585
           }
         ]
       }

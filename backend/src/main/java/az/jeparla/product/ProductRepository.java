@@ -72,6 +72,12 @@ public interface ProductRepository extends NoDeleteRepository<Product, Long>, Pr
             + " and p.category.id in :categoryIds group by s.id")
     List<Object[]> countListedByStore(@Param("categoryIds") Collection<Long> categoryIds);
 
+    /** {@code [storeId, material]}: what the listed bijouterie of these stores is made of (#639). */
+    @Query("select distinct s.id, p.material from Product p join p.store s where " + PUBLIC + " and " + HAS_LIVE_VARIANT
+            + " and p.category.id in :categoryIds and s.id in :storeIds and p.material is not null")
+    List<Object[]> listedMaterialsOfStores(@Param("storeIds") Collection<Long> storeIds,
+            @Param("categoryIds") Collection<Long> categoryIds);
+
     /** {@code [collectionId, count]} of listed products in the given (visible) categories, per collection (#115). */
     @Query("select c.id, count(p) from Product p join p.store s join p.collections c where " + PUBLIC + " and "
             + HAS_LIVE_VARIANT + " and p.category.id in :categoryIds group by c.id")
@@ -171,11 +177,6 @@ public interface ProductRepository extends NoDeleteRepository<Product, Long>, Pr
     List<Object[]> countByStatusForStore(@Param("storeId") Long storeId);
 
     // ------------------------------------------------------------------ admin (#40)
-
-    /** Moderation queue by status; sort with the pageable, e.g. by {@code submittedAt}. */
-    @Query(value = "select p from Product p join fetch p.store join fetch p.category where p.status = :status",
-            countQuery = "select count(p) from Product p where p.status = :status")
-    Page<Product> findByStatus(@Param("status") ProductStatus status, Pageable pageable);
 
     Optional<Product> findBySlug(String slug);
 

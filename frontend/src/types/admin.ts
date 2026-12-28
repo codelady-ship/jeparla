@@ -1,6 +1,6 @@
 import type { Role } from "@/lib/auth/session";
 import type { MerchantDraft } from "@/lib/merchant/bulk";
-import type { MerchantProduct } from "./merchant";
+import type { MerchantProduct, VideoSharing } from "./merchant";
 import type { PlanPeriod } from "@/lib/store-plan";
 import type {
   Category,
@@ -38,7 +38,7 @@ export type AdminStore = {
   geo?: { lat: string; lng: string } | null;
   /** When an admin placed a legal hold on the store's evidence (#138, #249); null without one, absent in the sample data. */
   legalHoldAt?: IsoDate | null;
-  /** VOEN, or null for a bijouterie store without one; when the seller last changed it (#469). */
+  /** VOEN, or null for a store without one (#638); when the seller last changed it (#469). */
   taxId?: string | null;
   taxIdChangedAt?: IsoDate | null;
   /** No admin has confirmed the changed VOEN (#478), and the number it replaced (null: none). */
@@ -50,6 +50,8 @@ export type AdminStore = {
   ownerEmailVerified?: boolean;
   /** When the owner last set their password (#491); the password itself is never shown. */
   passwordChangedAt?: IsoDate;
+  /** Whether videos of its pieces may be shared (#611); null: never told, absent in the sample data. */
+  videoSharing?: VideoSharing | null;
 } & PlanPeriod;
 
 export type ModerationItem = {
@@ -127,6 +129,8 @@ export type AdminIntakeDetail = {
   products: MerchantProduct[];
   /** Photos without a product yet, newest first; links live 15 minutes. */
   singlePhotos: MerchantDraft[];
+  /** Whether videos of its pieces may be shared (#611); null: never told, absent in the sample data. */
+  videoSharing?: VideoSharing | null;
 };
 
 export type AdminOverview = {
@@ -206,7 +210,15 @@ export type ProductReport = {
 // ---------------------------------------------------------------- audit log
 
 export type AuditTarget =
-  "STORE" | "PRODUCT" | "CHECK" | "DOCUMENT" | "USER" | "CATALOG" | "PRICE" | "REPORT";
+  | "STORE"
+  | "PRODUCT"
+  | "CHECK"
+  | "DOCUMENT"
+  | "USER"
+  | "CATALOG"
+  | "PRICE"
+  | "REPORT"
+  | "SAMPLE_STORE";
 
 export type AuditEntry = {
   id: number;

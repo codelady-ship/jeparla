@@ -63,6 +63,12 @@ class IntakeApiTests extends MerchantApiTestBase {
                 userId, kind);
     }
 
+    /** The admin's notices about this store only: the job also tells of stores other tests left waiting. */
+    private long uploadNotices(Seller seller) {
+        return jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id = ? AND kind = ? AND link = ?",
+                Long.class, admin, "STORE_UPLOADS_ARRIVED", "/admin/intake/" + seller.storeId());
+    }
+
     private String productStatus(long productId) {
         return jdbc.queryForObject("SELECT status FROM products WHERE id = ?", String.class, productId);
     }
@@ -302,16 +308,16 @@ class IntakeApiTests extends MerchantApiTestBase {
     void aBatchWithinTheHourIsToldWhenTheHourIsOver() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, true);
         assertThat(keepDraft(seller, stagedDraftPhoto(seller))).isLessThan(300);
-        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).isEqualTo(1);
+        assertThat(uploadNotices(seller)).isEqualTo(1);
         photosDone(seller, Instant.now().toString());
         assertThat(keepDraft(seller, stagedDraftPhoto(seller))).isLessThan(300);
-        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).as("too soon").isEqualTo(1);
+        assertThat(uploadNotices(seller)).as("too soon").isEqualTo(1);
 
         noticeJob.run(Instant.now());
-        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).as("still too soon").isEqualTo(1);
+        assertThat(uploadNotices(seller)).as("still too soon").isEqualTo(1);
         noticeJob.run(Instant.now().plus(Duration.ofMinutes(61)));
         noticeJob.run(Instant.now().plus(Duration.ofMinutes(200)));
-        assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).isEqualTo(2);
+        assertThat(uploadNotices(seller)).isEqualTo(2);
     }
 
     @Test

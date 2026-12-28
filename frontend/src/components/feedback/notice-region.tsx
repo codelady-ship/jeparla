@@ -20,6 +20,7 @@ export function NoticeRegion({ closeLabel }: { closeLabel: string }) {
 
   return (
     <div
+      data-notices=""
       role="status"
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4"

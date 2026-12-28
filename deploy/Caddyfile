@@ -38,7 +38,22 @@
 # With Cloudflare R2 (COMPOSE_PROFILES empty) this site is unused and answers 502.
 {$S3_DOMAIN} {
 	import security_headers
-	request_body {
+	# Only the video of a store post may be larger than the rest: 30 MiB (MerchantPostService.VIDEO_MAX_BYTES), staged
+	# as /<private bucket>/staging/stores/<store>/posts/<uuid>.mp4. CaddyBodyLimitTests compares both limits with the API.
+	@post_video {
+		method PUT
+		path /*/staging/stores/*/posts/*.mp4
+	}
+	@other_body {
+		not {
+			method PUT
+			path /*/staging/stores/*/posts/*.mp4
+		}
+	}
+	request_body @post_video {
+		max_size 32MiB
+	}
+	request_body @other_body {
 		max_size 25MB
 	}
 	reverse_proxy s3:9000

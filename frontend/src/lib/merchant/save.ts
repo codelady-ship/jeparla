@@ -8,11 +8,13 @@ import {
   dataUrlBytes,
   draftImageId,
   toProductRequest,
+  type BackendImage,
   type BackendProduct,
   type ImageUpload,
 } from "./backend";
-import { problemResponse } from "@/lib/api/problem";
+import { problemBody, problemResponse } from "@/lib/api/problem";
 import { FITTED_PREFIX } from "./images";
+import { MAX_IMAGES } from "./schemas";
 import { tryOnStart } from "./on-model";
 
 /** Whether the on-model job of a picked model was queued (#315). */
@@ -38,8 +40,27 @@ export class PhotosRefused extends Error {
   }
 }
 
-/** {@link problemResponse} of the save routes, with the refused photos. */
+/**
+ * The product is saved, but a later call failed (#536): the photo limit, the storage, a timeout,
+ * "send to review". The form keeps `productId` and `attached` as with {@link PhotosRefused}.
+ */
+export class SaveInterrupted extends Error {
+  constructor(
+    readonly productId: number,
+    readonly attached: Record<string, number>,
+    override readonly cause: unknown,
+  ) {
+    super(`product ${productId} saved, then stopped`);
+    this.name = "SaveInterrupted";
+  }
+}
+
+/** {@link problemResponse} of the save routes, with the saved product and the refused photos. */
 export function saveProblem(e: unknown): Response {
+  if (e instanceof SaveInterrupted) {
+    const { body, status } = problemBody(e.cause);
+    return Response.json({ ...body, productId: e.productId, attached: e.attached }, { status });
+  }
   if (!(e instanceof PhotosRefused)) return problemResponse(e);
   const { productId, attached, refused } = e;
   return Response.json(
@@ -48,10 +69,21 @@ export function saveProblem(e: unknown): Response {
   );
 }
 
+type SavedProduct = {
+  id: number;
+  status: ProductStatus;
+  /** Sent while the store is being checked (V79): a draft that goes to review by itself. */
+  reviewRequested: boolean;
+  onModel?: OnModelStart;
+};
+
+/** One key per form draft (#536); `retry` when it was sent before and the answer got lost. */
+export type CreateKey = { idempotencyKey?: string; retry?: boolean };
+
 /**
  * Saves the product form to the backend from a route handler: create or update, then the
  * photos (new ones go through a presigned upload into private staging and are attached, i.e.
- * checked and published by the API; removed ones are deleted; the order is the form's), then
+ * checked and published by the API; then removed ones are deleted; the order is the form's), then
  * "send to review" when asked. Every call carries the seller's token; the backend checks
  * ownership and the status rules.
  */
@@ -60,27 +92,52 @@ export async function saveProduct(
   input: ProductInput,
   id: number | null,
   locale: string,
-): Promise<{
-  id: number;
-  status: ProductStatus;
-  /** Sent while the store is being checked (V79): a draft that goes to review by itself. */
-  reviewRequested: boolean;
-  onModel?: OnModelStart;
-}> {
+  create: CreateKey = {},
+): Promise<SavedProduct> {
   const call = <T>(path: string, options: Parameters<typeof userFetch>[1] = {}) =>
     userFetch<T>(path, { canRefresh: true, locale, ...options });
   const categories = await api.listCategories();
   const existing = id === null ? null : await call<BackendProduct>(`/merchant/products/${id}`);
-  const body = toProductRequest(input, categories, existing);
-  const saved =
-    id === null
-      ? await call<BackendProduct>("/merchant/products", {
-          method: "POST",
-          body,
-          headers: { "Idempotency-Key": crypto.randomUUID() },
-        })
-      : await call<BackendProduct>(`/merchant/products/${id}`, { method: "PUT", body });
+  const put = (productId: number, stored: BackendProduct) =>
+    call<BackendProduct>(`/merchant/products/${productId}`, {
+      method: "PUT",
+      body: toProductRequest(input, categories, stored),
+    });
+  let saved: BackendProduct;
+  if (existing) saved = await put(existing.id, existing);
+  else {
+    saved = await call<BackendProduct>("/merchant/products", {
+      method: "POST",
+      body: toProductRequest(input, categories, null),
+      headers: { "Idempotency-Key": create.idempotencyKey ?? crypto.randomUUID() },
+    });
+    // The same key again answers with the product as it was first sent: bring it up to date.
+    if (create.retry) {
+      const { id: productId } = saved;
+      saved = await put(productId, saved).catch((e: unknown) => {
+        // 404: deleted since. Anything else: the product is there and the next save changes it.
+        throw e instanceof ApiError && e.status === 404 ? e : new SaveInterrupted(productId, {}, e);
+      });
+    }
+  }
+  const attached: Record<string, number> = {};
+  try {
+    return await finish(intent, input, saved, attached, call);
+  } catch (e) {
+    if (e instanceof PhotosRefused) throw e;
+    throw new SaveInterrupted(saved.id, attached, e);
+  }
+}
 
+/** Everything after the product row: photos, hallmark and label, "send to review". */
+async function finish(
+  intent: "DRAFT" | "REVIEW",
+  input: ProductInput,
+  saved: BackendProduct,
+  /** Filled as photos are attached: form photo id to saved photo id. */
+  attachedIds: Record<string, number>,
+  call: <T>(path: string, options?: Parameters<typeof userFetch>[1]) => Promise<T>,
+): Promise<SavedProduct> {
   /** Presigned upload into private staging, then the file itself; returns the upload key. */
   const putFile = async (path: string, file: { type: string; bytes: Uint8Array }) => {
     const upload = await call<ImageUpload>(path, {
@@ -101,12 +158,29 @@ export async function saveProduct(
   // product's first original photo and queues the on-model image after that photo is saved.
   const tryOn = input.tryOnModelId ? { tryOnModelId: input.tryOnModelId } : {};
   const keep = new Set(input.images.map((img) => backendImageId(img.id)).filter((v) => v !== null));
-  for (const img of saved.images) {
-    if (!keep.has(img.id))
-      await call(`/merchant/products/${saved.id}/images/${img.id}`, { method: "DELETE" });
-  }
+  // The form deletes only photos it knows about: one made meanwhile (AI Studio) stays.
+  const seen = input.seenImages;
+  const removed = (img: BackendImage) =>
+    !keep.has(img.id) && (seen ? seen.includes(img.id) : !img.aiGenerated);
+  // AI photos first: the last original may only go after them. Deleted after the new ones are
+  // attached, because a listed product keeps at least one photo (#538).
+  const gone = saved.images
+    .filter(removed)
+    .sort((a, b) => Number(b.aiGenerated === true) - Number(a.aiGenerated === true));
+  const others = saved.images.filter((img) => !keep.has(img.id) && !gone.includes(img));
+  const removeNext = () =>
+    call(`/merchant/products/${saved.id}/images/${gone[0].id}`, { method: "DELETE" }).then(() =>
+      gone.shift(),
+    );
+  let count = saved.images.length;
+  /** Room for one more photo: a full product gives up a removed one first. */
+  const makeRoom = async () => {
+    if (count >= MAX_IMAGES && gone.length > 0) {
+      await removeNext();
+      count--;
+    }
+  };
   const order: number[] = [];
-  const attachedIds: Record<string, number> = {};
   const refused: Record<string, string> = {};
   /** Attaches one photo; a blurry or too small one is noted and the others still go. */
   const attach = async (formId: string, path: string, body: object) => {
@@ -119,6 +193,7 @@ export async function saveProduct(
       });
       order.push(imageId);
       attachedIds[formId] = imageId;
+      count++;
     } catch (e) {
       if (!(e instanceof ApiError) || !e.code || !RETAKE.includes(e.code)) throw e;
       refused[formId] = e.detail ?? e.code;
@@ -127,17 +202,30 @@ export async function saveProduct(
   for (const img of input.images) {
     const stored = backendImageId(img.id);
     if (stored !== null) {
-      order.push(stored);
+      // One deleted in another tab is gone: the order names only photos the product has.
+      if (saved.images.some((i) => i.id === stored)) order.push(stored);
       continue;
     }
     // A photo from a draft (#109) is already in private storage: the API copies it over.
     const draftId = draftImageId(img.id);
     if (draftId !== null) {
-      await attach(img.id, "/images/from-draft", { draftId });
+      await makeRoom();
+      try {
+        await attach(img.id, "/images/from-draft", { draftId });
+      } catch (e) {
+        // Used already: an earlier save attached it and its answer got lost. Then the product
+        // has an original photo the form does not know.
+        const used = gone.findIndex((g) => !g.aiGenerated && !seen);
+        if (!(e instanceof ApiError) || e.status !== 404 || used < 0) throw e;
+        const [photo] = gone.splice(used, 1);
+        order.push(photo.id);
+        attachedIds[img.id] = photo.id;
+      }
       continue;
     }
     const file = dataUrlBytes(img.url);
     if (!file) continue;
+    await makeRoom();
     const upload = await putFile(`/merchant/products/${saved.id}/images/uploads`, file);
     await attach(img.id, "/images", {
       key: upload.key,
@@ -147,6 +235,8 @@ export async function saveProduct(
     });
   }
   if (Object.keys(refused).length > 0) throw new PhotosRefused(saved.id, attachedIds, refused);
+  while (gone.length > 0) await removeNext();
+  order.push(...others.map((img) => img.id));
   if (order.length > 1)
     await call(`/merchant/products/${saved.id}/images/order`, {
       method: "PUT",

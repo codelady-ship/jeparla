@@ -19,6 +19,8 @@ import az.jeparla.product.MaterialKind;
 import az.jeparla.product.ProductContactClickRepository;
 import az.jeparla.product.ProductRepository;
 import az.jeparla.product.ProductStatus;
+import az.jeparla.sample.SampleRows.StoreRow;
+import az.jeparla.sample.SampleStores;
 import az.jeparla.store.GeoPoint;
 import az.jeparla.store.InstagramHandle;
 import az.jeparla.store.SellerCode;
@@ -26,6 +28,7 @@ import az.jeparla.store.SellerKind;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.TaxId;
+import az.jeparla.store.VideoSharing;
 import az.jeparla.verification.CheckStatus;
 import az.jeparla.verification.StoreDocumentsRecheck;
 import java.time.Clock;
@@ -65,11 +68,16 @@ public class MerchantStoreService {
     private final CatalogLocks locks;
     private final StoreDocumentsRecheck documentsRecheck;
     private final Clock clock;
+    private final SampleTakeOver samples;
+    private final SampleStores sampleStores;
 
     public MerchantStoreService(StoreRepository stores, MerchantStores merchantStores, UserRepository users,
             ProductRepository products, ProductContactClickRepository clicks, AiReviewCounts aiReviews,
             AuditService audit, ReviewRequests reviewRequests, CatalogLocks locks,
-            StoreDocumentsRecheck documentsRecheck, Clock clock) {
+            StoreDocumentsRecheck documentsRecheck, Clock clock, SampleTakeOver samples,
+            SampleStores sampleStores) {
+        this.samples = samples;
+        this.sampleStores = sampleStores;
         this.documentsRecheck = documentsRecheck;
         this.locks = locks;
         this.reviewRequests = reviewRequests;
@@ -86,8 +94,9 @@ public class MerchantStoreService {
     /**
      * The store application of the /sell wizard: a PENDING store whose seller check is PENDING. A second
      * application is 409 {@code merchant.store_exists}, unless it repeats the Idempotency-Key of the first
-     * (a double submit): then the existing store is returned. A store that sells precious jewelry needs the
-     * VOEN (400 {@code merchant.tax_id_required} without it); a bijouterie store may apply without one (#317).
+     * (a double submit): then the existing store is returned. The VOEN is optional for every kind of store
+     * (#638); a number that is given is checked. With the link of a sample page (#646) the store takes that page
+     * over; it is a new store in every other way.
      */
     @Transactional
     public Created<MerchantStoreDto> create(StoreRequest request, UUID idempotencyKey) {
@@ -101,20 +110,27 @@ public class MerchantStoreService {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.store_exists");
         }
         String taxId = request.taxIdOrNull();
-        if (taxId == null && request.sellerKind().sellsPrecious()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.tax_id_required", "taxId");
-        }
         if (taxId != null) {
             requireValid(taxId);
             if (TaxId.legalType(taxId) != request.legalType()) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.tax_id_legal_type", "taxId");
             }
         }
-        Store store = new Store(users.getReferenceById(userId), uniqueSlug(request.name()), request.name().strip(),
+        StoreRow page = request.sampleToken() == null || request.sampleToken().isBlank() ? null
+                : samples.open(request.sampleToken());
+        String slug = page != null && !stores.existsBySlug(page.data().slug()) ? page.data().slug()
+                : uniqueSlug(request.name());
+        Store store = new Store(users.getReferenceById(userId), slug, request.name().strip(),
                 request.city().strip(), request.address().strip(), PhoneNumbers.normalize(request.whatsapp()),
                 request.legalType(), taxId);
         store.setSellerKind(request.sellerKind());
         applyProfile(store, request.phone(), request.social(), request.description(), request.openingHours());
+        if (page != null) {
+            store.setInstagram(page.data().instagram());
+            if (store.getDescription() == null) {
+                store.setDescription(page.data().description());
+            }
+        }
         store.setSellerStatus(CheckStatus.PENDING);
         store.setIdempotencyKey(idempotencyKey);
         stores.saveAndFlush(store);
@@ -122,6 +138,10 @@ public class MerchantStoreService {
                 "{\"sellerKind\":\"" + store.getSellerKind() + "\"}");
         if (Boolean.TRUE.equals(request.codeAccepted())) {
             recordCodeAcceptance(store, userId);
+        }
+        if (page != null) {
+            stores.flush();
+            samples.hand(page, store, clock.instant());
         }
         return new Created<>(MerchantStoreDto.of(store), true);
     }
@@ -158,6 +178,23 @@ public class MerchantStoreService {
         return MerchantStoreDto.of(store);
     }
 
+    /**
+     * Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. With
+     * {@code onlyIfUnanswered} an earlier answer stays, so a page opened before never undoes a refusal.
+     */
+    @Transactional
+    public MerchantStoreDto answerVideoSharing(VideoSharing answer, boolean onlyIfUnanswered) {
+        Store store = merchantStores.own();
+        locks.lock(store);
+        boolean keep = onlyIfUnanswered && store.getVideoSharing() != null;
+        if (!keep && store.getVideoSharing() != answer) {
+            store.answerVideoSharing(answer, clock.instant());
+            audit.record("VIDEO_SHARING_ANSWERED", AuditTargetType.STORE, store.getId(), store.getName(), null,
+                    "{\"answer\":\"" + answer + "\"}");
+        }
+        return MerchantStoreDto.of(store);
+    }
+
     @Transactional(readOnly = true)
     public MerchantStoreDto get() {
         return MerchantStoreDto.of(merchantStores.own());
@@ -178,8 +215,8 @@ public class MerchantStoreService {
             locks.lock(store);
             MerchantStores.requireWritable(store);
         }
-        if (request.taxId() != null && !request.taxId().isEmpty()) {
-            changeTaxId(store, request.taxId());
+        if (request.taxId() != null) {
+            changeTaxId(store, request.taxId().isEmpty() ? null : request.taxId());
         }
         if (kind != store.getSellerKind()) {
             for (MaterialKind material : MaterialKind.values()) {
@@ -189,10 +226,6 @@ public class MerchantStoreService {
             }
             if (!kind.sellsPrecious() && store.getDocumentsStatus() != CheckStatus.NONE) {
                 throw new ApiException(HttpStatus.CONFLICT, "merchant.seller_kind_conflict", "sellerKind");
-            }
-            // A bijouterie store without a VOEN (#317) adds it first, or in the same request (#469).
-            if (kind.sellsPrecious() && store.getTaxId() == null) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.tax_id_required", "sellerKind");
             }
             store.setSellerKind(kind);
         }
@@ -229,23 +262,8 @@ public class MerchantStoreService {
         }
         if (request.jewelerServices() != null) {
             JewelerServicesForm jeweler = request.jewelerServices();
-            // Work in precious metal needs a VOEN; a bijouterie store may have none (#317, #464).
-            if (!jeweler.makes().isEmpty() && store.getTaxId() == null) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.makes_tax_id", "jewelerServices.makes");
-            }
             store.declareJewelerServices(jeweler.buys(), jeweler.repairs(), jeweler.makes(), jeweler.contactName(),
                     PhoneNumbers.normalize(jeweler.contactPhone()));
-        }
-        // Last, when the kind and the services of this request are known: the number may be given up only by a
-        // bijouterie store that makes nothing in precious metal.
-        if (request.taxId() != null && request.taxId().isEmpty()) {
-            if (kind.sellsPrecious()) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.tax_id_required", "taxId");
-            }
-            if (!store.getMakes().isEmpty()) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.makes_tax_id", "jewelerServices.makes");
-            }
-            changeTaxId(store, null);
         }
         GeoPoint location = location(request);
         if (location != null) {
@@ -332,10 +350,10 @@ public class MerchantStoreService {
         store.setOpeningHours(blankToNull(openingHours));
     }
 
-    /** The name's slug, or the slug with a random suffix when another store has it. */
+    /** The name's slug, or the slug with a random suffix when another store or a sample page has it. */
     private String uniqueSlug(String name) {
         String base = Slugs.of(name, 100, "store");
-        return stores.existsBySlug(base) ? Slugs.withSuffix(base, 6) : base;
+        return stores.existsBySlug(base) || sampleStores.slugTaken(base) ? Slugs.withSuffix(base, 6) : base;
     }
 
     private static String blankToNull(String value) {

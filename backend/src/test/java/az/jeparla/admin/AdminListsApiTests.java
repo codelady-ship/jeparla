@@ -1,6 +1,8 @@
 package az.jeparla.admin;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -8,6 +10,7 @@ import az.jeparla.merchant.MerchantApiTestBase;
 import az.jeparla.product.Metal;
 import az.jeparla.store.SellerKind;
 import az.jeparla.support.AuthIntegrationTest;
+import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
@@ -116,5 +119,108 @@ class AdminListsApiTests extends MerchantApiTestBase {
         jdbc.update("UPDATE product_images SET ai_generated = TRUE WHERE product_id = ?", gold);
         mvc.perform(get(PRODUCTS).param("size", "100").with(AdminTestTokens.admin(adminId)))
                 .andExpect(jsonPath(goldPath + ".hasAiImage").value(true));
+    }
+
+    /** #524: a live product is found by its status and name, taken down with a reason, and leaves the site. */
+    @Test
+    void anAdminFindsALiveProductAndTakesItDown() throws Exception {
+        long adminId = newBuyer();
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        ensureQuote(Metal.GOLD);
+        long live = createProduct(seller, goldProduct(category(), fineness(Metal.GOLD), "310.00"));
+        long removed = createProduct(seller, goldProduct(category(), fineness(Metal.GOLD), "320.00"));
+        String word = "Şəfəq" + live;
+        jdbc.update("UPDATE products SET status = 'APPROVED', submitted_at = now(), published_at = now(), name_az = ?"
+                + " WHERE id = ?", word + " üzük", live);
+        jdbc.update("UPDATE products SET status = 'INACTIVE', deleted_at = now(), name_az = ? WHERE id = ?",
+                word + " silinmiş", removed);
+        String slug = jdbc.queryForObject("SELECT slug FROM products WHERE id = ?", String.class, live);
+        mvc.perform(get("/api/v1/products/" + slug)).andExpect(status().isOk());
+
+        // Folded words of the product and of the store, in any order.
+        for (String q : List.of("uzuk SEFEQ" + live, "zerger " + word)) {
+            mvc.perform(get(PRODUCTS).param("status", "APPROVED").param("q", q).with(AdminTestTokens.admin(adminId)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalElements").value(1))
+                    .andExpect(jsonPath("$.content[0].id").value(live));
+        }
+        // Without a status it is still the review queue.
+        mvc.perform(get(PRODUCTS).param("q", word).with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath("$.totalElements").value(0));
+
+        String decision = PRODUCTS + "/" + live + "/decision";
+        mvc.perform(json(post(decision), "{\"decision\": \"DEACTIVATE\", \"reason\": \"qısa\"}")
+                .with(AdminTestTokens.admin(adminId))).andExpect(status().isBadRequest());
+        String body = "{\"decision\": \"DEACTIVATE\", \"reason\": \"Şikayət əsaslı çıxdı.\"}";
+        mvc.perform(json(post(decision), body).with(AdminTestTokens.admin(seller.userId())))
+                .andExpect(status().isForbidden());
+        mvc.perform(json(post(decision), body).with(AdminTestTokens.admin(adminId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("INACTIVE"));
+        mvc.perform(get("/api/v1/products/" + slug)).andExpect(status().isNotFound());
+
+        // Several statuses at once ("all"); the product its seller deleted is in none of them.
+        mvc.perform(get(PRODUCTS).param("status", "IN_REVIEW,APPROVED,RETURNED,INACTIVE").param("q", word)
+                        .with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].status").value("INACTIVE"))
+                .andExpect(jsonPath("$.content[0].reviewNote").value("Şikayət əsaslı çıxdı."));
+    }
+
+    /** #525: a seller rejected by mistake or before a correction is found again and verified. */
+    @Test
+    void aRejectedSellerIsFoundAndVerifiedLater() throws Exception {
+        long adminId = newBuyer();
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        jdbc.update("UPDATE stores SET seller_status = 'PENDING' WHERE id = ?", seller.storeId());
+        ensureQuote(Metal.GOLD);
+        long product = createProduct(seller, goldProduct(category(), fineness(Metal.GOLD), "330.00"));
+        attachPng(seller, product);
+        String check = STORES + "/" + seller.storeId() + "/seller-check";
+        mvc.perform(json(post(check), "{\"decision\": \"REJECTED\", \"reason\": \"VÖEN uyğun gəlmir.\"}")
+                .with(AdminTestTokens.admin(adminId))).andExpect(status().isOk());
+        String submit = "/api/v1/merchant/products/" + product + "/status";
+        mvc.perform(json(patch(submit), "{\"status\": \"IN_REVIEW\"}").with(seller.token()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("merchant.seller_not_verified"));
+
+        mvc.perform(get(STORES).param("sellerStatus", "REJECTED").param("size", "100")
+                        .with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath("$.content[?(@.id == " + seller.storeId() + ")].sellerStatus").value("REJECTED"));
+        mvc.perform(json(post(check), "{\"decision\": \"VERIFIED\"}").with(AdminTestTokens.admin(seller.userId())))
+                .andExpect(status().isForbidden());
+        mvc.perform(json(post(check), "{\"decision\": \"VERIFIED\"}").with(AdminTestTokens.admin(adminId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sellerStatus").value("VERIFIED"));
+        mvc.perform(json(patch(submit), "{\"status\": \"IN_REVIEW\"}").with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_REVIEW"));
+    }
+
+    /** #532: rows older than the first page are reached by page, kind of target and words. */
+    @Test
+    void theAuditLogIsPagedFilteredAndSearched() throws Exception {
+        long adminId = newBuyer();
+        String mark = "Jurnal" + adminId;
+        for (int i = 0; i < 105; i++) {
+            jdbc.update("""
+                    INSERT INTO audit_logs (actor_label, actor_role, action, target_type, target_id, target_name, reason)
+                    VALUES ('system', 'SYSTEM', 'STORE_UPDATED', ?, ?, ?, 'Günəş səbəbi')
+                    """, i == 0 ? "PRICE" : "STORE", String.valueOf(i), mark + " " + i);
+        }
+        String audit = "/api/v1/admin/audit";
+        // One transaction time per row, the same order on every page: the oldest row is the last one.
+        mvc.perform(get(audit).param("q", "gunes " + mark).param("size", "50").param("page", "2")
+                        .with(AdminTestTokens.admin(adminId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(105))
+                .andExpect(jsonPath("$.content.length()").value(5))
+                .andExpect(jsonPath("$.content[4].targetName").value(mark + " 0"));
+        mvc.perform(get(audit).param("q", mark).param("targetType", "PRICE").with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].targetType").value("PRICE"));
+        mvc.perform(get(audit).param("targetType", "PRICE").with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath("$.content[*].targetType").value(Matchers.everyItem(Matchers.is("PRICE"))));
+        mvc.perform(get(audit).with(seller(SellerKind.PRECIOUS, false).token())).andExpect(status().isForbidden());
     }
 }

@@ -13,7 +13,6 @@ import java.util.Set;
  * What the store buys, repairs and makes to order, as the seller edits it (V81, V83). Sent as a whole: a missing list
  * is an empty one. The contact is kept only while the store repairs or makes something.
  *
- * @param makes        only with a tax ID: 409 {@code merchant.makes_tax_id} without one
  * @param contactName  public name of the jeweler, empty when none
  * @param contactPhone public number for repairs and orders, empty to use the store's WhatsApp number
  */

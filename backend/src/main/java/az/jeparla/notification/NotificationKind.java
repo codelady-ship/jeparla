@@ -50,7 +50,13 @@ public enum NotificationKind {
     /** For the admins, in-app only (#397): the plan period of a store ended. */
     STORE_PLAN_ENDED(false),
     /** For the admins, in-app only (#397): a seller asked for the PREMIUM plan. */
-    STORE_PLAN_REQUESTED(false);
+    STORE_PLAN_REQUESTED(false),
+    /** For the admins, in-app only (#646): somebody says a sample page is their store. */
+    SAMPLE_OWNER_REQUESTED(false),
+    /** For the admins, in-app only (#646): somebody wants a sample page removed. */
+    SAMPLE_REMOVAL_REQUESTED(false),
+    /** For the admins, in-app only (#646): a store used its link and took its sample page over. */
+    SAMPLE_STORE_CLAIMED(false);
 
     private final boolean supportContact;
 

@@ -35,6 +35,7 @@ class StoreChangeLimitApiTests extends MerchantApiTestBase {
                 json(put(MISSING_POST + "/media/order"), "{\"mediaIds\": [1]}"),
                 json(post("/api/v1/merchant/documents"), "{\"key\": \"x\", \"declarationAccepted\": true}"),
                 json(put("/api/v1/merchant/promo"), "{\"percent\": 10, \"enabled\": true}"),
+                json(put("/api/v1/merchant/ai/store-models"), "{\"modelIds\": []}"),
                 json(put("/api/v1/merchant/store"), """
                         {"name": "Test Zərgər", "whatsapp": "050 123 45 67", "city": "Bakı",
                          "address": "Nizami küçəsi 10", "openingHours": "Mo-Sa 10:00-19:00", "sellerKind": "PRECIOUS"}

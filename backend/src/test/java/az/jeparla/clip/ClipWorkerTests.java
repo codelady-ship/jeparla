@@ -289,6 +289,45 @@ class ClipWorkerTests extends MerchantApiTestBase {
         assertThat(notices("ADMIN_PHOTO_CLIP_FAILED")).isGreaterThan(before);
     }
 
+    private void failForGood() {
+        approve();
+        maker.broken = true;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            dueNow();
+            worker.run();
+        }
+        assertThat(clip()).containsEntry("clip_status", "FAILED");
+    }
+
+    @Test
+    void aFailedProductIsTriedAgainAfterAWeekWithoutAnotherNotice() {
+        tx.executeWithoutResult(status -> data.admin());
+        failForGood();
+        int told = notices("ADMIN_PHOTO_CLIP_FAILED");
+        assertThat(worker.run()).as("not before a week").isZero();
+
+        jdbc.update("UPDATE products SET clip_next_at = clip_next_at - interval '7 days' WHERE id = ?", productId);
+        worker.run();
+        assertThat(clip()).containsEntry("clip_status", "FAILED").containsEntry("clip_attempts", 4);
+        assertThat(notices("ADMIN_PHOTO_CLIP_FAILED")).isEqualTo(told);
+
+        maker.broken = false;
+        assertThat(worker.run()).as("a week again").isZero();
+        jdbc.update("UPDATE products SET clip_next_at = clip_next_at - interval '7 days' WHERE id = ?", productId);
+        assertThat(worker.run()).isEqualTo(1);
+        assertThat(clip()).containsEntry("clip_status", "READY");
+    }
+
+    @Test
+    void aNewPhotoOfAFailedProductDoesNotWaitAWeek() throws Exception {
+        failForGood();
+        maker.broken = false;
+        photo(4, -1, false, false);
+        approve();
+        assertThat(worker.run()).isEqualTo(1);
+        assertThat(clip()).containsEntry("clip_status", "READY").containsEntry("clip_attempts", 1);
+    }
+
     @Test
     void aStorageOutageCostsNoAttemptAndNobodyIsTold() {
         approve();

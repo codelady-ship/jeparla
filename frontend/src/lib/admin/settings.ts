@@ -11,7 +11,8 @@ import { REASON_MAX, REASON_MIN } from "./decisions";
  */
 
 const METALS = ["GOLD", "SILVER", "PLATINUM", "PALLADIUM"] as const;
-export const ROLES = ["USER", "MERCHANT", "ADMIN"] as const;
+/** The roles the API gives: ADMIN is never granted from the panel (docs/RBAC.md, #539). */
+export const ROLES = ["USER", "MERCHANT"] as const;
 
 const reason = z.string().trim().min(REASON_MIN, "reasonRequired").max(REASON_MAX, "reasonTooLong");
 

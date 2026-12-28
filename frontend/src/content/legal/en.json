@@ -70,6 +70,7 @@
           "Cloudflare R2: backups, or images if they are moved to this storage.",
           "An email delivery service (SMTP): verification, password reset and notification emails. Its name is added to this list when the service is connected.",
           "Sentry: only when it is connected, error reports. IP addresses, cookies, request bodies and user identifiers are not sent.",
+          "YouTube (Google): a video on the home page loads directly from YouTube only when you play it (by pressing it or resting the mouse on it). YouTube then sees your IP address and browser details, and its own rules apply.",
           "WhatsApp (Meta) and Google Maps: only when you press the button or the map link, you go directly to that service, and its own rules apply.",
           "Central Bank of Azerbaijan: metal and currency rates are read; no personal data is sent there.",
           "State authorities and courts: only when the law requires it, on a written request and to the extent requested."
@@ -247,7 +248,7 @@
       "eligibility": {
         "heading": "Who can sell",
         "items": [
-          "A legal entity or sole trader registered in the Republic of Azerbaijan (with a VOEN); an authorized person aged 18 or over registers on its behalf.",
+          "A legal entity or sole trader registered in the Republic of Azerbaijan; an authorized person aged 18 or over registers on its behalf. Giving the VOEN on Jeparla is optional; the seller is responsible for its own tax obligations.",
           "A store that sells precious metal and stone jewelry meets the legal requirements for that activity (including the state assay hallmark requirement).",
           "A store that sells fashion jewelry and handmade pieces does not present its products as precious metal or precious stones."
         ]
@@ -256,7 +257,7 @@
         "heading": "Verification and documents",
         "items": [
           "A store is reviewed before it is published. Products are moderated before they are published.",
-          "Precious metal sellers are asked for registration, VOEN and assay documents. Before every document upload the seller declares that the documents are genuine and the details are accurate. The text, time and IP address of the declaration are kept as evidence.",
+          "For the \"Documents checked\" badge precious metal sellers are asked for registration, VOEN and assay documents; a store that gives no VOEN does not get this badge. Before every document upload the seller declares that the documents are genuine and the details are accurate. The text, time and IP address of the declaration are kept as evidence.",
           "Submitting false documents or false information may lead to liability under the law, including the Criminal Code. Jeparla does not punish anyone; it can only reject or hide a listing, suspend a store and, where the law requires, give information to the competent authorities.",
           "Verification does not release the seller from its legal obligations and does not replace an inspection by a state authority."
         ]

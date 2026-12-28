@@ -5,6 +5,7 @@ import { Heart, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth/actions";
+import { leaveTo } from "@/lib/auth/leave";
 import { homeFor, type Session } from "@/lib/auth/session";
 import { cn } from "cn";
 import type { AccountLabels } from "./account-menu";
@@ -59,7 +60,7 @@ export default function SignedInMenu({
               className={item}
               onClick={async () => {
                 await signOut();
-                router.replace("/");
+                await leaveTo(router, "/");
               }}
             >
               <LogOut aria-hidden />

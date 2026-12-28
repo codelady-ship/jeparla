@@ -1,5 +1,5 @@
 import { USING_MOCK } from "@/lib/api";
-import { adminApi } from "@/lib/api/admin";
+import { sampleProduct } from "@/lib/api/admin";
 import { decideProduct } from "@/lib/admin/live";
 import { nextStatus } from "@/lib/admin/decisions";
 import { conflict, notFound, readDecision } from "@/lib/admin/server";
@@ -14,7 +14,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/prod
   if (read instanceof Response) return read;
   const { id, decision } = read;
   if (!USING_MOCK) return decideProduct(request, id, decision);
-  const item = await adminApi.product(id);
+  const item = sampleProduct(id);
   if (!item) return notFound();
   const status = nextStatus("product", item.status, decision.action);
   if (!status) return conflict();

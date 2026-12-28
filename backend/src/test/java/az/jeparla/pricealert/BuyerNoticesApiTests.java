@@ -18,6 +18,9 @@ import az.jeparla.push.PushService;
 import az.jeparla.push.PushStore;
 import az.jeparla.store.Store;
 import az.jeparla.support.AuthIntegrationTest;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +46,12 @@ class BuyerNoticesApiTests extends MerchantApiTestBase {
 
     @Autowired
     private PushStore pushStore;
+
+    @Autowired
+    private StoreNewsJob storeNews;
+
+    @Autowired
+    private StoreNewsStore newsStore;
 
     private Boolean emailEnabled(long userId) {
         List<Boolean> found = jdbc.queryForList(
@@ -121,6 +130,8 @@ class BuyerNoticesApiTests extends MerchantApiTestBase {
 
         // As the admin's approval does: the event, then the commit.
         tx.executeWithoutResult(status -> events.publishEvent(new ProductFirstPublished(ids[2], storeId)));
+        // Sent already, unless the test runs in the quiet hours of Baku (#534).
+        storeNews.runUnlessQuiet(tomorrowAt(12));
 
         assertThat(notices(fan)).isOne();
         assertThat(jdbc.queryForObject(
@@ -132,6 +143,69 @@ class BuyerNoticesApiTests extends MerchantApiTestBase {
         // A second new product the same day: no second notice.
         tx.executeWithoutResult(status -> events.publishEvent(new ProductFirstPublished(ids[3], storeId)));
         assertThat(notices(fan)).isOne();
+        jdbc.update("DELETE FROM store_news_queue WHERE store_id = ?", storeId);
+    }
+
+    private static Instant tomorrowAt(int hour) {
+        return LocalDate.now(PriceDropJob.ZONE).plusDays(1).atTime(hour, 0).atZone(PriceDropJob.ZONE).toInstant();
+    }
+
+    private boolean queued(long productId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM store_news_queue WHERE product_id = ?)", Boolean.class, productId));
+    }
+
+    /** #534: approved at night, told once in the morning; a product hidden meanwhile is never announced. */
+    @Test
+    void storeNewsOfTheNightWaitsForTheMorning() throws Exception {
+        long fan = newBuyer();
+        long fanOfHidden = newBuyer();
+        long[] ids = tx.execute(status -> {
+            Category category = data.category();
+            Fineness fineness = data.fineness(Metal.GOLD);
+            Store store = data.approvedStore(data.merchant());
+            Store other = data.approvedStore(data.merchant());
+            return new long[] {store.getId(), data.publicProduct(store, category, fineness, "100.00").getId(),
+                    data.publicProduct(store, category, fineness, "120.00").getId(),
+                    data.publicProduct(store, category, fineness, "130.00").getId(),
+                    data.publicProduct(store, category, fineness, "140.00").getId(),
+                    other.getId(), data.publicProduct(other, category, fineness, "150.00").getId(),
+                    data.publicProduct(other, category, fineness, "160.00").getId()};
+        });
+        mvc.perform(put("/api/v1/favorites/" + ids[1]).with(buyer(fan))).andExpect(status().isNoContent());
+        mvc.perform(put("/api/v1/favorites/" + ids[6]).with(buyer(fanOfHidden))).andExpect(status().isNoContent());
+
+        // A decision that is rolled back leaves nothing in the queue.
+        tx.executeWithoutResult(status -> {
+            events.publishEvent(new ProductFirstPublished(ids[2], ids[0]));
+            status.setRollbackOnly();
+        });
+        assertThat(queued(ids[2])).isFalse();
+
+        // What the listener leaves behind after approvals at 23:30.
+        Instant night = tomorrowAt(23).plusSeconds(1800);
+        tx.executeWithoutResult(status -> {
+            for (int i = 2; i <= 4; i++) {
+                newsStore.enqueue(ids[i], ids[0], night);
+            }
+            newsStore.enqueue(ids[7], ids[5], night);
+        });
+        storeNews.runUnlessQuiet(night);
+        storeNews.runUnlessQuiet(night.plus(Duration.ofHours(9)));
+        assertThat(notices(fan)).isZero();
+        assertThat(queued(ids[2])).isTrue();
+
+        jdbc.update("UPDATE products SET status = 'INACTIVE' WHERE id = ?", ids[7]);
+        Instant morning = night.plus(Duration.ofMinutes(9 * 60 + 45)); // 09:15
+        storeNews.runUnlessQuiet(morning);
+        assertThat(notices(fan)).as("three products, one notice").isOne();
+        assertThat(notices(fanOfHidden)).isZero();
+        for (int i : new int[] {2, 3, 4, 7}) {
+            assertThat(queued(ids[i])).isFalse();
+        }
+        storeNews.runUnlessQuiet(morning.plus(Duration.ofHours(1)));
+        assertThat(notices(fan)).isOne();
+        assertThat(notices(fanOfHidden)).isZero();
     }
 
     private int notices(long userId) {

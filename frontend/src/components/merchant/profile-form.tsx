@@ -45,14 +45,7 @@ export function ProfileForm({
   const savedMap = mapHref(geo);
   const [savedTaxId, setSavedTaxId] = useState(initial.taxId ?? "");
   const taxId = form.taxId ?? "";
-  /** Without a VOEN the store cannot say that it makes precious jewelry (#464). */
-  const hasTaxId = taxId !== "";
-  const taxIdError = () => {
-    if (taxId === savedTaxId) return undefined;
-    if (taxId !== "") return isTaxId(taxId) ? undefined : "taxIdInvalid";
-    if (form.sellerKind !== "FASHION") return "taxIdNeeded";
-    return jeweler.makes.length > 0 ? "taxIdMakes" : undefined;
-  };
+  const badTaxId = taxId !== "" && taxId !== savedTaxId && !isTaxId(taxId);
   const [week, setWeek] = useState<WeekHours>(() => parseWeek(initial.openingHours));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -106,8 +99,7 @@ export function ProfileForm({
     const body = { ...form, openingHours: formatWeek(week) };
     const r = profileSchema.safeParse(body);
     if (!r.success) return fail(pathErrors(r.error));
-    const badTaxId = taxIdError();
-    if (badTaxId) return fail({ taxId: badTaxId });
+    if (badTaxId) return fail({ taxId: "taxIdInvalid" });
     if (badDays.length) return fail({ form: "hoursInvalid" });
     setPending(true);
     const result = await sendJson<{ profile: ProfileInput & { geo?: StoreGeo | null } }>(
@@ -222,7 +214,7 @@ export function ProfileForm({
         <TextField
           id="pr-tax-id"
           label={ts("fields.taxId")}
-          optional={form.sellerKind === "FASHION" ? ts("optional") : undefined}
+          optional={ts("optional")}
           inputMode="numeric"
           maxLength={10}
           placeholder="1234567802"
@@ -360,16 +352,12 @@ export function ProfileForm({
                       id={`pr-${kind}-${m}`}
                       type="checkbox"
                       checked={jeweler[kind].includes(m)}
-                      disabled={kind === "makes" && !hasTaxId && !jeweler.makes.includes(m)}
                       onChange={(e) => toggleMaterial(kind, m, e.target.checked)}
                       className="size-5 shrink-0 accent-primary"
                     />
                     {t(`jeweler.${kind}.${m}`)}
                   </label>
                 ))}
-                {kind === "makes" && !hasTaxId && (
-                  <p className="text-xs text-muted-foreground">{t("jeweler.makesTaxId")}</p>
-                )}
               </div>
             ))}
           </div>

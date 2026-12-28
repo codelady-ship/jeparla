@@ -21,6 +21,7 @@ import {
   type SuspensionStatus,
 } from "@/lib/admin/suspensions";
 import { isMessage } from "@/lib/api/problem";
+import { bakuStamp } from "@/lib/baku-time";
 import { sendJson } from "@/lib/merchant/client";
 
 const BADGE: Record<SuspensionStatus, "gold" | "destructive" | "outline"> = {
@@ -69,11 +70,6 @@ function DocumentButton({ id }: { id: string }) {
     </span>
   );
 }
-
-const when = (iso: string) => {
-  const [date, time] = iso.split("T");
-  return `${date.split("-").reverse().join(".")} ${time?.slice(0, 5) ?? ""}`.trim();
-};
 
 /**
  * Suspension requests (#138). A pending one shows who opened it and their internal note;
@@ -140,7 +136,7 @@ export function SuspensionList({ rows: initial }: { rows: StoreSuspension[] }) {
                 <dt className="text-muted-foreground">{t("requested")}</dt>
                 <dd>
                   {t("byAdmin", {
-                    date: when(r.requestedAt),
+                    date: bakuStamp(r.requestedAt),
                     admin: r.requestedBy ?? t("deletedAccount"),
                   })}
                 </dd>
@@ -163,7 +159,7 @@ export function SuspensionList({ rows: initial }: { rows: StoreSuspension[] }) {
                     <dt className="text-muted-foreground">{t("decided")}</dt>
                     <dd>
                       {t("byAdmin", {
-                        date: when(r.decidedAt),
+                        date: bakuStamp(r.decidedAt),
                         admin: r.decidedBy ?? t("deletedAccount"),
                       })}
                     </dd>

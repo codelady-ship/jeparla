@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
     // the image optimizer refuses every host that is not listed here.
     remotePatterns: [
       { protocol: "https", hostname: "s3.jeparla.duckdns.org", pathname: "/jeparla-public/**" },
+      // Posters of our YouTube videos (#563): fetched by our server, so YouTube does not see the visitor.
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
       { protocol: "http", hostname: "localhost", port: "9000", pathname: "/jeparla-public/**" },
     ],
   },
@@ -43,6 +45,16 @@ const nextConfig: NextConfig = {
       ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] }]
       : [];
     return [...securityHeaderRules(), ...sampleData];
+  },
+  // Notices and emails sent before #580 link to a page that never existed.
+  async redirects() {
+    return [
+      {
+        source: `/:locale(${routing.locales.join("|")})/merchant/store`,
+        destination: "/:locale/merchant/profile",
+        permanent: false,
+      },
+    ];
   },
   async rewrites() {
     return {

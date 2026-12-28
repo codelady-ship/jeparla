@@ -21,6 +21,10 @@ describe("AI Studio (#55)", () => {
     expect(
       aiJobRequest.safeParse({ productId: 1, sourceImageId: 5, kind: "AI_PHOTOSHOOT" }).success,
     ).toBe(true);
+    for (const sourceImageId of ["img12", "12", 0, -1, 1.5])
+      expect(
+        aiJobRequest.safeParse({ productId: 1, sourceImageId, kind: "AI_PHOTOSHOOT" }).success,
+      ).toBe(false);
     expect(aiJobRequest.safeParse({ productId: 1, sourceImageId: 5, kind: "OTHER" }).success).toBe(
       false,
     );

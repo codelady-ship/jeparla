@@ -9,6 +9,9 @@ import { expect, test as base, type Locator, type Page } from "@playwright/test"
 /** Call at the start of a test that opens a missing page on purpose. */
 export const allowNotFound = () => test.info().annotations.push({ type: "allow-404" });
 
+/** Call at the start of a test that refuses files on purpose: only the browser's "failed to load" line is allowed. */
+export const allowRefusedFiles = () => test.info().annotations.push({ type: "allow-refused" });
+
 export const test = base.extend<{ guard: void }>({
   guard: [
     async ({ page }, use, info) => {
@@ -19,6 +22,11 @@ export const test = base.extend<{ guard: void }>({
         if (
           info.annotations.some((a) => a.type === "allow-404") &&
           /status of 404/.test(msg.text())
+        )
+          return;
+        if (
+          info.annotations.some((a) => a.type === "allow-refused") &&
+          /^Failed to load resource: net::ERR_FAILED/.test(msg.text())
         )
           return;
         problems.push(`console: ${msg.text()}`);

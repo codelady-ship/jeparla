@@ -32,6 +32,7 @@ import az.jeparla.store.StoreStatus;
 import az.jeparla.common.dto.LocalizedTextDto;
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -176,6 +177,18 @@ public class ProductCatalogService {
             return Map.of();
         }
         return toCounts(products.countListedByStore(visible));
+    }
+
+    /** {@code [storeId -> materials of its listed bijouterie]}, in the order of {@link FashionMaterial} (#639). */
+    public Map<Long, List<FashionMaterial>> listedMaterialsByStore(Collection<Long> storeIds) {
+        Set<Long> visible = storeIds.isEmpty() ? Set.of() : categoryTree().visibleIds();
+        if (visible.isEmpty()) {
+            return Map.of();
+        }
+        return products.listedMaterialsOfStores(storeIds, visible).stream()
+                .sorted(Comparator.comparing((Object[] row) -> (FashionMaterial) row[1]))
+                .collect(Collectors.groupingBy(row -> (Long) row[0],
+                        Collectors.mapping(row -> (FashionMaterial) row[1], Collectors.toList())));
     }
 
     /** Ids of the visible categories (active, with active ancestors): listed products are in one of them. */

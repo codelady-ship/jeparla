@@ -33,8 +33,12 @@ export type SellerKind = "PRECIOUS" | "FASHION" | "MIXED";
 export type FashionMaterial =
   | "BEADS"
   | "STAINLESS_STEEL"
+  | "TITANIUM"
+  | "TUNGSTEN"
+  | "ALUMINIUM"
   | "COPPER"
   | "BRASS"
+  | "METAL_ALLOY"
   | "SILVER_PLATED"
   | "GOLD_PLATED"
   | "LEATHER"
@@ -109,6 +113,8 @@ export type StoreSummary = {
   distanceKm?: Decimal;
   /** What the store says it buys and repairs (#401): its own statement; absent when none. */
   jewelerServices?: JewelerServices;
+  /** What its bijouterie is made of (#639); absent when there is none. */
+  materials?: FashionMaterial[];
 };
 
 /** What a store buys from people, repairs (#401) or makes to order (#464), in the order it is shown. */
@@ -196,7 +202,7 @@ export type StorePost = {
 export type SellerIdentity = {
   legalName: string;
   legalType: "COMPANY" | "SOLE_TRADER";
-  /** Null for a bijouterie store that applied without a VOEN (#317). */
+  /** Null for a store that applied without a VOEN (#638). */
   taxId: string | null;
 };
 
@@ -488,5 +494,8 @@ export type Suggestions = {
   query: string;
   stores: Pick<StoreSummary, "slug" | "name" | "city">[];
   categories: Pick<Category, "slug" | "name">[];
-  products: Pick<ProductSummary, "slug" | "name" | "priceFrom" | "materialKind">[];
+  products: Pick<
+    ProductSummary,
+    "slug" | "name" | "priceFrom" | "material" | "metal" | "fineness"
+  >[];
 };

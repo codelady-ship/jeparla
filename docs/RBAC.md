@@ -40,7 +40,7 @@ olmayan endpoint-i adı ilə göstərib düşür.
 | `/api/v1/favorites`, `/api/v1/favorites/**` (`GET` də) | daxil olmuş istifadəçi (`USER`, ierarxiya ilə hamı), yalnız öz siyahısı (#41) |
 | `POST /api/v1/email/unsubscribe` | hamı, girişsiz: emaildəki imzalı token yalnız həmin istifadəçinin qiymət və mağaza emaillərini söndürür (#365) |
 | `/api/v1/push`, `/api/v1/push/**` (`GET` də) | daxil olmuş istifadəçi (`USER`), yalnız öz brauzer abunəlikləri (#365) |
-| `GET` ictimai kataloq: `/api/v1/products/**`, `/variants`, `/stores/**`, `/categories/**`, `/collections` (#115), `/finenesses`, `/search/**`, `/metal-prices/**`, `/share/{code}` (#100; `/stores/{slug}/facts` və `/preview` `/stores/**`-dədir, #108) | hamı, anonim (açıq siyahı; siyahıda olmayan `GET` ictimai deyil) |
+| `GET` ictimai kataloq: `/api/v1/products/**`, `/variants`, `/stores/**`, `/categories/**`, `/collections` (#115), `/ai-models` (#582: aktiv AI modellərin id, adı və şəkli), `/finenesses`, `/search/**`, `/metal-prices/**`, `/share/{code}` (#100; `/stores/{slug}/facts` və `/preview` `/stores/**`-dədir, #108) | hamı, anonim (açıq siyahı; siyahıda olmayan `GET` ictimai deyil) |
 | `POST /api/v1/products/{id}/reports`, `/products/{id}/contact-click`, `/stores/{id}/reports` | hamı, qonaq da (rate limit ilə, #37, #40) |
 | `POST /api/v1/search/image` (şəkillə axtarış) | hamı, qonaq da (rate limit ilə; şəkil saxlanılmır, #163) |
 | `POST /api/v1/stores/{slug}/visits` | hamı, qonaq da: paylaşılmış linklə gələn baxış (#100), `referral-*` limitləri ilə |
@@ -204,7 +204,9 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - `/api/v1/admin/stores`, `/admin/products`, `/admin/audit` (`ADMIN`): mağaza statusu (`REJECTED`/`BLOCKED`
   üçün ən az 10 simvol səbəb), satıcı yoxlaması, məhsul qərarı (`APPROVE`; `RETURN`/`DEACTIVATE` səbəblə).
   `PRECIOUS` məhsul satıcı bəyanatı təsdiqləməmiş dərc olunmur (`409 admin.declaration_missing`).
-  `GET /admin/stores?sellerStatus=PENDING` satıcı yoxlaması növbəsidir (bütün mağaza statuslarında); siyahıda
+  `GET /admin/stores?sellerStatus=PENDING` satıcı yoxlaması növbəsidir (bütün mağaza statuslarında), `REJECTED`
+  rədd edilənlərdir: məlumatını düzəldən satıcını admin eyni siyahıdan təsdiqləyir (#525). `GET /admin/products`
+  bir neçə `status` və `q` (məhsul və ya mağaza adı) qəbul edir, parametrsiz yalnız `IN_REVIEW` verir. Siyahıda
   mağazanın məhsul sayı (silinməmiş, istənilən status) var. Məhsul kartında ən ucuz canlı variantın qiyməti, əyarı,
   çəkisi və ilk şəkil var; olmayan dəyər `null`-dur, heç vaxt saxta `0` deyil.
 - `/api/v1/admin/evidence-photos` və `/admin/products/{id}/evidence-photos` (`ADMIN`, #106): damğa və etiket
@@ -228,7 +230,7 @@ Hamısı `ADMIN`, hər yazma `audit_logs`-a düşür.
   saytdan və satıcı formundan çıxır, məhsul qeydləri qalır. Satıcı öz məhsulunu `PUT /merchant/products/{id}`
   (`collectionIds`) ilə qeyd edir; sahiblik `ProductAccess.requireOwner` ilə yoxlanılır, yalnız göstərilən seçimlər
   (və məhsulun artıq olan gizli qeydi) qəbul olunur (`400 merchant.collection_unknown`); qeyd məhsulu yoxlamaya qaytarmır.
-- **İstifadəçilər** (`/admin/users`): siyahı (rol, status filtri; e-poçt və ya telefon parçası ilə axtarış), rol
+- **İstifadəçilər** (`/admin/users`): siyahı (rol, status filtri; ad, mağaza, e-poçt və ya telefon ilə axtarış), rol
   (`POST /{id}/role`: `USER` və ya `MERCHANT`) və bloklama (`POST /{id}/status`, bloklamada ən az 10 simvol səbəb).
   Qaydalar: admin öz rolunu və statusunu dəyişmir (`409 admin.self`); ən az bir aktiv admin qalır
   (`409 admin.last_admin`, yoxlama `ADMIN` rol sətrinin kilidi ilə ardıcıl gedir); `ADMIN` rolu API ilə verilmir
@@ -385,9 +387,10 @@ Redis-də deyil (#151).
 | `pricing-preview-account` | 30 / dəq. | hər qiymət qaydası önizləməsi | user id: `POST /merchant/pricing/preview` (#360) |
 | `pricing-change-account` | 60 / saat | hər toplu qiymət qaydası | user id: `POST /merchant/pricing/apply` (#360) |
 | `product-change-account` | 120 / dəq. | mövcud məhsulun hər dəyişikliyi | user id (#388): `/merchant/products/{id}` altında redaktə, status, silmə, variantlar, şəkil, əyar və birka şəkli, video, metal cütü; sayğac ortaqdır. Presign sorğuları `image-upload-account` ilə sayılır |
+| `draft-text-account` | 120 / dəq. | şəkil qaralamasının hər mətni | user id (#611): `PUT /merchant/drafts/{id}/text` |
 | `product-create-account` | 120 / saat | tək-tək yaradılan hər məhsul, təkrarı da | user id (#460): `POST /merchant/products`. Cədvəl idxalı `product-import-account` ilə sayılır |
 | `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
-| `store-change-account` | 60 / 10 dəq. | öz mağazasının hər dəyişikliyi | user id (#413): `PUT /merchant/store`, `/store/code-acceptance`, `PUT /merchant/promo`, mağaza paylaşımı yaratma, sıralama, silmə, `POST /merchant/documents`; sayğac ortaqdır. Presign sorğuları öz limitləri ilə sayılır |
+| `store-change-account` | 60 / 10 dəq. | öz mağazasının hər dəyişikliyi | user id (#413): `PUT /merchant/store`, `/store/code-acceptance`, `PUT /merchant/promo`, `PUT /merchant/ai/store-models`, mağaza paylaşımı yaratma, sıralama, silmə, `POST /merchant/documents`; sayğac ortaqdır. Presign sorğuları öz limitləri ilə sayılır |
 | `plan-request-account` | 10 / saat | hər premium plan sorğusu, təkrarı da | user id: `POST /merchant/store/plan-request` (#397) |
 
 Mağazanın və ya məhsulun sətri başqa əməliyyatla kilidlidirsə, sorğu ən çox 5 saniyə gözləyir, sonra `409`,
@@ -460,7 +463,8 @@ köhnə user id). Actor `null`, ad `deleted account`, IP yazılmır: sətirdə �
 özünü buradan silə bilmir (409 `auth.account_admin`, `auth.account_owns_store`); bloklanmış hesab blokdan əvvəlki
 token ilə də silinmir (403 `auth.account_blocked`, #408); satıcı bəyanatındakı ad və əlaqə
 sübut kimi qalır, `ON DELETE SET NULL` ilə hesabdan ayrılır.
-`GET /api/v1/admin/audit` jurnalı göstərir (`targetType`, `targetId` filtri).
+`GET /api/v1/admin/audit` jurnalı göstərir (`targetType`, `targetId` filtri; `q`: obyekt, icraçı və ya səbəb).
+Paneldə hər kodun üç dildə adı var; yeni kod adsız qalsa `AuditCodeLabelsTests` keçmir (#442).
 
 Hesab əməliyyatları (#131, hədəf `USER`): `EMAIL_VERIFIED`, `PASSWORD_RESET_REQUESTED`, `PASSWORD_RESET`
 (aktor hesabın özüdür, `AuditService.recordAs`), `PASSWORD_RESET_LINK_ISSUED` (aktor admin).

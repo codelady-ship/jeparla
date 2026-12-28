@@ -1,12 +1,12 @@
 "use client";
 
 import { Flag } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { preload, useChunk } from "@/lib/use-chunk";
 import type { ReportLabels } from "./report-dialog";
 
 const load = () => import("./report-dialog");
-const ReportDialog = lazy(() => load().then((m) => ({ default: m.ReportDialog })));
 
 /**
  * The complaint button. The form is its own chunk, loaded when the button is pointed at, focused
@@ -14,6 +14,11 @@ const ReportDialog = lazy(() => load().then((m) => ({ default: m.ReportDialog })
  */
 export function ReportButton({ labels }: { labels: ReportLabels }) {
   const [armed, setArmed] = useState(false);
+  const { chunk, request } = useChunk(load);
+  const open = async () => {
+    setArmed(true);
+    if (!(await request())) setArmed(false);
+  };
   const button = (
     <Button
       type="button"
@@ -21,19 +26,16 @@ export function ReportButton({ labels }: { labels: ReportLabels }) {
       size="sm"
       className="self-start text-muted-foreground pointer-coarse:h-11"
       aria-haspopup="dialog"
-      onPointerEnter={() => void load()}
-      onPointerDown={() => void load()}
-      onFocus={() => void load()}
-      onClick={() => setArmed(true)}
+      onPointerEnter={() => preload(load)}
+      onPointerDown={() => preload(load)}
+      onFocus={() => preload(load)}
+      onClick={open}
     >
       <Flag aria-hidden />
       {labels.open}
     </Button>
   );
-  if (!armed) return button;
-  return (
-    <Suspense fallback={button}>
-      <ReportDialog labels={labels} defaultOpen />
-    </Suspense>
-  );
+  if (!armed || !chunk) return button;
+  const Dialog = chunk.ReportDialog;
+  return <Dialog labels={labels} defaultOpen />;
 }

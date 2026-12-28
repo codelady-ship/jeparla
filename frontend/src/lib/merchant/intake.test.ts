@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bakuDateTime, doneKey, readyBy, timeLeft } from "./intake";
+import { bakuDateTime, doneKey, intakePromised, readyBy, timeLeft } from "./intake";
 
 describe("catalog intake times", () => {
   it("adds 24 hours and shows Baku time, also over midnight", () => {
@@ -15,6 +15,13 @@ describe("catalog intake times", () => {
     expect(at("2026-12-16T09:40:00Z")).toEqual({ overdue: false, hours: 1 });
     expect(at("2026-12-16T10:30:00Z")).toEqual({ overdue: true, hours: 0 });
     expect(at("2026-12-16T13:30:00Z")).toEqual({ overdue: true, hours: 3 });
+  });
+});
+
+describe("intakePromised", () => {
+  it("is on unless the setting says false", () => {
+    for (const on of [undefined, "", "true"]) expect(intakePromised(on)).toBe(true);
+    for (const off of ["false", " FALSE "]) expect(intakePromised(off)).toBe(false);
   });
 });
 

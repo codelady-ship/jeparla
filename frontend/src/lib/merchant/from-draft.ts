@@ -1,4 +1,4 @@
-import type { ProductInput } from "@/types/merchant";
+import type { ProductInput, SellerKind } from "@/types/merchant";
 import {
   filledFields,
   readProductText,
@@ -9,23 +9,38 @@ import {
 } from "./autofill";
 import { draftImageFormId } from "./backend";
 import type { MerchantDraft } from "./bulk";
+
+/**
+ * Whether the backend will refuse this photo as a product photo (`PhotoQuality`: longer side under 600 or shorter
+ * under 300 px). Photos taken out of a PDF are often this small; the seller hears it before filling the form (#427).
+ */
+export const draftPhotoTooSmall = ({ width, height }: Pick<MerchantDraft, "width" | "height">) =>
+  Math.max(width, height) < 600 || Math.min(width, height) < 300;
+
 import { EMPTY_INPUT } from "./draft";
 
 /** What the form offers: a suggestion outside these is dropped. */
-export type DraftOptions = { categories: AutofillCategory[]; finenesses: AutofillFineness[] };
+export type DraftOptions = {
+  categories: AutofillCategory[];
+  finenesses: AutofillFineness[];
+  /** What the store sells: bijouterie has a material, a precious piece a metal and a fineness. */
+  sellerKind?: SellerKind;
+};
 
 /**
  * What a draft suggests: the backend's name, price and weight, completed from the PDF page text
- * (category, metal, fineness, description; and name, price, weight when the backend had none).
+ * (category, metal or material, fineness, description; and name, price, weight when the backend had none).
  */
 export function draftSuggestions(draft: MerchantDraft, options?: DraftOptions): Autofill {
   const read: Autofill | null =
     draft.pageText && options ? readProductText(draft.pageText, options) : null;
+  const kind = options?.sellerKind ?? "PRECIOUS";
   return {
     name: draft.suggestedName ?? read?.name ?? null,
     category: read?.category ?? null,
-    metal: read?.metal ?? null,
-    fineness: read?.fineness ?? null,
+    metal: kind === "FASHION" ? null : (read?.metal ?? null),
+    material: kind === "PRECIOUS" ? null : (read?.material ?? null),
+    fineness: kind === "FASHION" ? null : (read?.fineness ?? null),
     weight: draft.suggestedWeight ?? read?.weight ?? null,
     price: draft.suggestedPrice ?? read?.price ?? null,
     description: read?.description ?? null,
@@ -58,6 +73,12 @@ export function draftInput(draft: MerchantDraft, options?: DraftOptions): Produc
     description: s.description ?? "",
     metal: s.metal ?? "",
     fineness: s.fineness ?? "",
+    // A MIXED store chooses the kind per product: a page that names only steel or titanium is bijouterie.
+    ...(s.material && {
+      material: s.material,
+      materialKind: "FASHION" as const,
+      pricingMode: "FIXED" as const,
+    }),
     variants: [
       {
         ...first,

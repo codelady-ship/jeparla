@@ -15,6 +15,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * instances at once takes a ShedLock lock (table {@code shedlock}, V12) through
  * {@link LockingTaskExecutor}. Lock times are UTC instants from the JVM clock (TIMESTAMPTZ columns);
  * the scheduled run's lock-at-least-for covers small clock differences between instances.
+ *
+ * <p>Different jobs run at the same time, on the few threads of {@code spring.task.scheduling.pool.size} (#537); one job
+ * never overlaps itself. A job must not count on another one being finished.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
