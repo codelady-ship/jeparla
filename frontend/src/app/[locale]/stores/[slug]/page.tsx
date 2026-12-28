@@ -28,7 +28,8 @@ import { Link } from "@/i18n/navigation";
 import { openGraph } from "@/lib/seo/open-graph";
 import { routing, type Locale } from "@/i18n/routing";
 import { SampleStorePage } from "@/components/samples/sample-store-page";
-import type { SampleStore } from "@/types/sample";
+import { SampleWaiting } from "@/components/samples/sample-waiting";
+import type { SampleProduct, SampleStore } from "@/types/sample";
 import { api } from "@/lib/api";
 import { slugParams } from "@/lib/api/static-params";
 import { mapHref } from "@/lib/geo/map-link";
@@ -110,7 +111,7 @@ export default async function StorePage({
     if (!sample) notFound();
     return <SampleStorePage store={sample} />;
   }
-  const [t, tp, tv, tj, format, locale, share, facts] = await Promise.all([
+  const [t, tp, tv, tj, format, locale, share, facts, waiting] = await Promise.all([
     getTranslations("Stores"),
     getTranslations("Product"),
     getTranslations("Verified"),
@@ -120,6 +121,8 @@ export default async function StorePage({
     shareLabels(),
     // The facts are extra: the store page still works when they cannot be loaded.
     api.getStoreFacts(slug).catch(() => null),
+    // Products of its sample page that the store has not finished yet (#662).
+    api.listWaitingProducts(slug).catch(() => []),
   ]);
   // A store without a second phone is called on its WhatsApp number, so the link always works.
   const phone = store.phone || store.whatsapp;
@@ -166,7 +169,7 @@ export default async function StorePage({
                 </Link>
               )}
               <span className="text-muted-foreground">
-                {t("productCount", { count: store.productCount })}
+                {t("productCount", { count: store.productCount + waiting.length })}
               </span>
             </div>
             {store.codeAcceptedOn && (
@@ -294,6 +297,8 @@ export default async function StorePage({
         <StoreSections
           slug={store.slug}
           storeName={store.name}
+          productCount={store.productCount}
+          waiting={waiting}
           searchParams={searchParams}
           loading={{ catalog: tp("loading"), posts: t("posts.loading") }}
         />
@@ -320,15 +325,21 @@ function SectionsSkeleton({ label }: { label: string }) {
 async function StoreSections({
   slug,
   storeName,
+  productCount,
+  waiting,
   searchParams,
   loading,
 }: {
   slug: string;
   storeName: string;
+  productCount: number;
+  waiting: SampleProduct[];
   searchParams: Promise<SearchParams>;
   loading: { catalog: string; posts: string };
 }) {
   const [sp, t] = await Promise.all([searchParams, getTranslations("Stores")]);
+  // A search or a filter answers from the real products only.
+  const showWaiting = waiting.length > 0 && !sp.q && !sp.category && !sp.page;
   return (
     <StoreTabs
       slug={slug}
@@ -340,9 +351,12 @@ async function StoreSections({
             <h2 id="store-products" className="sr-only">
               {t("tabs.catalog")}
             </h2>
-            <Suspense fallback={<ProductGridSkeleton label={loading.catalog} />}>
-              <StoreProducts slug={slug} searchParams={searchParams} />
-            </Suspense>
+            {(productCount > 0 || !showWaiting) && (
+              <Suspense fallback={<ProductGridSkeleton label={loading.catalog} />}>
+                <StoreProducts slug={slug} searchParams={searchParams} />
+              </Suspense>
+            )}
+            {showWaiting && <SampleWaiting products={waiting} />}
           </section>
         ),
         posts: (

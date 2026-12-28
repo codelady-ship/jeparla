@@ -4623,6 +4623,8 @@
     "badge": "Sample",
     "notice": "Sample: Jeparla made this page from the store's Instagram posts. The store has not joined yet.",
     "notJoined": "The store has not joined yet",
+    "waitingTitle": "Products the store is still completing",
+    "waitingText": "Details and prices come from the store's Instagram posts. Message the store to confirm them.",
     "storesTitle": "Sample pages",
     "productsTitle": "Products from sample pages",
     "allStores": "All sample pages",

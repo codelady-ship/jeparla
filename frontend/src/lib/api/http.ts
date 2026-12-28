@@ -173,6 +173,7 @@ export const httpApi: JeparlaApi = {
   listPromoStores: () => get("/promo-stores"),
   listFinenesses: () => get("/finenesses"),
   listSampleStores: () => get("/sample-stores"),
+  listWaitingProducts: (slug) => get(`/sample-stores/${enc(slug)}/waiting`),
   listStores: (params = {}) => get("/stores", params),
   getStore: (slug) => getOrNull(`/stores/${enc(slug)}`),
   getStoreFacts: (slug) => getOrNull(`/stores/${enc(slug)}/facts`),

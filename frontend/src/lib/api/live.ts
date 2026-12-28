@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { apiFetch, isNotFound, postImageSearch, type Query } from "./http";
 import { relayHeaders } from "@/lib/auth/tokens";
-import type { SampleStore } from "@/types/sample";
+import type { SampleProduct, SampleStore } from "@/types/sample";
 import type { JeparlaApi } from "./types";
 
 /**
@@ -36,6 +36,13 @@ async function sampleStores(): Promise<SampleStore[]> {
   cacheLife("catalog");
   cacheTag("api", SAMPLES_TAG);
   return apiFetch<SampleStore[]>("/sample-stores");
+}
+
+async function waitingProducts(slug: string): Promise<SampleProduct[]> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag("api", SAMPLES_TAG);
+  return apiFetch<SampleProduct[]>(`/sample-stores/${encodeURIComponent(slug)}/waiting`);
 }
 
 async function cachedOrNull<T>(path: string, query?: Query): Promise<T | null> {
@@ -80,6 +87,7 @@ export const liveApi: JeparlaApi = {
   listPromoStores: () => cached("/promo-stores", undefined, "catalog"),
   listFinenesses: () => cached("/finenesses", undefined, "catalog"),
   listSampleStores: sampleStores,
+  listWaitingProducts: waitingProducts,
   listStores: (params = {}) => cached("/stores", params, "catalog"),
   getStore: (slug) => cachedOrNull(`/stores/${enc(slug)}`),
   getStoreFacts: (slug) => cachedOrNull(`/stores/${enc(slug)}/facts`),
