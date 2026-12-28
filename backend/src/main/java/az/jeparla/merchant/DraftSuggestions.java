@@ -68,8 +68,8 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static final Pattern OTHER_CURRENCY = Pattern.compile(
             "^\\s*(?:usd|dollar|\\$|eur|€|руб|р\\.|₽|rub|tl|₺|try|доллар|евро)");
     private static final Pattern NEW_PRICE = Pattern.compile("yeni\\s+qiymet|yeni\\s*:?\\s*$|endiriml[ie]|new price"
-            + "|(?<!\\p{L})now(?!\\p{L})|нов\\p{L}*\\s+цен|со скидкой|endirim(?:den\\s+sonra"
-            + "|\\s+qiymet(?:i(?:ne|miz\\p{L}*)?)?(?!\\p{L}))|after discount"
+            + "|(?<!\\p{L})now(?!\\p{L})|нов\\p{L}*\\s+цен|со скидкой|endirim(?:den)?\\s+(?:sonra"
+            + "|qiymet(?!d[ea]n))|after discount"
             + "|sale price|после скидк");
     /** "500 AZN, 350 AZN endirimdən sonra"; not "500 AZN endirimdən sonra 350 AZN". */
     private static final Pattern NEW_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:endirimden\\s+sonra"

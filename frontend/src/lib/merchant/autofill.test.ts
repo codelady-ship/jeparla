@@ -664,6 +664,11 @@ describe("gilded silver and steel, however the lines fall (#617)", () => {
 
   it.each([
     ["Üzük\nEndirim qiymətimizlə 480 AZN\n600 AZN", "480"],
+    ["Üzük\nEndirim qiymətində 480 AZN\nQiymət 600 AZN", "480"],
+    ["Üzük\nEndirim qiymətiylə 480 AZN\nQiymət 600 AZN", "480"],
+    ["Üzük\nEndirim sonrası 480 AZN\nQiymət 600 AZN", "480"],
+    ["Endirimdən qiymət 480 AZN\nQiymət 600 AZN", "480"],
+    ["Endirim qiymətdən 50 AZN, qiymət 500 AZN", "500"],
     ["Ring from 480 AZN, free delivery", "480"],
     ["Кольцо от 480 AZN, доставка бесплатно", "480"],
   ])("reads the price: %s", (text, price) => {
@@ -684,6 +689,9 @@ describe("the order of the metals decides (#617)", () => {
     "Bracelet, gold\nfilled beads",
     "Кольцо цвета\nзолота",
     "Кольцо, цвет\nзолото",
+    "Qızıl\nkaplama 925 gümüş üzük",
+    "18K gold\nplating 925 silver ring",
+    "Zərif qolbaq, qızıl\nsuyunadır",
   ])("does not say gold: %s", (text) => {
     expect(read(text).metal).not.toBe("GOLD");
   });

@@ -92,6 +92,9 @@ class DraftSuggestionsTests {
             "'Gold ring\nStones: diamonds, weight 0.3 g\nWeight 3.2 g' |  | 3.2",
             "'Gold ring\nStones: diamonds, weight 0.3 g' |  | ",
             "'Üzük\nEndirim qiymətimizlə 480 AZN\n600 AZN' | 480 | ",
+            "'Üzük\nEndirim qiymətində 480 AZN\nQiymət 600 AZN' | 480 | ",
+            "'Üzük\nEndirim sonrası 480 AZN\nQiymət 600 AZN' | 480 | ",
+            "'Endirimdən qiymət 480 AZN\nQiymət 600 AZN' | 480 | ",
             "'Ring from 480 AZN, free delivery' | 480 | ",
             "'Кольцо от 480 AZN, доставка бесплатно' | 480 | "
     })

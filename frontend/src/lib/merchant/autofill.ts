@@ -102,7 +102,7 @@ const after = (text: string, end: number) => text.slice(end, end + 30).split("\n
 const RANGE_BEFORE = /\d\s*[-–—]\s*$/u;
 const OTHER_CURRENCY = /^\s*(?:usd|dollar|\$|eur|€|руб|р\.|₽|rub|tl|₺|try|доллар|евро)/u;
 const NEW_PRICE =
-  /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой|endirim(?:den\s+sonra|\s+qiymet(?:i(?:ne|miz\p{L}*)?)?(?!\p{L}))|after discount|sale price|после скидк/u;
+  /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой|endirim(?:den)?\s+(?:sonra|qiymet(?!d[ea]n))|after discount|sale price|после скидк/u;
 /** "500 AZN, 350 AZN endirimdən sonra"; not "500 AZN endirimdən sonra 350 AZN". */
 const NEW_PRICE_AFTER =
   /^\s*\(?\s*(?:endirimden\s+sonra|endirim\s+qiymeti|after discount|после скидки)(?!\s*[:\-–—]?\s*\d)/u;
@@ -259,9 +259,9 @@ const COATING_LINE = re(String.raw`${COATING_LABEL}(?:[:\-–—]|(?<!finish\s*)
 const METAL_END =
   /(?:(?:qizil|gumus)\p{L}{0,3}|gold|silver|золот\p{L}*|серебр\p{L}*|(?<![\d.,])\d{1,2}\s?(?:k|kt|karat|карат))\s*-?$/u;
 /** Words that also start a sentence of their own ("Layered look", "Rəngli sirkonlar") need an end or a piece after them. */
-const PHRASE_END = String.raw`(?=\s*(?:$|[,.;)])|\s+(?:metal|beads?|muncuq|uzu[ky]|sirga|zencir|qolbaq|asqi|boyunbag|ring|necklace|chain|bracelet|earring|pendant|кольц|серьг|цеп|браслет))`;
+const PHRASE_END = String.raw`(?=\s*(?:$|[,.;)])|\s+(?:metal|beads?|muncuq|uzu[ky]|sirga|zencir|qolbaq|asqi|boyunbag|ring|necklace|chain|bracelet|earring|pendant|кольц|серьг|цеп|браслет|(?:\d{3}\s+)?(?:gumus|silver|sterling|polad|steel|stainless|latun|brass|copper)))`;
 const COATING_START = re(
-  String.raw`^(?:suyu(?:na)?(?!\p{L})|suya\s+(?:cekil|salin)|ortuklu(?:dur)?(?!\p{L}|\s+qutu)|ile\s+ortul|cekil(?!is|\p{L}*\s+is(?!\p{L}))|salin(?:mis|ib)|over\s+(?:sterling|925|silver|brass|steel|stainless|copper)|(?:electro)?plated(?!\p{L}|\s+(?:with|in)(?!\p{L}))|(?:ortulu|kaplama|plating|coating|layered|filled|coated|dipped|tone|colou?red|rengli|rengde|kaplama(?:li|dir)|rengin\p{L}*)${PHRASE_END})`,
+  String.raw`^(?:suyu(?:na)?(?!\p{L})|suyun[ad]a?dir|suya\s+(?:cekil|salin)|ortuklu(?:dur)?(?!\p{L}|\s+qutu)|ile\s+ortul|cekil(?!is|\p{L}*\s+is(?!\p{L}))|salin(?:mis|ib)|over\s+(?:sterling|925|silver|brass|steel|stainless|copper)|(?:electro)?plated(?!\p{L}|\s+(?:with|in)(?!\p{L}))|(?:ortulu|kaplama|plating|coating|layered|filled|coated|dipped|tone|colou?red|rengli|rengde|kaplama(?:li|dir)|rengin\p{L}*)${PHRASE_END})`,
 );
 /** "золотом / покрытое"; not "Золото 585 / Покрыто родием". */
 const COVERED_WITH = /(?:золот|серебр)(?:ом|ое|ым|яное|яным)$/u;
