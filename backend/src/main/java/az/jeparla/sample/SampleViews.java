@@ -7,6 +7,7 @@ import az.jeparla.common.storage.ImageUrls;
 import az.jeparla.product.dto.ProductVideoDto;
 import az.jeparla.sample.SampleRows.ImageRow;
 import az.jeparla.sample.SampleRows.ProductData;
+import az.jeparla.sample.SampleRows.ProductRow;
 import az.jeparla.sample.SampleRows.StoreData;
 import az.jeparla.sample.SampleRows.StoreRow;
 import az.jeparla.sample.SampleRows.VideoRow;
@@ -15,7 +16,9 @@ import az.jeparla.sample.dto.SampleStoreDto;
 import az.jeparla.store.InstagramHandle;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
@@ -33,15 +36,24 @@ class SampleViews {
 
     SampleStoreDto page(StoreRow row) {
         StoreData d = row.data();
+        return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
+                InstagramHandle.url(d.instagram()), d.kind(), LocalizedTextDto.of(d.description()),
+                products(row, p -> true));
+    }
+
+    List<SampleStoreDto.Product> waiting(StoreRow row) {
+        Set<Long> waiting = Set.copyOf(samples.waitingProducts(row.id()));
+        return waiting.isEmpty() ? List.of() : products(row, p -> waiting.contains(p.id()));
+    }
+
+    private List<SampleStoreDto.Product> products(StoreRow row, Predicate<ProductRow> wanted) {
         Map<Long, List<ImageRow>> images = samples.images(row.id()).stream()
                 .collect(Collectors.groupingBy(ImageRow::productId));
         Map<Long, VideoRow> videos = samples.videos(row.id()).stream()
                 .collect(Collectors.toMap(VideoRow::productId, Function.identity()));
-        List<SampleStoreDto.Product> products = samples.products(row.id()).stream()
-                .filter(p -> images.containsKey(p.id()))
+        return samples.products(row.id()).stream()
+                .filter(p -> images.containsKey(p.id())).filter(wanted)
                 .map(p -> product(p.categorySlug(), p.data(), images.get(p.id()), videos.get(p.id()))).toList();
-        return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
-                InstagramHandle.url(d.instagram()), d.kind(), LocalizedTextDto.of(d.description()), products);
     }
 
     AdminSampleStoreDto admin(StoreRow row) {

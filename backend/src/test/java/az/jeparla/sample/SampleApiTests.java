@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import az.jeparla.merchant.MerchantApiTestBase;
+import az.jeparla.product.Metal;
 import az.jeparla.store.SellerKind;
 import az.jeparla.support.AuthIntegrationTest;
 import az.jeparla.support.TestVideos;
@@ -394,11 +395,16 @@ class SampleApiTests extends MerchantApiTestBase {
         mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(newMerchant())))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.link_invalid"));
         mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isNotFound());
-        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk());
+        assertThat(body(mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk()).andReturn()))
+                .as("the number typed with the link never reaches a buyer before the approval")
+                .doesNotContain("501234567");
+        mvc.perform(get(PUBLIC + "/" + slug + "/waiting")).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
         assertThat(state(runImport(packageJson(false, "9")))).isEqualTo("CLAIMED");
         mvc.perform(get(ADMIN).with(admin()))
                 .andExpect(jsonPath("$[?(@.id == " + id + ")].claim.samePhone", contains(false)))
-                .andExpect(jsonPath("$[?(@.id == " + id + ")].claim.whatsapp", contains("+994501234567")));
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].claim.whatsapp", contains("+994501234567")))
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].whatsapp", contains("+994501112233")));
 
         jdbc.update("UPDATE stores SET status = 'APPROVED', approved_at = now() WHERE id = ?", storeId);
         mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk());
@@ -441,6 +447,179 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.slug").value(slug));
         mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner))).andExpect(jsonPath("$", hasSize(1)));
         mvc.perform(get("/api/v1/merchant/drafts").with(merchant(stranger))).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    private void decide(long store, String status) throws Exception {
+        mvc.perform(json(post("/api/v1/admin/stores/" + store + "/status"),
+                "{\"status\": \"%s\", \"reason\": \"Bu mağazanın sahibi deyil\"}".formatted(status)).with(admin()))
+                .andExpect(status().isOk());
+    }
+
+    private Seller claim(long id) throws Exception {
+        long owner = newMerchant();
+        return sellerOf(owner, id(mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token(id)))
+                .with(merchant(owner))).andExpect(status().isCreated()).andReturn()));
+    }
+
+    private int onlyDraft(Seller seller, String source) throws Exception {
+        return JsonPath.read(body(mvc.perform(get("/api/v1/merchant/drafts").with(seller.token()))
+                .andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].source").value(source)).andReturn()),
+                "$[0].id");
+    }
+
+    private void waiting(int products) throws Exception {
+        mvc.perform(get(PUBLIC + "/" + slug + "/waiting")).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(products)));
+    }
+
+    /** A gold product with the photo of the draft; the store has said the fineness and the weight. */
+    private long finish(Seller seller, long draft) throws Exception {
+        long product = createProduct(seller, goldProduct(category(), fineness(Metal.GOLD), "185.00"));
+        mvc.perform(json(post("/api/v1/merchant/products/" + product + "/images/from-draft"),
+                "{\"draftId\": %d}".formatted(draft)).with(seller.token())).andExpect(status().isCreated());
+        return product;
+    }
+
+    /** The photos of a product in their order: {@code samples/...} keys are the prepared ones. */
+    private List<Map<String, Object>> photos(long product) {
+        return jdbc.queryForList("""
+                SELECT id, width, ai_generated, storage_key LIKE 'samples/%' AS shared FROM product_images
+                WHERE product_id = ? ORDER BY sort_order
+                """, product);
+    }
+
+    private long pageWithVideo() throws Exception {
+        byte[] video = TestVideos.mp4(9_000, 720, 900);
+        MvcResult imported = runImport(videoPackage(video, true));
+        upload(imported);
+        attachVideo(JsonPath.read(body(imported), "$.stores[0].missingVideos[0].productId"), video, sha256(video))
+                .andExpect(status().isNoContent());
+        long id = sampleId();
+        mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": true}").with(admin()))
+                .andExpect(status().isOk());
+        return id;
+    }
+
+    @Test
+    void theAddressAlwaysAnswersAndAnUnfinishedProductStaysOnTheApprovedStoresPage() throws Exception {
+        long id = pageWithVideo();
+        Seller seller = claim(id);
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk());
+        waiting(0);
+
+        decide(seller.storeId(), "APPROVED");
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk());
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        mvc.perform(get(PUBLIC + "/" + slug + "/waiting")).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].weightGrams").isEmpty())
+                .andExpect(jsonPath("$[0].fineness").isEmpty())
+                .andExpect(jsonPath("$[0].images[*].width", contains(800, 600)));
+        // It is on the page only: never a product of the catalog.
+        mvc.perform(get("/api/v1/stores/" + slug + "/products")).andExpect(jsonPath("$.content", hasSize(0)));
+
+        long product = finish(seller, onlyDraft(seller, "PHOTO"));
+        waiting(1);
+        jdbc.update("UPDATE products SET status = 'APPROVED', published_at = now() WHERE id = ?", product);
+        waiting(0);
+    }
+
+    @Test
+    void thePreparedPhotosAndTheClipJoinTheProductBeforeTheStoresOwnPhoto() throws Exception {
+        long id = pageWithVideo();
+        Seller seller = claim(id);
+        long product = finish(seller, onlyDraft(seller, "PHOTO"));
+
+        List<Map<String, Object>> photos = photos(product);
+        assertThat(photos).extracting(p -> p.get("width")).containsExactly(800, 600);
+        assertThat(photos).extracting(p -> p.get("ai_generated")).containsExactly(true, false);
+        assertThat(photos).extracting(p -> p.get("shared")).containsExactly(true, false);
+        assertThat(jdbc.queryForMap("SELECT video_duration_ms, video_ai_generated FROM products WHERE id = ?", product))
+                .containsEntry("video_duration_ms", 9_000).containsEntry("video_ai_generated", true);
+
+        // A form that names only the photo it sent leaves the prepared one in front.
+        mvc.perform(json(put("/api/v1/merchant/products/" + product + "/images/order"),
+                "{\"imageIds\": [%s]}".formatted(photos.get(1).get("id"))).with(seller.token()))
+                .andExpect(status().isOk());
+        assertThat(photos(product)).extracting(p -> p.get("width")).containsExactly(800, 600);
+
+        // The file is shared: the product gives it up, the page keeps it; without the page the product keeps the clip.
+        List<String> files = storage.publicKeys("samples/" + id + "/");
+        assertThat(files).hasSize(3);
+        mvc.perform(delete("/api/v1/merchant/products/" + product + "/images/" + photos.get(0).get("id"))
+                .with(seller.token())).andExpect(status().isNoContent());
+        assertThat(storage.publicKeys("samples/" + id + "/")).isEqualTo(files);
+        mvc.perform(delete(ADMIN + "/" + id).with(admin())).andExpect(status().isNoContent());
+        assertThat(storage.publicKeys("samples/" + id + "/video/")).hasSize(1);
+    }
+
+    @Test
+    void theStoresOwnPhotoTakesThePlaceOfTheDraftWithoutOne() throws Exception {
+        upload(runImport(packageJson(false, "")
+                .replace(", {\"sha256\": \"" + sha256(original) + "\", \"aiGenerated\": false}", "")));
+        long id = sampleId();
+        mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": true}").with(admin()))
+                .andExpect(status().isOk());
+        Seller seller = claim(id);
+        int note = onlyDraft(seller, "TEXT");
+        decide(seller.storeId(), "APPROVED");
+
+        long photo = attachableDraft(seller, null);
+
+        // Another store cannot take the product over with the number of the draft.
+        Seller other = seller(SellerKind.PRECIOUS, true);
+        mvc.perform(json(put("/api/v1/merchant/drafts/" + photo + "/text"),
+                "{\"text\": \"Sep\", \"noteId\": %d}".formatted(note)).with(other.token()))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(json(put("/api/v1/merchant/drafts/" + photo + "/text"),
+                "{\"text\": \"Kulonlu sep\", \"noteId\": %d}".formatted(note)).with(seller.token()))
+                .andExpect(status().isOk());
+        mvc.perform(delete("/api/v1/merchant/drafts/" + note).with(seller.token())).andExpect(status().isNoContent());
+        waiting(1);
+        assertThat(photos(finish(seller, photo))).extracting(p -> p.get("width")).containsExactly(800, 900);
+        waiting(1);
+    }
+
+    @Test
+    void aRefusedStoreLeavesThePageAndEverythingOnItToTheNextOne() throws Exception {
+        long id = pageWithVideo();
+        Seller stranger = claim(id);
+        long theirs = finish(stranger, onlyDraft(stranger, "PHOTO"));
+        assertThat(photos(theirs)).hasSize(2);
+
+        decide(stranger.storeId(), "REJECTED");
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].images", hasSize(2)))
+                .andExpect(jsonPath("$.products[0].video.durationMs").value(9_000));
+
+        Seller owner = claim(id);
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk());
+        assertThat(photos(theirs)).extracting(p -> p.get("shared")).containsExactly(false);
+        // The file of the first photo was used up, so the chat asks for one; the values are there.
+        long own = finish(owner, attachableDraft(owner, onlyDraft(owner, "TEXT")));
+        assertThat(photos(own)).extracting(p -> p.get("ai_generated")).containsExactly(true, false);
+        decide(owner.storeId(), "APPROVED");
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk());
+        waiting(1);
+    }
+
+    /** A photo the store sends, in place of its draft {@code note} without one. */
+    private long attachableDraft(Seller seller, Integer note) throws Exception {
+        byte[] own = png(900, 1200);
+        String key = JsonPath.read(body(mvc.perform(json(post("/api/v1/merchant/drafts/uploads"),
+                "{\"kind\": \"PHOTO\", \"contentType\": \"image/png\", \"sizeBytes\": %d}".formatted(own.length))
+                .with(seller.token())).andExpect(status().isOk()).andReturn()), "$.key");
+        storage.put(key, own, "image/png");
+        long photo = id(mvc.perform(json(post("/api/v1/merchant/drafts"),
+                "{\"key\": \"%s\", \"kind\": \"PHOTO\"}".formatted(key)).with(seller.token()))
+                .andExpect(status().isCreated()).andReturn());
+        if (note != null) {
+            mvc.perform(json(put("/api/v1/merchant/drafts/" + photo + "/text"),
+                    "{\"text\": \"Kulonlu sep\", \"noteId\": %d}".formatted(note)).with(seller.token()))
+                    .andExpect(status().isOk());
+        }
+        return photo;
     }
 
     @Test

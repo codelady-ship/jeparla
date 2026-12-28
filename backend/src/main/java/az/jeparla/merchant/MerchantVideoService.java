@@ -299,6 +299,9 @@ public class MerchantVideoService {
 
     /** Best effort: a public file left behind is only storage, never shown (no row points at it). */
     private void discard(String key) {
+        if (SamplePhotos.isShared(key)) {
+            return;
+        }
         try {
             storage.delete(key);
         } catch (RuntimeException e) {

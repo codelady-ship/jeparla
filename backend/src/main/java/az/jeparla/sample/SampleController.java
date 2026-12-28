@@ -48,6 +48,14 @@ public class SampleController {
         return samples.bySlug(slug);
     }
 
+    @GetMapping("/{slug}/waiting")
+    @Operation(summary = "Prepared products an approved store has not finished yet",
+            description = "Shown on the store's own page as on the sample page, until each is published. Empty for any"
+                    + " other address.")
+    public List<SampleStoreDto.Product> waiting(@PathVariable String slug) {
+        return samples.waiting(slug);
+    }
+
     @PostMapping("/{slug}/requests")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "\"This is my store\" or \"remove this page\"", description = "Reaches the admins.")

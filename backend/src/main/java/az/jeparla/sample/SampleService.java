@@ -55,6 +55,12 @@ public class SampleService {
         return views.page(samples.publicPage(slug).orElseThrow(ApiException::notFound));
     }
 
+    /** Prepared products an approved store has not finished yet; none for any other address. */
+    @Transactional(readOnly = true)
+    public List<SampleStoreDto.Product> waiting(String slug) {
+        return samples.approvedPage(slug).map(views::waiting).orElse(List.of());
+    }
+
     /** Keeps the request for the admins and tells them. The same number asking for the same again changes nothing. */
     @Transactional
     public void request(String slug, SamplePublicRequest request) {

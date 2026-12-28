@@ -155,6 +155,13 @@ public class FakeObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public Optional<StoredObject> headPublic(String key) {
+        Stored stored = published.get(key);
+        return stored == null ? Optional.empty()
+                : Optional.of(new StoredObject(stored.bytes().length, stored.contentType(), stored.etag()));
+    }
+
+    @Override
     public Optional<byte[]> readPrivate(String key, int maxBytes) {
         return Optional.ofNullable(privateObjects.get(key)).map(Stored::bytes).filter(b -> b.length <= maxBytes);
     }
