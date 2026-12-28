@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { apiFetch, isNotFound, postImageSearch, type Query } from "./http";
 import { relayHeaders } from "@/lib/auth/tokens";
-import type { SampleMatch, SampleStore } from "@/types/sample";
+import type { FoundSample, SampleStore } from "@/types/sample";
 import type { JeparlaApi } from "./types";
 
 /**
@@ -91,7 +91,7 @@ export const liveApi: JeparlaApi = {
   suggest: async (q) =>
     apiFetch("/search/suggest", { query: { q }, headers: await visitorHeaders() }),
   searchSamples: async (q) =>
-    apiFetch<SampleMatch[]>("/search/samples", {
+    apiFetch<FoundSample[]>("/search/samples", {
       query: { q },
       headers: await visitorHeaders(),
     }).catch(() => null),
