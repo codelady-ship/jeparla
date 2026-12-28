@@ -214,6 +214,20 @@ AI Studio "Nümunələr" bölməsi (`frontend/public/demo/ai-models/model-{light
 `onnx-community/depth-anything-v2-small` (Hugging Face), commit və SHA-256 `DepthEstimator`-da sabitlənib. Repoda
 saxlanılmır. Model yalnız dərinliyi ölçür, piksel yaratmır. Video `ffmpeg` proqramı ilə yığılır.
 
+## Modelin dəri tonu: dəri maskası (#672)
+
+Google MediaPipe-ın iki modeli, hər ikisi Apache License 2.0 (model kartlarında yoxlanılıb, 2026-12-29); kommersiya
+istifadəsi icazəlidir:
+
+- Selfie Multiclass 256x256 ([kart](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Multiclass%20Segmentation.pdf)):
+  fon, saç, bədən dərisi, üz dərisi, paltar, digər (zinət);
+- Face Landmarker, 478 nöqtə ([kart](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf)):
+  göz və dodaqların konturu.
+
+ONNX faylları `senty-au/selfie_multiclass_256x256-ONNX` və `senty-au/face_landmarks_detector-ONNX` (Hugging Face; yalnız
+formatı dəyişib, Apache-2.0), commit və SHA-256 `SkinModels`-də sabitlənib. Repoda saxlanılmır. Modellər yalnız ölçür,
+piksel yaratmır. `frontend/public/demo/models/model-0-skin.png` həmin kodla hazırlanıb (`./gradlew skinMask`).
+
 ## Loqo və ikonlar (#50)
 
 Loqo: **əl yazısı söz-nişan** (sahibin seçimi, 2026-11-22). Hərflər Great Vibes şriftindən

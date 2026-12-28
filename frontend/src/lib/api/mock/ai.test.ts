@@ -54,6 +54,9 @@ describe("sample AI data (#318)", () => {
     expect(ai).toHaveLength(1);
     expect(ai[0]).toMatchObject({ onModel: true });
     expect(existsSync(publicFile(ai[0].url))).toBe(true);
+    // Its skin mask, for the skin tone slider (#672); no other photo has one.
+    expect(existsSync(publicFile(ai[0].skinMask!))).toBe(true);
+    expect(PRODUCTS.flatMap((p) => p.images).filter((img) => img.skinMask)).toHaveLength(1);
     // Only this product: the rest of the demo catalog stays real photos.
     expect(PRODUCTS.filter((p) => p.images.some((img) => img.aiGenerated))).toHaveLength(1);
   });

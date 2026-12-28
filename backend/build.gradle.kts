@@ -119,6 +119,15 @@ tasks.register<JavaExec>("productClip") {
     maxHeapSize = "2g"
 }
 
+// Skin masks of local photos (#672): SkinMaskCli explains the arguments.
+tasks.register<JavaExec>("skinMask") {
+    group = "application"
+    description = "Finds the skin in local photos of a model (#672)"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "az.jeparla.skin.SkinMaskCli"
+    maxHeapSize = "1g"
+}
+
 tasks.bootJar {
     archiveFileName = "jeparla-backend.jar"
 }

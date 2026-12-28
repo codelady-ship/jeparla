@@ -270,6 +270,7 @@ export async function ProductDetails({
               alt: img.alt[locale],
               aiGenerated: img.aiGenerated,
               onModel: img.onModel === true,
+              skinMask: img.skinMask,
             })),
             // Hallmark and label shots after the product photos, each with its own badge (#106).
             ...evidence.map((e) => ({
@@ -296,6 +297,13 @@ export async function ProductDetails({
             ai: tp("aiImage"),
             position: t.raw("imagePosition") as string,
             onModel: { show: t("onModel.show"), back: t("onModel.back") },
+            skinTone: p.images.some((img) => img.skinMask) && {
+              label: t("skinTone.label"),
+              reset: t("skinTone.reset"),
+              original: t("skinTone.original"),
+              lighter: t.raw("skinTone.lighter") as string,
+              darker: t.raw("skinTone.darker") as string,
+            },
             video: p.video && {
               badge: t("video.badge"),
               ai: t("video.ai"),

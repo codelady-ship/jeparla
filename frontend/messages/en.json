@@ -610,6 +610,13 @@
       "show": "See it on a model",
       "back": "See the original photo"
     },
+    "skinTone": {
+      "label": "Skin tone of the model",
+      "reset": "Back to the original skin tone",
+      "original": "As in the photo",
+      "lighter": "{n}% lighter",
+      "darker": "{n}% darker"
+    },
     "otherStores": {
       "title": "Similar pieces in other stores",
       "note": "Not the same product: close in type, metal and price.",

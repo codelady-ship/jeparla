@@ -63,6 +63,10 @@ public class ProductImage extends CreatedEntity {
     @Column(name = "ai_model_id")
     private Long aiModelId;
 
+    /** Where the model's skin is (#672, V112); written by the skin mask worker only, never by an update here. */
+    @Column(name = "skin_mask_key", insertable = false, updatable = false)
+    private String skinMaskKey;
+
     protected ProductImage() {
     }
 
@@ -123,6 +127,11 @@ public class ProductImage extends CreatedEntity {
 
     public Long getAiModelId() {
         return aiModelId;
+    }
+
+    /** Key of the skin mask, or null: not looked at yet, no skin, or not an AI-made photo. */
+    public String getSkinMaskKey() {
+        return skinMaskKey;
     }
 
     /** Marks an approved AI result as the product on a model (V68); only for an AI-generated image. */

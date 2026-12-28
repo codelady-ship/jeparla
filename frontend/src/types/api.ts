@@ -232,6 +232,11 @@ export type ProductImage = {
    * offered behind "Modeldə bax": a photoshoot or an AI-edited photo is aiGenerated only.
    */
   onModel?: boolean;
+  /**
+   * PNG whose alpha says where the model's skin is (#672), for the skin tone slider. Absent without skin, and always
+   * for a photo that is not AI-made: it may show a real person.
+   */
+  skinMask?: string;
 };
 
 /**

@@ -19,6 +19,7 @@ const images: GalleryImage[] = [
 // The full view is its own chunk: loaded here, so its first import does not race the findBy timeout.
 beforeAll(async () => {
   await import("./zoom-dialog");
+  await import("./skin-tone");
 });
 
 describe("Gallery", () => {
@@ -59,6 +60,74 @@ describe("Gallery", () => {
     expect(within(dialog).getByText("Şəkil 3 / 3")).toBeInTheDocument();
     fireEvent.keyDown(dialog, { key: "ArrowRight" });
     expect(within(dialog).getByText("Şəkil 1 / 3")).toBeInTheDocument();
+  });
+
+  describe("skin tone slider (#672)", () => {
+    const skinTone = {
+      label: "Modelin dəri tonu",
+      reset: "Orijinal dəri tonuna qayıt",
+      original: "Şəkildəki ton",
+      lighter: "{n}% açıq",
+      darker: "{n}% tünd",
+    };
+    const withTone = { ...labels, skinTone };
+    const masked = images.map((img, n) =>
+      n === 1 ? { ...img, skinMask: "/demo/b-skin.png" } : img,
+    );
+    const model = [masked[1], masked[0]];
+    // hidden: the knob is invisible until the browser has measured it, which jsdom does not do.
+    const grid = (container: HTMLElement) => within(container.querySelector("ul")!);
+
+    it("is on the AI model photo: the middle is the photo, the keyboard moves it, one tap goes back", async () => {
+      const { container } = render(<Gallery productId={1} images={model} labels={withTone} />);
+      const slider = await grid(container).findByRole("slider", { hidden: true });
+      expect(slider).toHaveAttribute("aria-label", "Modelin dəri tonu");
+      expect(slider).toHaveAttribute("aria-orientation", "vertical");
+      expect(slider).toHaveAttribute("aria-valuetext", "Şəkildəki ton");
+      expect(container.querySelectorAll("canvas")).toHaveLength(0);
+
+      fireEvent.keyDown(slider, { key: "ArrowUp" });
+      expect(slider).toHaveAttribute("aria-valuetext", "5% açıq");
+      expect(container.querySelector("ul canvas")).toHaveStyle({ opacity: "0.05" });
+      fireEvent.keyDown(slider, { key: "Home" });
+      expect(slider).toHaveAttribute("aria-valuetext", "100% tünd");
+      expect(container.querySelector("ul [data-skin=darker]")).toHaveStyle({ opacity: "1" });
+      expect(container.querySelector("ul [data-skin=lighter]")).toHaveStyle({ opacity: "0" });
+
+      fireEvent.click(grid(container).getByRole("button", { name: skinTone.reset }));
+      expect(slider).toHaveAttribute("aria-valuetext", "Şəkildəki ton");
+    });
+
+    it("keeps the tone in the full view, where its arrow keys do not turn the photos", async () => {
+      const { container } = render(<Gallery productId={1} images={model} labels={withTone} />);
+      const slider = await grid(container).findByRole("slider", { hidden: true });
+      fireEvent.keyDown(slider, { key: "End" });
+      fireEvent.click(screen.getByRole("button", { name: "Şəkli böyüt: Şəkil 1 / 2" }));
+      const dialog = await screen.findByRole("dialog");
+      const inside = within(dialog).getByRole("slider", { hidden: true });
+      expect(inside).toHaveAttribute("aria-valuetext", "100% açıq");
+      expect(dialog.querySelector("canvas")).toHaveStyle({ opacity: "1" });
+      fireEvent.keyDown(inside, { key: "ArrowLeft" });
+      expect(inside).toHaveAttribute("aria-valuetext", "95% açıq");
+      expect(within(dialog).getByText("Şəkil 1 / 2")).toBeInTheDocument();
+    });
+
+    it("a drag on it is not a swipe of the carousel", async () => {
+      const { container } = render(<Gallery productId={1} images={model} labels={withTone} />);
+      const carousel = container.querySelector<HTMLElement>("[aria-roledescription=carousel]")!;
+      await within(carousel).findByRole("slider", { hidden: true });
+      const control = carousel.querySelector("[data-skin-tone]")!;
+      fireEvent.pointerDown(control, { pointerType: "touch", clientX: 300, clientY: 100 });
+      fireEvent.pointerUp(control, { pointerType: "touch", clientX: 200, clientY: 300 });
+      expect(screen.getByText("1 / 2")).toBeInTheDocument();
+    });
+
+    it("is never on a photo that is not AI-made, even with a mask, nor on one without a mask", async () => {
+      const real = [{ ...images[0], skinMask: "/demo/a-skin.png" }, images[1]];
+      render(<Gallery productId={1} images={real} labels={withTone} />);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(screen.queryByRole("slider", { hidden: true })).not.toBeInTheDocument();
+    });
   });
 
   describe("on-model jump (#315)", () => {

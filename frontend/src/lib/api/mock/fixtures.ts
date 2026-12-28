@@ -639,6 +639,8 @@ export const AI_IMAGE_PRODUCT_ID =
       height: 750,
       aiGenerated: true,
       onModel: true,
+      // Made by the backend's own code: ./gradlew skinMask (#672).
+      skinMask: "/demo/models/model-0-skin.png",
     },
   ];
 }
