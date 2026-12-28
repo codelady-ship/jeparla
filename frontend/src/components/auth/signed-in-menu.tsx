@@ -59,8 +59,12 @@ export default function SignedInMenu({
               className={item}
               onClick={async () => {
                 await signOut();
+                const from = window.location.pathname;
                 router.replace("/");
-                // The browser's Back button must not bring back a private page from the router's memory.
+                // The Back button must not bring back a private page from the router's memory. Only once this page
+                // is left: its links would be read again for a guest.
+                for (let i = 0; i < 50 && window.location.pathname === from; i++)
+                  await new Promise((r) => setTimeout(r, 100));
                 router.refresh();
               }}
             >

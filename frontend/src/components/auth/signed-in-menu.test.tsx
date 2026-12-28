@@ -18,6 +18,7 @@ vi.mock("@/lib/auth/actions", () => ({
 
 beforeEach(() => {
   calls.length = 0;
+  window.history.replaceState(null, "", "/az/merchant");
 });
 
 it("a sign-out drops the pages the router keeps, after the session has ended", async () => {
@@ -37,5 +38,10 @@ it("a sign-out drops the pages the router keeps, after the session has ended", a
   );
   fireEvent.click(screen.getByRole("button", { name: "Account" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+  await waitFor(() => expect(calls).toEqual(["signOut", "replace /"]));
+  // Not while the private page is still there.
+  await new Promise((r) => setTimeout(r, 250));
+  expect(calls).toEqual(["signOut", "replace /"]);
+  window.history.replaceState(null, "", "/az");
   await waitFor(() => expect(calls).toEqual(["signOut", "replace /", "refresh"]));
 });

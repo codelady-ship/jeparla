@@ -251,16 +251,15 @@ test.describe("seller chat", () => {
 
   test("the Back button after a sign-out opens no page of the cabinet", async ({ page }) => {
     await signIn(page);
-    await page.goto("/az/merchant/products");
-    const menu = page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true });
-    await menu.click();
-    await page.getByRole("menuitem", { name: "Kabinet", exact: true }).click();
+    await page.getByRole("link", { name: "Geri", exact: true }).click();
     await page.waitForURL("**/az/merchant");
-    await menu.click();
+    await page.locator('a[href="/az/merchant/products"]').filter({ visible: true }).first().click();
+    await page.waitForURL("**/az/merchant/products");
+    await page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true }).click();
     await page.getByRole("menuitem", { name: "Çıxış" }).click();
     await page.waitForURL(/\/az\/?$/);
-    // The refresh that empties the router's memory goes out with the sign-out.
-    await page.waitForLoadState("networkidle");
+    // The refresh that empties the router's memory follows the redirect.
+    await page.waitForTimeout(1000);
     await page.goBack();
     await page.waitForURL(/\/az\/login/);
   });
