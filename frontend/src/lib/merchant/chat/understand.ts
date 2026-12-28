@@ -216,7 +216,8 @@ export function finenessSaid(said: string, metal: string, options: ChatOptions):
   const text = fold(tidy(said));
   const found = new Set<string>();
   for (const m of text.matchAll(/(?<![\d.,+])(\d{3})(?!\d|[.,]\d)/gu)) {
-    if (NOT_FINENESS.test(text.slice(m.index, m.index + 12))) continue;
+    // Only what belongs to this number: "585, 450 azn" is a fineness and a price.
+    if (NOT_FINENESS.test(text.slice(m.index, m.index + 14).split(/[,;\n]/u)[0])) continue;
     if (
       /(?:qiymet|ceki|olcu|model|kod|№|цена|вес|price|weight|size)\p{L}*\s*:?\s*$/u.test(
         text.slice(0, m.index),

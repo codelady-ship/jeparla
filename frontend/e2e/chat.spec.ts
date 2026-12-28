@@ -219,7 +219,7 @@ test.describe("seller chat", () => {
     await expect(page.getByText("Çəkisi neçə qramdır?")).toBeVisible();
     await waitForHydration(page.getByRole("textbox", { name: "Mesaj" }));
     await hand.say("çoxdur");
-    await expect(page.getByText(/Anlamadım. Çəkini qramla yazın/)).toBeVisible();
+    await expect(page.getByText(/Çəkini qramla, bir rəqəmlə yazın/)).toBeVisible();
     await hand.say("3,2");
     // A line with a phone number never becomes the name: the bot offers one.
     await hand.tap("Sırğa, qızıl 585");
