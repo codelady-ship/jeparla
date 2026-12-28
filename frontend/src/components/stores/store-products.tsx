@@ -6,7 +6,7 @@ import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { sampleItems, withSamples } from "@/lib/samples/catalog";
+import { mergedPage, sampleItems, withSamples } from "@/lib/samples/catalog";
 import { PAGE_SIZE, parseFilters, type SearchParams } from "@/lib/catalog/filters";
 import type { SampleStore } from "@/types/sample";
 
@@ -17,10 +17,13 @@ const field =
 export async function StoreProducts({
   slug,
   sample,
+  waiting,
   searchParams,
 }: {
   slug: string;
   sample?: SampleStore;
+  /** Of a page the store took over: products it has not finished yet, after its own (#662). */
+  waiting?: SampleStore;
   searchParams: Promise<SearchParams>;
 }) {
   const { q, category, page } = parseFilters(await searchParams);
@@ -40,11 +43,17 @@ export async function StoreProducts({
           .map((c) => c.id),
       ]
     : await Promise.all([
-        api.listStoreProducts(slug, { ...filters, size: PAGE_SIZE }),
+        mergedPage(
+          { ...filters, size: PAGE_SIZE },
+          waiting ? sampleItems([waiting], { q, category }, categories) : [],
+          (f) => api.listStoreProducts(slug, f),
+        ),
         api.listStoreProducts(slug, { size: 96 }).then((p) => p.content.map((x) => x.categoryId)),
       ]);
   // Only categories this store actually has, parents included.
   const used = new Set(has);
+  for (const c of categories)
+    if (waiting?.products.some((p) => p.categorySlug === c.slug)) used.add(c.id);
   for (const c of categories) if (used.has(c.id) && c.parentId) used.add(c.parentId);
   const options = categories.filter((c) => used.has(c.id));
 

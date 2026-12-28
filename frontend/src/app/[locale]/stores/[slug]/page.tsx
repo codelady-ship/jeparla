@@ -30,6 +30,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { SampleStorePage } from "@/components/samples/sample-store-page";
 import type { SampleStore } from "@/types/sample";
 import { api } from "@/lib/api";
+import { preparedStores } from "@/lib/samples/server";
 import { slugParams } from "@/lib/api/static-params";
 import { mapHref } from "@/lib/geo/map-link";
 import { formatOpeningHours } from "@/lib/opening-hours";
@@ -106,7 +107,7 @@ export default async function StorePage({
     if (!sample) notFound();
     return <SampleStorePage store={sample} searchParams={searchParams} />;
   }
-  const [t, tp, tv, tj, format, locale, share, facts] = await Promise.all([
+  const [t, tp, tv, tj, format, locale, share, facts, prepared] = await Promise.all([
     getTranslations("Stores"),
     getTranslations("Product"),
     getTranslations("Verified"),
@@ -116,7 +117,10 @@ export default async function StorePage({
     shareLabels(),
     // The facts are extra: the store page still works when they cannot be loaded.
     api.getStoreFacts(slug).catch(() => null),
+    preparedStores(),
   ]);
+  // Products of the page it took over that it has not finished yet (#662).
+  const waiting = prepared.find((s) => s.joined && s.slug === slug);
   // A store without a second phone is called on its WhatsApp number, so the link always works.
   const phone = store.phone || store.whatsapp;
   const map = mapHref(store.geo, store.address);
@@ -157,7 +161,7 @@ export default async function StorePage({
               </Link>
             )}
             <span className="text-muted-foreground">
-              {t("productCount", { count: store.productCount })}
+              {t("productCount", { count: store.productCount + (waiting?.products.length ?? 0) })}
             </span>
           </>
         }
@@ -233,6 +237,7 @@ export default async function StorePage({
 
       <StoreSectionsSuspense
         slug={store.slug}
+        waiting={waiting}
         storeName={store.name}
         searchParams={searchParams}
         loading={{ catalog: tp("loading"), posts: t("posts.loading") }}

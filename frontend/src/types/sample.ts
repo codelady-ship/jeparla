@@ -40,6 +40,8 @@ export type SampleStore = {
   whatsapp: string | null;
   sellerKind: SellerKind;
   description: LocalizedText;
+  /** An approved store took the page over: `products` are those it has not finished yet (#662). */
+  joined?: boolean;
   products: SampleProduct[];
 };
 

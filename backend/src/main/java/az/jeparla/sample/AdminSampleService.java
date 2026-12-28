@@ -110,10 +110,13 @@ public class AdminSampleService {
         return views.admin(row);
     }
 
-    /** For good, with the photos, videos and requests. What a store took over already is its own and stays. */
+    /** For good, with the photos, videos and requests. What an approved store took over is its own and stays. */
     @Transactional
     public void delete(long id) {
         StoreRow row = locked(id);
+        if (!samples.everApproved(id)) {
+            samples.takeBackPhotos(id);
+        }
         files.deleteAfterCommit(samples.images(id));
         files.deleteVideosAfterCommit(samples.videos(id));
         samples.delete(id);

@@ -26,8 +26,9 @@ import org.springframework.stereotype.Repository;
 
 /**
  * The SQL of the sample store pages (V102). A page is public while it is OPEN and nobody has taken it over, or the
- * store that did is still waiting for its approval; then the store's own page answers at the same address. With
- * nothing to show (every product hidden, V106) there is no page either.
+ * store that did was never approved: it waits, or an admin refused it. From its first approval on the store's own page
+ * answers at the same address, and the products it has not finished yet are shown there ({@link #waitingProducts}).
+ * With nothing to show (every product hidden, V106) there is no page either.
  */
 @Repository
 public class SampleStores {
@@ -39,7 +40,7 @@ public class SampleStores {
             """;
 
     private static final String PUBLIC = """
-             WHERE m.status = 'OPEN' AND (m.claimed_at IS NULL OR s.status = 'PENDING')
+             WHERE m.status = 'OPEN' AND (m.claimed_at IS NULL OR (s.id IS NOT NULL AND s.approved_at IS NULL))
                AND EXISTS (SELECT 1 FROM sample_products p JOIN sample_images i ON i.sample_product_id = p.id
                            WHERE p.sample_store_id = m.id AND p.hidden_by IS NULL)""";
 
@@ -61,6 +62,16 @@ public class SampleStores {
 
     public Optional<StoreRow> publicPage(String slug) {
         return one(jdbc.query(SELECT_STORE + PUBLIC + " AND m.slug = ?", SampleStores::store, slug));
+    }
+
+    /** Pages whose store is approved and has their address now. */
+    public List<StoreRow> approvedPages() {
+        return jdbc.query(SELECT_STORE + " WHERE m.status = 'OPEN' AND s.status = 'APPROVED' AND s.slug = m.slug"
+                + " ORDER BY m.id", SampleStores::store);
+    }
+
+    public String storeWhatsapp(long storeId) {
+        return jdbc.queryForObject("SELECT whatsapp FROM stores WHERE id = ?", String.class, storeId);
     }
 
     /** Locked until the transaction ends. */
@@ -156,16 +167,117 @@ public class SampleStores {
                 """, storeId, id, fromStoreId);
     }
 
-    /** How many products a link brings its store: every one that is new to it, and the drafts it gets from before. */
-    public int handedByLink(StoreRow page) {
-        return jdbc.queryForObject("""
-                SELECT count(*) FROM sample_products p
+    /**
+     * Takes back what the refused store {@code fromStoreId} had of the page, after {@link #moveDrafts}: its drafts of
+     * values alone, the shared photos and clips on its products, and the links to both.
+     */
+    public void takeBack(long id, long fromStoreId) {
+        jdbc.update("""
+                DELETE FROM product_drafts d USING sample_products p
+                WHERE p.sample_store_id = ? AND d.id = p.draft_id AND d.source = 'TEXT' AND d.store_id = ?
+                """, id, fromStoreId);
+        takeBackPhotos(id);
+        jdbc.update("UPDATE sample_products SET product_id = NULL WHERE sample_store_id = ?", id);
+    }
+
+    /** The shared photos and clips of the page leave the products of the store that has them. */
+    public void takeBackPhotos(long id) {
+        jdbc.update("""
+                DELETE FROM product_images o USING sample_images i JOIN sample_products p ON p.id = i.sample_product_id
+                WHERE p.sample_store_id = ? AND o.storage_key = i.storage_key
+                """, id);
+        jdbc.update("""
+                UPDATE products r SET video_key = NULL, video_content_type = NULL, video_size_bytes = NULL,
+                       video_duration_ms = NULL, video_width = NULL, video_height = NULL, video_ai_generated = NULL
+                FROM sample_videos v JOIN sample_products p ON p.id = v.sample_product_id
+                WHERE p.sample_store_id = ? AND r.video_key = v.storage_key
+                """, id);
+        jdbc.update("""
+                UPDATE sample_images i SET handed_over = FALSE FROM sample_products p
+                WHERE p.id = i.sample_product_id AND p.sample_store_id = ? AND i.ai_generated
+                """, id);
+        jdbc.update("""
+                UPDATE sample_videos v SET handed_over = FALSE FROM sample_products p
+                WHERE p.id = v.sample_product_id AND p.sample_store_id = ?
+                """, id);
+    }
+
+    /** Whether the store that took the page over was ever approved. */
+    public boolean everApproved(long id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM sample_stores m JOIN stores s ON s.id = m.store_id
+                               WHERE m.id = ? AND s.approved_at IS NOT NULL)
+                """, Boolean.class, id));
+    }
+
+    /** An admin turned down the product made of it: the prepared version is not shown again either. */
+    public void refuseProduct(long storeProductId) {
+        jdbc.update("UPDATE sample_products SET product_id = NULL, draft_id = NULL WHERE product_id = ?",
+                storeProductId);
+    }
+
+    /** The draft {@code storeId} has of the product, if it got one from a store before it. */
+    public Optional<Long> draftOf(long productId, long storeId) {
+        return one(jdbc.queryForList("""
+                SELECT d.id FROM sample_products p JOIN product_drafts d ON d.id = p.draft_id
+                WHERE p.id = ? AND d.store_id = ?
+                """, Long.class, productId, storeId));
+    }
+
+    public void setDraft(long productId, long draftId) {
+        jdbc.update("UPDATE sample_products SET draft_id = ? WHERE id = ?", draftId, productId);
+    }
+
+    /** The seller sent the photo that was asked for: its draft stands for the product now, not the values alone. */
+    public void replaceDraft(long fromDraftId, long toDraftId, long storeId) {
+        jdbc.update("""
+                UPDATE sample_products p SET draft_id = ? FROM product_drafts d
+                WHERE p.draft_id = ? AND d.id = p.draft_id AND d.store_id = ?
+                """, toDraftId, fromDraftId, storeId);
+    }
+
+    /** The store makes {@code storeProductId} of the draft. */
+    public void setProduct(long draftId, long storeProductId) {
+        jdbc.update("UPDATE sample_products SET product_id = ? WHERE draft_id = ?", storeProductId, draftId);
+    }
+
+    /** The prepared photos of the product a store made of a sample product that it does not have yet, in page order. */
+    public List<ImageRow> imagesFor(long storeProductId) {
+        return jdbc.query("""
+                SELECT i.* FROM sample_images i JOIN sample_products p ON p.id = i.sample_product_id
+                WHERE p.product_id = ? AND p.hidden_by IS NULL AND i.ai_generated AND NOT i.handed_over
+                ORDER BY i.position, i.id
+                """, SampleStores::image, storeProductId);
+    }
+
+    public Optional<VideoRow> videoFor(long storeProductId) {
+        return one(jdbc.query("""
+                SELECT v.* FROM sample_videos v JOIN sample_products p ON p.id = v.sample_product_id
+                WHERE p.product_id = ? AND p.hidden_by IS NULL AND NOT v.handed_over
+                """, SampleStores::video, storeProductId));
+    }
+
+    public void markVideoHandedOver(long videoId) {
+        jdbc.update("UPDATE sample_videos SET handed_over = TRUE WHERE id = ?", videoId);
+    }
+
+    /**
+     * Products of a page the store took over that it has not finished: still a draft, or made into a product that was
+     * never published. A product it deleted or did not want is not one of them.
+     */
+    public List<Long> waitingProducts(long id) {
+        return jdbc.queryForList("""
+                SELECT p.id FROM sample_products p LEFT JOIN products r ON r.id = p.product_id
                 WHERE p.sample_store_id = ?
-                  AND (NOT EXISTS (SELECT 1 FROM sample_images i
-                                   WHERE i.sample_product_id = p.id AND i.handed_over)
-                       OR EXISTS (SELECT 1 FROM sample_images i JOIN product_drafts d ON d.image_key = i.storage_key
-                                  WHERE i.sample_product_id = p.id AND i.handed_over AND d.store_id = ?))
-                """, Integer.class, page.id(), page.storeId());
+                  AND CASE WHEN r.id IS NULL THEN p.draft_id IS NOT NULL
+                           ELSE r.deleted_at IS NULL AND r.published_at IS NULL END
+                """, Long.class, id);
+    }
+
+    /** How many products a link brings its store: every one, also after a refused store worked on them. */
+    public int handedByLink(StoreRow page) {
+        return jdbc.queryForObject("SELECT count(*) FROM sample_products WHERE sample_store_id = ?", Integer.class,
+                page.id());
     }
 
     /** The stores that took pages over, by sample id. */
@@ -358,7 +470,8 @@ public class SampleStores {
     private static VideoRow video(ResultSet rs, int row) throws SQLException {
         return new VideoRow(rs.getLong("id"), rs.getLong("sample_product_id"), rs.getString("sha256"),
                 rs.getString("storage_key"), rs.getString("content_type"), rs.getInt("duration_ms"),
-                rs.getInt("width"), rs.getInt("height"), rs.getBoolean("ai_generated"));
+                rs.getInt("width"), rs.getInt("height"), rs.getBoolean("ai_generated"),
+                rs.getBoolean("handed_over"));
     }
 
     private static String name(Enum<?> value) {

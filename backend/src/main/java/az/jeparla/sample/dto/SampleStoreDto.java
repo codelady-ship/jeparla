@@ -13,9 +13,11 @@ import java.util.List;
  * A public page prepared before its store joined. A value the store has not given is null; nothing is estimated.
  *
  * @param whatsapp the number of the store's public Instagram page, or null: buyers write to the store itself
+ * @param joined   an approved store took the page over: these are the products it has not finished yet
  */
 public record SampleStoreDto(String slug, String name, String city, String address, String instagram,
-        String instagramUrl, String whatsapp, SellerKind sellerKind, LocalizedTextDto description, List<Product> products) {
+        String instagramUrl, String whatsapp, SellerKind sellerKind, LocalizedTextDto description, boolean joined,
+        List<Product> products) {
 
     /**
      * @param ref  the product's number on the page

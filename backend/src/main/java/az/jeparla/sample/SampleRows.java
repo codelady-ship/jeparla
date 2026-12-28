@@ -51,6 +51,6 @@ public final class SampleRows {
     }
 
     public record VideoRow(long id, long productId, String sha256, String storageKey, String contentType,
-            int durationMs, int width, int height, boolean aiGenerated) {
+            int durationMs, int width, int height, boolean aiGenerated, boolean handedOver) {
     }
 }

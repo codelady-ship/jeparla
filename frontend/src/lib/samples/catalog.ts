@@ -174,7 +174,10 @@ export const sampleStoresFor = (
   service
     ? []
     : stores.filter(
-        (s) => (!city || s.city === city) && matchesQuery(`${s.name} ${s.city ?? ""}`, q ?? ""),
+        (s) =>
+          !s.joined &&
+          (!city || s.city === city) &&
+          matchesQuery(`${s.name} ${s.city ?? ""}`, q ?? ""),
       );
 
 const UNCHECKED = "NONE" as const;

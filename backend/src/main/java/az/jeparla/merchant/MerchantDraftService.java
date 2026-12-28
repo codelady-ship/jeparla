@@ -18,6 +18,7 @@ import az.jeparla.merchant.dto.DraftDtos.PhotoRequest;
 import az.jeparla.merchant.dto.DraftDtos.UploadKind;
 import az.jeparla.merchant.dto.DraftDtos.UploadRequest;
 import az.jeparla.merchant.dto.ImageUploadDto;
+import az.jeparla.sample.SampleStores;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -73,12 +74,14 @@ public class MerchantDraftService {
     private final AuditService audit;
     private final IntakeService intake;
     private final DraftViews views;
+    private final SampleStores samples;
     private final Clock clock;
     private final TransactionTemplate tx;
 
     public MerchantDraftService(MerchantStores merchantStores, ProductDraftRepository drafts, ObjectStorage storage,
-            AuditService audit, IntakeService intake, DraftViews views, Clock clock,
+            AuditService audit, IntakeService intake, DraftViews views, SampleStores samples, Clock clock,
             PlatformTransactionManager transactions) {
+        this.samples = samples;
         this.intake = intake;
         this.views = views;
         this.merchantStores = merchantStores;
@@ -218,8 +221,12 @@ public class MerchantDraftService {
                 .map(views::draft).toList();
     }
 
-    /** Keeps what the seller wrote about a photo (#611); nothing is published and nothing starts to wait. */
-    public DraftDto describe(long id, String text) {
+    /**
+     * Keeps what the seller wrote about a photo (#611); nothing is published and nothing starts to wait.
+     *
+     * @param noteId the store's draft without a photo this photo was asked for (#646), or null
+     */
+    public DraftDto describe(long id, String text, Long noteId) {
         long storeId = writableStoreId();
         DraftSuggestions read = suggestions(text);
         return tx.execute(status -> {
@@ -228,6 +235,9 @@ public class MerchantDraftService {
                 throw new AccessDeniedException("Another store's draft");
             }
             draft.describe(read);
+            if (noteId != null) {
+                samples.replaceDraft(noteId, id, storeId);
+            }
             return views.draft(draft);
         });
     }

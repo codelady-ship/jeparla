@@ -16,6 +16,8 @@ type Props = {
   loading: { catalog: string; posts: string };
   /** A page prepared before its store joined (#646): its products, and no posts. */
   sample?: SampleStore;
+  /** What a joined store has not finished of such a page (#662): shown after its own products. */
+  waiting?: SampleStore;
 };
 
 /** `StoreSections` behind its own skeleton: it reads the search params. */
@@ -42,7 +44,7 @@ function SectionsSkeleton({ label }: { label: string }) {
  * (the default tab, and what crawlers read at the canonical URL) streams on its own: a slow or
  * failing posts API never delays it or takes it down. Only the search params are awaited here.
  */
-async function StoreSections({ slug, storeName, searchParams, loading, sample }: Props) {
+async function StoreSections({ slug, storeName, searchParams, loading, sample, waiting }: Props) {
   const [sp, t] = await Promise.all([searchParams, getTranslations("Stores")]);
   return (
     <StoreTabs
@@ -56,7 +58,12 @@ async function StoreSections({ slug, storeName, searchParams, loading, sample }:
               {t("tabs.catalog")}
             </h2>
             <Suspense fallback={<ProductGridSkeleton label={loading.catalog} />}>
-              <StoreProducts slug={slug} sample={sample} searchParams={searchParams} />
+              <StoreProducts
+                slug={slug}
+                sample={sample}
+                waiting={waiting}
+                searchParams={searchParams}
+              />
             </Suspense>
           </section>
         ),

@@ -41,6 +41,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -104,11 +105,14 @@ public class MerchantImageService {
     private final PhotoQuality quality;
     private final TransactionTemplate tx;
     private final IntakeService intake;
+    private final SamplePhotos samplePhotos;
 
     public MerchantImageService(MerchantProducts productService, ImageUploadSlotRepository slots,
             ObjectStorage storage, MerchantViews views, AuditService audit, MerchantImageProperties properties,
             Clock clock, ApplicationEventPublisher events, ProductDraftRepository drafts, PhotoClips clips,
-            PhotoQuality quality, PlatformTransactionManager transactions, IntakeService intake) {
+            PhotoQuality quality, PlatformTransactionManager transactions, IntakeService intake,
+            SamplePhotos samplePhotos) {
+        this.samplePhotos = samplePhotos;
         this.intake = intake;
         this.quality = quality;
         this.tx = new TransactionTemplate(transactions);
@@ -274,6 +278,9 @@ public class MerchantImageService {
                     blankToNull(request.altRu())));
         }
         product.addImage(image);
+        if (!image.isAiGenerated()) {
+            samplePhotos.addTo(product);
+        }
         checked.slot().attached(now);
         productService.afterChange(product, true, now);
         productService.flush();
@@ -298,8 +305,12 @@ public class MerchantImageService {
      * draft, so the seller still sees it.
      */
     public Created<MerchantImageDto> attachDraft(long productId, long draftId, String altAz, Long tryOnModelId) {
-        String draftKey = tx.execute(status ->
-                ownDraft(productService.ownedWritable(productId), draftId).getImageKey());
+        String draftKey = tx.execute(status -> {
+            String key = ownDraft(productService.ownedWritable(productId), draftId).getImageKey();
+            // Kept also when the photo is refused: the one taken instead brings the prepared photos (#646).
+            samplePhotos.madeFrom(draftId, productId);
+            return key;
+        });
         // The API wrote this private file itself and never writes it again: no ETag to compare.
         PhotoQuality.Verdict verdict = quality.check(
                 () -> storage.readPrivate(draftKey, (int) MAX_BYTES).orElse(new byte[0]), promisedType(draftKey));
@@ -343,6 +354,7 @@ public class MerchantImageService {
         }
         boolean waited = intake.lockAndCheck(product.getStore().getId());
         product.addImage(image);
+        samplePhotos.addTo(product);
         drafts.delete(draft);
         productService.afterChange(product, true, now);
         productService.flush();
@@ -560,8 +572,13 @@ public class MerchantImageService {
     @Transactional
     public MerchantProductDto reorder(long productId, ImageOrderRequest request) {
         Product product = productService.ownedLocked(productId);
-        List<Long> ids = request.imageIds();
         List<Long> current = product.getImages().stream().map(ProductImage::getId).toList();
+        // Photos of the sample page (#646) that came with the seller's own: a form that does not know them yet
+        // names the others, and they stay in front.
+        List<Long> unnamed = product.getImages().stream()
+                .filter(image -> SamplePhotos.isShared(image.getStorageKey()) && !request.imageIds().contains(image.getId()))
+                .map(ProductImage::getId).toList();
+        List<Long> ids = Stream.concat(unnamed.stream(), request.imageIds().stream()).toList();
         if (ids.size() != current.size() || !new HashSet<>(ids).equals(new HashSet<>(current))) {
             throw invalid("merchant.image_order", "imageIds");
         }
@@ -596,6 +613,9 @@ public class MerchantImageService {
 
     /** Best effort: a public file left behind is only storage, never shown (no row points at it). */
     private void discard(String key) {
+        if (SamplePhotos.isShared(key)) {
+            return;
+        }
         try {
             storage.delete(key);
         } catch (RuntimeException e) {
