@@ -24,6 +24,16 @@ export type RestoredDraft = {
 
 export const EMPTY: ChatState = emptyChat();
 
+/** In place of a chat whose seller signed out: shows nothing and writes nothing. */
+export const CLOSED: ChatSession = {
+  get: () => EMPTY,
+  subscribe: () => () => undefined,
+  dispatch: () => EMPTY,
+  setOptions: () => undefined,
+  kept: () => true,
+  close: () => undefined,
+};
+
 /**
  * Opens the chat of a store: what this browser kept, or the unfinished drafts of the server. `drafts` is null when they
  * could not be read: then nothing is taken for deleted.
