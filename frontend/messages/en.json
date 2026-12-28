@@ -811,6 +811,12 @@
         "GOLD": "gold",
         "SILVER": "silver",
         "DIAMOND": "diamond"
+      },
+      "sell": {
+        "contact": "To sell to the store, contact:",
+        "callOf": "Call {store}",
+        "whatsappOf": "WhatsApp {store}",
+        "message": "Hello! I found {store} on Jeparla. I would like to sell jewelry. Do you buy it?"
       }
     },
     "repairPage": {

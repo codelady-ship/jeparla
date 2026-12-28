@@ -811,6 +811,12 @@
         "GOLD": "qızıl",
         "SILVER": "gümüş",
         "DIAMOND": "brilyantlı"
+      },
+      "sell": {
+        "contact": "Satmaq üçün mağaza ilə əlaqə:",
+        "callOf": "Zəng et: {store}",
+        "whatsappOf": "WhatsApp: {store}",
+        "message": "Salam! Jeparla-da {store} mağazasını gördüm. Zərgərlik satmaq istəyirəm, alırsınızmı?"
       }
     },
     "repairPage": {

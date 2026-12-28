@@ -66,8 +66,8 @@ export function matchesPlan(row: PlanPeriod, filter: PlanFilter, today: string):
 }
 
 /**
- * PUT /api/v1/admin/stores/{id}/plan. The join day a FREE period may not end before is known
- * to the backend only.
+ * PUT /api/v1/admin/stores/{id}/plan. The join day a FREE period may not end before, and whether a
+ * past premium end is the one the store already has, are known to the backend only.
  */
 export const planSchema = z
   .object({
@@ -75,11 +75,18 @@ export const planSchema = z
     planEndsOn: z.iso.date("required"),
     note: z.string().trim().max(PLAN_NOTE_MAX, "tooLong").optional(),
   })
-  .superRefine(({ plan, planEndsOn }, ctx) => {
-    const today = bakuDay(new Date());
-    if (
-      (plan === "PREMIUM" && planEndsOn < today) ||
-      planEndsOn > addMonths(today, MAX_YEARS_AHEAD * 12)
-    )
+  .superRefine(({ planEndsOn }, ctx) => {
+    if (planEndsOn > addMonths(bakuDay(new Date()), MAX_YEARS_AHEAD * 12))
+      ctx.addIssue({ code: "custom", path: ["planEndsOn"], message: "planEnd" });
+  });
+
+/**
+ * The form of a store with this plan: no new premium end in the past. Saving an ended one as it is
+ * only closes the seller's request (#416).
+ */
+export const planSchemaFor = (now: { plan: StorePlan; planEndsOn: string }) =>
+  planSchema.superRefine(({ plan, planEndsOn }, ctx) => {
+    const same = plan === now.plan && planEndsOn === now.planEndsOn;
+    if (plan === "PREMIUM" && !same && planEndsOn < bakuDay(new Date()))
       ctx.addIssue({ code: "custom", path: ["planEndsOn"], message: "planEnd" });
   });

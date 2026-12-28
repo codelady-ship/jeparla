@@ -811,6 +811,12 @@
         "GOLD": "золотые",
         "SILVER": "серебряные",
         "DIAMOND": "с бриллиантами"
+      },
+      "sell": {
+        "contact": "Чтобы продать магазину:",
+        "callOf": "Позвонить: {store}",
+        "whatsappOf": "WhatsApp: {store}",
+        "message": "Здравствуйте! Пишу с Jeparla, магазин {store}. Хочу продать украшение. Вы покупаете?"
       }
     },
     "repairPage": {

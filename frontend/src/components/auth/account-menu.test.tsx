@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AccountMenu, type AccountLabels } from "./account-menu";
 import { VerifyEmailBanner } from "./verify-email-banner";
+// Read once here, so the later `import()` needs no real time.
+import "./signed-in-menu";
 
 const { push, files } = vi.hoisted(() => ({ push: vi.fn(), files: { there: false } }));
 vi.mock("@/i18n/navigation", () => ({
