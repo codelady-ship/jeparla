@@ -472,9 +472,13 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       case "photo": {
         if (isKeep(raw)) return pick("keep");
         const item = s.items.find((i) => i.photos.includes(q.photo));
-        if (item && isNewPiece(item, raw, readMessage(raw, options))) return newPiece(item, raw);
-        if (!item || !tell(item, raw)) return say("photo.choose");
+        const { corrects, text } = correction(raw);
+        const read = readMessage(text, options);
+        if (item && !corrects && isNewPiece(item, text, read)) return newPiece(item, text);
+        if (!item || !tell(item, text, read)) return say("photo.choose");
         card(item);
+        // The photo is asked about again after the answer.
+        if (corrected(item, text, read, corrects)) return;
         return advance();
       }
       case "group":
@@ -551,6 +555,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     const q = s.question;
     if (value === "done") return finish();
     if (value === "fill") {
+      settleConflict();
       s.finishing = "fill";
       openItems(s).forEach((i) => (i.skipped = []));
       return advance();
@@ -581,8 +586,10 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
         if (value === "new" || !item) together(photos, q.text);
         else {
           addPhotos(item, photos);
-          tell(item, q.text);
+          const read = readMessage(q.text, options);
+          tell(item, q.text, read);
           card(item);
+          if (corrected(item, q.text, read, true)) return;
         }
         return advance();
       }
@@ -685,13 +692,16 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       const item = target ? itemOf(target) : undefined;
       s.attachTo = null;
       if (item && !item.sent) {
-        if (text && isNewPiece(item, text, readMessage(text, options))) {
-          newPiece(item, text, keys);
+        const said = correction(text);
+        const read = readMessage(said.text, options);
+        if (text && !said.corrects && isNewPiece(item, said.text, read)) {
+          newPiece(item, said.text, keys);
           break;
         }
         addPhotos(item, keys);
-        if (text) tell(item, text);
+        if (text) tell(item, said.text, read);
         card(item);
+        if (text && corrected(item, said.text, read, said.corrects)) break;
       } else if (q?.kind === "restore" || s.group) {
         // Asked already: those photos keep their question, these are one piece each.
         split(keys, []);
@@ -797,6 +807,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       break;
     }
     case "sentAll": {
+      settleConflict();
       const left = openItems(s).length;
       s.finishing = event.count === 0 && left > 0 ? "summary" : false;
       s.messages = s.messages.filter((m) => !("summary" in m));
