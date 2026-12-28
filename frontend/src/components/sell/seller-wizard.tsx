@@ -217,7 +217,6 @@ export function SellerWizard({
 
   const a = draft.account;
   const s = draft.store;
-  const fashionOnly = s.sellerKind === "FASHION";
   // The last digit of a VOEN says whose it is (#469), so the legal form is asked only without one.
   const store = isTaxId(s.taxId) ? { ...s, legalType: taxIdLegalType(s.taxId) } : s;
   const setAccount = (patch: Partial<SellerDraft["account"]>) =>
@@ -387,17 +386,17 @@ export function SellerWizard({
             <TextField
               id="s-tax"
               label={t("fields.taxId")}
-              optional={fashionOnly ? t("optional") : undefined}
+              optional={t("optional")}
               inputMode="numeric"
               maxLength={10}
               placeholder="1234567802"
               value={s.taxId}
               onChange={(e) => setStore({ taxId: e.target.value.replace(/\D/g, "") })}
               error={err(errors.taxId)}
-              hint={fashionOnly ? t("hints.taxIdFashion") : t("hints.taxId")}
+              hint={t("hints.taxId")}
               className="sm:col-span-2"
             />
-            {fashionOnly && !s.taxId && (
+            {!s.taxId && (
               <div className="sm:col-span-2">
                 <RadioGroupField
                   id="s-legal"

@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { routing } from "@/i18n/routing";
 import { api as publicApi, USING_MOCK } from "@/lib/api";
 import { aiStudioApi, NOT_CONFIGURED } from "@/lib/api/ai";
-import { merchantDrafts } from "@/lib/api/drafts";
+import { allDrafts } from "@/lib/api/drafts";
 import { chatOptions } from "@/lib/merchant/chat/options";
 import { catalogNews, restorable } from "@/lib/merchant/chat/product";
 import { hasNoStore, merchantContext } from "@/lib/merchant/server";
@@ -39,7 +39,7 @@ async function Chat() {
     publicApi.listFinenesses(),
     getTranslations("Product.material"),
     // The sample data keeps no drafts: null, so the chat does not take its photos for deleted.
-    USING_MOCK ? null : merchantDrafts().catch(() => null),
+    USING_MOCK ? null : allDrafts().catch(() => null),
     aiStudioApi(session)
       .status()
       .catch(() => NOT_CONFIGURED),
@@ -62,7 +62,9 @@ async function Chat() {
         documentsNeeded={store.documentsStatus === "NONE" && options.sellerKind !== "FASHION"}
         options={options}
         drafts={drafts && restorable(drafts)}
-        draftUrls={Object.fromEntries((drafts ?? []).map((d) => [d.id, d.imageUrl]))}
+        draftUrls={Object.fromEntries(
+          (drafts ?? []).flatMap((d) => (d.imageUrl ? [[d.id, d.imageUrl]] : [])),
+        )}
         news={catalogNews(store, rows)}
         returned={rows
           .filter((r) => r.status === "RETURNED")

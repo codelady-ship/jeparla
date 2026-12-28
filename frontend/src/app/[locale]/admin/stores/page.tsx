@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
 import { StoresList } from "@/components/admin/stores-list";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STORE_FILTERS, pickStatus } from "@/lib/admin/filter";
 import { adminContext } from "@/lib/admin/server";
@@ -36,6 +38,16 @@ export default async function Page({ searchParams }: PageProps<"/[locale]/admin/
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
+        <Link
+          href="/admin/stores/samples"
+          className={buttonVariants({
+            variant: "outline",
+            size: "lg",
+            className: "mt-2 self-start",
+          })}
+        >
+          {(await getTranslations("Admin.samples"))("title")}
+        </Link>
       </div>
       <Suspense
         fallback={

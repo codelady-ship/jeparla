@@ -3,7 +3,7 @@ import { SIGNUP_CHAT_KEY as KEY } from "@/lib/merchant/chat/forget";
 import { cleanMessage } from "@/lib/merchant/chat/understand";
 import { SELLER_KINDS, type SellerKind } from "@/types/merchant";
 import { CITIES } from "./cities";
-import { accountStep, normalizePhone, storeStep, taxIdRequired, type StoreStep } from "./schemas";
+import { accountStep, normalizePhone, storeStep, type StoreStep } from "./schemas";
 import { isTaxId, taxIdLegalType } from "./tax-id";
 
 /**
@@ -25,7 +25,7 @@ export const SIGNUP_STEPS = [
 export type SignupStep = (typeof SIGNUP_STEPS)[number];
 export type SignupAnswers = Partial<Record<Exclude<SignupStep, "password">, string>>;
 
-/** "I have no VOEN", possible for a bijouterie store only. */
+/** "I have no VOEN", possible for every store (#638). */
 export const NO_TAX_ID = "-";
 
 const needsLegalType = (a: SignupAnswers) => a.taxId === NO_TAX_ID;
@@ -41,8 +41,6 @@ export function nextStep(a: SignupAnswers, hasAccount: boolean): SignupStep | "r
     if (step === "legalType" && !needsLegalType(a)) continue;
     // The phone of the account is the store's WhatsApp until the seller says another one.
     if (step === "whatsapp" && a.phone) continue;
-    // A store of gold needs the number, whatever was said before the kind changed.
-    if (step === "taxId" && a.taxId === NO_TAX_ID && taxIdRequired(a.kind)) return step;
     if (!a[step]) return step;
   }
   return "review";
@@ -93,13 +91,13 @@ export function readSignup(step: SignupStep, raw: string, a: SignupAnswers): Rea
       if (text.length < 5) return { error: "addressShort" };
       return text.length > 200 ? { error: "addressLong" } : { answers: { address: text } };
     case "taxId": {
-      if (text === NO_TAX_ID)
-        return taxIdRequired(a.kind) ? { error: "taxIdNeeded" } : { answers: { taxId: text } };
-      // "yoxdur", "sonra yazaram": not a mistyped number, so say what the number is for.
-      if (!/\d/.test(text)) {
-        if (taxIdRequired(a.kind)) return { error: "taxIdMissing" };
-        if (/(?<!\p{L})(?:yox|no|нет)/u.test(plain)) return { answers: { taxId: NO_TAX_ID } };
-      }
+      // "yoxdur", "sonra yazaram": not a mistyped number.
+      if (
+        text === NO_TAX_ID ||
+        (!/\d/.test(text) &&
+          /(?<!\p{L})(?:yox|sonra|no(?!\p{L})|later|нет|потом|позже)/u.test(plain))
+      )
+        return { answers: { taxId: NO_TAX_ID } };
       const digits = text.replace(/[\s-]/g, "");
       return isTaxId(digits) ? { answers: { taxId: digits } } : { error: "taxIdInvalid" };
     }

@@ -31,19 +31,8 @@ function show(taxId: string) {
 }
 
 describe("ProfileForm, jewelry made to order (#464)", () => {
-  it("is closed without a tax ID, and says why", () => {
-    const makes = show("");
-    expect(makes.getByLabelText("Gold jewelry")).toBeDisabled();
-    expect(makes.getByText(/Only a store with a tax ID/)).toBeVisible();
-    // Repairs stay open to every store.
-    const repairs = within(screen.getByRole("group", { name: "We repair" }));
-    expect(repairs.getByLabelText("Gold jewelry")).toBeEnabled();
-  });
-
-  it("is open with a tax ID", () => {
-    const makes = show("1234567802");
-    expect(makes.getByLabelText("Gold jewelry")).toBeEnabled();
-    expect(makes.queryByText(/Only a store with a tax ID/)).toBeNull();
+  it("is open to every store, also without a tax ID (#638)", () => {
+    expect(show("").getByLabelText("Gold jewelry")).toBeEnabled();
   });
 });
 
@@ -62,10 +51,19 @@ describe("ProfileForm, tax ID (#469)", () => {
     fetched.mockRestore();
   });
 
-  it("opens jewelry to order as soon as a number is written", () => {
-    const makes = show("");
-    type("1234567802");
-    expect(makes.getByLabelText("Gold jewelry")).toBeEnabled();
+  it.each(["PRECIOUS", "MIXED", "FASHION"] as const)("lets a %s store remove it (#638)", (kind) => {
+    const fetched = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json({}, { status: 500 }));
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <ProfileForm initial={{ ...initial, sellerKind: kind, taxId: "1234567802" }} />
+      </NextIntlClientProvider>,
+    );
+    type("");
+    save();
+    expect(fetched).toHaveBeenCalledOnce();
+    fetched.mockRestore();
   });
 
   it("sends an older number that did not change", () => {

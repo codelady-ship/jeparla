@@ -141,26 +141,22 @@ describe("two-step sign-up (#562)", () => {
     await waitFor(() => expect(reason).toHaveFocus());
   });
 
-  it("asks the legal form only from a bijouterie store without a VOEN", () => {
-    sellerDraft.update((d) => ({
-      ...d,
-      store: { ...d.store, sellerKind: "FASHION", taxId: "" },
-    }));
-    wizard(true);
-    expect(screen.getByRole("radio", { name: t.legal.SOLE_TRADER })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(new RegExp(t.fields.taxId)), {
-      target: { value: "1234567802" },
-    });
-    expect(screen.queryByRole("radio", { name: t.legal.SOLE_TRADER })).toBeNull();
-  });
-
-  it("needs a VOEN from a store of precious jewellery and sends nothing without it", () => {
-    sellerDraft.update((d) => ({ ...d, store: { ...d.store, taxId: "" } }));
-    wizard(true);
-    click(t.finish);
-    expect(screen.getByText(t.errors.taxIdInvalid)).toBeInTheDocument();
-    expect(sent).toEqual([]);
-  });
+  it.each(["PRECIOUS", "MIXED", "FASHION"] as const)(
+    "asks a %s store without a VOEN for its legal form and sends the application (#638)",
+    async (sellerKind) => {
+      sellerDraft.update((d) => ({ ...d, store: { ...d.store, sellerKind, taxId: "" } }));
+      wizard(true);
+      expect(screen.getByRole("radio", { name: t.legal.SOLE_TRADER })).toBeInTheDocument();
+      const field = screen.getByLabelText(new RegExp(t.fields.taxId));
+      fireEvent.change(field, { target: { value: "1234567802" } });
+      expect(screen.queryByRole("radio", { name: t.legal.SOLE_TRADER })).toBeNull();
+      fireEvent.change(field, { target: { value: "" } });
+      fireEvent.click(screen.getByRole("radio", { name: t.legal.COMPANY }));
+      click(t.finish);
+      expect(screen.queryByText(t.errors.taxIdInvalid)).toBeNull();
+      await waitFor(() => expect(sent).toHaveLength(1));
+    },
+  );
 
   it("shows what sign-up did not save instead of congratulations, then sends it again (#533)", async () => {
     answers["/api/auth/seller"] = [

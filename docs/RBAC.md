@@ -86,7 +86,7 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   yalnız mağaza təsdiqi və satıcı yoxlamasından sonra `IN_REVIEW`-ə keçir; dərc yenə admin qərarıdır. Yükləmə növbəsi
   (`/api/v1/admin/intake/**`) yalnız `ADMIN` üçündür, `GET /merchant/store/intake` yalnız öz mağazasını göstərir. Test:
   `IntakeApiTests`.
-- Satıcının məhsul yazışması serverdə mağaza üzrə saxlanılır (V101, #632). `/api/v1/merchant/chat/**` yalnız token
+- Satıcının məhsul yazışması serverdə mağaza üzrə saxlanılır (V104, #632). `/api/v1/merchant/chat/**` yalnız token
   sahibinin mağazasını göstərir və yazır: sorğudakı `storeId` başqa mağazanındırsa `403`, başqa mağazanın mesajı `404`.
   Bütün yazışmaları (`/api/v1/admin/chats/**`) yalnız `ADMIN` oxuyur, heç nə dəyişə bilmir, hər açılış `CHAT_VIEWED` kimi
   audit jurnalına yazılır. Uzun nömrələr gizlədilir, şifrə olan qeydiyyat yazışması serverə göndərilmir. Test:

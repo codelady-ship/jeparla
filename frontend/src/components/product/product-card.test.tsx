@@ -46,7 +46,8 @@ describe("ProductCard", () => {
     const link = screen.getByRole("link", { name: "Uzuk" });
     expect(link).toHaveAttribute("href", `/products/${base.slug}`);
     expect(screen.getByText(base.store.name)).toBeInTheDocument();
-    expect(screen.getByText(/Qızıl 585/)).toBeInTheDocument();
+    expect(screen.getByText("Qızıl 585")).toBeInTheDocument();
+    expect(screen.getByText(/^Qızıl 585 · /)).toBeInTheDocument();
     expect(screen.getByText(/1.?248,50/)).toBeInTheDocument();
     expect(screen.getByText(az.Product.verified)).toBeInTheDocument();
   });
@@ -54,7 +55,7 @@ describe("ProductCard", () => {
   it("uses the locale for the name and labels", () => {
     renderIn(<ProductCard product={base} />, "en");
     expect(screen.getByRole("link", { name: "Ring" })).toBeInTheDocument();
-    expect(screen.getByText(/Gold 585/)).toBeInTheDocument();
+    expect(screen.getByText("Gold 585")).toBeInTheDocument();
   });
 
   it("hides the verified badge unless seller and documents are verified", () => {
@@ -105,7 +106,7 @@ describe("ProductCard", () => {
     expect(screen.queryByText(az.Product.hasVideo)).not.toBeInTheDocument();
   });
 
-  it("shows a bijouterie badge and the material instead of metal and fineness (#128)", () => {
+  it("shows the material on the badge instead of metal and fineness (#128)", () => {
     renderIn(
       <ProductCard
         product={{
@@ -119,8 +120,8 @@ describe("ProductCard", () => {
         }}
       />,
     );
-    expect(screen.getByText(az.Product.fashionBadge)).toBeInTheDocument();
-    expect(screen.getByText(az.Product.material.BEADS)).toBeInTheDocument();
+    // The badge on the photo and the line under the name.
+    expect(screen.getAllByText(az.Product.materialBadge.BEADS)).toHaveLength(2);
     expect(screen.queryByText(/Qızıl/)).not.toBeInTheDocument();
     expect(screen.queryByText(az.Product.verified)).not.toBeInTheDocument();
   });

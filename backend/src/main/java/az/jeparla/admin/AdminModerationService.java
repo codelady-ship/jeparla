@@ -23,6 +23,7 @@ import az.jeparla.product.ProductFirstPublished;
 import az.jeparla.product.ProductRepository;
 import az.jeparla.product.ProductSpecifications;
 import az.jeparla.product.ProductStatus;
+import az.jeparla.sample.SampleStores;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.StoreStatus;
@@ -75,11 +76,12 @@ public class AdminModerationService {
     private final ApplicationEventPublisher events;
     private final ReviewRequests reviewRequests;
     private final CatalogLocks locks;
+    private final SampleStores samples;
 
     public AdminModerationService(StoreRepository stores, ProductRepository products,
             SellerDeclarationRepository declarations, AuditLogRepository auditLogs, AuditService audit,
             NotificationService notifications, ImageUrls imageUrls, Clock clock, ApplicationEventPublisher events,
-            ReviewRequests reviewRequests, CatalogLocks locks) {
+            ReviewRequests reviewRequests, CatalogLocks locks, SampleStores samples) {
         this.reviewRequests = reviewRequests;
         this.stores = stores;
         this.products = products;
@@ -91,6 +93,7 @@ public class AdminModerationService {
         this.clock = clock;
         this.events = events;
         this.locks = locks;
+        this.samples = samples;
     }
 
     // ------------------------------------------------------------------ stores
@@ -141,6 +144,8 @@ public class AdminModerationService {
         String reason = null;
         if (to == StoreStatus.APPROVED) {
             store.approve(clock.instant());
+            // A link given out while this store was refused must not hand its page to somebody else now (#646).
+            samples.revokeLinks(store.getId());
         } else {
             reason = requireReason(request.reason());
             store.setStatus(to);

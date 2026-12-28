@@ -19,7 +19,10 @@ async function reasons(e: unknown): Promise<Record<string, string>> {
   return Object.fromEntries(Object.entries(errors).map(([k, v]) => [FIELDS[k] ?? k, v]));
 }
 
-async function createStore(call: Call, store: SellerApplication["store"]): Promise<void> {
+async function createStore(
+  call: Call,
+  { store, sampleToken }: Pick<SellerApplication, "store" | "sampleToken">,
+): Promise<void> {
   try {
     await call("/merchant/stores", {
       method: "POST",
@@ -37,6 +40,7 @@ async function createStore(call: Call, store: SellerApplication["store"]): Promi
         sellerKind: store.sellerKind,
         // Required by the schema, so always true here (#107).
         codeAccepted: store.codeAccepted,
+        ...(sampleToken && { sampleToken }),
       },
     });
   } catch (e) {
@@ -59,10 +63,10 @@ async function createStore(call: Call, store: SellerApplication["store"]): Promi
  */
 export async function applyWithStore(
   call: Call,
-  { store }: SellerApplication,
+  application: SellerApplication,
 ): Promise<ApplyResult> {
   try {
-    await createStore(call, store);
+    await createStore(call, application);
     return { storeSaved: true };
   } catch (e) {
     console.error("Seller wizard: store not saved", e);

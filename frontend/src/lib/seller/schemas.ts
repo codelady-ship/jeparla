@@ -53,8 +53,8 @@ export const storeStep = z
      */
     sellerKind: z.enum(["PRECIOUS", "FASHION", "MIXED"], "required").default("PRECIOUS"),
     /**
-     * VOEN: 10 digits, the same for companies and sole traders. Optional for a bijouterie or
-     * handmade seller (#317), required when the store sells precious jewellery (checked below).
+     * VOEN: 10 digits, the same for companies and sole traders. Optional for every store (#638); a
+     * number that is given is checked.
      */
     taxId: z
       .string()
@@ -63,19 +63,10 @@ export const storeStep = z
     /** The seller code of conduct (#107, /verified#code) must be accepted to apply. */
     codeAccepted: z.boolean().refine((v) => v, "codeRequired"),
   })
-  .refine((s) => s.taxId !== "" || !taxIdRequired(s.sellerKind), {
-    message: "taxIdInvalid",
-    path: ["taxId"],
-  })
   .refine((s) => !isTaxId(s.taxId) || taxIdLegalType(s.taxId) === s.legalType, {
     message: "taxIdLegalType",
     path: ["taxId"],
   });
-
-/** Same rule as the backend (StoreRequest): only a bijouterie-only seller may leave the VOEN out. */
-export function taxIdRequired(sellerKind: string | undefined): boolean {
-  return sellerKind !== "FASHION";
-}
 
 export const DOC_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
 export const DOC_MAX_BYTES = 10 * 1024 * 1024;
@@ -89,7 +80,11 @@ export const docSchema = z.object({
 });
 
 /** The store application: step 2 of the wizard, and the form of a seller without a store. */
-export const sellerApplication = z.object({ store: storeStep });
+export const sellerApplication = z.object({
+  store: storeStep,
+  /** The take-over link of the store's sample page (#646). */
+  sampleToken: z.string().max(128).optional(),
+});
 
 export const sellerSignup = sellerApplication.extend({ account: accountStep });
 

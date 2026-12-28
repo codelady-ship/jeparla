@@ -26,7 +26,9 @@ import { Badge } from "@/components/ui/badge";
 import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { openGraph } from "@/lib/seo/open-graph";
-import { routing } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
+import { SampleStorePage } from "@/components/samples/sample-store-page";
+import type { SampleStore } from "@/types/sample";
 import { api } from "@/lib/api";
 import { slugParams } from "@/lib/api/static-params";
 import { mapHref } from "@/lib/geo/map-link";
@@ -44,15 +46,38 @@ export async function generateStaticParams() {
   return slugParams(stores.map((s) => s.slug));
 }
 
+const sampleStore = async (slug: string) =>
+  (await api.listSampleStores()).find((s) => s.slug === slug) ?? null;
+
+/** The page of a store that has not joined (#646) is never indexed. */
+async function sampleMetadata(store: SampleStore, locale: Locale): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "Samples" });
+  const photo = store.products[0]?.images[0];
+  return {
+    title: `${store.name}: ${t("badge")}`,
+    description: t("notice"),
+    robots: { index: false, follow: false },
+    openGraph: openGraph(locale, `/stores/${store.slug}`, {
+      title: store.name,
+      description: t("notice"),
+      ...(photo && { images: [{ ...photo, alt: store.name }] }),
+    }),
+  };
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/stores/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const locale = await rootLocale();
   const store = await api.getStore(slug);
-  // Resolved before the streamed body: an unknown store answers a real 404, not a soft 200.
-  if (!store) notFound();
   if (!hasLocale(routing.locales, locale)) return {};
+  if (!store) {
+    // Resolved before the streamed body: an unknown store answers a real 404, not a soft 200.
+    const sample = await sampleStore(slug);
+    if (!sample) notFound();
+    return sampleMetadata(sample, locale);
+  }
   const t = await getTranslations({ locale, namespace: "Stores.og" });
   // The share image (#100) is drawn from the store preview: name, city, verified, count, photo.
   const image = {
@@ -80,7 +105,11 @@ export default async function StorePage({
 }: PageProps<"/[locale]/stores/[slug]">) {
   const { slug } = await params;
   const store = await api.getStore(slug);
-  if (!store) notFound();
+  if (!store) {
+    const sample = await sampleStore(slug);
+    if (!sample) notFound();
+    return <SampleStorePage store={sample} />;
+  }
   const [t, tp, tv, tj, format, locale, share, facts] = await Promise.all([
     getTranslations("Stores"),
     getTranslations("Product"),
@@ -123,7 +152,7 @@ export default async function StorePage({
             </p>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {isVerified(store.verification) && <Badge variant="gold">{tp("verified")}</Badge>}
-              <StoreKindBadge kind={store.sellerKind} metals={store.metals} />
+              <StoreKindBadge kind={store.sellerKind} materials={store.materials} />
               {checks.length > 0 && !isVerified(store.verification) && (
                 <span className="text-muted-foreground">{t("sellerVerified")}</span>
               )}
@@ -154,7 +183,7 @@ export default async function StorePage({
               </p>
             )}
             <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
-            <StoreKindNote kind={store.sellerKind} metals={store.metals} />
+            <StoreKindNote kind={store.sellerKind} />
             {store.jewelerServices && (
               <StoreJewelerServices
                 storeName={store.name}

@@ -1,3 +1,5 @@
+import type { AdminSampleStore } from "@/types/sample";
+import { ADMIN_SAMPLES } from "./mock/samples";
 import Big from "big.js";
 import type { PRODUCT_FILTERS } from "@/lib/admin/filter";
 import type { Role } from "@/lib/auth/session";
@@ -53,6 +55,8 @@ export interface AdminApi {
   overview(): Promise<AdminOverview>;
   stores(): Promise<AdminStore[]>;
   store(id: number): Promise<AdminStore | null>;
+  /** GET /admin/sample-stores (#646): pages prepared for stores that have not joined. */
+  sampleStores(): Promise<AdminSampleStore[]>;
   /** GET /admin/stores/tax-id-checks (#478): how many changed VOENs no admin has confirmed. */
   taxIdChecks(): Promise<number>;
   /** GET /admin/products?status=&q=&page= (#524): one status, or every one the panel lists. */
@@ -599,6 +603,9 @@ const mockAdminApi: AdminApi = {
   },
   async stores() {
     return APPLICATIONS.map(withPlan);
+  },
+  async sampleStores() {
+    return ADMIN_SAMPLES;
   },
   async taxIdChecks() {
     return APPLICATIONS.filter((s) => s.taxIdNeedsCheck).length;

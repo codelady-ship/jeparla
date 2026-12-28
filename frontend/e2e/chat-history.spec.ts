@@ -183,7 +183,7 @@ test.describe("chat history", () => {
         savedAt: "2026-12-01",
       });
       localStorage.setItem("jeparla-product-draft:new", draft);
-      localStorage.setItem("jeparla-product-draft:new:999", draft);
+      localStorage.setItem("jeparla-product-draft:999:new", draft);
     });
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -13,6 +13,7 @@ import {
   type ChatEvent,
   type ChatItem,
   type Message,
+  type RestoredDraft,
 } from "@/lib/merchant/chat/machine";
 import { useSession } from "@/lib/auth/client";
 import { bakuDay } from "@/lib/merchant/chat/day";
@@ -25,7 +26,6 @@ import {
   NOTHING_OLDER,
   openChat,
   type ChatSession,
-  type RestoredDraft,
 } from "@/lib/merchant/chat/session";
 import { categoriesFor, finenessesOf, type ChatOptions } from "@/lib/merchant/chat/understand";
 import { act, localPhotos, upload } from "@/lib/merchant/chat/uploads";
@@ -263,13 +263,16 @@ function OpenChat(props: ProductChatProps & { times: number }) {
   useEffect(() => {
     const later = setTimeout(() => {
       for (const item of openItems(state)) {
-        const draftId = state.photos[item.photos[0]]?.draftId;
+        const photoId = state.photos[item.photos[0]]?.draftId;
+        const draftId = photoId ?? item.noteId;
         const text = toDraftText(item.values, options);
         if (!draftId || item.productId || !text || savedText.current.get(draftId) === text)
           continue;
         savedText.current.set(draftId, text);
         void sendJson("PUT", `/api/merchant/drafts/${draftId}/text`, { text }).then((r) => {
-          if (!r.ok) savedText.current.delete(draftId);
+          if (!r.ok) return void savedText.current.delete(draftId);
+          // The photo that was asked for is there and has the values.
+          if (photoId && item.noteId) act(session.open(), { type: "noteMoved", item: item.id });
         });
       }
     }, 800);
@@ -320,7 +323,7 @@ function OpenChat(props: ProductChatProps & { times: number }) {
             retry,
           });
       if (result.ok) {
-        chat.dispatch({ type: "saved", item: item.id, productId: result.data.id });
+        act(chat, { type: "saved", item: item.id, productId: result.data.id });
         sent.push({ ...item, productId: result.data.id });
         continue;
       }

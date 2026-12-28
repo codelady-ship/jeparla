@@ -11,6 +11,7 @@ export type AdminPage =
   | "intake"
   | "chats"
   | "stores"
+  | "samples"
   | "products"
   | "checks"
   | "catalog"

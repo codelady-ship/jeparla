@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The SQL of the store chats (#632, V101). Every statement about messages names the store. */
+/** The SQL of the store chats (#632, V104). Every statement about messages names the store. */
 @Repository
 public class ChatStore {
 

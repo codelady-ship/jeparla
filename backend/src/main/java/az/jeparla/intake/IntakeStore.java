@@ -44,7 +44,8 @@ public class IntakeStore {
                 FROM product_drafts d
                 JOIN stores s ON s.id = d.store_id
                 LEFT JOIN store_intakes n ON n.store_id = d.store_id
-                WHERE s.status IN ('PENDING', 'APPROVED') AND s.seller_status <> 'REJECTED'
+                WHERE d.image_key IS NOT NULL
+                  AND s.status IN ('PENDING', 'APPROVED') AND s.seller_status <> 'REJECTED'
                   AND (n.photos_done_at IS NULL OR d.created_at > n.photos_done_at))
             """;
 
@@ -95,7 +96,7 @@ public class IntakeStore {
         return jdbc.queryForObject("""
                 SELECT (SELECT count(*) FROM product_images i JOIN products p ON p.id = i.product_id
                         WHERE p.store_id = ? AND p.deleted_at IS NULL AND NOT i.ai_generated)
-                     + (SELECT count(*) FROM product_drafts d WHERE d.store_id = ?)
+                     + (SELECT count(*) FROM product_drafts d WHERE d.store_id = ? AND d.image_key IS NOT NULL)
                 """, Long.class, storeId, storeId);
     }
 

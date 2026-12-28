@@ -1,5 +1,12 @@
 import { bakuDayStart } from "./day";
-import { missingFields, openItems, photoOpen, type AskField, type ChatState } from "./machine";
+import {
+  asksByName,
+  missingFields,
+  openItems,
+  photoOpen,
+  type AskField,
+  type ChatState,
+} from "./machine";
 import { LONG_NUMBER, type ChatOptions } from "./understand";
 
 /** A bot line as it is kept: the key of the text and its parameters. */
@@ -28,8 +35,12 @@ export function questionLine(s: ChatState): Line | null {
     return { say, ...(photo && openItems(s).length > 1 && { photo }) };
   };
   switch (q.kind) {
-    case "field":
+    case "field": {
+      const asked = s.items.find((i) => i.id === q.item);
+      if (q.field === "photo" && asked && asksByName(s, asked))
+        return { say: "ask.photoOf", params: { name: asked.values.name } };
       return about(`ask.${q.field}`, q.item);
+    }
     case "photo": {
       const photo = s.photos[q.photo];
       return {

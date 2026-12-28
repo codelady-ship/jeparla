@@ -65,7 +65,7 @@ async function Details({
         messages={{
           Account: m.Account,
           PriceAlerts: { errors: m.PriceAlerts.errors },
-          Product: { fashionBadge: m.Product.fashionBadge, metalLabel: m.Product.metalLabel },
+          Product: { metal: m.Product.metal, materialBadge: m.Product.materialBadge },
         }}
       >
         <PriceAlertsManager />

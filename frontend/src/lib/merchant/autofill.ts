@@ -1,4 +1,4 @@
-import type { MetalMaterial, MetalType } from "@/types/api";
+import type { FashionMaterial, MetalType } from "@/types/api";
 
 /**
  * Reads a product's text (a catalog PDF page, later also the text of a photo) and suggests the
@@ -20,7 +20,7 @@ export type Autofill = {
   category: string | null;
   metal: MetalType | null;
   /** The metal of a bijouterie piece (steel, titanium ...), when the text names exactly one. */
-  material: MetalMaterial | null;
+  material: FashionMaterial | null;
   /** A fineness option value (id); always one of the chosen metal. */
   fineness: string | null;
   /** Grams as a decimal string with a dot, e.g. "4.2". */
@@ -100,6 +100,7 @@ const before = (text: string, at: number) =>
 const after = (text: string, end: number) => text.slice(end, end + 30).split("\n")[0];
 /** "3-4 q", "300 - 500 AZN": the second number of a range. */
 const RANGE_BEFORE = /\d\s*[-–—]\s*$/u;
+const CURRENCY_FIRST = re(String.raw`^\s*${CURRENCY}`);
 const OTHER_CURRENCY = /^\s*(?:usd|dollar|\$|eur|€|руб|р\.|₽|rub|tl|₺|try|доллар|евро)/u;
 const NEW_PRICE =
   /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой|endirim(?:den)?\s+(?:sonra|qiymet(?!d[ea]n))|after discount|sale price|после скидк/u;
@@ -110,10 +111,10 @@ const NEW_PRICE_AFTER =
 const NOT_THE_PRICE = String.raw`kohne|evvelki|old price|(?<!\p{L})was(?!\p{L})|стар\p{L}*\s+цен|раньше|endirim|discount|скидк|(?:catdirilma|delivery|shipping|доставк)(?!\p{L}*\s+(?:pulsuz|odenissiz|daxil|ile(?!\p{L})|var(?!\p{L}|\s*:)|free|included|бесплатн|включен))`;
 /** A part of the price: "ayda 45 AZN", "hər ay 45 AZN", "ilkin ödəniş 100 AZN", "beh 50 AZN". */
 const INSTALMENT = String.raw`(?<!\p{L})(?:ayda|ayliq|ayina|her\s+ay(?!\p{L})|ilkin|avans|beh(?!\p{L}{3})|per month|monthly|deposit|в месяц|ежемесячн|первонач|задаток|аванс)`;
-/** "hissə-hissə 45 AZN", "kredit 45 AZN", "12 ay 45 AZN"; after the amount it says only how one may pay. */
-const IN_PARTS = String.raw`(?<!\p{L})(?:hisse[\s-]+hisse|taksit|kredit(?!siz)|кредит|рассрочк|instal?lment)|\d\s*ay\s*[:=x*\-–—]?\s*$`;
-/** "45 AZN/ay", "45 AZN/month". */
-const PER_MONTH_AFTER = /^\s*\/\s*(?:ay|month|mo|мес\p{L}*)(?!\p{L})/u;
+/** "hissə-hissə 45 AZN", "kredit 45 AZN", "12 ay 45 AZN", but not "zəmanət 12 ay" or "kredit var"; after the amount it says only how one may pay. */
+const IN_PARTS = String.raw`(?<!\p{L})(?:hisse[\s-]+hisse|taksit|kredit(?!siz|\s+(?:var(?!i)|yox))|кредит|рассрочк|instal?lment)|(?<!(?:zemanet|qaranti|гаранти)\p{L}{0,4}\s{0,3}[:\-–—]?\s{0,3}\d?)\d\s*ay\s*[:=x*\-–—]?\s*$`;
+/** "45 AZN/ay", "45 AZN/month"; not "450 AZN / Ay formalı". */
+const PER_MONTH_AFTER = /^\s*\/\s*(?:ay|month|mo|мес\p{L}*)(?!\p{L}|\s+(?:formal|sekil))/u;
 const REGION = String.raw`(?<!\p{L})(?:rayon|bolge|region|район|регион)`;
 const NOT_THE_PRICE_BEFORE = re(
   String.raw`${NOT_THE_PRICE}|${INSTALMENT}|${IN_PARTS}|${REGION}(?!u(?!\p{L}))`,
@@ -146,7 +147,8 @@ function price(text: string): string | null {
     for (const m of sources.flatMap((source) => [...text.matchAll(re(source, "g"))])) {
       const at = m.index ?? 0;
       const words = before(text, at);
-      const next = after(text, at + m[0].length);
+      // After a labelled number its currency: "qiymət: 45 azn/ay" is read like "45 azn/ay" (#643).
+      const next = after(text, at + m[0].length).replace(CURRENCY_FIRST, "");
       // Money has at most 2 decimals; "1.250" is not a price we can read safely.
       if ((m[2] && m[2].length > 2) || OTHER_CURRENCY.test(next)) continue;
       if (RANGE_BEFORE.test(words) || /^\s*[-–—]\s*\d/u.test(next)) return null;
@@ -366,7 +368,7 @@ function mentions<T>(text: string, words: [T, RegExp][]): T[] {
 }
 
 /** Bijouterie metals (backend `FashionMaterial`), as whole words where they are short. */
-const MATERIAL_WORDS: [MetalMaterial, RegExp][] = [
+const MATERIAL_WORDS: [FashionMaterial, RegExp][] = [
   ["STAINLESS_STEEL", /(?<!\p{L})polad|stainless|\bsteel\b|(?<!\p{L})сталь|из стали|нержав/gu],
   ["TITANIUM", /(?<!\p{L})titan(?!ik)|титан(?!ик)/gu],
   ["TUNGSTEN", /volfram|tungsten|вольфрам/gu],
@@ -375,7 +377,7 @@ const MATERIAL_WORDS: [MetalMaterial, RegExp][] = [
   ["BRASS", /(?<!\p{L})latun|\bbrass\b|латун/gu],
   ["METAL_ALLOY", /(?<!\p{L})erinti|\balloy|(?<!\p{L})сплав/gu],
 ];
-const PLATED_WORDS: [MetalMaterial, RegExp][] = [
+const PLATED_WORDS: [FashionMaterial, RegExp][] = [
   [
     "GOLD_PLATED",
     /qizil(?:la|a|le|e)?\s*(?:suy|ortu|ile\s+ortul|kaplama|cekil|salin)|gold[\s-]*(?:plat|electroplat|filled|layer|coat|dipp|over(?!\p{L})|pvd)|(?:(?:plated|coated|dipped|covered)\s(?:with|in)|pvd|(?<!gold\s|silver\s)plating)\s(?:\S{1,6}\s)?gold|vermeil|позоло[тч]|золот\p{L}{0,4}\s+(?:покрыт|напылен)|покрыт\p{L}{0,4}\s(?:\S{1,6}\s)?золот|напылен\p{L}{0,4}\s(?:\S{1,6}\s)?золот|(?<![\d.,])\d{1,2}\s?(?:k|kt|karat|карат)\s*(?:gp(?!\p{L})|plat(?!in(?!g))|ortu|suy|filled|layer|coat)/gu,
@@ -396,7 +398,7 @@ const baseMetals = (text: string) => [...new Set(mentions(text, MATERIAL_WORDS))
  * The one metal of a bijouterie piece. Two metals ("polad, qızıl suyuna"), another material or a
  * precious metal next to it leave the choice to the seller.
  */
-function material(text: string): MetalMaterial | null {
+function material(text: string): FashionMaterial | null {
   // "Gold over silver" is gilded silver, no bijouterie metal.
   if (IMITATION.test(text) || /over\s+(?:sterling\s+|925\s+)?silver/u.test(text)) return null;
   const plated = PLATED_WORDS.filter(([, pattern]) => text.search(pattern) >= 0).map(([m]) => m);

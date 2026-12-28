@@ -62,7 +62,9 @@ export function mergeStates(base: Base, local: ChatState, remote: ChatState): Ch
   const drafts = new Set(
     remote.items.flatMap((i) => i.photos.map((k) => remote.photos[k]?.draftId)).filter(Boolean),
   );
-  const again = (i: ChatItem) => i.photos.some((k) => drafts.has(local.photos[k]?.draftId));
+  const noteIds = new Set(remote.items.map((i) => i.noteId).filter(Boolean));
+  const again = (i: ChatItem) =>
+    noteIds.has(i.noteId) || i.photos.some((k) => drafts.has(local.photos[k]?.draftId));
   items.push(...[...mine.values()].filter((i) => i.sent || (!(i.id in base) && !again(i))));
   const there = new Set(items.filter((i) => !i.sent).map((i) => i.id));
   const used = new Set(items.flatMap((i) => i.photos));

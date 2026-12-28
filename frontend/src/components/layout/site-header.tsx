@@ -1,7 +1,6 @@
 import { Heart, ShoppingBag } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useMessages, useTranslations } from "next-intl";
 import { FavoritesPriceNote } from "@/components/saved/favorites-price-note";
-import { fashionLabels } from "@/components/product/fashion-badge";
 import { SavedCount } from "@/components/saved/saved-count";
 import { SearchLauncher } from "@/components/search/search-launcher";
 import { AccountMenu } from "@/components/auth/account-menu";
@@ -17,6 +16,7 @@ import { NAV_GROUPS, NAV_ITEMS } from "./nav-items";
 
 export function SiteHeader() {
   const t = useTranslations();
+  const { metal, materialBadge } = useMessages().Product;
   const items = NAV_ITEMS.map((i) => ({ href: i.href, label: t(`Nav.${i.key}`) }));
   const groups = NAV_GROUPS.map((g) => ({
     key: g.key,
@@ -101,7 +101,7 @@ export function SiteHeader() {
                 empty: t("Search.photo.empty"),
                 notConfigured: t("Search.photo.notConfigured"),
                 aiBadge: t("Search.photo.aiBadge"),
-                fashion: fashionLabels((key) => t(`Product.${key}`)),
+                material: { metal, materialBadge },
                 crop: {
                   title: t("Search.photo.crop.title"),
                   hint: t("Search.photo.crop.hint"),

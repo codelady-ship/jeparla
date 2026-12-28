@@ -25,6 +25,12 @@ export type MerchantDraft = {
   createdAt: string;
 };
 
+/** The values of a product without a photo (#646): a sample page's product that had only an AI photo. */
+export type TextDraft = Omit<
+  MerchantDraft,
+  "source" | "imageUrl" | "imageUrlExpiresAt" | "width" | "height"
+> & { source: "TEXT"; imageUrl: null };
+
 export type PdfImportResult = { drafts: MerchantDraft[]; limited: boolean };
 
 export type ImportRowError = { line: number; column: string | null; code: string; message: string };

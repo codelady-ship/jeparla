@@ -27,26 +27,26 @@ public final class StoreDtos {
     }
 
     public static StoreSummaryDto summary(Store store, String logoUrl, long productCount,
-            List<FashionMaterial> metals) {
-        return summary(store, logoUrl, productCount, metals, null);
+            List<FashionMaterial> materials) {
+        return summary(store, logoUrl, productCount, materials, null);
     }
 
     /** A store card with its distance from the buyer ({@code ?near=}, #116); null distance leaves the key out. */
     public static StoreSummaryDto summary(Store store, String logoUrl, long productCount,
-            List<FashionMaterial> metals, BigDecimal distanceKm) {
+            List<FashionMaterial> materials, BigDecimal distanceKm) {
         return new StoreSummaryDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, store.getSellerKind(), orEmpty(store.getOpeningHours()), geo(store),
-                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store), metals);
+                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store), materials);
     }
 
-    public static StoreDto detail(Store store, String logoUrl, long productCount, List<FashionMaterial> metals) {
+    public static StoreDto detail(Store store, String logoUrl, long productCount, List<FashionMaterial> materials) {
         return new StoreDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, store.getSellerKind(), LocalizedTextDto.of(store.getDescription()), store.getAddress(),
                 store.getWhatsapp(), orEmpty(store.getPhone()), orEmpty(store.getOpeningHours()), geo(store),
                 store.getCreatedAt().toString(), codeAcceptedOn(store), store.getServices(),
                 store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store), store.getInstagram(),
                 JewelerServicesDto.of(store), store.getContactName(),
-                store.getBranches().stream().map(StoreBranchDto::of).toList(), metals);
+                store.getBranches().stream().map(StoreBranchDto::of).toList(), materials);
     }
 
     /** The seller's legal identity (ET 5.3, #249), only when the seller gave the registered name. */

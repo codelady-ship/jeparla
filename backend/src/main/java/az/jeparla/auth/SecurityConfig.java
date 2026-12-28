@@ -90,6 +90,9 @@ public class SecurityConfig {
             AccessRule.of(HttpMethod.POST, Access.PUBLIC, "/api/v1/email/unsubscribe"),
             // Browser push subscriptions of a user (#365): private.
             AccessRule.anyMethod(Access.AUTHENTICATED, "/api/v1/push", "/api/v1/push/**"),
+            // Sample store pages (#646): requests from the page and the start of a take-over link.
+            AccessRule.of(HttpMethod.POST, Access.PUBLIC, "/api/v1/sample-stores/{slug}/requests",
+                    "/api/v1/sample-stores/invite"),
             // The public catalog, listed path by path: a new private GET is never public by accident.
             AccessRule.of(HttpMethod.GET, Access.PUBLIC,
                     "/api/v1/products", "/api/v1/products/**", "/api/v1/variants",
@@ -105,7 +108,9 @@ public class SecurityConfig {
                     // Stores that take promo codes (#399).
                     "/api/v1/promo-stores",
                     // A store's share link /s/{code} (#100).
-                    "/api/v1/share/{code}"),
+                    "/api/v1/share/{code}",
+                    // Sample store pages (#646).
+                    "/api/v1/sample-stores", "/api/v1/sample-stores/{slug}"),
             // Guests may report a product or a store and are counted when they open WhatsApp (#37, #40) or
             // arrive through a shared store link (#100); all are rate limited in the controller or service.
             AccessRule.of(HttpMethod.POST, Access.PUBLIC,

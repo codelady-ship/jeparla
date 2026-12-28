@@ -1,3 +1,4 @@
+import type { AdminSampleStore } from "@/types/sample";
 import { userFetch } from "@/lib/auth/backend";
 import type { Role } from "@/lib/auth/session";
 import type { CheckStatus, LocalizedText, MetalType, Money, ProductStatus } from "@/types/api";
@@ -269,7 +270,8 @@ export const toVerification = (d: BackendDocument): VerificationRequest => ({
   store: { id: d.storeId, name: d.storeName, city: "" },
   check: KIND_OF[d.checkKind],
   product: d.productId ? { id: d.productId, name: d.productName ?? "" } : null,
-  taxId: d.checkKind === "DOCUMENTS" ? (d.taxId ?? null) : null,
+  // An expertise document is about the product: no VOEN belongs to its row, not even "none".
+  ...(d.checkKind === "DOCUMENTS" && { taxId: d.taxId ?? null }),
   documents: [{ id: d.id, kind: d.kind, fileName: d.fileName, pages: null }],
   submittedAt: d.createdAt,
   status: CHECK_OF[d.status],
@@ -366,6 +368,7 @@ export const httpAdminApi: AdminApi = {
   async stores() {
     return (await everyStatus<BackendStore>("/admin/stores", STORE_STATUSES)).map(toAdminStore);
   },
+  sampleStores: () => userFetch<AdminSampleStore[]>("/admin/sample-stores"),
   async taxIdChecks() {
     const found = await userFetch<Page<unknown>>("/admin/stores/tax-id-checks", {
       query: { size: 1 },

@@ -260,8 +260,8 @@
     "specs": "{metal} {fineness} · {weight}",
     "compareFull": "You can compare up to 4 items: more is unreadable on a phone. Remove one first to add another.",
     "compareOpen": "Go to compare",
-    "fashionBadge": "Fashion jewelry",
-    "metalLabel": {
+    "materialBadge": {
+      "BEADS": "Beads",
       "STAINLESS_STEEL": "Steel",
       "TITANIUM": "Titanium",
       "TUNGSTEN": "Tungsten",
@@ -270,7 +270,15 @@
       "BRASS": "Brass",
       "METAL_ALLOY": "Alloy",
       "SILVER_PLATED": "Silver plated",
-      "GOLD_PLATED": "Gold plated"
+      "GOLD_PLATED": "Gold plated",
+      "LEATHER": "Leather",
+      "TEXTILE": "Textile",
+      "WOOD": "Wood",
+      "GLASS": "Glass",
+      "CERAMIC": "Ceramic",
+      "RESIN": "Resin",
+      "NATURAL_STONE": "Natural stone",
+      "OTHER": "Fashion jewelry"
     },
     "fashionSpecs": "{material}",
     "fashionSpecsWeight": "{material} · {weight}",
@@ -458,7 +466,6 @@
       "store": "Store",
       "city": "City",
       "material": "Material",
-      "kind": "Type",
       "hallmarkPhoto": "Hallmark photo",
       "widthMm": "Width",
       "thicknessMm": "Thickness",
@@ -539,9 +546,7 @@
         "text": "Clarity shows how visible a stone's internal and surface flaws are: FL and IF (flawless), VVS1-VVS2, VS1-VS2, SI1-SI2, I1-I3. It is graded under 10x magnification."
       }
     },
-    "fashionTitle": "Fashion and handmade jewelry",
-    "fashionNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For fashion jewelry only the seller is checked; there is no documents or expertise check.",
-    "metalNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For such pieces only the seller is checked; there is no documents or expertise check.",
+    "fashionNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For such pieces only the seller is checked; there is no documents or expertise check.",
     "breakdown": {
       "title": "How the price is calculated",
       "metal": "Metal value",
@@ -614,11 +619,9 @@
     },
     "makeInGold": {
       "title": "Want a similar piece made in gold?",
-      "text": "This piece is fashion jewelry, not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
-      "metalText": "This piece is not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
+      "text": "This piece is not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
       "sameStore": "the store of this piece",
-      "message": "Hello! I like this fashion jewelry piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
-      "metalMessage": "Hello! I like this piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
+      "message": "Hello! I like this piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
       "note": "The store itself states this service. Agree on the fineness, weight, price and time in writing first.",
       "all": "All stores that make jewelry to order"
     }
@@ -660,14 +663,14 @@
     "distance": "{km} km",
     "codeAccepted": "Accepted the code of conduct: {date}",
     "kind": {
-      "metalsNote": "This store's pieces are not gold, silver or another precious metal: each product page states its material and price.",
       "FASHION": {
         "badge": "Fashion and handmade jewelry",
-        "note": "This store sells fashion and handmade jewelry. The pieces are not gold, silver or another precious metal: each product page states its material and price."
+        "note": "This store's pieces are not gold, silver or another precious metal: each product page states its material and price."
       },
       "MIXED": {
         "badge": "Fine and fashion jewelry",
-        "note": "This store sells both precious-metal jewelry and fashion jewelry. Fashion pieces carry a \"Fashion jewelry\" badge on their card."
+        "note": "This store sells both precious-metal jewelry and fashion jewelry. The card of a fashion piece names its material.",
+        "materials": "Jewelry, {materials}"
       }
     },
     "facts": {
@@ -1353,8 +1356,7 @@
       "phone": "For example 050 123 45 67. SMS confirmation comes later.",
       "whatsapp": "Buyers will message this number.",
       "social": "@name or a link starting with https://.",
-      "taxId": "10 digits, as on your certificate. The system checks the number.",
-      "taxIdFashion": "Optional for bijouterie and handmade. If you have a tax ID, write its 10 digits.",
+      "taxId": "If you have a tax ID, write its 10 digits as on your certificate. You can apply without one, but the \"Documents checked\" badge needs it.",
       "whatsappSignup": "Buyers will message this number. Change it if it is not the same as your account number."
     },
     "examples": {
@@ -1394,8 +1396,6 @@
       "socialInvalid": "Enter @name or a link starting with https://.",
       "taxIdInvalid": "This tax ID is not correct. Write the 10 digits as they are on your certificate.",
       "taxIdLegalType": "The tax ID does not match the legal form: a company's number ends in 1, a sole trader's in 2.",
-      "taxIdNeeded": "A store that sells precious jewelry needs a tax ID.",
-      "taxIdMakes": "A store that makes jewelry to order needs a tax ID.",
       "passwordLost": "For security the password is not saved. Please type it again.",
       "codeRequired": "Accept the code of conduct to apply."
     },
@@ -1494,7 +1494,7 @@
     "steps": {
       "1": {
         "title": "Account and store",
-        "text": "Name, phone, store name, address and tax ID (VÖEN). Two short steps."
+        "text": "Name, phone, store name and address, and your tax ID (VÖEN) if you have one. Two short steps."
       },
       "2": {
         "title": "Documents",
@@ -1535,7 +1535,7 @@
       },
       "documents": {
         "q": "Which documents do I need?",
-        "a": "Your tax ID (VÖEN), the store registration certificate or the hallmark stamp document (PDF, JPG or PNG). Documents are used only for the check and are never shown publicly."
+        "a": "You can sign up without documents. The \"Documents checked\" badge needs a tax ID (VÖEN) and the store registration certificate or the VÖEN certificate (PDF, JPG or PNG). Documents are used only for the check and are never shown publicly."
       },
       "time": {
         "q": "How long does it take?",
@@ -2206,7 +2206,7 @@
         "days": "Usual days to make a piece"
       },
       "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown.",
-      "taxIdHint": "10 digits, as on your tax certificate. The system checks the number. If you change it, your approved documents are checked again.",
+      "taxIdHint": "10 digits, as on your tax certificate. The system checks the number. Without it documents are not approved. If you change or remove it, your approved documents are checked again.",
       "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it.",
       "jeweler": {
         "title": "Repairs, orders and buying",
@@ -2232,8 +2232,7 @@
           "GOLD": "Gold jewelry",
           "SILVER": "Silver jewelry",
           "DIAMOND": "Diamond jewelry"
-        },
-        "makesTaxId": "Only a store with a tax ID (VOEN) can choose this. Add the tax ID above first."
+        }
       },
       "branches": {
         "title": "Branches and managers",
@@ -3003,7 +3002,7 @@
       "passwordChanged": "Password changed: {date}",
       "colJoined": "Joined",
       "colTaxId": "Tax ID (VOEN)",
-      "taxIdNone": "None",
+      "taxIdNone": "No tax ID given",
       "taxIdWrong": "Number is not correct",
       "taxIdChanged": "Changed: {date}",
       "taxRegister": "Check a tax ID on the tax service site",
@@ -3218,7 +3217,8 @@
       "CATALOG": "Catalog",
       "PRICE": "Metal price",
       "REPORT": "Complaint",
-      "DOCUMENT": "Document"
+      "DOCUMENT": "Document",
+      "SAMPLE_STORE": "Sample store"
     },
     "auditAction": {
       "approve": "Approved",
@@ -3476,6 +3476,15 @@
       "CATALOG_PDF_IMPORTED": "Photos imported from a PDF catalog",
       "METAL_SIBLING_SET": "Same piece in another metal linked",
       "METAL_SIBLING_REMOVED": "Link to the piece in another metal removed",
+      "SAMPLE_STORE_IMPORTED": "Sample store imported from a package",
+      "SAMPLE_STORE_CREATED": "Sample store created",
+      "SAMPLE_STORE_OPENED": "Sample page opened on the site",
+      "SAMPLE_STORE_HIDDEN": "Sample page hidden",
+      "SAMPLE_STORE_DELETED": "Sample store deleted",
+      "SAMPLE_LINK_ISSUED": "Link for a sample page created",
+      "SAMPLE_LINK_REVOKED": "Link of a sample page revoked",
+      "SAMPLE_REQUEST_CLOSED": "Request about a sample page closed",
+      "SAMPLE_STORE_CLAIMED": "A store took over its sample page",
       "CHAT_VIEWED": "Chat was read"
     },
     "suspensions": {
@@ -3751,6 +3760,108 @@
       "DECLINED": "the seller does not want it, do not share",
       "NONE": "the seller was not told, do not share"
     },
+    "samples": {
+      "title": "Sample stores",
+      "intro": "Pages we prepare for a store before it joins. Every page is marked as a sample and kept out of search engines.",
+      "open": "Open on the site",
+      "hide": "Hide",
+      "remove": "Delete forever",
+      "view": "View page",
+      "opened": "The page is on the site.",
+      "hidden": "The page is hidden.",
+      "removed": "The page and its photos were deleted.",
+      "removeTitle": "Delete {name}?",
+      "removeText": "The page, its products, photos, videos and requests are deleted forever. This cannot be undone.",
+      "named": "{action}: {name}",
+      "none": "none",
+      "failed": "It did not work. Try again.",
+      "status": {
+        "DRAFT": "Draft",
+        "OPEN": "On the site",
+        "HIDDEN": "Hidden"
+      },
+      "contents": "Contents",
+      "contentsValue": "{products} products, {photos} photos",
+      "link": "Link for the store",
+      "linkUntil": "works until {date}",
+      "noLink": "none",
+      "newLink": "Create link",
+      "renewLink": "New link",
+      "revokeLink": "Revoke link",
+      "linkRevoked": "The link was revoked.",
+      "linkAll": "Create links for open pages ({count})",
+      "linksTitle": "Ready links",
+      "linksText": "For each store: name, WhatsApp, page, chat link. The chat link works once, until {date}, and is shown only now. Send it only to the store's own number.",
+      "copy": "Copy all",
+      "copied": "Copied",
+      "claimed": "Joined: {store}, {date}",
+      "claimPhone": "Account number: {phone}.",
+      "samePhone": "Same as the number of the page, but not confirmed: write to that number before you approve the store.",
+      "otherPhone": "Different from the number of the page: check before you approve.",
+      "toApproval": "Go to approval",
+      "request": {
+        "OWNER": "\"This is my store\" request",
+        "REMOVE": "Removal request"
+      },
+      "requestDone": "Done",
+      "requestClosed": "The request is closed.",
+      "empty": "No sample stores yet. Choose a package above.",
+      "add": "Create a sample store",
+      "addText": "Products and photos are added later with a package.",
+      "save": "Save",
+      "added": "The sample store was created.",
+      "fields": {
+        "name": "Store name",
+        "instagram": "Instagram",
+        "whatsapp": "WhatsApp number",
+        "city": "City",
+        "address": "Address",
+        "kind": "What it sells"
+      },
+      "kinds": {
+        "PRECIOUS": "Gold, silver, diamonds",
+        "FASHION": "Bijouterie, handmade",
+        "MIXED": "Both"
+      },
+      "import": {
+        "title": "Import a package",
+        "text": "Choose the folder with stores.csv, products.csv, images and videos. You see what would change first. The same package again makes no duplicates.",
+        "choose": "Choose folder",
+        "reading": "Reading the package",
+        "preview": "Stores in the package",
+        "save": "Import",
+        "progress": "Uploading files: {done} / {total}",
+        "done": "The package is imported. Check the pages and open them on the site.",
+        "nothing": "No changes: this package is already imported.",
+        "filesFailed": "{count} files were not uploaded. Choose the same folder again: only the missing ones are sent.",
+        "state": {
+          "NEW": "New",
+          "CHANGED": "Changed",
+          "SAME": "Same",
+          "CLAIMED": "The store has joined, left as is",
+          "FAILED": "Has errors"
+        },
+        "counts": "{products} products: {created} new, {changed} changed. To upload: photos {photos}, videos {videos}.",
+        "gaps": "Unknown: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
+        "waiting": "Products waiting for a photo: {count}. They are not uploaded; those uploaded earlier stay as they are.",
+        "problem": "{ref} {field}: {what}",
+        "codes": {
+          "required": "is empty",
+          "tooLong": "is too long",
+          "invalid": "cannot be read",
+          "unknown": "is not a known value",
+          "taken": "a store already has this address",
+          "duplicate": "is repeated",
+          "missing": "the file is not in the folder"
+        },
+        "errors": {
+          "noFiles": "stores.csv and products.csv are not in the folder.",
+          "noStores": "stores.csv is empty.",
+          "unknownStore": "products.csv names a store that is not in stores.csv.",
+          "unreadable": "The package could not be read."
+        }
+      }
+    },
     "chats": {
       "title": "Chats",
       "intro": "Sellers who add products by chat. Every chat you open is written to the audit log.",
@@ -3929,13 +4040,13 @@
     "checks": {
       "seller": {
         "title": "Seller",
-        "what": "That the store is real: name, address, contact number and tax ID (VÖEN) or sole trader registration.",
+        "what": "That the store is real: name, address and contact number, and the tax ID (VÖEN) if the seller gave one.",
         "who": "The Jeparla team, by hand.",
         "not": "It does not check service quality or individual sales."
       },
       "documents": {
         "title": "Documents",
-        "what": "Documents the seller uploads: registration certificate, VÖEN certificate or hallmark stamp document. Documents are stored privately and never shown publicly.",
+        "what": "Documents the seller uploads: registration certificate, VÖEN certificate or hallmark stamp document. The documents of a store without a VÖEN are not approved. Documents are stored privately and never shown publicly.",
         "who": "The Jeparla team, by hand; every decision is logged.",
         "not": "It does not confirm the fineness and weight of each product separately."
       },
@@ -4363,6 +4474,7 @@
       },
       "ask": {
         "photo": "Send a photo of this product.",
+        "photoOf": "{name}: send your own photo of this product.",
         "category": "What is it?",
         "metal": "Which metal is it?",
         "material": "What is it mainly made of?",
@@ -4497,7 +4609,6 @@
       "storeName": "What is your store called?",
       "city": "Which city are you in?",
       "address": "Write the address: street and building.",
-      "taxId": "Write your tax number (VOEN), 10 digits.",
       "taxIdOptional": "If you have a tax number (VOEN), write it, 10 digits.",
       "noTaxId": "I have no VOEN",
       "legalType": "How is your business registered?",
@@ -4524,8 +4635,14 @@
       "change": "{field}: {value}. Change",
       "short": "That is too short, please write it in full.",
       "kindAgain": "Choose one below.",
-      "taxIdMissing": "A store that sells gold or silver needs a VOEN, we cannot open it without one. The State Tax Service issues it. Your account stays: once you have the VOEN, sign in with the same number and go on.",
-      "addressNeeded": "We need an address. If you have no shop, write at least the district or the metro station."
+      "addressNeeded": "We need an address. If you have no shop, write at least the district or the metro station.",
+      "sample": {
+        "hello": "Hello! We have prepared this page for {store}: {count, plural, one {# product} other {# products}} from your Instagram posts.",
+        "look": "<page>See the page</page>. If it is yours, answer a few questions and move it to your own account. If you do not want it, that page has a \"Remove this page\" button.",
+        "name": "Your first and last name?",
+        "phoneHint": "The store's number we had when we prepared the page: {number}.",
+        "linkGone": "This link no longer works. Ask us for a new one, or open your store without it: the products we prepared will not come with it."
+      }
     },
     "readBy": "The Jeparla team can read this chat too.",
     "privacy": "Privacy policy",
@@ -4544,6 +4661,49 @@
       "goOn": "Continue",
       "noted": "Noted",
       "list": "Before sending: {ready, plural, one {# product} other {# products}} complete, {rest, plural, other {#}} unfinished."
+    }
+  },
+  "Samples": {
+    "badge": "Sample",
+    "notice": "Sample: Jeparla made this page from the store's Instagram posts. The store has not joined yet.",
+    "notJoined": "The store has not joined yet",
+    "storesTitle": "Sample pages",
+    "productsTitle": "Products from sample pages",
+    "allStores": "All sample pages",
+    "instagram": "Instagram page",
+    "photosOf": "{name}: photos",
+    "photo": "{name}, photo {number}",
+    "size": "size {size}",
+    "priceSource": "Price from an Instagram post, {date}",
+    "askStore": "To be confirmed with the store: {what}",
+    "gap": {
+      "material": "material",
+      "fineness": "fineness",
+      "weight": "weight",
+      "price": "price"
+    },
+    "post": "Instagram post",
+    "postOf": "Instagram post: {name}",
+    "request": {
+      "OWNER": {
+        "button": "This is my store",
+        "text": "Leave your number. We will contact you to hand the page over.",
+        "sent": "Your request was sent. We will contact you."
+      },
+      "REMOVE": {
+        "button": "Remove this page",
+        "text": "Leave the store's number. We will check it and remove the page and its photos.",
+        "sent": "Your removal request was sent."
+      },
+      "phone": "Phone number",
+      "note": "Note (optional)",
+      "send": "Send",
+      "cancel": "Close",
+      "errors": {
+        "phoneInvalid": "Enter the full mobile number, for example 050 000 00 00.",
+        "network": "No internet connection. Try again.",
+        "server": "It could not be sent. Try again in a moment."
+      }
     }
   }
 }

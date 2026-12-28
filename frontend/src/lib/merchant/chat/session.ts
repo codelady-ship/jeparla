@@ -1,5 +1,5 @@
 import { lastDayStart, toKept, withKept, type KeptMessage } from "./log";
-import { emptyChat, step, type ChatEvent, type ChatState } from "./machine";
+import { emptyChat, step, type ChatEvent, type ChatState, type RestoredDraft } from "./machine";
 import { baseOf, mergeStates, sameWork, type Base } from "./merge";
 import { readChat, readOlder, sendChat, type RemoteChat, type SyncBody } from "./remote";
 import { stopOf } from "./stop";
@@ -26,13 +26,6 @@ export type ChatSession = {
   resume(): Promise<void>;
   /** Signed out: nothing is written to the browser any more. */
   close(): void;
-};
-
-export type RestoredDraft = {
-  key: string;
-  draftId: number;
-  text: string | null;
-  name: string | null;
 };
 
 export const EMPTY: ChatState = emptyChat();
@@ -369,7 +362,8 @@ export function dropGone(s: ChatState, drafts: RestoredDraft[] | null): ChatStat
     // A create without an answer may have used its drafts: the retry with the same key finds out.
     if (item.sent || item.tried) return [item];
     const photos = item.photos.filter((k) => !gone(k));
-    return photos.length > 0 || item.photos.length === 0 ? [{ ...item, photos }] : [];
+    if (photos.length > 0) return [{ ...item, photos }];
+    return item.photos.length === 0 && (!item.noteId || there.has(item.noteId)) ? [item] : [];
   });
   const left = new Set(items.map((i) => i.id));
   const group = s.group && { ...s.group, photos: s.group.photos.filter((k) => !gone(k)) };

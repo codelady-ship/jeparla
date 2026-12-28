@@ -62,9 +62,9 @@ public record StoreDto(
         @JsonInclude(JsonInclude.Include.NON_NULL) String contactName,
         @Schema(description = "The store's other addresses in its own order (#474); left out when none")
         @JsonInclude(JsonInclude.Include.NON_EMPTY) List<StoreBranchDto> branches,
-        @Schema(description = "Metals of the listed bijouterie, for the store's label instead of \"bijouterie\" "
-                + "(#592); left out when the usual label applies", nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> metals) {
+        @Schema(description = "Materials of the listed bijouterie, for the store's label (#639); left out when "
+                + "there is none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials) {
 
     /** Who sells: the registered name the seller wrote, the legal form and the VOEN of the store (V3, V59). */
     @Schema(name = "SellerIdentity", requiredProperties = {"legalName", "legalType", "taxId"})

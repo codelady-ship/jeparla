@@ -249,6 +249,53 @@ test.describe("seller chat", () => {
     expect(await keys()).toEqual([]);
   });
 
+  test("a sign-out ends the chat and the product form of every open tab (#648)", async ({
+    page,
+    context,
+  }) => {
+    await stubApi(page);
+    await signIn(page);
+    const hand = new Hand(page);
+    await hand.say("Qızıl zəncir 585, 3,2 q, 450 azn");
+    await expect(page.getByRole("article")).toHaveCount(1);
+    const other = await context.newPage();
+    await other.goto("/az/merchant/products/new");
+    const drafts = () =>
+      other.evaluate(() =>
+        Object.keys(localStorage).filter((k) => k.startsWith("jeparla-product")),
+      );
+    await other.evaluate(() =>
+      localStorage.setItem("jeparla-product-draft:1:new", JSON.stringify({ input: { name: "X" } })),
+    );
+    expect(await drafts()).toHaveLength(2);
+    const menu = other.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true });
+    await waitForHydration(menu);
+    await menu.click();
+    await other.getByRole("menuitem", { name: "Çıxış" }).click();
+    await other.waitForURL(/\/az\/?$/);
+    // The chat's tab loads again, for a guest.
+    await page.waitForURL(/\/az\/login/);
+    await expect(page.getByText("Qızıl zəncir 585")).toHaveCount(0);
+    expect(await drafts()).toEqual([]);
+  });
+
+  test("the Back button after a sign-out opens no page of the cabinet", async ({ page }) => {
+    await signIn(page);
+    await page.getByRole("link", { name: "Geri", exact: true }).click();
+    await page.waitForURL("**/az/merchant");
+    await page.locator('a[href="/az/merchant/products"]').filter({ visible: true }).first().click();
+    await page.waitForURL("**/az/merchant/products");
+    // Links still being read ahead would be answered for a guest.
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true }).click();
+    await page.getByRole("menuitem", { name: "Çıxış" }).click();
+    await page.waitForURL(/\/az\/?$/);
+    // The refresh that empties the router's memory follows the redirect.
+    await page.waitForTimeout(1000);
+    await page.goBack();
+    await page.waitForURL(/\/az\/login/);
+  });
+
   test("a blurry photo is told at once and may be kept", async ({ page }) => {
     await stubApi(page);
     await signIn(page);

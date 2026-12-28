@@ -23,7 +23,6 @@ import { sendJson } from "@/lib/merchant/client";
 import type { MerchantVideo } from "@/lib/merchant/video";
 import {
   afterFailedSave,
-  createsProduct,
   firstOpenStep,
   productDraft,
   STEPS,
@@ -105,6 +104,7 @@ const newKey = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(perfor
  */
 export function ProductForm({
   draftKey,
+  storeId,
   initial,
   productStatus,
   productId,
@@ -134,8 +134,10 @@ export function ProductForm({
   occasions?: Option[];
   /** What the store sells (#128): FASHION stores add bijouterie, MIXED stores choose per new product. */
   sellerKind?: SellerKind;
-  /** "new:<store>", "draft-<id>" or the product id. */
+  /** "new", "draft-<id>" or the product id. */
   draftKey: string;
+  /** The draft in this browser belongs to this store. */
+  storeId: number;
   initial?: ProductInput;
   productStatus?: ProductStatus;
   /** The saved product: its id and video (#117). The video is uploaded on its own, not with the form. */
@@ -162,8 +164,9 @@ export function ProductForm({
   const tpd = useTranslations("Pdp");
   const ts = useTranslations("Sell");
   const ta = useTranslations("Auth");
-  const store = productDraft(draftKey, initial);
-  const creating = createsProduct(draftKey);
+  const store = productDraft(draftKey, initial, storeId);
+  // "new" or "draft-<id>" (a photo draft, #109) create a product; a number edits one.
+  const creating = draftKey === "new" || draftKey.startsWith("draft-");
   const hydrated = useSyncExternalStore(
     noop,
     () => true,

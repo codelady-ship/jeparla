@@ -9,7 +9,7 @@ import java.time.Instant;
  * acceptance no product of the store goes to review. The code text is in the frontend message files
  * ({@code Verified.code}), the terms in {@code frontend/src/content/legal} ({@code sellers}).
  * {@link #CURRENT_VERSION} must exist in {@code seller_code_versions} (V51, V58) and
- * {@link #CURRENT_TERMS_VERSION} in {@code seller_terms_versions} (V58).
+ * {@link #CURRENT_TERMS_VERSION} in {@code seller_terms_versions} (V58, V101).
  */
 public final class SellerCode {
 
@@ -17,7 +17,7 @@ public final class SellerCode {
     public static final int CURRENT_VERSION = 2;
 
     /** The seller terms version a store has to accept. Raise it with a new row in seller_terms_versions. */
-    public static final int CURRENT_TERMS_VERSION = 1;
+    public static final int CURRENT_TERMS_VERSION = 2;
 
     /** An acceptance is valid for a year, then the seller confirms it again. */
     public static final Duration VALID_FOR = Duration.ofDays(365);

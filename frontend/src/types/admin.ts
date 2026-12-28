@@ -41,7 +41,7 @@ export type AdminStore = {
   geo?: { lat: string; lng: string } | null;
   /** When an admin placed a legal hold on the store's evidence (#138, #249); null without one, absent in the sample data. */
   legalHoldAt?: IsoDate | null;
-  /** VOEN, or null for a bijouterie store without one; when the seller last changed it (#469). */
+  /** VOEN, or null for a store without one (#638); when the seller last changed it (#469). */
   taxId?: string | null;
   taxIdChangedAt?: IsoDate | null;
   /** No admin has confirmed the changed VOEN (#478), and the number it replaced (null: none). */
@@ -213,7 +213,15 @@ export type ProductReport = {
 // ---------------------------------------------------------------- audit log
 
 export type AuditTarget =
-  "STORE" | "PRODUCT" | "CHECK" | "DOCUMENT" | "USER" | "CATALOG" | "PRICE" | "REPORT";
+  | "STORE"
+  | "PRODUCT"
+  | "CHECK"
+  | "DOCUMENT"
+  | "USER"
+  | "CATALOG"
+  | "PRICE"
+  | "REPORT"
+  | "SAMPLE_STORE";
 
 export type AuditEntry = {
   id: number;

@@ -74,6 +74,7 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static final Pattern NEW_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:endirimden\\s+sonra"
             + "|endirim\\s+qiymeti|after discount|после скидки)(?!\\s*[:\\-–—]?\\s*\\d)");
     private static final String MONEY_WORD = "(?:₼|azn|manat|man\\.|манат)";
+    private static final Pattern CURRENCY_FIRST = Pattern.compile("^\\s*" + MONEY_WORD);
     /** "Çatdırılma: Bakı 5 AZN, rayonlar 10 AZN": the later amounts of a delivery list. */
     private static final Pattern DELIVERY_LIST = Pattern.compile("(?:catdirilma|delivery|shipping|доставк)[^\\n]*\\d\\s*"
             + MONEY_WORD + "(?![^\\n]*(?:qiymet|price|цен|стоимост))");
@@ -94,12 +95,12 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static final String INSTALMENT = "(?<!\\p{L})(?:ayda|ayliq|ayina|her\\s+ay(?!\\p{L})|ilkin|avans"
             + "|beh(?!\\p{L}{3})|per month|monthly"
             + "|deposit|в месяц|ежемесячн|первонач|задаток|аванс)";
-    /** "hissə-hissə 45 AZN", "kredit 45 AZN", "12 ay 45 AZN"; after the amount it says only how one may pay. */
-    private static final String IN_PARTS = "(?<!\\p{L})(?:hisse[\\s-]+hisse|taksit|kredit(?!siz)|кредит|рассрочк"
-            + "|instal?lment)|\\d\\s*ay\\s*[:=x*\\-–—]?\\s*$";
-    /** "45 AZN/ay", "45 AZN/month". */
+    /** "hissə-hissə 45 AZN", "kredit 45 AZN", "12 ay 45 AZN", but not "zəmanət 12 ay" or "kredit var"; after the amount it says only how one may pay. */
+    private static final String IN_PARTS = "(?<!\\p{L})(?:hisse[\\s-]+hisse|taksit|kredit(?!siz|\\s+(?:var(?!i)|yox))|кредит|рассрочк"
+            + "|instal?lment)|(?<!(?:zemanet|qaranti|гаранти)\\p{L}{0,4}\\s{0,3}[:\\-–—]?\\s{0,3}\\d?)\\d\\s*ay\\s*[:=x*\\-–—]?\\s*$";
+    /** "45 AZN/ay", "45 AZN/month"; not "450 AZN / Ay formalı". */
     private static final Pattern PER_MONTH_AFTER = Pattern.compile(
-            "^\\s*/\\s*(?:ay|month|mo|мес\\p{L}*)(?!\\p{L})");
+            "^\\s*/\\s*(?:ay|month|mo|мес\\p{L}*)(?!\\p{L}|\\s+(?:formal|sekil))");
     private static final String REGION = "(?<!\\p{L})(?:rayon|bolge|region|район|регион)";
     private static final Pattern NOT_THE_PRICE = Pattern.compile(NOT_PRICE_WORDS + "|" + INSTALMENT + "|"
             + IN_PARTS + "|" + REGION
@@ -217,7 +218,8 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
                 boolean first = pattern == PRICE_LABEL || m.group(1) != null;
                 String whole = first ? m.group(1) : m.group(3);
                 String words = before(text, m.start());
-                String after = after(text, m.end());
+                // After a labelled number its currency: "qiymət: 45 azn/ay" is read like "45 azn/ay" (#643).
+                String after = CURRENCY_FIRST.matcher(after(text, m.end())).replaceFirst("");
                 if (OTHER_CURRENCY.matcher(after).find()) {
                     continue;
                 }

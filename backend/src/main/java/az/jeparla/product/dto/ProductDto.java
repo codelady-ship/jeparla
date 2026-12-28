@@ -55,10 +55,7 @@ public record ProductDto(
         @JsonInclude(JsonInclude.Include.NON_NULL) ProductVideoDto video,
         @Schema(nullable = true, description = "The same design in another metal of the store, when it is public too;"
                 + " left out otherwise")
-        @JsonInclude(JsonInclude.Include.NON_NULL) MetalSiblingDto metalSibling,
-        @Schema(description = "The label names the material instead of \"bijouterie\" (#592); left out when false",
-                nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean materialLabel) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) MetalSiblingDto metalSibling) {
 
     public static ProductDto of(ProductSummaryDto summary, LocalizedTextDto description, List<VariantDto> variants,
             List<StoneDto> stones, ProductStatus status, List<EvidencePhotoDto> evidencePhotos,
@@ -67,7 +64,6 @@ public record ProductDto(
                 summary.materialKind(), summary.material(), summary.metal(), summary.priceFrom(), summary.defaultVariantId(), summary.pricingMode(),
                 summary.fineness(), summary.weightGrams(), summary.images(), summary.hasStones(),
                 summary.verification(), summary.stockStatus(), summary.publishedAt(), description, variants, stones,
-                status, evidencePhotos, dimensions, keyFeatures, summary.video(), metalSibling,
-                summary.materialLabel());
+                status, evidencePhotos, dimensions, keyFeatures, summary.video(), metalSibling);
     }
 }

@@ -179,13 +179,13 @@ public class ProductCatalogService {
         return toCounts(products.countListedByStore(visible));
     }
 
-    /** {@code [storeId -> metals of its listed bijouterie]}, in the order of {@link FashionMaterial} (#592). */
-    public Map<Long, List<FashionMaterial>> listedMetalsByStore(Collection<Long> storeIds) {
+    /** {@code [storeId -> materials of its listed bijouterie]}, in the order of {@link FashionMaterial} (#639). */
+    public Map<Long, List<FashionMaterial>> listedMaterialsByStore(Collection<Long> storeIds) {
         Set<Long> visible = storeIds.isEmpty() ? Set.of() : categoryTree().visibleIds();
         if (visible.isEmpty()) {
             return Map.of();
         }
-        return products.listedMaterialsOfStores(storeIds, FashionMaterial.METALS, visible).stream()
+        return products.listedMaterialsOfStores(storeIds, visible).stream()
                 .sorted(Comparator.comparing((Object[] row) -> (FashionMaterial) row[1]))
                 .collect(Collectors.groupingBy(row -> (Long) row[0],
                         Collectors.mapping(row -> (FashionMaterial) row[1], Collectors.toList())));

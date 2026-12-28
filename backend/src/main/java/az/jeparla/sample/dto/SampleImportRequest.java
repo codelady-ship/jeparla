@@ -1,0 +1,37 @@
+package az.jeparla.sample.dto;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.util.List;
+
+/**
+ * A package of sample stores (#646), read from its CSV files in the admin's browser. The values are the raw text of
+ * the cells: the service reads them and answers what is wrong per store and product, so one bad cell does not stop
+ * the rest. Files are only named by their SHA-256; those the server does not have are uploaded afterwards.
+ *
+ * @param dryRun only answer what would change
+ */
+public record SampleImportRequest(boolean dryRun, @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Store> stores) {
+
+    /** One line of stores.csv with its products. */
+    public record Store(String slug, String name, String instagram, String whatsapp, String city, String address,
+            String kind, String descriptionAz, String descriptionEn, String descriptionRu,
+            @NotNull @Size(max = 60) List<@NotNull @Valid Product> products) {
+    }
+
+    /** One line of products.csv. */
+    public record Product(String ref, String nameAz, String nameEn, String nameRu, String descriptionAz,
+            String descriptionEn, String descriptionRu, String category, String metal, String material, String fineness,
+            String weightGrams, String size, String price, String postUrl, String postDate,
+            @NotNull @Size(max = 8) List<@NotNull @Valid Image> images, @Valid Video video) {
+    }
+
+    /** The product's clip; {@code aiGenerated} when it shows a photo made with AI. */
+    public record Video(@NotNull @Size(max = 64) String sha256, boolean aiGenerated) {
+    }
+
+    /** One photo of the product, in the order of the package. */
+    public record Image(@NotNull @Size(max = 64) String sha256, boolean aiGenerated) {
+    }
+}
