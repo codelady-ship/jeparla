@@ -10,23 +10,30 @@ export function JewelerContact({
   contact,
   storeName,
   message,
+  selling = false,
 }: {
   contact: NonNullable<JewelerServices["repairContact"]>;
   storeName: string;
   /** Prefilled WhatsApp text. */
   message: string;
+  /** For a visitor who wants to sell to the store: the store's number, not the jeweler's (#443). */
+  selling?: boolean;
 }) {
   const t = useTranslations("Stores.jeweler");
   return (
     <div className="flex flex-col gap-2">
       <p className="break-words">
-        {contact.name ? t("contactNamed", { name: contact.name }) : t("contact")}{" "}
+        {selling
+          ? t("sell.contact")
+          : contact.name
+            ? t("contactNamed", { name: contact.name })
+            : t("contact")}{" "}
         <span className="font-medium whitespace-nowrap tabular-nums">{contact.phone}</span>
       </p>
       <div className="flex flex-wrap gap-2">
         <a
           href={`tel:${contact.phone}`}
-          aria-label={t("callOf", { store: storeName })}
+          aria-label={t(selling ? "sell.callOf" : "callOf", { store: storeName })}
           className={cn(buttonVariants({ variant: "outline" }), "h-10 px-4 pointer-coarse:h-11")}
         >
           <Phone aria-hidden />
@@ -36,7 +43,7 @@ export function JewelerContact({
           href={whatsappLink(contact.phone, message)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={t("whatsappOf", { store: storeName })}
+          aria-label={t(selling ? "sell.whatsappOf" : "whatsappOf", { store: storeName })}
           className={cn(buttonVariants(), "h-10 px-4 pointer-coarse:h-11")}
         >
           <MessageCircle aria-hidden />

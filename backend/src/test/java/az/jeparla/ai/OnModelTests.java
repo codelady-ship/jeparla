@@ -48,6 +48,15 @@ class OnModelTests {
     }
 
     @Test
+    void anAnkletAndCufflinksAreAskedForWhereTheyAreWorn() {
+        assertThat(CategoryPoses.text(category(null, "ayaq-qolbaqlari"))).contains("ankle");
+        assertThat(CategoryPoses.text(category(null, "zaponkalar"))).contains("cuff");
+        assertThat(CategoryPoses.text(category(category(null, "uzukler"), "diger-uzukler")))
+                .isEqualTo("hand and fingers");
+        assertThat(CategoryPoses.text(category(null, "destler"))).isEqualTo("half portrait, chest up");
+    }
+
+    @Test
     void aKidsPieceGetsTheChildSafePrompt() {
         AiPrompts prompts = new AiPrompts();
         String kids = prompts.prompt(AiJobKind.VIRTUAL_TRY_ON, Map.of(AiJobParameters.AUDIENCE_CODE, "KIDS",

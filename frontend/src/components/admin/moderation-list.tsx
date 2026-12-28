@@ -287,8 +287,11 @@ export function ModerationList({
                   <StatusBadge status={row.status} label={ts(row.status)} />
                   {row.hasAiImage && (
                     // An AI photo is checked against the original: same shape, colour and stones (#318).
-                    <Badge variant="outline" className="self-start">
-                      <Sparkles aria-hidden />
+                    <Badge
+                      variant="outline"
+                      className="h-auto shrink self-start text-left whitespace-normal"
+                    >
+                      <Sparkles aria-hidden className="shrink-0" />
                       {t("aiImage")}
                     </Badge>
                   )}

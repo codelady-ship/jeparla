@@ -104,7 +104,7 @@ class CampaignApiTests extends MerchantApiTestBase {
         throw new AssertionError("no " + expected + " sessions wait for a lock");
     }
 
-    private CompletableFuture<Integer> send(MockHttpServletRequestBuilder request) {
+    private CompletableFuture<Integer> sendForStatus(MockHttpServletRequestBuilder request) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return mvc.perform(request).andReturn().getResponse().getStatus();
@@ -122,7 +122,7 @@ class CampaignApiTests extends MerchantApiTestBase {
 
         CompletableFuture<Integer> created = tx.execute(status -> {
             jdbc.update("UPDATE product_variants SET price = 1200 WHERE product_id = ?", product);
-            CompletableFuture<Integer> request = send(json(post(CAMPAIGNS),
+            CompletableFuture<Integer> request = sendForStatus(json(post(CAMPAIGNS),
                     campaign(product, "METAL_PERCENT", "1", today(), today().plusDays(5))).with(seller.token()));
             try {
                 awaitWaiting(1);
@@ -152,9 +152,9 @@ class CampaignApiTests extends MerchantApiTestBase {
         Both both = tx.execute(status -> {
             jdbc.queryForList("SELECT id FROM product_variants WHERE id = ? FOR UPDATE", variant);
             try {
-                CompletableFuture<Integer> pause = send(post(CAMPAIGNS + "/" + id + "/pause").with(seller.token()));
+                CompletableFuture<Integer> pause = sendForStatus(post(CAMPAIGNS + "/" + id + "/pause").with(seller.token()));
                 awaitWaiting(1);
-                CompletableFuture<Integer> edit = send(json(put(PRODUCTS + "/" + product + "/variants/" + variant), """
+                CompletableFuture<Integer> edit = sendForStatus(json(put(PRODUCTS + "/" + product + "/variants/" + variant), """
                         {"finenessId": %d, "weightGrams": "3.25", "size": "17", "pricingMode": "FIXED",
                          "price": "900.00", "stockStatus": "IN_STOCK"}
                         """.formatted(fineness)).with(seller.token()));

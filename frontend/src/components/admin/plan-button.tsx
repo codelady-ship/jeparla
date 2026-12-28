@@ -11,7 +11,7 @@ import {
   addMonths,
   freeEnd,
   PLAN_NOTE_MAX,
-  planSchema,
+  planSchemaFor,
   STORE_PLANS,
   type PlanPeriod,
   type StorePlan,
@@ -77,10 +77,10 @@ export function PlanButton({
         busy={form.busy}
         formError={form.errors.form}
         onSubmit={async () => {
-          const done = await form.submit<PlanPeriod, typeof planSchema>(
+          const done = await form.submit<PlanPeriod, ReturnType<typeof planSchemaFor>>(
             "PUT",
             `/api/admin/stores/${store.id}/plan`,
-            planSchema,
+            planSchemaFor(store),
             { plan, planEndsOn: endsOn, note },
           );
           if (!done) return;
