@@ -8,12 +8,12 @@ import type { MerchantPromo, MyPromo } from "@/types/promo";
 import { MyPromoCard } from "./my-promo";
 import { StorePromoForms } from "./store-promo";
 
-const refresh = vi.fn();
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href }: { children: ReactNode; href: string }) => (
     <a href={href}>{children}</a>
   ),
-  useRouter: () => ({ refresh }),
 }));
 
 const show = (children: ReactNode) =>
