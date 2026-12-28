@@ -13,6 +13,7 @@ import {
   toQuery,
   type SearchParams,
 } from "@/lib/catalog/filters";
+import type { ProductFilters } from "@/types/api";
 import { pageOrLast } from "@/lib/catalog/page-or-last";
 import { getLocale } from "next-intl/server";
 import { ActiveFilterChips, Pagination, SortForm } from "./catalog-toolbar";
@@ -24,6 +25,8 @@ export type CatalogProps = {
   action?: string;
   category?: string;
   collection?: string;
+  /** The page of one metal or material (#640): it is fixed there, and the filters of what a piece is made of are hidden. */
+  madeOf?: Pick<ProductFilters, "metal" | "material">;
   listName?: string;
   /**
    * The unfiltered list shown in the static shell while the real one streams
@@ -44,13 +47,18 @@ export async function Catalog({
   action: ACTION = "/products",
   category,
   collection,
+  madeOf,
   listName: fixedListName,
   preview = false,
 }: CatalogProps) {
   const parsed = parseFilters(await searchParams);
   // UI state (chips, links) leaves the fixed category out; the API query includes it. The
   // collection is never a URL parameter (parseFilters drops it): it is the page itself.
-  const filters = category ? { ...parsed, category: undefined } : parsed;
+  const filters = {
+    ...parsed,
+    ...(category && { category: undefined }),
+    ...(madeOf && { kind: undefined, metal: undefined, material: undefined }),
+  };
   const [t, tc, locale, real, stores, finenesses, listed, prepared] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Common"),
@@ -67,6 +75,7 @@ export async function Catalog({
         ...filters,
         ...(category && { category }),
         ...(collection && { collection }),
+        ...madeOf,
         page: n,
         size: PAGE_SIZE,
       },
@@ -117,7 +126,13 @@ export async function Catalog({
               width on wide screens until the streamed list brings them. */}
           {!preview && (
             <FilterSlot action={ACTION} applied={toQuery({ ...filters, page: undefined })}>
-              <FilterFields id="f" filters={filters} data={data} hideCategory={Boolean(category)} />
+              <FilterFields
+                id="f"
+                filters={filters}
+                data={data}
+                hideCategory={Boolean(category)}
+                hideMaterial={Boolean(madeOf)}
+              />
             </FilterSlot>
           )}
         </aside>

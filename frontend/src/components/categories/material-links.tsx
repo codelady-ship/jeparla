@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { METALS, offeredMaterials } from "@/lib/catalog/filters";
+import { MATERIAL_SLUGS } from "@/lib/catalog/material-pages";
 import type { MaterialCount } from "@/types/api";
 
 /**
@@ -16,7 +17,7 @@ export function MaterialLinks({ counts }: { counts: MaterialCount[] }) {
       links: METALS.filter((m) => count(m)).map((m) => ({
         key: m,
         label: t(`metal.${m}`),
-        href: `?metal=${m}`,
+        href: `/materials/${MATERIAL_SLUGS[m]}`,
       })),
     },
     ...offeredMaterials(counts).map((g) => ({
@@ -24,7 +25,7 @@ export function MaterialLinks({ counts }: { counts: MaterialCount[] }) {
       links: g.materials.map((m) => ({
         key: m,
         label: t(`material.${m}`),
-        href: `?material=${m}`,
+        href: m === "OTHER" ? "/products?material=OTHER" : `/materials/${MATERIAL_SLUGS[m]}`,
       })),
     })),
   ].filter((g) => g.links.length > 0);
@@ -37,7 +38,7 @@ export function MaterialLinks({ counts }: { counts: MaterialCount[] }) {
             {g.links.map((l) => (
               <Link
                 key={l.key}
-                href={`/products${l.href}`}
+                href={l.href}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-card px-4 text-sm hover:bg-muted"
               >
                 {l.label}

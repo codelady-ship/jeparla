@@ -121,6 +121,7 @@ export function FilterFields({
   filters: f,
   data,
   hideCategory = false,
+  hideMaterial = false,
 }: {
   /** Prefix for element ids. */
   id: string;
@@ -128,6 +129,8 @@ export function FilterFields({
   data: FilterData;
   /** Category pages fix the category, so its filter is not shown. */
   hideCategory?: boolean;
+  /** The page of one metal or material fixes what the pieces are made of (#640). */
+  hideMaterial?: boolean;
 }) {
   const t = useTranslations("Catalog");
   const tp = useTranslations("Product");
@@ -190,23 +193,25 @@ export function FilterFields({
         />
       </Group>
 
-      <Group legend={t("kind")}>
-        <Check id={`${id}-kind-all`} name="kind" value="" checked={!f.kind} type="radio">
-          {t("any")}
-        </Check>
-        {KINDS.map((k) => (
-          <Check
-            key={k}
-            id={`${id}-kind-${k}`}
-            name="kind"
-            value={k}
-            checked={f.kind === k}
-            type="radio"
-          >
-            {t(`kinds.${k}`)}
+      {!hideMaterial && (
+        <Group legend={t("kind")}>
+          <Check id={`${id}-kind-all`} name="kind" value="" checked={!f.kind} type="radio">
+            {t("any")}
           </Check>
-        ))}
-      </Group>
+          {KINDS.map((k) => (
+            <Check
+              key={k}
+              id={`${id}-kind-${k}`}
+              name="kind"
+              value={k}
+              checked={f.kind === k}
+              type="radio"
+            >
+              {t(`kinds.${k}`)}
+            </Check>
+          ))}
+        </Group>
+      )}
 
       <Group legend={t("audience")}>
         <Check id={`${id}-aud-all`} name="audience" value="" checked={!f.audience} type="radio">
@@ -227,25 +232,27 @@ export function FilterFields({
         <p className="text-xs text-muted-foreground">{t("audienceNote")}</p>
       </Group>
 
-      <Group legend={t("metal")}>
-        <Check id={`${id}-metal-all`} name="metal" value="" checked={!f.metal} type="radio">
-          {t("any")}
-        </Check>
-        {metals.map((m) => (
-          <Check
-            key={m}
-            id={`${id}-metal-${m}`}
-            name="metal"
-            value={m}
-            checked={f.metal === m}
-            type="radio"
-          >
-            {tp(`metal.${m}`)}
+      {!hideMaterial && (
+        <Group legend={t("metal")}>
+          <Check id={`${id}-metal-all`} name="metal" value="" checked={!f.metal} type="radio">
+            {t("any")}
           </Check>
-        ))}
-      </Group>
+          {metals.map((m) => (
+            <Check
+              key={m}
+              id={`${id}-metal-${m}`}
+              name="metal"
+              value={m}
+              checked={f.metal === m}
+              type="radio"
+            >
+              {tp(`metal.${m}`)}
+            </Check>
+          ))}
+        </Group>
+      )}
 
-      {materials.length > 0 && (
+      {!hideMaterial && materials.length > 0 && (
         <Group legend={t("material")}>
           {materials.map((g) => (
             <div

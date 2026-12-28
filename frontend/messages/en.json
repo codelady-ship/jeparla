@@ -1033,6 +1033,20 @@
       }
     }
   },
+  "Materials": {
+    "title": "{name}: jewellery and bijouterie",
+    "titlePrecious": "{name} jewellery",
+    "description": {
+      "PRECIOUS": "{name}: jewellery from stores in Azerbaijan, with fineness, weight and price.",
+      "METAL": "{name}: bijouterie from stores in Azerbaijan, with prices and photos. It is not a precious metal with a fineness.",
+      "PLATED": "{name}: bijouterie covered with a thin layer. Such a piece does not count as gold or silver and has no fineness.",
+      "STONE": "{name}: bijouterie whose seller names this stone as the main material. Gold and silver pieces set with stones are on the page of their metal.",
+      "ORGANIC": "{name}: bijouterie whose seller names this as the main material. Gold and silver pieces decorated with it are on the page of their metal.",
+      "FABRIC": "{name}: bracelets, necklaces and other bijouterie made of this material, with prices and photos.",
+      "MANMADE": "{name}: bijouterie from stores in Azerbaijan, with prices and photos. This material does not count as a natural stone or a natural pearl.",
+      "OTHER": "{name}: bijouterie from stores in Azerbaijan."
+    }
+  },
   "SizeGuide": {
     "title": "Size guide: rings, bracelets and chains",
     "metaTitle": "Ring size chart, bracelet and chain lengths",

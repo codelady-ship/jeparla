@@ -1033,6 +1033,20 @@
       }
     }
   },
+  "Materials": {
+    "title": "{name}: zərgərlik və bijuteriya",
+    "titlePrecious": "{name}: zərgərlik məmulatları",
+    "description": {
+      "PRECIOUS": "{name}: Azərbaycan mağazalarının zərgərlik məmulatları, əyar, çəki və qiymətlə.",
+      "METAL": "{name}: Azərbaycan mağazalarından bijuteriya, qiymət və şəkillərlə. Bu, əyarı olan qiymətli metal deyil.",
+      "PLATED": "{name}: üzəri nazik təbəqə ilə örtülmüş bijuteriya. Belə məmulat qızıl və ya gümüş sayılmır və əyarı yoxdur.",
+      "STONE": "{name}: satıcının əsas material kimi bu daşı göstərdiyi bijuteriya. Daşlı qızıl və gümüş məmulatlar öz metalının səhifəsindədir.",
+      "ORGANIC": "{name}: satıcının əsas material kimi göstərdiyi bijuteriya. Bu materialla bəzədilmiş qızıl və gümüş məmulatlar öz metalının səhifəsindədir.",
+      "FABRIC": "{name}: bu materialdan hazırlanmış qolbaq, boyunbağı və başqa bijuteriya, qiymət və şəkillərlə.",
+      "MANMADE": "{name}: Azərbaycan mağazalarından bijuteriya, qiymət və şəkillərlə. Bu material təbii daş və ya təbii mirvari sayılmır.",
+      "OTHER": "{name}: Azərbaycan mağazalarından bijuteriya."
+    }
+  },
   "SizeGuide": {
     "title": "Ölçü bələdçisi: üzük, bilərzik və zəncir",
     "metaTitle": "Üzük ölçüsü cədvəli, bilərzik və zəncir uzunluqları",
