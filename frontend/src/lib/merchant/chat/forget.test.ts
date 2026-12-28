@@ -44,10 +44,15 @@ describe("sign-out", () => {
   });
 
   it("tells the other tabs, and does the same when another tab signs out (#648)", async () => {
-    const set = vi.spyOn(localStorage, "setItem");
+    // A stand-in: what a spy on localStorage itself sees differs between Node versions.
+    const told: string[] = [];
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: (key: string) => told.push(key),
+      removeItem: () => undefined,
+    });
     await signOut();
-    const told = set.mock.calls.map(([key]) => key);
-    set.mockRestore();
+    vi.unstubAllGlobals();
     expect(told).toEqual(["jeparla-signed-out"]);
     openChat(1, "Ayzer", TEST_OPTIONS, []);
     productDraft("new", undefined, 1).update((d) => ({ ...d, done: [1] }));
