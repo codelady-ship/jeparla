@@ -313,6 +313,7 @@ test.describe("seller chat", () => {
     await expectNoA11yViolations(page);
     await shot(page, "11-dark");
     for (const path of [
+      "/az/merchant/chat",
       "/en/sell/chat",
       "/ru/sell/chat",
       "/en/merchant/chat",
