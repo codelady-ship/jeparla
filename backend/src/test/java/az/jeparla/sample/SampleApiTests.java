@@ -341,7 +341,7 @@ class SampleApiTests extends MerchantApiTestBase {
         String token = token(id);
         String url = PUBLIC + "/" + slug;
 
-        // The other order of the same two files: nothing to send.
+        // The other order of the same two files: nothing to send, and the AI (model) photo still leads the page.
         String first = "{\"sha256\": \"" + sha256(studio) + "\", \"aiGenerated\": true}";
         String second = "{\"sha256\": \"" + sha256(original) + "\", \"aiGenerated\": false}";
         String turned = packageJson(false, "").replace(first + ", " + second, second + ", " + first);
@@ -350,7 +350,7 @@ class SampleApiTests extends MerchantApiTestBase {
         assertThat(state(moved)).isEqualTo("CHANGED");
         assertThat((List<?>) JsonPath.read(body(moved), "$.stores[0].missing")).isEmpty();
         mvc.perform(get(url)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.products[0].images[*].width", contains(600, 800)));
+                .andExpect(jsonPath("$.products[0].images[*].width", contains(800, 600)));
 
         // One file is another now: only it is asked for, and the old one is gone.
         List<String> before = storage.publicKeys("samples/" + id + "/");
