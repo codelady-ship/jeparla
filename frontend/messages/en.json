@@ -3900,7 +3900,8 @@
       "pagination": "Pages",
       "page": "Page {page} / {total}",
       "prev": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "pick": "Choose a conversation on the left to read it."
     }
   },
   "MetalPrices": {
@@ -4433,7 +4434,8 @@
       "remove": "Remove photo {n}",
       "preparing": "Preparing the photo",
       "unreadable": "{count, plural, one {One photo} other {# photos}} could not be opened. Send JPEG, PNG or WebP.",
-      "tooMany": "Send up to {max} photos at a time."
+      "tooMany": "Send up to {max} photos at a time.",
+      "drop": "Drop the photos here"
     },
     "photo": {
       "alt": "Photo {n}",
@@ -4659,7 +4661,8 @@
         "name": "Your first and last name?",
         "phoneHint": "The store's number we had when we prepared the page: {number}.",
         "linkGone": "This link no longer works. Ask us for a new one, or open your store without it: the products we prepared will not come with it."
-      }
+      },
+      "aside": "Store details"
     },
     "readBy": "The Jeparla team can read this chat too.",
     "privacy": "Privacy policy",
@@ -4678,6 +4681,10 @@
       "goOn": "Continue",
       "noted": "Noted",
       "list": "Before sending: {ready, plural, one {# product} other {# products}} complete, {rest, plural, other {#}} unfinished."
+    },
+    "aside": {
+      "title": "Your products",
+      "empty": "The products you send will appear here."
     }
   },
   "Samples": {

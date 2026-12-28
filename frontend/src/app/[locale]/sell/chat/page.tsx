@@ -4,8 +4,11 @@ import { hasLocale } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { chatMessages } from "@/components/chat/chat-messages";
 import { SignupChat } from "@/components/chat/signup-chat";
+import { chatViewport } from "@/components/chat/viewport";
 import { IntlProvider } from "@/components/i18n/intl-provider";
 import { routing } from "@/i18n/routing";
+
+export const viewport = chatViewport;
 
 /** The same sign-up as /sell in another shape: search engines keep the page with the explanation. */
 export async function generateMetadata(): Promise<Metadata> {

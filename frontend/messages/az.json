@@ -3900,7 +3900,8 @@
       "pagination": "Səhifələr",
       "page": "Səhifə {page} / {total}",
       "prev": "Əvvəlki",
-      "next": "Növbəti"
+      "next": "Növbəti",
+      "pick": "Oxumaq üçün soldan yazışma seçin."
     }
   },
   "MetalPrices": {
@@ -4433,7 +4434,8 @@
       "remove": "Şəkli çıxar: {n}",
       "preparing": "Şəkil hazırlanır",
       "unreadable": "{count, plural, one {Bir şəkli} other {# şəkli}} açmaq olmadı. JPEG, PNG və ya WebP göndərin.",
-      "tooMany": "Bir dəfəyə ən çox {max} şəkil göndərin."
+      "tooMany": "Bir dəfəyə ən çox {max} şəkil göndərin.",
+      "drop": "Şəkilləri buraya buraxın"
     },
     "photo": {
       "alt": "Şəkil {n}",
@@ -4659,7 +4661,8 @@
         "name": "Adınız və soyadınız?",
         "phoneHint": "Səhifəni hazırlayanda mağazanın nömrəsi bizdə {number} idi.",
         "linkGone": "Bu link artıq işləmir. Yeni link istəyin və ya mağazanızı linksiz açın: hazırladığımız məhsullar onda gəlməyəcək."
-      }
+      },
+      "aside": "Mağaza məlumatları"
     },
     "readBy": "Bu yazışmanı Jeparla komandası da oxuya bilər.",
     "privacy": "Məxfilik siyasəti",
@@ -4678,6 +4681,10 @@
       "goOn": "Davam et",
       "noted": "Qeyd edildi",
       "list": "Göndərməzdən əvvəl: {ready, plural, other {# məhsul tam}}, {rest, plural, other {# yarımçıq}}."
+    },
+    "aside": {
+      "title": "Məhsullarınız",
+      "empty": "Göndərdiyiniz məhsullar burada görünəcək."
     }
   },
   "Samples": {
