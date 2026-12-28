@@ -40,19 +40,14 @@ describe("store step", () => {
     expect(r.success).toBe(false);
     if (!r.success) expect(fieldErrors(r.error)).toEqual({ taxId: "taxIdInvalid" });
   });
-  it("needs the VOEN only from a seller of precious jewellery (#317)", () => {
-    for (const sellerKind of [undefined, "PRECIOUS", "MIXED"]) {
-      const r = storeStep.safeParse({ ...ok, sellerKind, taxId: "" });
+  it("needs a VOEN from no store, but checks one that is given (#638)", () => {
+    for (const sellerKind of [undefined, "PRECIOUS", "MIXED", "FASHION"]) {
+      expect(storeStep.safeParse({ ...ok, sellerKind, taxId: "" }).success).toBe(true);
+      expect(storeStep.safeParse({ ...ok, sellerKind, taxId: " " }).success).toBe(true);
+      const r = storeStep.safeParse({ ...ok, sellerKind, taxId: "12345" });
       expect(r.success).toBe(false);
       if (!r.success) expect(fieldErrors(r.error)).toEqual({ taxId: "taxIdInvalid" });
     }
-    expect(storeStep.safeParse({ ...ok, sellerKind: "FASHION", taxId: "" }).success).toBe(true);
-    expect(storeStep.safeParse({ ...ok, sellerKind: "FASHION", taxId: " " }).success).toBe(true);
-    expect(storeStep.safeParse({ ...ok, sellerKind: "FASHION" }).success).toBe(true);
-    // A VOEN that is given is still checked.
-    const r = storeStep.safeParse({ ...ok, sellerKind: "FASHION", taxId: "12345" });
-    expect(r.success).toBe(false);
-    if (!r.success) expect(fieldErrors(r.error)).toEqual({ taxId: "taxIdInvalid" });
   });
 });
 

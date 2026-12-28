@@ -1353,8 +1353,7 @@
       "phone": "Məsələn 050 123 45 67. SMS təsdiqi sonra əlavə olunacaq.",
       "whatsapp": "Alıcılar bu nömrəyə yazacaq.",
       "social": "@ad və ya https:// ilə başlayan keçid.",
-      "taxId": "10 rəqəm, şəhadətnamədəki kimi. Sistem nömrəni yoxlayır.",
-      "taxIdFashion": "Bijuteriya və əl işi üçün istəyə bağlıdır. VÖEN-iniz varsa, 10 rəqəmlə yazın.",
+      "taxId": "VÖEN-iniz varsa, 10 rəqəmi şəhadətnamədəki kimi yazın. Yazmasanız da müraciət edə bilərsiniz, amma \"Sənədlər yoxlanılıb\" nişanı üçün VÖEN lazımdır.",
       "whatsappSignup": "Alıcılar bu nömrəyə yazacaq. Hesab nömrənizdən fərqlidirsə, dəyişin."
     },
     "examples": {
@@ -1394,8 +1393,6 @@
       "socialInvalid": "@ad və ya https:// ilə başlayan keçid yazın.",
       "taxIdInvalid": "Bu VÖEN düzgün deyil. 10 rəqəmi şəhadətnamədəki kimi yazın.",
       "taxIdLegalType": "VÖEN seçdiyiniz hüquqi formaya uyğun deyil: hüquqi şəxsin VÖEN-i 1 ilə, fərdi sahibkarınkı 2 ilə bitir.",
-      "taxIdNeeded": "Qiymətli zərgərlik satan mağaza üçün VÖEN lazımdır.",
-      "taxIdMakes": "Sifarişlə zərgərlik hazırlayan mağaza üçün VÖEN lazımdır.",
       "passwordLost": "Təhlükəsizlik üçün şifrə yadda saxlanmır. Onu yenidən yazın.",
       "codeRequired": "Müraciət üçün davranış kodeksini qəbul edin."
     },
@@ -1494,7 +1491,7 @@
     "steps": {
       "1": {
         "title": "Hesab və mağaza",
-        "text": "Ad, telefon, mağazanın adı, ünvanı və VÖEN. İki qısa addım."
+        "text": "Ad, telefon, mağazanın adı və ünvanı. VÖEN-iniz varsa, onu da yazın. İki qısa addım."
       },
       "2": {
         "title": "Sənədlər",
@@ -1535,7 +1532,7 @@
       },
       "documents": {
         "q": "Hansı sənədlər lazımdır?",
-        "a": "VÖEN, mağazanın qeydiyyat şəhadətnaməsi və ya əyar möhürü sənədi (PDF, JPG və ya PNG). Sənədlər yalnız yoxlama üçün istifadə olunur və ictimai göstərilmir."
+        "a": "Qeydiyyat üçün sənəd lazım deyil. \"Sənədlər yoxlanılıb\" nişanı üçün VÖEN və mağazanın qeydiyyat şəhadətnaməsi və ya VÖEN arayışı (PDF, JPG və ya PNG) lazımdır. Sənədlər yalnız yoxlama üçün istifadə olunur və ictimai göstərilmir."
       },
       "time": {
         "q": "Bu nə qədər vaxt aparır?",
@@ -2206,7 +2203,7 @@
         "days": "Adətən neçə günə hazırlanır"
       },
       "legalNameHint": "Vergi qeydiyyatındakı kimi: şirkətin adı və ya fərdi sahibkarın adı və soyadı. Yazsanız, mağaza səhifəsində hüquqi forma və VÖEN ilə birlikdə görünür (\"Elektron ticarət haqqında\" Qanun, 5.3). Boş qoysanız, heç biri görünmür.",
-      "taxIdHint": "10 rəqəm, vergi şəhadətnaməsindəki kimi. Sistem nömrəni yoxlayır. VÖEN-i dəyişsəniz, təsdiqlənmiş sənədləriniz yenidən yoxlanılır.",
+      "taxIdHint": "10 rəqəm, vergi şəhadətnaməsindəki kimi. Sistem nömrəni yoxlayır. VÖEN olmadan sənədlər təsdiqlənmir. Onu dəyişsəniz və ya silsəniz, təsdiqlənmiş sənədləriniz yenidən yoxlanılır.",
       "instagramHint": "@ad və ya instagram.com keçidi, məsələn @magaza və ya https://www.instagram.com/magaza/. Mağaza səhifəsində keçid kimi görünür. Boş qalsa, göstərilmir.",
       "jeweler": {
         "title": "Təmir, sifariş və alış",
@@ -2232,8 +2229,7 @@
           "GOLD": "Qızıl zərgərlik",
           "SILVER": "Gümüş zərgərlik",
           "DIAMOND": "Brilyantlı zərgərlik"
-        },
-        "makesTaxId": "Bunu yalnız VÖEN-i olan mağaza seçə bilər. Əvvəl yuxarıda VÖEN-i yazın."
+        }
       },
       "branches": {
         "title": "Filiallar və menecerlər",
@@ -3003,7 +2999,7 @@
       "passwordChanged": "Şifrə dəyişib: {date}",
       "colJoined": "Qoşulma tarixi",
       "colTaxId": "VÖEN",
-      "taxIdNone": "Yoxdur",
+      "taxIdNone": "VÖEN yazılmayıb",
       "taxIdWrong": "Nömrə düzgün deyil",
       "taxIdChanged": "Dəyişib: {date}",
       "taxRegister": "VÖEN-i vergi saytında yoxla",
@@ -3905,13 +3901,13 @@
     "checks": {
       "seller": {
         "title": "Satıcı",
-        "what": "Mağazanın real olması: adı, ünvanı, əlaqə nömrəsi və VÖEN və ya fərdi sahibkar qeydiyyatı.",
+        "what": "Mağazanın real olması: adı, ünvanı və əlaqə nömrəsi; satıcı yazıbsa, VÖEN də.",
         "who": "Jeparla komandası, əl ilə.",
         "not": "Mağazanın xidmət keyfiyyətini və ayrı-ayrı satışları yoxlamır."
       },
       "documents": {
         "title": "Sənədlər",
-        "what": "Satıcının yüklədiyi sənədlər: qeydiyyat şəhadətnaməsi, VÖEN arayışı və ya əyar möhürü sənədi. Sənədlər şəxsi saxlanılır və ictimai göstərilmir.",
+        "what": "Satıcının yüklədiyi sənədlər: qeydiyyat şəhadətnaməsi, VÖEN arayışı və ya əyar möhürü sənədi. VÖEN yazmayan mağazanın sənədləri təsdiqlənmir. Sənədlər şəxsi saxlanılır və ictimai göstərilmir.",
         "who": "Jeparla komandası, əl ilə; hər qərar qeydə alınır.",
         "not": "Hər məhsulun əyarını və çəkisini ayrıca təsdiq etmir."
       },
@@ -4471,7 +4467,6 @@
       "storeName": "Mağazanızın adı nədir?",
       "city": "Hansı şəhərdəsiniz?",
       "address": "Ünvanı yazın: küçə və bina.",
-      "taxId": "VÖEN-inizi yazın, 10 rəqəm.",
       "taxIdOptional": "VÖEN-iniz varsa yazın, 10 rəqəm.",
       "noTaxId": "VÖEN yoxdur",
       "legalType": "Hansı formada işləyirsiniz?",
@@ -4498,7 +4493,6 @@
       "change": "{field}: {value}. Dəyiş",
       "short": "Çox qısadır, tam yazın.",
       "kindAgain": "Aşağıdan birini seçin.",
-      "taxIdMissing": "Qızıl və gümüş satan mağaza üçün VÖEN lazımdır, onsuz mağazanı aça bilmirik. VÖEN-i Dövlət Vergi Xidməti verir. Hesabınız qalır: VÖEN alandan sonra eyni nömrə ilə daxil olub davam edin.",
       "addressNeeded": "Ünvan lazımdır. Mağazanız yoxdursa, heç olmasa rayonu və ya metronu yazın."
     }
   }

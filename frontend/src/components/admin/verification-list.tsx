@@ -116,10 +116,10 @@ export function VerificationList({
                 </dl>
               )}
 
-              {row.taxId && (
+              {row.taxId !== undefined && (
                 <p className="text-sm">
                   <span className="text-muted-foreground">{t("checks.taxId")}: </span>
-                  <span className="tabular-nums">{row.taxId}</span>
+                  <span className="tabular-nums">{row.taxId ?? t("stores.taxIdNone")}</span>
                 </p>
               )}
 

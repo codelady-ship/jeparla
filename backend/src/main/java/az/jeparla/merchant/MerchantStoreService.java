@@ -87,8 +87,8 @@ public class MerchantStoreService {
     /**
      * The store application of the /sell wizard: a PENDING store whose seller check is PENDING. A second
      * application is 409 {@code merchant.store_exists}, unless it repeats the Idempotency-Key of the first
-     * (a double submit): then the existing store is returned. A store that sells precious jewelry needs the
-     * VOEN (400 {@code merchant.tax_id_required} without it); a bijouterie store may apply without one (#317).
+     * (a double submit): then the existing store is returned. The VOEN is optional for every kind of store
+     * (#638); a number that is given is checked.
      */
     @Transactional
     public Created<MerchantStoreDto> create(StoreRequest request, UUID idempotencyKey) {
@@ -102,9 +102,6 @@ public class MerchantStoreService {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.store_exists");
         }
         String taxId = request.taxIdOrNull();
-        if (taxId == null && request.sellerKind().sellsPrecious()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.tax_id_required", "taxId");
-        }
         if (taxId != null) {
             requireValid(taxId);
             if (TaxId.legalType(taxId) != request.legalType()) {
@@ -196,8 +193,8 @@ public class MerchantStoreService {
             locks.lock(store);
             MerchantStores.requireWritable(store);
         }
-        if (request.taxId() != null && !request.taxId().isEmpty()) {
-            changeTaxId(store, request.taxId());
+        if (request.taxId() != null) {
+            changeTaxId(store, request.taxId().isEmpty() ? null : request.taxId());
         }
         if (kind != store.getSellerKind()) {
             for (MaterialKind material : MaterialKind.values()) {
@@ -207,10 +204,6 @@ public class MerchantStoreService {
             }
             if (!kind.sellsPrecious() && store.getDocumentsStatus() != CheckStatus.NONE) {
                 throw new ApiException(HttpStatus.CONFLICT, "merchant.seller_kind_conflict", "sellerKind");
-            }
-            // A bijouterie store without a VOEN (#317) adds it first, or in the same request (#469).
-            if (kind.sellsPrecious() && store.getTaxId() == null) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.tax_id_required", "sellerKind");
             }
             store.setSellerKind(kind);
         }
@@ -247,23 +240,8 @@ public class MerchantStoreService {
         }
         if (request.jewelerServices() != null) {
             JewelerServicesForm jeweler = request.jewelerServices();
-            // Work in precious metal needs a VOEN; a bijouterie store may have none (#317, #464).
-            if (!jeweler.makes().isEmpty() && store.getTaxId() == null) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.makes_tax_id", "jewelerServices.makes");
-            }
             store.declareJewelerServices(jeweler.buys(), jeweler.repairs(), jeweler.makes(), jeweler.contactName(),
                     PhoneNumbers.normalize(jeweler.contactPhone()));
-        }
-        // Last, when the kind and the services of this request are known: the number may be given up only by a
-        // bijouterie store that makes nothing in precious metal.
-        if (request.taxId() != null && request.taxId().isEmpty()) {
-            if (kind.sellsPrecious()) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.tax_id_required", "taxId");
-            }
-            if (!store.getMakes().isEmpty()) {
-                throw new ApiException(HttpStatus.CONFLICT, "merchant.makes_tax_id", "jewelerServices.makes");
-            }
-            changeTaxId(store, null);
         }
         GeoPoint location = location(request);
         if (location != null) {

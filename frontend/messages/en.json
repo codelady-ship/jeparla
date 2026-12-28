@@ -1353,8 +1353,7 @@
       "phone": "For example 050 123 45 67. SMS confirmation comes later.",
       "whatsapp": "Buyers will message this number.",
       "social": "@name or a link starting with https://.",
-      "taxId": "10 digits, as on your certificate. The system checks the number.",
-      "taxIdFashion": "Optional for bijouterie and handmade. If you have a tax ID, write its 10 digits.",
+      "taxId": "If you have a tax ID, write its 10 digits as on your certificate. You can apply without one, but the \"Documents checked\" badge needs it.",
       "whatsappSignup": "Buyers will message this number. Change it if it is not the same as your account number."
     },
     "examples": {
@@ -1394,8 +1393,6 @@
       "socialInvalid": "Enter @name or a link starting with https://.",
       "taxIdInvalid": "This tax ID is not correct. Write the 10 digits as they are on your certificate.",
       "taxIdLegalType": "The tax ID does not match the legal form: a company's number ends in 1, a sole trader's in 2.",
-      "taxIdNeeded": "A store that sells precious jewelry needs a tax ID.",
-      "taxIdMakes": "A store that makes jewelry to order needs a tax ID.",
       "passwordLost": "For security the password is not saved. Please type it again.",
       "codeRequired": "Accept the code of conduct to apply."
     },
@@ -1494,7 +1491,7 @@
     "steps": {
       "1": {
         "title": "Account and store",
-        "text": "Name, phone, store name, address and tax ID (VÖEN). Two short steps."
+        "text": "Name, phone, store name and address, and your tax ID (VÖEN) if you have one. Two short steps."
       },
       "2": {
         "title": "Documents",
@@ -1535,7 +1532,7 @@
       },
       "documents": {
         "q": "Which documents do I need?",
-        "a": "Your tax ID (VÖEN), the store registration certificate or the hallmark stamp document (PDF, JPG or PNG). Documents are used only for the check and are never shown publicly."
+        "a": "You can sign up without documents. The \"Documents checked\" badge needs a tax ID (VÖEN) and the store registration certificate or the VÖEN certificate (PDF, JPG or PNG). Documents are used only for the check and are never shown publicly."
       },
       "time": {
         "q": "How long does it take?",
@@ -2206,7 +2203,7 @@
         "days": "Usual days to make a piece"
       },
       "legalNameHint": "As in the tax registration: the company name, or the sole trader's full name. If you fill it in, the store page shows it with the legal form and the VOEN (Law on Electronic Commerce, art. 5.3). Left empty, none of them is shown.",
-      "taxIdHint": "10 digits, as on your tax certificate. The system checks the number. If you change it, your approved documents are checked again.",
+      "taxIdHint": "10 digits, as on your tax certificate. The system checks the number. Without it documents are not approved. If you change or remove it, your approved documents are checked again.",
       "instagramHint": "@name or an instagram.com link, for example @store or https://www.instagram.com/store/. Shown as a link on the store page. Leave empty to hide it.",
       "jeweler": {
         "title": "Repairs, orders and buying",
@@ -2232,8 +2229,7 @@
           "GOLD": "Gold jewelry",
           "SILVER": "Silver jewelry",
           "DIAMOND": "Diamond jewelry"
-        },
-        "makesTaxId": "Only a store with a tax ID (VOEN) can choose this. Add the tax ID above first."
+        }
       },
       "branches": {
         "title": "Branches and managers",
@@ -3003,7 +2999,7 @@
       "passwordChanged": "Password changed: {date}",
       "colJoined": "Joined",
       "colTaxId": "Tax ID (VOEN)",
-      "taxIdNone": "None",
+      "taxIdNone": "No tax ID given",
       "taxIdWrong": "Number is not correct",
       "taxIdChanged": "Changed: {date}",
       "taxRegister": "Check a tax ID on the tax service site",
@@ -3905,13 +3901,13 @@
     "checks": {
       "seller": {
         "title": "Seller",
-        "what": "That the store is real: name, address, contact number and tax ID (VÖEN) or sole trader registration.",
+        "what": "That the store is real: name, address and contact number, and the tax ID (VÖEN) if the seller gave one.",
         "who": "The Jeparla team, by hand.",
         "not": "It does not check service quality or individual sales."
       },
       "documents": {
         "title": "Documents",
-        "what": "Documents the seller uploads: registration certificate, VÖEN certificate or hallmark stamp document. Documents are stored privately and never shown publicly.",
+        "what": "Documents the seller uploads: registration certificate, VÖEN certificate or hallmark stamp document. The documents of a store without a VÖEN are not approved. Documents are stored privately and never shown publicly.",
         "who": "The Jeparla team, by hand; every decision is logged.",
         "not": "It does not confirm the fineness and weight of each product separately."
       },
@@ -4471,7 +4467,6 @@
       "storeName": "What is your store called?",
       "city": "Which city are you in?",
       "address": "Write the address: street and building.",
-      "taxId": "Write your tax number (VOEN), 10 digits.",
       "taxIdOptional": "If you have a tax number (VOEN), write it, 10 digits.",
       "noTaxId": "I have no VOEN",
       "legalType": "How is your business registered?",
@@ -4498,7 +4493,6 @@
       "change": "{field}: {value}. Change",
       "short": "That is too short, please write it in full.",
       "kindAgain": "Choose one below.",
-      "taxIdMissing": "A store that sells gold or silver needs a VOEN, we cannot open it without one. The State Tax Service issues it. Your account stays: once you have the VOEN, sign in with the same number and go on.",
       "addressNeeded": "We need an address. If you have no shop, write at least the district or the metro station."
     }
   }
