@@ -1,8 +1,8 @@
 import { draftImageFormId } from "@/lib/merchant/backend";
-import type { MerchantDraft } from "@/lib/merchant/bulk";
+import type { MerchantDraft, TextDraft } from "@/lib/merchant/bulk";
 import { EMPTY_INPUT } from "@/lib/merchant/draft";
 import type { MerchantProductRow, MerchantStore, ProductInput } from "@/types/merchant";
-import type { CatalogNews, ChatItem, ChatPhoto } from "./machine";
+import type { CatalogNews, ChatItem, ChatPhoto, RestoredDraft } from "./machine";
 import type { ChatOptions, ChatValues } from "./understand";
 
 const categoryOf = (v: ChatValues, options: ChatOptions) =>
@@ -69,8 +69,8 @@ export function toDraftText(v: ChatValues, options: ChatOptions): string {
     .join("\n");
 }
 
-/** Unfinished photos of an earlier visit, oldest first; PDF pages stay on the photo import page. */
-export const restorable = (drafts: MerchantDraft[]) =>
+/** Unfinished pieces of an earlier visit, oldest first; PDF pages stay on the photo import page. */
+export const restorable = (drafts: (MerchantDraft | TextDraft)[]): RestoredDraft[] =>
   drafts
     .filter((d) => d.source !== "PDF")
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id)
@@ -79,6 +79,7 @@ export const restorable = (drafts: MerchantDraft[]) =>
       draftId: d.id,
       text: d.pageText || null,
       name: d.suggestedName,
+      ...(d.source === "TEXT" && { noPhoto: true }),
     }));
 
 /** What to tell about products already sent; null when none was. "ready" only after an admin approved them. */

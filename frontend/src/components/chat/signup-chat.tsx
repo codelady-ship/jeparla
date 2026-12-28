@@ -216,8 +216,12 @@ function Signup({
         return ts("password", { min: PASSWORD_MIN });
       case "taxId":
         return ts("taxIdOptional");
-      case "whatsapp":
-        return ts("whatsappAsk");
+      case "phone":
+      case "whatsapp": {
+        const ask = ts(s === "phone" ? "phone" : "whatsappAsk");
+        const number = invite?.page.whatsapp;
+        return number ? `${ask} ${ts("sample.phoneHint", { number })}` : ask;
+      }
       default:
         return ts(s);
     }
@@ -230,11 +234,6 @@ function Signup({
   };
   const chips = (): ChipOption[] => {
     switch (step) {
-      case "phone":
-      case "whatsapp": {
-        const number = invite?.page.whatsapp;
-        return number ? [{ value: number, label: number }] : [];
-      }
       case "kind":
         return SELLER_KINDS.map((k) => ({ value: k, label: ts(`kinds.${k}`) }));
       case "city":

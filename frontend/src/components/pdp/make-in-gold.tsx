@@ -21,7 +21,6 @@ export async function MakeInGold({
   store: Pick<Store, "id" | "city">;
   product: string;
   url: string;
-  /** The texts do not say "bijouterie" (#592). */
 }) {
   const makers = goldMakers(await api.listStores().catch(() => []), store, SHOWN);
   if (makers.length === 0) return null;

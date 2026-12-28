@@ -190,7 +190,11 @@ function SampleItem({
             {t("claimed", { date: bakuStamp(s.claim.claimedAt), store: s.claim.storeName ?? "" })}
           </p>
           <p>
-            {t("claimPhone", { phone: s.claim.phone ?? s.claim.whatsapp ?? t("none") })}{" "}
+            {t("claimPhone", {
+              phone:
+                [...new Set([s.claim.phone, s.claim.whatsapp])].filter(Boolean).join(", ") ||
+                t("none"),
+            })}{" "}
             {s.claim.samePhone !== null && t(s.claim.samePhone ? "samePhone" : "otherPhone")}
           </p>
           {s.claim.storeStatus === "PENDING" && (

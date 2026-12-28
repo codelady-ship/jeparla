@@ -38,7 +38,7 @@ const usedKeys = (s: ChatState) =>
     ...(s.question?.kind === "conflict" ? (s.question.photos ?? []) : []),
   ]);
 
-const forget = (draftId: number) =>
+export const forget = (draftId: number) =>
   void sendJson("DELETE", `/api/merchant/drafts/${draftId}`, undefined);
 
 /** Sends the photos in the background, three at a time; one taken out meanwhile is deleted again. */
@@ -61,12 +61,17 @@ export function upload(session: ChatSession, keys: string[], onError: (error: st
   next();
 }
 
-/** A step of the chat; drafts of photos the seller took out are deleted on the server too. */
+/** Drafts without a photo of pieces that are still open. */
+const notes = (s: ChatState) => s.items.flatMap((i) => (i.noteId && !i.sent ? [i.noteId] : []));
+
+/** A step of the chat; drafts of what the seller took out are deleted on the server too. */
 export function act(session: ChatSession, event: ChatEvent): ChatState {
   const before = session.get();
   const after = session.dispatch(event);
   // "No" to the photos of an earlier visit leaves them where they are, on the photo import page.
   if (before.question?.kind === "restore") return after;
+  const kept = notes(after);
+  for (const id of notes(before)) if (!kept.includes(id)) forget(id);
   const used = usedKeys(after);
   for (const key of usedKeys(before)) {
     const photo = before.photos[key];
