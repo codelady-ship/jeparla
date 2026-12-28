@@ -90,6 +90,9 @@ public class MerchantChatService {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "chat.daily_limit");
         }
         for (ChatSyncRequest.Message message : request.messages()) {
+            if (!ChatContent.inRange(message.at())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "chat.message");
+            }
             chats.add(storeId, message.id(), message.from(), ChatContent.message(message.from(), message.content()),
                     ChatContent.sentCount(message.content()), message.at().isAfter(now) ? now : message.at());
         }

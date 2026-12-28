@@ -28,7 +28,8 @@ class ChatContentTests {
     @ParameterizedTest
     @ValueSource(strings = {"{'say': 'ask.price'}", "{'say': 'photo.refused', 'params': {'reason': 'x'}, 'photo': 'p1'}",
             "{'card': 'i1', 'values': {'price': '450'}, 'photos': ['p1']}", "{'list': {'ready': 1, 'rest': 0}}",
-            "{'closing': {'count': 2, 'documents': false}}", "{'resume': {'sent': 0, 'open': []}}"})
+            "{'closing': {'count': 2, 'documents': false}}", "{'resume': {'at': '2026-12-07T06:00:00.000Z', 'sent': 0, 'open': [{'name': '', 'missing': ['photo']}],"
+                    + " 'question': {'say': 'ask.price'}}}"})
     void keepsWhatTheBotSays(String content) {
         assertThat(JSON.readTree(ChatContent.message(ChatSender.BOT, json(content)))).isEqualTo(json(content));
     }
@@ -45,10 +46,27 @@ class ChatContentTests {
             "BOT | {\"say\": \"Salam, bu link: https://x.test\"}",
             "BOT | {\"say\": \"help\", \"card\": \"i1\"}",
             "BOT | {\"params\": {}}",
+            "BOT | {\"say\": \"hello\", \"params\": {\"name\": {}}}",
+            "BOT | {\"card\": \"i1\", \"values\": {\"name\": {}}}",
+            "BOT | {\"card\": \"i1\", \"values\": {\"price\": \"abc\"}}",
+            "BOT | {\"card\": \"i1\", \"photos\": [{}]}",
+            "BOT | {\"news\": null}",
+            "BOT | {\"resume\": {\"open\": []}}",
             "SELLER | {\"text\": \"a\\u0000b\"}"})
     void refusesAnythingElse(ChatSender sender, String content) {
         assertThatThrownBy(() -> ChatContent.message(sender, JSON.readTree(content)))
                 .isInstanceOf(ApiException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{'open': []}", "{'at': 'x', 'sent': 0, 'open': []}",
+            "{'at': '-4000-01-01T00:00:00Z', 'sent': 0, 'open': []}",
+            "{'at': '2026-12-07T06:00:00Z', 'sent': 0, 'open': [null]}",
+            "{'at': '2026-12-07T06:00:00Z', 'sent': 0, 'open': [{'name': {}, 'missing': []}]}",
+            "{'at': '2026-12-07T06:00:00Z', 'sent': 0, 'open': [{'name': 'a'}]}",
+            "{'at': '2026-12-07T06:00:00Z', 'sent': 0, 'open': [], 'question': {'say': {}}}"})
+    void refusesASummaryThePagesCannotDraw(String stop) {
+        assertThatThrownBy(() -> ChatContent.stop(json(stop))).isInstanceOf(ApiException.class);
     }
 
     @Test
