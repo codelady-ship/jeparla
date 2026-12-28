@@ -1,6 +1,6 @@
 import type { FashionMaterial, MetalType } from "@/types/api";
 import type { ProductAudience, SellerKind } from "@/types/merchant";
-import { fold, readProductText } from "@/lib/merchant/autofill";
+import { fold, readProductText, surelyFashion } from "@/lib/merchant/autofill";
 
 /**
  * What a chat message says about a piece (#611). The product text itself is read by `readProductText`, as in the
@@ -164,7 +164,10 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
     out.kind = "PRECIOUS";
     if (read.fineness) out.fineness = read.fineness;
   }
-  if (read.material && options.sellerKind !== "PRECIOUS") {
+  if (
+    read.material &&
+    (fashion || (options.sellerKind === "MIXED" && surelyFashion(read.material)))
+  ) {
     out.material = read.material;
     out.kind = "FASHION";
   }
@@ -198,7 +201,8 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
 export function namesOtherKind(raw: string, options: ChatOptions): "PRECIOUS" | "FASHION" | null {
   if (options.sellerKind === "MIXED") return null;
   const read = readProductText(tidy(raw), options);
-  if (options.sellerKind === "PRECIOUS") return read.material && !read.metal ? "FASHION" : null;
+  if (options.sellerKind === "PRECIOUS")
+    return read.material && surelyFashion(read.material) && !read.metal ? "FASHION" : null;
   return read.metal ? "PRECIOUS" : null;
 }
 
@@ -310,12 +314,13 @@ export function readAnswer(
       return null;
     case "category":
       return byLabel(plain, options.categories, (value) => ({ ...read, category: value }));
-    case "material":
-      return byLabel(plain, options.materials, (value) => ({
-        ...read,
-        material: value,
-        kind: "FASHION",
-      }));
+    case "material": {
+      // The name as the site writes it, else as people say it in any of the three languages (#640).
+      const answer = (value: FashionMaterial) =>
+        ({ ...read, material: value, kind: "FASHION" }) as const;
+      const said = readProductText(text, options).material;
+      return byLabel(plain, options.materials, answer) ?? (said ? answer(said) : null);
+    }
     case "name":
       // Any words but a price, a weight or a phone number.
       return text.length >= 3 &&

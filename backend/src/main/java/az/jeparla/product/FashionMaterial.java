@@ -1,6 +1,6 @@
 package az.jeparla.product;
 
-/** Main material of a FASHION product (#128). Values of the {@code products_material} CHECK (V13, V99). */
+/** Main material of a FASHION product (#128). Values of the {@code products_material} CHECK (V13, V99, V108). */
 public enum FashionMaterial {
     BEADS,
     STAINLESS_STEEL,
@@ -19,5 +19,34 @@ public enum FashionMaterial {
     CERAMIC,
     RESIN,
     NATURAL_STONE,
+    BRONZE,
+    CUPRONICKEL,
+    COBALT_CHROME,
+    IRON,
+    ROSE_GOLD_PLATED,
+    RHODIUM_PLATED,
+    AGATE,
+    AMETHYST,
+    TURQUOISE,
+    LAPIS_LAZULI,
+    MALACHITE,
+    JADE,
+    ONYX,
+    QUARTZ,
+    TIGER_EYE,
+    HEMATITE,
+    MOONSTONE,
+    PEARL,
+    MOTHER_OF_PEARL,
+    AMBER,
+    SHELL,
+    FAUX_LEATHER,
+    SILK,
+    CORD,
+    CRYSTAL,
+    FAUX_PEARL,
+    ENAMEL,
+    POLYMER_CLAY,
+    SILICONE,
     OTHER
 }

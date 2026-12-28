@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid";
-import { countSamples, isSample } from "@/lib/samples/catalog";
+import { countSampleMaterials, countSamples, isSample } from "@/lib/samples/catalog";
 import { listCatalog, preparedStores } from "@/lib/samples/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
@@ -44,13 +44,14 @@ export async function Catalog({
   // UI state (chips, links) leaves the fixed category out; the API query includes it. The
   // collection is never a URL parameter (parseFilters drops it): it is the page itself.
   const filters = category ? { ...parsed, category: undefined } : parsed;
-  const [t, tc, locale, real, stores, finenesses, prepared] = await Promise.all([
+  const [t, tc, locale, real, stores, finenesses, listed, prepared] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Common"),
     getLocale(),
     api.listCategories(),
     api.listStores(),
     api.listFinenesses(),
+    api.listMaterials().catch(() => null),
     preparedStores(),
   ]);
   const page = await listCatalog(
@@ -67,6 +68,8 @@ export async function Catalog({
     categories,
     stores: [...stores, ...prepared],
     finenesses,
+    // Without the real counts (#640) the filter is left out rather than half true.
+    materials: listed ? countSampleMaterials(listed, prepared) : [],
     cities: [...new Set([...stores, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
       a.localeCompare(b, locale),
     ),

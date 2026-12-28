@@ -70,6 +70,8 @@ export function ActiveFilterChips({
         return t(`kinds.${value as "FASHION"}`);
       case "metal":
         return tp(`metal.${value as "GOLD"}`);
+      case "material":
+        return tp(`material.${value as "PEARL"}`);
       case "shape":
         return t(`shapes.${value as "ROUND"}`);
       case "minPrice":

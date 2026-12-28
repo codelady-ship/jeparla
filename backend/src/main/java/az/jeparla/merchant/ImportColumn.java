@@ -1,7 +1,9 @@
 package az.jeparla.merchant;
 
 import az.jeparla.common.i18n.SearchText;
+import az.jeparla.product.FashionMaterial;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -80,6 +82,21 @@ enum ImportColumn {
             return Optional.empty();
         }
         return Optional.of(new BigDecimal(value));
+    }
+
+    /**
+     * A bijouterie material by its constant or by one of its names in any of the three languages (#640,
+     * {@code import.material.*} in the message files), letters folded. The whole text must be the name: "gold" is
+     * no material, "gold plated" is one.
+     */
+    static Optional<FashionMaterial> material(String text, Function<FashionMaterial, List<String>> names) {
+        String folded = SearchText.fold(text == null ? "" : text);
+        if (folded.isEmpty()) {
+            return Optional.empty();
+        }
+        return constant(FashionMaterial.class, text).or(() -> Arrays.stream(FashionMaterial.values())
+                .filter(m -> names.apply(m).stream().anyMatch(name -> SearchText.fold(name).equals(folded)))
+                .findFirst());
     }
 
     /** An enum constant by its name, case and spacing ignored ("gold", "Stainless steel"). */

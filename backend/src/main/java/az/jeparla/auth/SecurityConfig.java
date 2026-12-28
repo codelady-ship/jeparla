@@ -97,7 +97,8 @@ public class SecurityConfig {
             AccessRule.of(HttpMethod.GET, Access.PUBLIC,
                     "/api/v1/products", "/api/v1/products/**", "/api/v1/variants",
                     "/api/v1/stores", "/api/v1/stores/**", "/api/v1/categories", "/api/v1/categories/**",
-                    "/api/v1/finenesses", "/api/v1/search", "/api/v1/search/**", "/api/v1/metal-prices/**",
+                    "/api/v1/finenesses", "/api/v1/materials", "/api/v1/search", "/api/v1/search/**",
+                    "/api/v1/metal-prices/**",
                     "/api/v1/exchange-rates/**",
                     // Occasion collections (#115).
                     "/api/v1/collections",

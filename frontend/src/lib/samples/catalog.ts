@@ -4,6 +4,7 @@ import { matchesQuery } from "@/lib/search/normalize";
 import type {
   Category,
   Decimal,
+  MaterialCount,
   Page,
   ProductFilters,
   ProductSummary,
@@ -30,6 +31,7 @@ const ANSWERED: (keyof ProductFilters)[] = [
   "store",
   "kind",
   "metal",
+  "material",
   "fineness",
   "minWeight",
   "maxWeight",
@@ -86,6 +88,7 @@ export function sampleItems(
             (!filters.fineness || (p.fineness !== null && filters.fineness.includes(p.fineness))) &&
             within(p.weightGrams, filters.minWeight, filters.maxWeight) &&
             within(p.price?.amount, filters.minPrice, filters.maxPrice) &&
+            (!filters.material || (!!p.material && filters.material.includes(p.material))) &&
             matchesQuery(`${Object.values(p.name).join(" ")} ${store.name}`, filters.q ?? ""),
         )
         .map((product, turn) => ({ store, product, turn })),
@@ -198,6 +201,25 @@ export function asStoreSummary(store: SampleStore): StoreSummary {
     geo: null,
     ...(materials.length > 0 && { materials }),
   };
+}
+
+/**
+ * The metals and materials (#640) with the prepared products counted in, each by what is written about it: a product
+ * whose material is not known is counted nowhere.
+ */
+export function countSampleMaterials(
+  counts: MaterialCount[],
+  stores: SampleStore[],
+): MaterialCount[] {
+  const all = new Map(counts.map((c) => [c.metal ?? c.material, { ...c }]));
+  for (const { metal, material } of stores.flatMap((s) => s.products)) {
+    const key = metal ?? material;
+    if (!key) continue;
+    const found = all.get(key);
+    if (found) found.productCount += 1;
+    else all.set(key, { metal, material: metal ? null : material, productCount: 1 });
+  }
+  return [...all.values()];
 }
 
 /** The categories with the prepared products counted in. */

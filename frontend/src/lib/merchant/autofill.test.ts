@@ -743,3 +743,40 @@ it.each([
 ])("a part of the price is no price (#622): %s", (text, price) => {
   expect(readProductText(text, { categories, finenesses }).price ?? null).toBe(price);
 });
+
+describe("materials that are no metal (#640)", () => {
+  it.each([
+    ["Mirvari boyunbağı", "PEARL"],
+    ["Süni mirvari boyunbağı", "FAUX_PEARL"],
+    ["Imitation pearl necklace", "FAUX_PEARL"],
+    ["Колье из искусственного жемчуга", "FAUX_PEARL"],
+    ["Колье из жемчуга", "PEARL"],
+    ["Dəri qolbaq", "LEATHER"],
+    ["Süni dəri qolbaq", "FAUX_LEATHER"],
+    ["Mother of pearl pendant", "MOTHER_OF_PEARL"],
+    ["Əqiq təsbeh qolbaq", "AGATE"],
+    ["Pələng gözü qolbaq", "TIGER_EYE"],
+    ["Браслет из янтаря", "AMBER"],
+    ["Bürünc üzük", "BRONZE"],
+    ["Кулон из мельхиора", "CUPRONICKEL"],
+    ["Çəhrayı qızıl suyuna salınmış sırğa", "ROSE_GOLD_PLATED"],
+    ["Rose gold plated earrings", "ROSE_GOLD_PLATED"],
+    ["Rodium örtüklü sırğa", "RHODIUM_PLATED"],
+  ])("reads %j as %s", (text, material) => {
+    expect(read(text)).toMatchObject({ metal: null, material });
+  });
+
+  it.each([
+    "Mirvarili sırğa",
+    "Sırğa, 585 əyar, mirvari",
+    "Earrings with pearls",
+    "Yalançı firuzə üzük",
+    "Dəri və ağac qolbaq",
+    "Üzük, dəri qutuda",
+    "Həssas dəri üçün sırğa",
+    "Firuzə rəngli sırğa",
+    "Gümüş üzük, əqiq daşı",
+  ])("leaves the material of %j to the seller", (text) => {
+    expect(read(text).material).toBeNull();
+  });
+});
