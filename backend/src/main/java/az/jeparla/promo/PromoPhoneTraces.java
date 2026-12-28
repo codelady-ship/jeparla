@@ -16,8 +16,6 @@ import org.springframework.stereotype.Component;
 public class PromoPhoneTraces {
 
     private static final Logger log = LoggerFactory.getLogger(PromoPhoneTraces.class);
-    /** Keeps these hashes apart from those of the seller declarations, which use the same key. */
-    private static final String LABEL = "promo-phone:";
 
     private final JdbcTemplate jdbc;
     private final LabelPseudonym pseudonym;
@@ -53,7 +51,8 @@ public class PromoPhoneTraces {
                 "SELECT EXISTS (SELECT 1 FROM promo_used_phones WHERE phone_hash = ?)", Boolean.class, hash(phone)));
     }
 
+    /** The prefix keeps these hashes apart from those of the seller declarations, which use the same key. */
     private String hash(String phone) {
-        return pseudonym.of(LABEL + phone);
+        return pseudonym.of("promo-phone:" + phone);
     }
 }
