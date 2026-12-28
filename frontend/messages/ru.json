@@ -3496,6 +3496,7 @@
       "SAMPLE_STORE_CREATED": "Магазин-образец создан",
       "SAMPLE_STORE_OPENED": "Страница-образец открыта на сайте",
       "SAMPLE_STORE_HIDDEN": "Страница-образец скрыта",
+      "SAMPLE_PRODUCT_DELETED": "Товар страницы-образца удалён",
       "SAMPLE_PRODUCT_SHOWN": "Товар страницы-образца показан",
       "SAMPLE_PRODUCT_HIDDEN": "Товар страницы-образца скрыт",
       "SAMPLE_STORE_DELETED": "Магазин-образец удалён",

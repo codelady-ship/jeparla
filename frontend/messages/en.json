@@ -3496,6 +3496,7 @@
       "SAMPLE_STORE_CREATED": "Sample store created",
       "SAMPLE_STORE_OPENED": "Sample page opened on the site",
       "SAMPLE_STORE_HIDDEN": "Sample page hidden",
+      "SAMPLE_PRODUCT_DELETED": "Sample product deleted",
       "SAMPLE_PRODUCT_SHOWN": "Sample product shown on its page",
       "SAMPLE_PRODUCT_HIDDEN": "Sample product hidden",
       "SAMPLE_STORE_DELETED": "Sample store deleted",

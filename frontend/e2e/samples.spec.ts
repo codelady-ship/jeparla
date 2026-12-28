@@ -18,9 +18,10 @@ const PAGE = "/az/stores/uydurma-zergerlik";
 const SOURCE = "Mağaza hələ təsdiqləməyib. Məlumat onun Instagram səhifəsindəndir.";
 
 async function noSideScroll(page: Page) {
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-  ).toBeLessThanOrEqual(0);
+  // Polled: right after a resize the page may still have its old layout.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+    .toBeLessThanOrEqual(0);
 }
 
 async function signIn(page: Page) {
