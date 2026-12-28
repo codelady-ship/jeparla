@@ -64,6 +64,14 @@ export type AdminSampleStore = {
   status: "DRAFT" | "OPEN" | "HIDDEN";
   whatsapp: string | null;
   page: SampleStore;
+  /** Every product, also those the page leaves out. */
+  products: {
+    id: number;
+    ref: string;
+    name: LocalizedText;
+    image: string | null;
+    hiddenBy: "ADMIN" | "WAITING" | null;
+  }[];
   linkExpiresAt: string | null;
   claim: {
     storeId: number | null;
@@ -94,6 +102,8 @@ export type SampleImportResult = {
     products: number;
     productsNew: number;
     productsChanged: number;
+    /** On the page already, and waiting for a photo again. */
+    productsHidden: number;
     photosToUpload: number;
     videosToUpload: number;
     gaps: { metal: number; fineness: number; weight: number; price: number };

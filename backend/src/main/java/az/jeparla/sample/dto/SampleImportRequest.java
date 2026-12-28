@@ -14,10 +14,15 @@ import java.util.List;
  */
 public record SampleImportRequest(boolean dryRun, @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Store> stores) {
 
-    /** One line of stores.csv with its products. */
+    /**
+     * One line of stores.csv with its products.
+     *
+     * @param waiting numbers of the products that wait for a photo: one that is on the page already is hidden
+     */
     public record Store(String slug, String name, String instagram, String whatsapp, String city, String address,
             String kind, String descriptionAz, String descriptionEn, String descriptionRu,
-            @NotNull @Size(max = 60) List<@NotNull @Valid Product> products) {
+            @NotNull @Size(max = 60) List<@NotNull @Valid Product> products,
+            @Size(max = 60) List<@NotNull @Size(max = 20) String> waiting) {
     }
 
     /** One line of products.csv. */

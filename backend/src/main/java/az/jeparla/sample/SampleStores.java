@@ -28,6 +28,7 @@ import org.springframework.stereotype.Repository;
  * The SQL of the sample store pages (V102). A page is public while it is OPEN and nobody has taken it over, or the
  * store that did was never approved: it waits, or an admin refused it. From its first approval on the store's own page
  * answers at the same address, and the products it has not finished yet are shown there ({@link #waitingProducts}).
+ * With nothing to show (every product hidden, V106) there is no page either.
  */
 @Repository
 public class SampleStores {
@@ -38,8 +39,10 @@ public class SampleStores {
             FROM sample_stores m LEFT JOIN stores s ON s.id = m.store_id
             """;
 
-    private static final String PUBLIC = " WHERE m.status = 'OPEN' AND (m.claimed_at IS NULL"
-            + " OR (s.id IS NOT NULL AND s.approved_at IS NULL))";
+    private static final String PUBLIC = """
+             WHERE m.status = 'OPEN' AND (m.claimed_at IS NULL OR (s.id IS NOT NULL AND s.approved_at IS NULL))
+               AND EXISTS (SELECT 1 FROM sample_products p JOIN sample_images i ON i.sample_product_id = p.id
+                           WHERE p.sample_store_id = m.id AND p.hidden_by IS NULL)""";
 
     private final JdbcTemplate jdbc;
 
@@ -173,6 +176,12 @@ public class SampleStores {
                 DELETE FROM product_drafts d USING sample_products p
                 WHERE p.sample_store_id = ? AND d.id = p.draft_id AND d.source = 'TEXT' AND d.store_id = ?
                 """, id, fromStoreId);
+        takeBackPhotos(id);
+        jdbc.update("UPDATE sample_products SET product_id = NULL WHERE sample_store_id = ?", id);
+    }
+
+    /** The shared photos and clips of the page leave the products of the store that has them. */
+    public void takeBackPhotos(long id) {
         jdbc.update("""
                 DELETE FROM product_images o USING sample_images i JOIN sample_products p ON p.id = i.sample_product_id
                 WHERE p.sample_store_id = ? AND o.storage_key = i.storage_key
@@ -191,7 +200,20 @@ public class SampleStores {
                 UPDATE sample_videos v SET handed_over = FALSE FROM sample_products p
                 WHERE p.id = v.sample_product_id AND p.sample_store_id = ?
                 """, id);
-        jdbc.update("UPDATE sample_products SET product_id = NULL WHERE sample_store_id = ?", id);
+    }
+
+    /** Whether the store that took the page over was ever approved. */
+    public boolean everApproved(long id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM sample_stores m JOIN stores s ON s.id = m.store_id
+                               WHERE m.id = ? AND s.approved_at IS NOT NULL)
+                """, Boolean.class, id));
+    }
+
+    /** An admin turned down the product made of it: the prepared version is not shown again either. */
+    public void refuseProduct(long storeProductId) {
+        jdbc.update("UPDATE sample_products SET product_id = NULL, draft_id = NULL WHERE product_id = ?",
+                storeProductId);
     }
 
     /** The draft {@code storeId} has of the product, if it got one from a store before it. */
@@ -223,14 +245,15 @@ public class SampleStores {
     public List<ImageRow> imagesFor(long storeProductId) {
         return jdbc.query("""
                 SELECT i.* FROM sample_images i JOIN sample_products p ON p.id = i.sample_product_id
-                WHERE p.product_id = ? AND i.ai_generated AND NOT i.handed_over ORDER BY i.position, i.id
+                WHERE p.product_id = ? AND p.hidden_by IS NULL AND i.ai_generated AND NOT i.handed_over
+                ORDER BY i.position, i.id
                 """, SampleStores::image, storeProductId);
     }
 
     public Optional<VideoRow> videoFor(long storeProductId) {
         return one(jdbc.query("""
                 SELECT v.* FROM sample_videos v JOIN sample_products p ON p.id = v.sample_product_id
-                WHERE p.product_id = ? AND NOT v.handed_over
+                WHERE p.product_id = ? AND p.hidden_by IS NULL AND NOT v.handed_over
                 """, SampleStores::video, storeProductId));
     }
 
@@ -318,6 +341,11 @@ public class SampleStores {
                 """, d.nameAz(), d.nameEn(), d.nameRu(), d.descriptionAz(), d.descriptionEn(), d.descriptionRu(),
                 d.categoryId(), name(d.metal()), name(d.material()), d.fineness(), d.weightGrams(), d.size(),
                 d.price(), d.postUrl(), d.postDate(), id);
+    }
+
+    /** {@code null} shows the product again. */
+    public void hideProduct(long id, SampleHidden by) {
+        jdbc.update("UPDATE sample_products SET hidden_by = ? WHERE id = ?", name(by), id);
     }
 
     /** Photos of every product of the page: the studio photo first, then the store's own. */
@@ -420,6 +448,7 @@ public class SampleStores {
     private static ProductRow product(ResultSet rs, int row) throws SQLException {
         String metal = rs.getString("metal");
         String material = rs.getString("material");
+        String hidden = rs.getString("hidden_by");
         return new ProductRow(rs.getLong("id"), rs.getLong("sample_store_id"), rs.getString("category_slug"),
                 new ProductData(rs.getString("ref"), rs.getString("name_az"), rs.getString("name_en"),
                         rs.getString("name_ru"), rs.getString("description_az"), rs.getString("description_en"),
@@ -428,7 +457,8 @@ public class SampleStores {
                         material == null ? null : FashionMaterial.valueOf(material),
                         rs.getObject("fineness", Integer.class), rs.getBigDecimal("weight_grams"),
                         rs.getString("size"), rs.getBigDecimal("price"), rs.getString("post_url"),
-                        rs.getObject("post_date", LocalDate.class)));
+                        rs.getObject("post_date", LocalDate.class)),
+                hidden == null ? null : SampleHidden.valueOf(hidden));
     }
 
     private static ImageRow image(ResultSet rs, int row) throws SQLException {

@@ -134,7 +134,7 @@ export function ProductForm({
   occasions?: Option[];
   /** What the store sells (#128): FASHION stores add bijouterie, MIXED stores choose per new product. */
   sellerKind?: SellerKind;
-  /** "new" or the product id. */
+  /** "new", "draft-<id>" or the product id. */
   draftKey: string;
   /** The draft in this browser belongs to this store. */
   storeId: number;

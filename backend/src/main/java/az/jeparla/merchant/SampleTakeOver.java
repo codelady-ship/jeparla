@@ -90,9 +90,10 @@ class SampleTakeOver {
             if (samples.draftOf(product.id(), store.getId()).isPresent()) {
                 continue;
             }
-            // The private file of a photo a refused store has used already is gone: the chat asks for another.
+            // The photo of a hidden product was turned down, and the private file of one a refused store has used is
+            // gone: the chat asks for another.
             ProductDraft draft = photos.getOrDefault(product.id(), List.of()).stream().findFirst()
-                    .filter(image -> !image.handedOver()).map(image -> {
+                    .filter(image -> product.hiddenBy() == null && !image.handedOver()).map(image -> {
                         samples.markHandedOver(image.id());
                         return new ProductDraft(store.getId(), ProductDraft.Source.PHOTO, image.storageKey(),
                                 image.contentType(), image.width(), image.height(), null, values, now);

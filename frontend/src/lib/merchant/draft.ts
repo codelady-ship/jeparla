@@ -3,8 +3,8 @@ import { onForget, PRODUCT_DRAFT_KEY as PREFIX } from "./chat/forget";
 import { rebaseDraft } from "./rebase";
 
 /**
- * Product form drafts in localStorage: one for a new product ("new") and one per
- * edited product id, under the id of the store and gone at sign-out (#648), so a refresh or a closed tab loses nothing. Images are kept
+ * Product form drafts in localStorage: one for a new product ("new") and one per edited product id, under the id of
+ * the store and gone at sign-out (#648), so a refresh or a closed tab loses nothing. Images are kept
  * as downscaled data URLs until the backend upload exists; if the browser runs
  * out of space the draft still lives for this page view.
  */
@@ -102,6 +102,7 @@ export function afterFailedSave(
 }
 
 export const STEPS = 5;
+
 type Store = {
   subscribe(cb: () => void): () => void;
   get(): ProductDraft;

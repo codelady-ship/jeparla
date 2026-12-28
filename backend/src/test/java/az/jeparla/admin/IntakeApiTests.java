@@ -131,7 +131,8 @@ class IntakeApiTests extends MerchantApiTestBase {
         draftWithPhoto(seller);
 
         assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).as("one per batch, not per photo").isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT link FROM notifications WHERE user_id = ?", String.class, admin))
+        assertThat(jdbc.queryForObject("SELECT link FROM notifications WHERE user_id = ? AND kind = 'STORE_UPLOADS_ARRIVED'",
+                String.class, admin))
                 .isEqualTo("/admin/intake/" + seller.storeId());
         mvc.perform(get(QUEUE + "/" + seller.storeId()).with(AdminTestTokens.admin(admin)))
                 .andExpect(status().isOk())

@@ -275,12 +275,14 @@ public class AdminModerationService {
                 requireStatus(from, ProductStatus.IN_REVIEW);
                 reason = requireReason(request.reason());
                 product.returnToSeller(reason);
+                samples.refuseProduct(product.getId());
                 kind = NotificationKind.PRODUCT_RETURNED;
             }
             default -> {
                 requireStatus(from, ProductStatus.APPROVED);
                 reason = requireReason(request.reason());
                 product.deactivate(reason);
+                samples.refuseProduct(product.getId());
                 kind = NotificationKind.PRODUCT_DEACTIVATED;
             }
         }

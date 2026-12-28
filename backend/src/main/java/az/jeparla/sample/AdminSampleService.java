@@ -1,5 +1,6 @@
 package az.jeparla.sample;
 
+import az.jeparla.admin.AuditDetails;
 import az.jeparla.admin.AuditService;
 import az.jeparla.admin.AuditTargetType;
 import az.jeparla.auth.PhoneNumbers;
@@ -84,7 +85,7 @@ public class AdminSampleService {
         StoreRow row = locked(id);
         SampleStatus status = open ? SampleStatus.OPEN : SampleStatus.HIDDEN;
         if (row.status() != status) {
-            if (open && samples.images(id).isEmpty()) {
+            if (open && views.page(row).products().isEmpty()) {
                 throw new ApiException(HttpStatus.CONFLICT, "sample.empty");
             }
             samples.setStatus(id, status);
@@ -94,10 +95,28 @@ public class AdminSampleService {
         return views.admin(locked(id));
     }
 
-    /** For good, with the photos, videos and requests. What a store took over already is its own and stays. */
+    /** Leaves one product out of the page or shows it again; the import keeps the admin's decision. */
+    @Transactional
+    public AdminSampleStoreDto showProduct(long id, long productId, boolean open) {
+        StoreRow row = locked(id);
+        ProductRow product = samples.product(productId).filter(p -> p.sampleStoreId() == id)
+                .orElseThrow(ApiException::notFound);
+        SampleHidden hiddenBy = open ? null : SampleHidden.ADMIN;
+        if (product.hiddenBy() != hiddenBy) {
+            samples.hideProduct(productId, hiddenBy);
+            audit.record(open ? "SAMPLE_PRODUCT_SHOWN" : "SAMPLE_PRODUCT_HIDDEN", AuditTargetType.SAMPLE_STORE, id,
+                    row.data().name(), null, AuditDetails.of("ref", product.data().ref()));
+        }
+        return views.admin(row);
+    }
+
+    /** For good, with the photos, videos and requests. What an approved store took over is its own and stays. */
     @Transactional
     public void delete(long id) {
         StoreRow row = locked(id);
+        if (!samples.everApproved(id)) {
+            samples.takeBackPhotos(id);
+        }
         files.deleteAfterCommit(samples.images(id));
         files.deleteVideosAfterCommit(samples.videos(id));
         samples.delete(id);

@@ -1,6 +1,15 @@
 "use client";
 
-import { Check, Clock, ImagePlus, Loader2, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import {
+  Check,
+  Clock,
+  ImageOff,
+  ImagePlus,
+  Loader2,
+  Pencil,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,11 +28,14 @@ import { cn } from "cn";
 export function PhotoThumb({
   url,
   alt,
+  missing,
   photo,
   className,
 }: {
   url?: string;
   alt: string;
+  /** Said instead of an empty tile when the photo is not kept any more. */
+  missing?: string;
   photo?: ChatPhoto;
   className?: string;
 }) {
@@ -33,6 +45,12 @@ export function PhotoThumb({
         // A local object URL or a private 15-minute link: not for the image optimizer or any cache.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt={alt} className="size-full object-cover" />
+      )}
+      {!url && missing && (
+        <span className="flex size-full items-center justify-center text-muted-foreground">
+          <ImageOff aria-hidden className="size-5" />
+          <span className="sr-only">{missing}</span>
+        </span>
       )}
       {photo?.upload === "sending" && (
         <span className="absolute inset-0 flex items-center justify-center bg-background/50">

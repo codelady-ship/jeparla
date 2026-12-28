@@ -48,6 +48,14 @@ public class Notification extends CreatedEntity {
     @Column(name = "read_at")
     private Instant readAt;
 
+    /** The store an admin notice is about ({@link AdminNotices}), or null. */
+    @Column(name = "store_id", insertable = false, updatable = false)
+    private Long storeId;
+
+    /** How many events of the same kind and store this row stands for. */
+    @Column(name = "item_count", insertable = false, updatable = false)
+    private int itemCount = 1;
+
     protected Notification() {
     }
 
@@ -89,6 +97,14 @@ public class Notification extends CreatedEntity {
 
     public String getLink() {
         return link;
+    }
+
+    public Long getStoreId() {
+        return storeId;
+    }
+
+    public int getItemCount() {
+        return itemCount;
     }
 
     public Instant getReadAt() {

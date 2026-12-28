@@ -23,7 +23,7 @@ class SampleReaderTests {
 
     private static Store store(String slug, String whatsapp, Product... products) {
         return new Store(slug, "Test Zərgər", "@test.zerger", whatsapp, "", null, "PRECIOUS", "", "", "",
-                List.of(products));
+                List.of(products), null);
     }
 
     private static Product product(String ref, String metal, String fineness, String weight, String price,

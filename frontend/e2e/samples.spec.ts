@@ -227,6 +227,7 @@ test("admin previews a package, imports it and gets the links", async ({ page },
               products: 1,
               productsNew: 1,
               productsChanged: 0,
+              productsHidden: 0,
               photosToUpload: 1,
               videosToUpload: 1,
               gaps: { metal: 1, fineness: 1, weight: 1, price: 1 },
@@ -271,6 +272,23 @@ test("admin previews a package, imports it and gets the links", async ({ page },
   expect(calls.filter((c) => c === "PUT /storage")).toHaveLength(2);
   expect(of("images")).toEqual(["POST /products/5/images/uploads", "POST /products/5/images"]);
   expect(of("video")).toEqual(["POST /products/5/video/uploads", "POST /products/5/video"]);
+
+  await page.getByText("Məhsullar: 3, gizli: 1").click();
+  await expect(page.getByText("Yeni şəkil gözləyir, səhifədə görünmür")).toBeVisible();
+  await noSideScroll(page);
+  await expectNoA11yViolations(page);
+  if (process.env.SAMPLE_SHOTS)
+    await page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: "Uydurma Zərgərlik" }) })
+      .screenshot({
+        path: `${process.env.SAMPLE_SHOTS}/09-admin-mehsul-gizlet-${info.project.name}.png`,
+      });
+  await page.getByRole("button", { name: "Gizlət: Qaşlı üzük" }).click();
+  await expect(page.getByText("Məhsul səhifədən gizlədildi.")).toBeVisible();
+  expect(calls).toContain("PUT /1/products/1/status");
+  await page.getByRole("button", { name: "Göstər: Gümüş zəncir" }).click();
+  await expect(page.getByText("Məhsul səhifədə görünür.")).toBeVisible();
 
   await page.getByRole("button", { name: "Yeni link: Uydurma Zərgərlik" }).click();
   const links = page.getByRole("textbox", { name: "Hazır linklər" });
