@@ -25,6 +25,9 @@ async function cached<T>(path: string, query: Query | undefined, profile: Profil
   return apiFetch<T>(path, { query });
 }
 
+/** "No such store" and the like: an answer that an approval makes wrong at once. */
+export const MISSING_TAG = "missing";
+
 /** Its own tag: a sample page that an admin hides or deletes (#646) leaves the cache at once. */
 export const SAMPLES_TAG = "samples";
 
@@ -42,8 +45,9 @@ async function cachedOrNull<T>(path: string, query?: Query): Promise<T | null> {
   try {
     return await apiFetch<T>(path, { query });
   } catch (e) {
-    if (isNotFound(e)) return null;
-    throw e;
+    if (!isNotFound(e)) throw e;
+    cacheTag(MISSING_TAG);
+    return null;
   }
 }
 

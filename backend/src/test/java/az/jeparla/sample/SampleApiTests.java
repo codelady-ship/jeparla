@@ -2,6 +2,7 @@ package az.jeparla.sample;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -248,6 +249,52 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.requests", hasSize(0)));
     }
 
+    /** Made-up "this is my store" requests must not keep a store from asking for its page to go. */
+    @Test
+    void manyOwnerRequestsDoNotBlockARemoval() throws Exception {
+        long id = openPage();
+        jdbc.update("""
+                INSERT INTO sample_requests (sample_store_id, kind, phone, created_at)
+                SELECT ?, 'OWNER', '+99450' || (1000000 + n), now() FROM generate_series(1, 20) n
+                """, id);
+        String url = PUBLIC + "/" + slug + "/requests";
+        mvc.perform(json(post(url), "{\"kind\": \"OWNER\", \"phone\": \"050 765 43 21\"}").with(from("203.0.113.64")))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.requests_full"));
+        mvc.perform(json(post(url), "{\"kind\": \"REMOVE\", \"phone\": \"050 765 43 21\"}").with(from("203.0.113.64")))
+                .andExpect(status().isNoContent());
+        assertThat(notices("SAMPLE_REMOVAL_REQUESTED")).isEqualTo(1);
+    }
+
+    @Test
+    void aProductWithOnlyAnAiPhotoComesWithItsValuesAndAsksForAPhoto() throws Exception {
+        String onlyStudio = packageJson(false, "3.5").replace("\"fineness\": \"\"", "\"fineness\": \"585\"")
+                .replace(", {\"sha256\": \"" + sha256(original) + "\", \"aiGenerated\": false}", "");
+        assertThat(onlyStudio).doesNotContain(sha256(original));
+        upload(runImport(onlyStudio));
+        String token = token(sampleId());
+        mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.65")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.productCount").value(1));
+
+        long owner = newMerchant();
+        long storeId = id(mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(owner)))
+                .andExpect(status().isCreated()).andReturn());
+        String drafts = body(mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].source").value("TEXT"))
+                .andExpect(jsonPath("$[0].imageUrl").isEmpty())
+                .andExpect(jsonPath("$[0].suggestedName").value("Kulonlu sep"))
+                .andExpect(jsonPath("$[0].suggestedPrice").value("185.00"))
+                .andExpect(jsonPath("$[0].suggestedWeight").value("3.500"))
+                .andExpect(jsonPath("$[0].pageText").value(containsString("585"))).andReturn());
+        // No photo of the store waits for the admins to prepare.
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_drafts WHERE store_id = ? AND image_key IS NOT NULL",
+                Long.class, storeId)).isZero();
+
+        int draft = JsonPath.read(drafts, "$[0].id");
+        mvc.perform(delete("/api/v1/merchant/drafts/" + draft).with(merchant(owner)))
+                .andExpect(status().isNoContent());
+    }
+
     @Test
     void theLinkHandsThePageOverOnceAndTheStoreWaitsForApproval() throws Exception {
         long id = openPage();
@@ -256,7 +303,7 @@ class SampleApiTests extends MerchantApiTestBase {
                 .isNotEqualTo(token);
         mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.62")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Nümunə Zərgər"))
-                .andExpect(jsonPath("$.whatsapp").value("+994501112233"))
+                .andExpect(jsonPath("$.whatsapp").value("+994 50 *** ** 33"))
                 .andExpect(jsonPath("$.productCount").value(1));
 
         long owner = newMerchant();
@@ -295,6 +342,21 @@ class SampleApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void theNumberOfThePageOnTheStoreAloneIsNotAMatch() throws Exception {
+        long id = openPage();
+        long owner = newMerchant();
+        // The link shows the page's number, so a stranger can give it as the store's WhatsApp.
+        String claim = claimJson(token(id)).replace("050 123 45 67", "050 111 22 33");
+        jdbc.update("UPDATE users SET phone = '+994559998877' WHERE id = ?", owner);
+        mvc.perform(json(post("/api/v1/merchant/stores"), claim).with(merchant(owner))).andExpect(status().isCreated());
+        String same = "$[?(@.id == " + id + ")].claim.samePhone";
+        mvc.perform(get(ADMIN).with(admin())).andExpect(jsonPath(same, contains(false)));
+
+        jdbc.update("UPDATE users SET phone = NULL WHERE id = ?", owner);
+        mvc.perform(get(ADMIN).with(admin())).andExpect(jsonPath(same, contains(true)));
+    }
+
+    @Test
     void aRefusedStoreGivesThePageBack() throws Exception {
         long id = openPage();
         long stranger = newMerchant();
@@ -309,6 +371,19 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.slug").value(slug));
         mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner))).andExpect(jsonPath("$", hasSize(1)));
         mvc.perform(get("/api/v1/merchant/drafts").with(merchant(stranger))).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void approvingTheRefusedStoreAfterAllEndsTheLinkGivenToAnother() throws Exception {
+        long id = openPage();
+        long store = id(mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token(id)))
+                .with(merchant(newMerchant()))).andExpect(status().isCreated()).andReturn());
+        jdbc.update("UPDATE stores SET status = 'REJECTED', status_note = 'Başqa adam' WHERE id = ?", store);
+        String token = token(id);
+        mvc.perform(json(post("/api/v1/admin/stores/" + store + "/status"), "{\"status\": \"APPROVED\"}")
+                .with(admin())).andExpect(status().isOk());
+        mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(newMerchant())))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.link_invalid"));
     }
 
     @Test

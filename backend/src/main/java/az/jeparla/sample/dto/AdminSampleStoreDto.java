@@ -18,8 +18,8 @@ public record AdminSampleStoreDto(long id, SampleStatus status, String whatsapp,
      * The store that used the link.
      *
      * @param phone     the number its owner signed up with
-     * @param samePhone whether one of the numbers it gave is the one the sample was prepared with; null when the
-     *                  sample has no number
+     * @param samePhone whether every number it gave is the one the sample was prepared with; null when the sample has
+     *                  no number. The numbers are typed, not confirmed: a match does not prove who used the link
      */
     public record Claim(Long storeId, String storeName, StoreStatus storeStatus, String phone, String whatsapp,
             Boolean samePhone, Instant claimedAt) {

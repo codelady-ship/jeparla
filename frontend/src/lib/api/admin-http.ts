@@ -267,7 +267,8 @@ export const toVerification = (d: BackendDocument): VerificationRequest => ({
   store: { id: d.storeId, name: d.storeName, city: "" },
   check: KIND_OF[d.checkKind],
   product: d.productId ? { id: d.productId, name: d.productName ?? "" } : null,
-  taxId: d.checkKind === "DOCUMENTS" ? (d.taxId ?? null) : null,
+  // An expertise document is about the product: no VOEN belongs to its row, not even "none".
+  ...(d.checkKind === "DOCUMENTS" && { taxId: d.taxId ?? null }),
   documents: [{ id: d.id, kind: d.kind, fileName: d.fileName, pages: null }],
   submittedAt: d.createdAt,
   status: CHECK_OF[d.status],
