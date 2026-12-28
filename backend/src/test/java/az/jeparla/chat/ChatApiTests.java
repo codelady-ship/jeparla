@@ -290,7 +290,6 @@ class ChatApiTests extends MerchantApiTestBase {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         sync(seller, request(seller.storeId(), UUID.randomUUID(), 0, List.of(said(MONDAY, "a")), "{}", "null"))
                 .andExpect(status().isOk());
-        jdbc.update("DELETE FROM seller_declarations WHERE store_id = ?", seller.storeId());
         jdbc.update("DELETE FROM stores WHERE id = ?", seller.storeId());
         assertThat(jdbc.queryForObject("SELECT (SELECT count(*) FROM chat_messages WHERE store_id = ?)"
                 + " + (SELECT count(*) FROM chat_states WHERE store_id = ?)", Long.class, seller.storeId(),

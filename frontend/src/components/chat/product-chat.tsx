@@ -608,7 +608,10 @@ function OpenChat(props: ProductChatProps & { times: number }) {
     >
       <p className="mx-auto max-w-prose pb-1 text-center text-xs text-muted-foreground">
         {t("readBy")}{" "}
-        <Link href="/legal/privacy" className="underline underline-offset-2">
+        <Link
+          href="/legal/privacy"
+          className="inline-flex min-h-11 items-center underline underline-offset-2"
+        >
           {t("privacy")}
         </Link>
       </p>
