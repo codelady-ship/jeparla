@@ -84,8 +84,12 @@ async function Chat({ params, searchParams }: Pick<Props, "params" | "searchPara
         }
       >
         <Link
-          href="/admin/chats"
-          className={buttonVariants({ variant: "outline", size: "lg", className: "self-start" })}
+          href={listHref("/admin/chats", { q, page: list })}
+          className={buttonVariants({
+            variant: "outline",
+            size: "lg",
+            className: "h-11 self-start",
+          })}
         >
           <ArrowLeft aria-hidden />
           {t("back")}

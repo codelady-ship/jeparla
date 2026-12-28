@@ -4442,8 +4442,8 @@
     "input": {
       "label": "Mesaj",
       "placeholder": "Mesaj yazın",
-      "caption": "Məlumatı yazın: əyar, çəki, qiymət",
-      "captionFashion": "Məlumatı yazın: material, qiymət",
+      "caption": "Əyar, çəki, qiymət",
+      "captionFashion": "Material, qiymət",
       "send": "Göndər",
       "photos": "Şəkil seç",
       "camera": "Şəkil çək",

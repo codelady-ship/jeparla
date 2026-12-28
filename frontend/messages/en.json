@@ -4442,8 +4442,8 @@
     "input": {
       "label": "Message",
       "placeholder": "Write a message",
-      "caption": "Write the details: fineness, weight, price",
-      "captionFashion": "Write the details: material, price",
+      "caption": "Fineness, weight, price",
+      "captionFashion": "Material, price",
       "send": "Send",
       "photos": "Choose photos",
       "camera": "Take a photo",

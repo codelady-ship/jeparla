@@ -100,7 +100,10 @@ async function Chats({ searchParams }: { searchParams: SP }) {
                       href={listHref(`/admin/chats/${c.storeId}`, { q, list: page })}
                       prefetch={false}
                       aria-label={t("openNamed", { store: c.storeName })}
-                      className={buttonVariants({ size: "lg", className: "shrink-0 self-start" })}
+                      className={buttonVariants({
+                        size: "lg",
+                        className: "h-11 shrink-0 self-start",
+                      })}
                     >
                       {t("open")}
                       <ArrowRight aria-hidden />

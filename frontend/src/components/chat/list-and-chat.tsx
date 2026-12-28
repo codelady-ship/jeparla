@@ -13,7 +13,10 @@ export function ListAndChat({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[24rem_minmax(0,1fr)] xl:gap-8">
+    <div
+      data-list-and-chat=""
+      className="flex flex-col gap-10 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[24rem_minmax(0,1fr)] xl:gap-8"
+    >
       {/* The negative margin leaves room for the focus rings. */}
       <div
         className={cn(

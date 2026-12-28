@@ -68,6 +68,15 @@ async function expectFits(page: Page) {
     ),
   );
   expect(Math.max(...wide), "wider than the screen").toBeLessThanOrEqual(0);
+  // Big enough for a thumb; a link inside a sentence has the height of its line.
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll("[data-chat-page], [data-list-and-chat]")]
+      .flatMap((el) => [...el.querySelectorAll("a, button, textarea, input:not([type=file])")])
+      .filter((el) => el.checkVisibility() && !el.closest("p"))
+      .filter((el) => el.getBoundingClientRect().height < 43.5)
+      .map((el) => `${el.getAttribute("aria-label") ?? el.textContent}`),
+  );
+  expect(small, "too small to tap").toEqual([]);
 }
 
 async function expectChatInSight(page: Page) {
