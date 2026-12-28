@@ -10,6 +10,10 @@ test.skip(!REAL_API, "the cache of the real API");
 test("a hidden or deleted store leaves every list and page at once", async ({ page }, info) => {
   test.setTimeout(180_000);
   allowNotFound();
+  // The photos of this run live on localhost, and Next resizes no picture of a private address: it answers 400.
+  await page.route("**/_next/image?*", (route) =>
+    route.fulfill({ path: "public/demo/ring-gold-1.jpg", contentType: "image/jpeg" }),
+  );
   const id = `${info.project.name}-${info.retry}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const slug = `kes-yoxlama-${id}`;
   const name = `Keş Yoxlama ${id}`;
@@ -53,7 +57,10 @@ test("a hidden or deleted store leaves every list and page at once", async ({ pa
   // Twice: the second answer is the cached one.
   for (const path of [...places, ...places]) {
     await page.goto(path);
-    await expect(page.getByRole("main").getByText(name).first()).toBeVisible();
+    // On a phone the first match is the store's box in the closed filter panel.
+    await expect(
+      page.getByRole("main").getByText(name).filter({ visible: true }).first(),
+    ).toBeVisible();
   }
   expect(await (await page.request.get(suggest)).text()).toContain(`${slug}-01`);
 
@@ -80,7 +87,9 @@ test("a hidden or deleted store leaves every list and page at once", async ({ pa
   await panel("Saytda aç");
   await expect(page.getByText("Səhifə saytda açıldı.")).toBeVisible();
   await page.goto(places[0]);
-  await expect(page.getByRole("main").getByText(name).first()).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText(name).filter({ visible: true }).first(),
+  ).toBeVisible();
 
   await panel("Həmişəlik sil");
   await page.getByRole("dialog").getByRole("button", { name: "Həmişəlik sil" }).click();
