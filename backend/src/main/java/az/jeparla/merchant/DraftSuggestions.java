@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -148,10 +147,26 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
         return YEAR.matcher(PHONE.matcher(text).replaceAll(" ")).replaceAll(" ");
     }
 
-    /** Lower case with Azerbaijani letters as ASCII, one character for one, so positions stay the same. */
+    /**
+     * Lower case with Azerbaijani letters as ASCII, one character for one, so positions stay the same. Not
+     * {@code String.toLowerCase}: it looks at the letters around every Greek capital sigma, so a page full of them
+     * took seconds.
+     */
     private static String fold(String text) {
-        return text.replace('İ', 'i').toLowerCase(Locale.ROOT).replace('ə', 'e').replace('ı', 'i').replace('ş', 's')
-                .replace('ç', 'c').replace('ğ', 'g').replace('ö', 'o').replace('ü', 'u');
+        char[] out = text.toCharArray();
+        for (int i = 0; i < out.length; i++) {
+            out[i] = switch (out[i]) {
+                case 'İ', 'ı' -> 'i';
+                case 'ə', 'Ə' -> 'e';
+                case 'ş', 'Ş' -> 's';
+                case 'ç', 'Ç' -> 'c';
+                case 'ğ', 'Ğ' -> 'g';
+                case 'ö', 'Ö' -> 'o';
+                case 'ü', 'Ü' -> 'u';
+                default -> Character.toLowerCase(out[i]);
+            };
+        }
+        return new String(out);
     }
 
     /** The words of the same part of the line before a number: after the last comma, sentence or price. */

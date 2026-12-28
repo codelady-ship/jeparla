@@ -1,9 +1,12 @@
 package az.jeparla.merchant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.Optional;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -104,5 +107,15 @@ class DraftSuggestionsTests {
                 .isEqualTo(price == null ? Optional.empty() : Optional.of(0));
         assertThat(Optional.ofNullable(read.weight()).map(v -> v.compareTo(weight == null ? BigDecimal.ZERO : weight)))
                 .isEqualTo(weight == null ? Optional.empty() : Optional.of(0));
+    }
+
+    @Test
+    void aPageOfGreekCapitalsIsReadAtOnce() {
+        String page = "Üzük Çəki: 3,2 q " + "Σ".repeat(DraftSuggestions.MAX_TEXT - 40);
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> {
+            for (int i = 0; i < 20; i++) {
+                assertThat(DraftSuggestions.of(page).weight()).isEqualByComparingTo("3.2");
+            }
+        });
     }
 }
