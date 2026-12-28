@@ -724,6 +724,12 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
         card(item);
       }
       if (s.group) s.group.photos = swap(s.group.photos);
+      if (s.question?.kind === "conflict" && s.question.photos) {
+        // Still the same open question, now about the new photo.
+        s.question.photos = swap(s.question.photos);
+        delete s.photos[event.key];
+        break;
+      }
       delete s.photos[event.key];
       advance();
       break;

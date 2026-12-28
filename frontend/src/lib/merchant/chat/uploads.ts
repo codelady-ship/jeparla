@@ -30,9 +30,13 @@ function next() {
   }
 }
 
-/** Photos of pieces still in the chat. */
+/** Photos of pieces still in the chat, and those that wait for "a correction or a new product". */
 const usedKeys = (s: ChatState) =>
-  new Set([...s.items.flatMap((i) => i.photos), ...(s.group?.photos ?? [])]);
+  new Set([
+    ...s.items.flatMap((i) => i.photos),
+    ...(s.group?.photos ?? []),
+    ...(s.question?.kind === "conflict" ? (s.question.photos ?? []) : []),
+  ]);
 
 const forget = (draftId: number) =>
   void sendJson("DELETE", `/api/merchant/drafts/${draftId}`, undefined);
