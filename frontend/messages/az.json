@@ -306,7 +306,8 @@
     "cartRemove": "Səbətdən çıxar",
     "cartFull": "Səbətdə ən çox 100 məhsul ola bilər. Yenisini əlavə etmək üçün birini çıxarın.",
     "cartOpen": "Səbətə bax",
-    "cartAdded": "Səbətə əlavə olundu."
+    "cartAdded": "Səbətə əlavə olundu.",
+    "askPrice": "Qiyməti soruşun"
   },
   "Catalog": {
     "title": "Kataloq",
@@ -3768,7 +3769,7 @@
     },
     "samples": {
       "title": "Nümunə mağazalar",
-      "intro": "Mağaza qoşulmamışdan əvvəl onun üçün hazırladığımız səhifələr. Hər səhifə \"Nümunə\" kimi işarələnir və axtarış sistemlərinə verilmir.",
+      "intro": "Mağaza qoşulmamışdan əvvəl onun üçün hazırladığımız səhifələr. Onlar saytda adi mağaza kimi görünür, mağazanın hələ təsdiqləmədiyi yazılır və səhifə axtarış sistemlərinə verilmir.",
       "open": "Saytda aç",
       "hide": "Gizlət",
       "remove": "Həmişəlik sil",
@@ -4681,26 +4682,13 @@
     }
   },
   "Samples": {
-    "badge": "Nümunə",
-    "notice": "Nümunə: bu səhifəni Jeparla mağazanın Instagram paylaşımları əsasında hazırlayıb. Mağaza hələ qoşulmayıb.",
-    "notJoined": "Mağaza hələ qoşulmayıb",
-    "storesTitle": "Nümunə səhifələr",
-    "productsTitle": "Nümunə səhifələrdəki məhsullar",
-    "allStores": "Bütün nümunə səhifələr",
+    "source": "Mağaza hələ təsdiqləməyib. Məlumat onun Instagram səhifəsindəndir.",
+    "message": "Salam! Jeparla-da bu məhsulla maraqlanıram: {product}",
+    "piece": "{name}. {url}",
     "instagram": "Instagram səhifəsi",
-    "photosOf": "{name}: şəkillər",
     "photo": "{name}, şəkil {number}",
-    "size": "ölçü {size}",
     "priceSource": "Instagram paylaşımındakı qiymət, {date}",
-    "askStore": "Mağazadan dəqiqləşdirilir: {what}",
-    "gap": {
-      "material": "material",
-      "fineness": "əyar",
-      "weight": "çəki",
-      "price": "qiymət"
-    },
     "post": "Instagram paylaşımı",
-    "postOf": "Instagram paylaşımı: {name}",
     "request": {
       "OWNER": {
         "button": "Bu mənim mağazamdır",

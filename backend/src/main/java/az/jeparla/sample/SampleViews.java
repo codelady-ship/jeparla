@@ -41,7 +41,8 @@ class SampleViews {
                 .filter(p -> p.hiddenBy() == null && images.containsKey(p.id()))
                 .map(p -> product(p.categorySlug(), p.data(), images.get(p.id()), videos.get(p.id()))).toList();
         return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
-                InstagramHandle.url(d.instagram()), d.kind(), LocalizedTextDto.of(d.description()), products);
+                InstagramHandle.url(d.instagram()), d.whatsapp(), d.kind(), LocalizedTextDto.of(d.description()),
+                products);
     }
 
     AdminSampleStoreDto admin(StoreRow row) {
