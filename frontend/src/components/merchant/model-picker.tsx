@@ -53,6 +53,7 @@ export function ModelPicker({
             type="button"
             variant="outline"
             size="sm"
+            className="max-sm:h-11"
             onClick={all}
             disabled={count === models.length}
           >
@@ -62,6 +63,7 @@ export function ModelPicker({
             type="button"
             variant="ghost"
             size="sm"
+            className="max-sm:h-11"
             onClick={() => onChange([])}
             disabled={count === 0}
           >

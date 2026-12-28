@@ -48,8 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/about", 0.5),
     entry("/contact", 0.4),
     ...LEGAL_DOCS.map((doc) => entry(`/legal/${doc}`, 0.3, LEGAL_UPDATED)),
-    ...categories.map((c) => entry(`/categories/${c.slug}`, 0.7)),
-    // Occasion collections (#115): an empty one is an honest empty page, not listed.
+    // An empty category or occasion collection (#115) is an honest empty page, not listed (#601).
+    ...categories.filter((c) => c.productCount > 0).map((c) => entry(`/categories/${c.slug}`, 0.7)),
     entry("/collections", 0.7),
     ...collections
       .filter((c) => c.productCount > 0)

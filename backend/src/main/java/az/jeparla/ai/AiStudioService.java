@@ -253,8 +253,7 @@ public class AiStudioService {
     @Transactional
     public AiJobDto approve(long jobId, long assetId) {
         AiJob job = jobs.findById(jobId).orElseThrow(ApiException::notFound);
-        Product product = products.ownedWritable(job.getProductId());
-        products.lockStore(product);
+        Product product = lockForDecision(job);
         if (job.getStatus() != AiJobStatus.REVIEW_REQUIRED) {
             throw new ApiException(HttpStatus.CONFLICT, "ai.job_state");
         }
@@ -300,11 +299,19 @@ public class AiStudioService {
         return view(job, results);
     }
 
+    /** Locks the store, the product and the job, and reads them again: a second press sees the first one (#410). */
+    private Product lockForDecision(AiJob job) {
+        Product product = products.ownedWritable(job.getProductId());
+        products.lockStore(product);
+        locks.lockReview(product.getStore(), job);
+        return product;
+    }
+
     /** The seller does not want any result: the job is CANCELLED and its files are deleted. */
     @Transactional
     public AiJobDto reject(long jobId) {
         AiJob job = jobs.findById(jobId).orElseThrow(ApiException::notFound);
-        products.ownedWritable(job.getProductId());
+        lockForDecision(job);
         if (job.getStatus() != AiJobStatus.REVIEW_REQUIRED) {
             throw new ApiException(HttpStatus.CONFLICT, "ai.job_state");
         }
@@ -319,8 +326,7 @@ public class AiStudioService {
     @Transactional
     public AiJobDto retry(long jobId) {
         AiJob job = jobs.findById(jobId).orElseThrow(ApiException::notFound);
-        Product product = products.ownedWritable(job.getProductId());
-        products.lockStore(product);
+        lockForDecision(job);
         if (job.getStatus() != AiJobStatus.FAILED) {
             throw new ApiException(HttpStatus.CONFLICT, "ai.job_state");
         }
@@ -339,7 +345,7 @@ public class AiStudioService {
     @Transactional
     public void delete(long jobId) {
         AiJob job = jobs.findById(jobId).orElseThrow(ApiException::notFound);
-        products.ownedWritable(job.getProductId());
+        lockForDecision(job);
         if (job.getStatus() == AiJobStatus.CANCELLED) {
             return;
         }

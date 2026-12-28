@@ -129,7 +129,7 @@ public class PriceDropService {
     }
 
     /**
-     * Tells the drops that had to wait for another day because of a stock notice (#428): only to buyers who still
+     * Tells the drops that had to wait for another day because the product was already told about (#428, #550): only to buyers who still
      * watch the product, and only when today's price is still below the one they saw. Call inside a transaction.
      */
     public BatchResult waitingBatch(Instant now) {
@@ -171,11 +171,13 @@ public class PriceDropService {
         Map<Long, BigDecimal> toNotify = new LinkedHashMap<>();
         for (Watcher watcher : watchers) {
             Notice notice = notices.get(watcher.userId());
-            if (notice != null && !notice.notifiedAt().isBefore(today)) {
-                continue;
-            }
             BigDecimal seen = lowestSeen(watcher, notice, currency, fallback.apply(watcher.userId()));
             if (seen == null || current.compareTo(seen) >= 0) {
+                continue;
+            }
+            if (notice != null && !notice.notifiedAt().isBefore(today)) {
+                // One notice a day: what it fell to since is told tomorrow, if it holds (#550).
+                store.saveWaitingDrop(watcher.userId(), product.id(), seen, currency, now);
                 continue;
             }
             if (targetReached.contains(watcher.userId())) {

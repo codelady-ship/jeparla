@@ -41,7 +41,7 @@ public class AiJobParameters {
         Product product = entityManager.find(Product.class, job.getProductId());
         Audience audience = product == null ? Audience.UNISEX : product.getAudience();
         if (product != null) {
-            parameters.put("pose", CategoryPoses.text(CategoryPoses.of(product.getCategory())));
+            parameters.put("pose", CategoryPoses.text(product.getCategory()));
         }
         var model = models.forJob(job.getModelId());
         if (model.isPresent()) {
