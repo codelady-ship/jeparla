@@ -4,7 +4,12 @@ import { Camera, Crop, ImageOff, Loader2, Search, SlidersHorizontal, Upload } fr
 import Image from "next/image";
 import { useLocale } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
-import { FashionBadge, type FashionLabels, fashionLabel } from "@/components/product/fashion-badge";
+import {
+  labelsOf,
+  MaterialBadge,
+  type MaterialLabels,
+  materialLabel,
+} from "@/components/product/material-badge";
 import { Link } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/money";
 import {
@@ -40,7 +45,7 @@ export type PhotoSearchLabels = {
   notConfigured: string;
   aiBadge: string;
   /** Bijouterie (#128) is marked apart from precious jewelry in the results. */
-  fashion: FashionLabels;
+  material: MaterialLabels;
   crop: { title: string; hint: string; frame: string; search: string; whole: string };
   filters: {
     title: string;
@@ -533,9 +538,9 @@ export default function ImageSearchPanel({
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {formatPrice(p.priceFrom.amount, locale)}
                       </span>
-                      <FashionBadge
+                      <MaterialBadge
                         product={p}
-                        label={fashionLabel(p, (key) => labels.fashion[key])}
+                        label={materialLabel(p, labelsOf(labels.material))}
                       />
                     </Link>
                   </li>

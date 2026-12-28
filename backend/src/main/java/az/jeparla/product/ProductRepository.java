@@ -72,11 +72,10 @@ public interface ProductRepository extends NoDeleteRepository<Product, Long>, Pr
             + " and p.category.id in :categoryIds group by s.id")
     List<Object[]> countListedByStore(@Param("categoryIds") Collection<Long> categoryIds);
 
-    /** {@code [storeId, material]}: which of {@code materials} the listed products of these stores are made of (#592). */
+    /** {@code [storeId, material]}: what the listed bijouterie of these stores is made of (#639). */
     @Query("select distinct s.id, p.material from Product p join p.store s where " + PUBLIC + " and " + HAS_LIVE_VARIANT
-            + " and p.category.id in :categoryIds and s.id in :storeIds and p.material in :materials")
+            + " and p.category.id in :categoryIds and s.id in :storeIds and p.material is not null")
     List<Object[]> listedMaterialsOfStores(@Param("storeIds") Collection<Long> storeIds,
-            @Param("materials") Collection<FashionMaterial> materials,
             @Param("categoryIds") Collection<Long> categoryIds);
 
     /** {@code [collectionId, count]} of listed products in the given (visible) categories, per collection (#115). */

@@ -260,8 +260,8 @@
     "specs": "{metal} {fineness} · {weight}",
     "compareFull": "You can compare up to 4 items: more is unreadable on a phone. Remove one first to add another.",
     "compareOpen": "Go to compare",
-    "fashionBadge": "Fashion jewelry",
-    "metalLabel": {
+    "materialBadge": {
+      "BEADS": "Beads",
       "STAINLESS_STEEL": "Steel",
       "TITANIUM": "Titanium",
       "TUNGSTEN": "Tungsten",
@@ -270,7 +270,15 @@
       "BRASS": "Brass",
       "METAL_ALLOY": "Alloy",
       "SILVER_PLATED": "Silver plated",
-      "GOLD_PLATED": "Gold plated"
+      "GOLD_PLATED": "Gold plated",
+      "LEATHER": "Leather",
+      "TEXTILE": "Textile",
+      "WOOD": "Wood",
+      "GLASS": "Glass",
+      "CERAMIC": "Ceramic",
+      "RESIN": "Resin",
+      "NATURAL_STONE": "Natural stone",
+      "OTHER": "Fashion jewelry"
     },
     "fashionSpecs": "{material}",
     "fashionSpecsWeight": "{material} · {weight}",
@@ -458,7 +466,6 @@
       "store": "Store",
       "city": "City",
       "material": "Material",
-      "kind": "Type",
       "hallmarkPhoto": "Hallmark photo",
       "widthMm": "Width",
       "thicknessMm": "Thickness",
@@ -539,9 +546,7 @@
         "text": "Clarity shows how visible a stone's internal and surface flaws are: FL and IF (flawless), VVS1-VVS2, VS1-VS2, SI1-SI2, I1-I3. It is graded under 10x magnification."
       }
     },
-    "fashionTitle": "Fashion and handmade jewelry",
-    "fashionNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For fashion jewelry only the seller is checked; there is no documents or expertise check.",
-    "metalNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For such pieces only the seller is checked; there is no documents or expertise check.",
+    "fashionNote": "This piece is not precious metal: the seller has confirmed it. Its price is fixed and does not follow metal rates. For such pieces only the seller is checked; there is no documents or expertise check.",
     "breakdown": {
       "title": "How the price is calculated",
       "metal": "Metal value",
@@ -614,11 +619,9 @@
     },
     "makeInGold": {
       "title": "Want a similar piece made in gold?",
-      "text": "This piece is fashion jewelry, not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
-      "metalText": "This piece is not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
+      "text": "This piece is not gold. You can write to the jeweler of a store that says it makes gold jewelry to order.",
       "sameStore": "the store of this piece",
-      "message": "Hello! I like this fashion jewelry piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
-      "metalMessage": "Hello! I like this piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
+      "message": "Hello! I like this piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
       "note": "The store itself states this service. Agree on the fineness, weight, price and time in writing first.",
       "all": "All stores that make jewelry to order"
     }
@@ -660,14 +663,14 @@
     "distance": "{km} km",
     "codeAccepted": "Accepted the code of conduct: {date}",
     "kind": {
-      "metalsNote": "This store's pieces are not gold, silver or another precious metal: each product page states its material and price.",
       "FASHION": {
         "badge": "Fashion and handmade jewelry",
-        "note": "This store sells fashion and handmade jewelry. The pieces are not gold, silver or another precious metal: each product page states its material and price."
+        "note": "This store's pieces are not gold, silver or another precious metal: each product page states its material and price."
       },
       "MIXED": {
         "badge": "Fine and fashion jewelry",
-        "note": "This store sells both precious-metal jewelry and fashion jewelry. Fashion pieces carry a \"Fashion jewelry\" badge on their card."
+        "note": "This store sells both precious-metal jewelry and fashion jewelry. The card of a fashion piece names its material.",
+        "materials": "Jewelry, {materials}"
       }
     },
     "facts": {

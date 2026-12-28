@@ -49,19 +49,6 @@ export type FashionMaterial =
   | "RESIN"
   | "NATURAL_STONE"
   | "OTHER";
-/** Metals and plated metals: the only materials that replace the "bijouterie" label (#592). */
-export const METAL_MATERIALS = [
-  "STAINLESS_STEEL",
-  "TITANIUM",
-  "TUNGSTEN",
-  "ALUMINIUM",
-  "COPPER",
-  "BRASS",
-  "METAL_ALLOY",
-  "SILVER_PLATED",
-  "GOLD_PLATED",
-] as const satisfies readonly FashionMaterial[];
-export type MetalMaterial = (typeof METAL_MATERIALS)[number];
 /** Who a piece is for (#121). */
 export type Audience = "WOMEN" | "MEN" | "KIDS" | "UNISEX";
 export type StockStatus = "IN_STOCK" | "MADE_TO_ORDER" | "OUT_OF_STOCK";
@@ -126,8 +113,8 @@ export type StoreSummary = {
   distanceKm?: Decimal;
   /** What the store says it buys and repairs (#401): its own statement; absent when none. */
   jewelerServices?: JewelerServices;
-  /** Metals of its bijouterie, named instead of "bijouterie" (#592); absent when the usual label applies. */
-  metals?: MetalMaterial[];
+  /** What its bijouterie is made of (#639); absent when there is none. */
+  materials?: FashionMaterial[];
 };
 
 /** What a store buys from people, repairs (#401) or makes to order (#464), in the order it is shown. */
@@ -360,8 +347,6 @@ export type ProductSummary = {
   publishedAt: IsoDate;
   /** The short clip (#117); the key is absent when the product has none. A card only shows an icon for it. */
   video?: ProductVideo;
-  /** The label names the metal instead of "bijouterie" (#592); the key is absent otherwise. */
-  materialLabel?: boolean;
 };
 
 /** A hallmark or label photo the seller added (#106); not a laboratory assay. */
@@ -509,8 +494,8 @@ export type Suggestions = {
   query: string;
   stores: Pick<StoreSummary, "slug" | "name" | "city">[];
   categories: Pick<Category, "slug" | "name">[];
-  products: (Pick<ProductSummary, "slug" | "name" | "priceFrom" | "materialKind"> & {
-    /** Named instead of "bijouterie" (#592); absent otherwise. */
-    labelMaterial?: MetalMaterial;
-  })[];
+  products: Pick<
+    ProductSummary,
+    "slug" | "name" | "priceFrom" | "material" | "metal" | "fineness"
+  >[];
 };

@@ -2,7 +2,7 @@ import { ShieldCheck, Sparkles, Video } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ViewTransition } from "react";
-import { FashionBadge, fashionLabel } from "@/components/product/fashion-badge";
+import { MaterialBadge, materialLabel } from "@/components/product/material-badge";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import type { ProductSummary, Verification } from "@/types/api";
@@ -89,14 +89,14 @@ export function ProductCard({ product: p, preload = false, morph = true }: Props
             className="img-swap object-cover"
           />
         )}
-        <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
+        <div className="absolute top-2 left-2 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1">
           {isVerified(p.verification) && (
             <Badge variant="gold">
               <ShieldCheck aria-hidden />
               {t("verified")}
             </Badge>
           )}
-          <FashionBadge product={p} label={fashionLabel(p, t)} />
+          <MaterialBadge product={p} label={materialLabel(p, t)} />
           {SHOW_AI_IMAGE_LABEL && main?.aiGenerated && (
             <Badge variant="secondary">
               <Sparkles aria-hidden />

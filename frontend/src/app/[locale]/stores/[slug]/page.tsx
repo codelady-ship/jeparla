@@ -152,7 +152,7 @@ export default async function StorePage({
             </p>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {isVerified(store.verification) && <Badge variant="gold">{tp("verified")}</Badge>}
-              <StoreKindBadge kind={store.sellerKind} metals={store.metals} />
+              <StoreKindBadge kind={store.sellerKind} materials={store.materials} />
               {checks.length > 0 && !isVerified(store.verification) && (
                 <span className="text-muted-foreground">{t("sellerVerified")}</span>
               )}
@@ -183,7 +183,7 @@ export default async function StorePage({
               </p>
             )}
             <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
-            <StoreKindNote kind={store.sellerKind} metals={store.metals} />
+            <StoreKindNote kind={store.sellerKind} />
             {store.jewelerServices && (
               <StoreJewelerServices
                 storeName={store.name}

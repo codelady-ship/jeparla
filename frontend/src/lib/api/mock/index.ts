@@ -3,7 +3,15 @@ import { compareDecimal } from "@/lib/pricing";
 import { audienceMatches } from "@/lib/catalog/filters";
 import { matchesQuery } from "@/lib/search/normalize";
 import { offersService } from "@/lib/stores/services";
-import type { Category, Page, Product, ProductFilters, ProductSummary, Stone } from "@/types/api";
+import type {
+  Category,
+  FashionMaterial,
+  Page,
+  Product,
+  ProductFilters,
+  ProductSummary,
+  Stone,
+} from "@/types/api";
 import { modelChoice } from "@/types/ai";
 import type { StoreFacts, StorePreview } from "@/types/share";
 import type { JeparlaApi } from "../types";
@@ -225,6 +233,12 @@ function listProducts(f: ProductFilters = {}): Page<ProductSummary> {
 }
 
 /** In-memory implementation of the API, used only when NEXT_PUBLIC_USE_MOCK is "true". */
+/** What the store's bijouterie is made of (#639), as the API counts it. */
+function materialsOf(store: { id: number }): FashionMaterial[] {
+  const found = PRODUCTS.filter((p) => p.store.id === store.id).map((p) => p.material);
+  return [...new Set(found.filter((m): m is FashionMaterial => m !== null))];
+}
+
 export const mockApi: JeparlaApi = {
   async listProducts(filters) {
     return listProducts(filters);
@@ -291,7 +305,7 @@ export const mockApi: JeparlaApi = {
         madeToOrder: _m,
         seller: _sl,
         ...summary
-      }) => summary,
+      }) => ({ ...summary, materials: materialsOf(summary) }),
     );
     const near = parseNear(params.near);
     if (!near) return found;
@@ -304,7 +318,8 @@ export const mockApi: JeparlaApi = {
     return [...located, ...found.filter((s) => !MOCK_CITY_CENTRES[s.city])];
   },
   async getStore(slug) {
-    return STORES.find((s) => s.slug === slug) ?? null;
+    const store = STORES.find((s) => s.slug === slug);
+    return store ? { ...store, materials: materialsOf(store) } : null;
   },
   async getStoreFacts(slug) {
     return mockStoreFacts(slug);
@@ -351,11 +366,13 @@ export const mockApi: JeparlaApi = {
       query: q,
       stores: stores.map(({ slug, name, city }) => ({ slug, name, city })),
       categories: categories.map(({ slug, name }) => ({ slug, name })),
-      products: products.map(({ slug, name, priceFrom, materialKind }) => ({
+      products: products.map(({ slug, name, priceFrom, material, metal, fineness }) => ({
         slug,
         name,
         priceFrom,
-        materialKind,
+        material,
+        metal,
+        fineness,
       })),
     };
   },
