@@ -10,11 +10,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * A public sample page. A value the store has not given is null and the page says so; nothing is estimated. The
- * WhatsApp number is left out on purpose: until the store joins, buyers are sent to its Instagram.
+ * A public page prepared before its store joined. A value the store has not given is null; nothing is estimated.
+ *
+ * @param whatsapp the number of the store's public Instagram page, or null: buyers write to the store itself
  */
 public record SampleStoreDto(String slug, String name, String city, String address, String instagram,
-        String instagramUrl, SellerKind sellerKind, LocalizedTextDto description, List<Product> products) {
+        String instagramUrl, String whatsapp, SellerKind sellerKind, LocalizedTextDto description, List<Product> products) {
 
     /**
      * @param ref  the product's number on the page

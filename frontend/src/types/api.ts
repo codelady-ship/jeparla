@@ -494,8 +494,8 @@ export type Suggestions = {
   query: string;
   stores: Pick<StoreSummary, "slug" | "name" | "city">[];
   categories: Pick<Category, "slug" | "name">[];
-  products: Pick<
-    ProductSummary,
-    "slug" | "name" | "priceFrom" | "material" | "metal" | "fineness"
-  >[];
+  products: (Pick<ProductSummary, "slug" | "name" | "material" | "metal" | "fineness"> & {
+    /** Null: the buyer asks the store (#646). */
+    priceFrom: Money | null;
+  })[];
 };

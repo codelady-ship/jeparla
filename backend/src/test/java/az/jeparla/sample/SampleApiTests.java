@@ -249,23 +249,24 @@ class SampleApiTests extends MerchantApiTestBase {
 
         mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": true}").with(admin()))
                 .andExpect(status().isOk());
-        MvcResult page = mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk())
+        mvc.perform(get(PUBLIC)).andExpect(jsonPath("$[*].slug", hasItem(slug)));
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsapp").value("+994501112233"))
                 .andExpect(jsonPath("$.products", hasSize(1)))
                 .andExpect(jsonPath("$.products[0].weightGrams").isEmpty())
                 .andExpect(jsonPath("$.products[0].fineness").isEmpty())
                 .andExpect(jsonPath("$.products[0].price.amount").value("185.00"))
                 .andExpect(jsonPath("$.products[0].postDate").value("2026-12-26"))
-                .andExpect(jsonPath("$.products[0].images[*].width", contains(800, 600)))
-                .andReturn();
-        assertThat(body(page)).as("the number is the admin's").doesNotContain("501112233");
+                .andExpect(jsonPath("$.products[0].images[*].width", contains(800, 600)));
 
-        // Never in the ordinary catalog.
+        // The site puts it in its lists; the API's own catalog has joined stores only.
         mvc.perform(get("/api/v1/stores")).andExpect(jsonPath("$[*].slug", not(hasItem(slug))));
         mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isNotFound());
 
         mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": false}").with(admin()))
                 .andExpect(status().isOk());
         mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        mvc.perform(get(PUBLIC)).andExpect(jsonPath("$[*].slug", not(hasItem(slug))));
 
         List<String> files = storage.publicKeys("samples/" + id + "/");
         assertThat(files).hasSize(2);
@@ -275,6 +276,42 @@ class SampleApiTests extends MerchantApiTestBase {
         assertThat(jdbc.queryForList("SELECT action FROM audit_logs WHERE target_type = 'SAMPLE_STORE' AND target_id = ?"
                 + " ORDER BY id", String.class, String.valueOf(id))).containsExactly("SAMPLE_STORE_IMPORTED",
                 "SAMPLE_STORE_OPENED", "SAMPLE_STORE_HIDDEN", "SAMPLE_STORE_DELETED");
+    }
+
+    /** Better photos of a page that is already on the site: the page and its take-over link stay as they are. */
+    @Test
+    void aNewPackageReplacesPhotosWhileThePageStaysOpenAndItsLinkWorks() throws Exception {
+        long id = openPage();
+        String token = token(id);
+        String url = PUBLIC + "/" + slug;
+
+        // The other order of the same two files: nothing to send.
+        String first = "{\"sha256\": \"" + sha256(studio) + "\", \"aiGenerated\": true}";
+        String second = "{\"sha256\": \"" + sha256(original) + "\", \"aiGenerated\": false}";
+        String turned = packageJson(false, "").replace(first + ", " + second, second + ", " + first);
+        assertThat(turned).isNotEqualTo(packageJson(false, ""));
+        MvcResult moved = runImport(turned);
+        assertThat(state(moved)).isEqualTo("CHANGED");
+        assertThat((List<?>) JsonPath.read(body(moved), "$.stores[0].missing")).isEmpty();
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].images[*].width", contains(600, 800)));
+
+        // One file is another now: only it is asked for, and the old one is gone.
+        List<String> before = storage.publicKeys("samples/" + id + "/");
+        byte[] old = studio;
+        studio = png(900, 1125);
+        assertThat(sha256(studio)).isNotEqualTo(sha256(old));
+        MvcResult replaced = runImport(packageJson(false, ""));
+        assertThat((List<?>) JsonPath.read(body(replaced), "$.stores[0].missing")).hasSize(1);
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].images[*].width", contains(600)));
+        upload(replaced);
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].images[*].width", contains(900, 600)));
+        assertThat(storage.publicKeys("samples/" + id + "/")).hasSize(2).isNotEqualTo(before);
+
+        mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.71")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Nümunə Zərgər"));
     }
 
     @Test

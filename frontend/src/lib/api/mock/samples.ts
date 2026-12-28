@@ -17,7 +17,7 @@ const product = (
   weightGrams: null,
   size: null,
   price: null,
-  postUrl: "https://www.instagram.com/p/NUMUNE00000/",
+  postUrl: "https://www.instagram.com/p/UYDURMA0000/",
   postDate: "2026-11-20",
   images: [{ url: `/demo/${photo}`, width: 1024, height: 1280 }],
   video: null,
@@ -26,12 +26,13 @@ const product = (
 
 export const SAMPLE_STORES: SampleStore[] = [
   {
-    slug: "numune-zergerlik",
-    name: "Nümunə Zərgərlik",
+    slug: "uydurma-zergerlik",
+    name: "Uydurma Zərgərlik",
     city: "Bakı",
     address: null,
-    instagram: "numune.zergerlik",
-    instagramUrl: "https://www.instagram.com/numune.zergerlik/",
+    instagram: "uydurma.zergerlik",
+    instagramUrl: "https://www.instagram.com/uydurma.zergerlik/",
+    whatsapp: "+994500000000",
     sellerKind: "PRECIOUS",
     description: {
       az: "Üzük və sırğalar satan uydurma mağaza.",

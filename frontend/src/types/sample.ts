@@ -36,6 +36,8 @@ export type SampleStore = {
   address: string | null;
   instagram: string;
   instagramUrl: string;
+  /** The number of its public Instagram page, E.164; null when the page has none. */
+  whatsapp: string | null;
   sellerKind: SellerKind;
   description: LocalizedText;
   products: SampleProduct[];
