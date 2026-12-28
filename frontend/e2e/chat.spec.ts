@@ -255,6 +255,8 @@ test.describe("seller chat", () => {
     await page.waitForURL("**/az/merchant");
     await page.locator('a[href="/az/merchant/products"]').filter({ visible: true }).first().click();
     await page.waitForURL("**/az/merchant/products");
+    // Links still being read ahead would be answered for a guest.
+    await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true }).click();
     await page.getByRole("menuitem", { name: "Çıxış" }).click();
     await page.waitForURL(/\/az\/?$/);
