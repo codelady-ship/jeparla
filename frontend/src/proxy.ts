@@ -74,7 +74,10 @@ export default async function proxy(request: NextRequest, event?: NextFetchEvent
       // in the console. Nothing to read ahead; a real click then loads the page and is sent to the login.
       // Next hides its own prefetch headers from this file, so the browser's header tells them apart.
       if (request.headers.get("sec-fetch-dest") === "empty")
-        return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+        // Not a 204: Next wraps the answer in a new Response, which takes no body-less status.
+        return new NextResponse("", {
+          headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" },
+        });
       const url = new URL(`${base}/login`, request.url);
       url.searchParams.set("next", rest + search);
       return NextResponse.redirect(url);

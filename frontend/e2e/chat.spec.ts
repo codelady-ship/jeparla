@@ -301,7 +301,9 @@ test.describe("seller chat", () => {
   }) => {
     const ask = (dest: string) =>
       request.get("/az/merchant/profile", { headers: { "Sec-Fetch-Dest": dest }, maxRedirects: 0 });
-    expect((await ask("empty")).status()).toBe(204);
+    const ahead = await ask("empty");
+    expect(ahead.status()).toBe(200);
+    expect(await ahead.text()).toBe("");
     const page = await ask("document");
     expect(page.status()).toBe(307);
     expect(page.headers().location).toContain("/az/login?next=%2Fmerchant%2Fprofile");
