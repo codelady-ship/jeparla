@@ -165,7 +165,7 @@ class ChatApiTests extends MerchantApiTestBase {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         UUID phone = UUID.randomUUID();
         UUID laptop = UUID.randomUUID();
-        String stop = "{\"sent\": 0, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
+        String stop = "{\"at\": \"2026-12-07T06:00:00Z\", \"sent\": 0, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
         sync(seller, request(seller.storeId(), phone, 0, List.of(said(MONDAY, "a")), "{\"n\": 1}", stop))
                 .andExpect(jsonPath("$.version").value(1)).andExpect(jsonPath("$.stored").value(true));
         // The laptop opened before that: its state is not taken, its message is.
@@ -199,6 +199,22 @@ class ChatApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void whatThePagesCannotDrawIsRefused() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        List<String> messages = List.of(said(MONDAY, "a"));
+        for (String stop : List.of("{\"open\": [null]}",
+                "{\"at\": \"2026-12-07T06:00:00Z\", \"sent\": 0, \"open\": [{\"name\": {}, \"missing\": []}]}")) {
+            sync(seller, request(seller.storeId(), UUID.randomUUID(), 0, messages, "{}", stop))
+                    .andExpect(status().isBadRequest());
+        }
+        sync(seller, request(seller.storeId(), UUID.randomUUID(), 0,
+                List.of(said(Instant.parse("-4000-01-01T00:00:00Z"), "a")), "null", "null"))
+                .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM chat_messages WHERE store_id = ?", Long.class,
+                seller.storeId())).isZero();
+    }
+
+    @Test
     void aDayHasALimit() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         jdbc.update("""
@@ -223,7 +239,7 @@ class ChatApiTests extends MerchantApiTestBase {
     void theAdminSeesEveryDayWithTheSummaryAndTheOpeningIsAudited() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         String word = "sedef" + UUID.randomUUID().toString().substring(0, 6);
-        String stop = "{\"sent\": 2, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
+        String stop = "{\"at\": \"2026-12-07T20:30:00Z\", \"sent\": 2, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
         sync(seller, request(seller.storeId(), UUID.randomUUID(), 0, List.of(said(MONDAY, word),
                 bot(MONDAY.plusSeconds(1), "{\"closing\": {\"count\": 2, \"documents\": false}}"),
                 said(TUESDAY, "yeni üzük")), "{\"photos\": {}}", stop)).andExpect(status().isOk());
