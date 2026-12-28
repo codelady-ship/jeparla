@@ -1,4 +1,4 @@
-import { signedIn } from "@/lib/saved/account";
+import { createMirror } from "@/lib/saved/account";
 import type { SavedPrice } from "@/lib/saved-prices";
 import type { Money } from "@/types/api";
 import { cart } from "./list";
@@ -38,13 +38,7 @@ export function writeCartPrices(next: Record<string, SavedPrice>) {
   }
 }
 
-/** Mirrors one add or remove into the account; guests make no request. */
-function pushCart(id: number, on: boolean): void {
-  if (!signedIn()) return;
-  void fetch(`/api/cart/${id}`, { method: on ? "PUT" : "DELETE", keepalive: true }).catch(
-    () => undefined,
-  );
-}
+export const cartMirror = createMirror("jeparla-cart-account", "/api/cart", cart);
 
 /**
  * Adds or removes a product and keeps the price of that moment, so the cart can say how it
@@ -57,7 +51,7 @@ export function toggleCart(id: number, price: Money, now = new Date()): boolean 
   if (result) prices[id] = { ...price, savedAt: now.toISOString() };
   else delete prices[id];
   writeCartPrices(prices);
-  pushCart(id, result);
+  void cartMirror.push(id, result);
   return result;
 }
 
@@ -67,12 +61,20 @@ export function removeFromCart(id: number): void {
   const prices = readCartPrices();
   delete prices[id];
   writeCartPrices(prices);
-  pushCart(id, false);
+  void cartMirror.push(id, false);
+}
+
+/** Products no longer on sale leave this browser only: an account shows them again if they return. */
+export function dropFromCart(ids: readonly number[]): void {
+  cart.remove(...ids);
+  const prices = readCartPrices();
+  for (const id of ids) delete prices[id];
+  writeCartPrices(prices);
 }
 
 export function clearCart(): void {
   const ids = cart.get();
   cart.clear();
   writeCartPrices({});
-  for (const id of ids) pushCart(id, false);
+  for (const id of ids) void cartMirror.push(id, false);
 }

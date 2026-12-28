@@ -1,5 +1,8 @@
 import { USING_MOCK } from "@/lib/api";
 import { merchantApi } from "@/lib/api/merchant";
+import { renewCatalog } from "@/lib/api/catalog-cache";
+import { problemResponse } from "@/lib/api/problem";
+import { userFetch } from "@/lib/auth/backend";
 import { fieldErrors } from "@/lib/auth/schemas";
 import { readJson, requestLocale } from "@/lib/auth/server";
 import { saveProblem, saveProduct } from "@/lib/merchant/save";
@@ -39,4 +42,32 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/merchant/pro
   // Any change to a live product goes back to review (PLAN 5.9).
   const status = intent === "REVIEW" ? "IN_REVIEW" : "DRAFT";
   return Response.json({ id, status });
+}
+
+/**
+ * DELETE /api/v1/merchant/products/{id} (#663): the seller's own product leaves the cabinet and
+ * the public pages at once. The backend checks ownership and keeps the row marked as deleted.
+ */
+export async function DELETE(request: Request, ctx: RouteContext<"/api/merchant/products/[id]">) {
+  const session = await merchantOr401();
+  if (session instanceof Response) return session;
+  const id = Number((await ctx.params).id);
+  if (!Number.isInteger(id) || id <= 0)
+    return Response.json({ error: "not_found" }, { status: 404 });
+  if (!USING_MOCK) {
+    try {
+      await userFetch(`/merchant/products/${id}`, {
+        method: "DELETE",
+        canRefresh: true,
+        locale: requestLocale(request),
+      });
+      renewCatalog();
+      return Response.json({ id });
+    } catch (e) {
+      return problemResponse(e);
+    }
+  }
+  if (!(await merchantApi(session).product(id)))
+    return Response.json({ error: "not_found" }, { status: 404 });
+  return Response.json({ id });
 }

@@ -33,6 +33,15 @@ export function SavedEmpty({
   );
 }
 
+/** Says why a list got shorter by itself (#546). */
+export function SavedGone({ text }: { text: string }) {
+  return (
+    <p role="status" className="rounded-md border p-3 text-sm text-muted-foreground">
+      {text}
+    </p>
+  );
+}
+
 export function SavedError({
   text,
   retry,

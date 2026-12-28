@@ -56,6 +56,52 @@ test.describe("catalog filter -> product page -> WhatsApp", () => {
     ).toBeVisible();
   });
 
+  test("typing a price range in the sidebar applies it whole (#542)", async ({ page }) => {
+    test.skip(isPhone(page), "the sidebar is on wide screens only");
+    await page.goto("/az/products");
+    const sidebar = page.getByRole("complementary", { name: "Filtrlər" });
+    const [min, max] = [sidebar.locator('[name="minPrice"]'), sidebar.locator('[name="maxPrice"]')];
+    await waitForHydration(min);
+    await min.pressSequentially("200", { delay: 60 });
+    await max.click();
+    await max.pressSequentially("500", { delay: 60 });
+    await expect(page).toHaveURL(/minPrice=200&maxPrice=500$/);
+    await expect(page.getByRole("heading", { level: 2, name: "Nəticələr" })).toBeAttached();
+    await expect(max).toHaveValue("500");
+    await expect(max).toBeFocused();
+  });
+
+  test("a range typed the wrong way round is not an error page (#542)", async ({ page }) => {
+    await page.goto("/az/products?minPrice=500&maxPrice=200");
+    await expect(page.getByRole("heading", { level: 2, name: "Nəticələr" })).toBeAttached();
+  });
+
+  test("removed filters leave the sidebar and do not come back (#543)", async ({ page }) => {
+    test.skip(isPhone(page), "the sidebar is on wide screens only");
+    await page.goto("/az/products?metal=GOLD&minPrice=200");
+    const sidebar = page.getByRole("complementary", { name: "Filtrlər" });
+    const gold = sidebar.getByRole("radio", { name: "Qızıl" });
+    const min = sidebar.locator('[name="minPrice"]');
+    await expect(gold).toBeChecked();
+    await waitForHydration(gold);
+    const chips = page.getByRole("main").getByRole("list", { name: "Aktiv filtrlər" });
+
+    await chips.getByRole("link", { name: /200/ }).click();
+    await expect(page).toHaveURL(/\/az\/products\?metal=GOLD$/);
+    await expect(min).toHaveValue("");
+    await expect(gold).toBeChecked();
+    await page.goBack();
+    await expect(min).toHaveValue("200");
+
+    await chips.getByRole("link", { name: "Filtrləri təmizlə" }).click();
+    await expect(page).toHaveURL(/\/az\/products$/);
+    await expect(gold).not.toBeChecked();
+    await expect(min).toHaveValue("");
+
+    await sidebar.getByRole("radio", { name: "Gümüş" }).check();
+    await expect(page).toHaveURL(/\/az\/products\?metal=SILVER$/);
+  });
+
   // The proxy checks the slug before the page streams (#93, #41).
   test("an unknown product slug answers with HTTP 404", async ({ request }) => {
     const res = await request.get("/az/products/movcud-olmayan-mehsul", {

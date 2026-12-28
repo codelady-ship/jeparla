@@ -592,12 +592,16 @@
       "reasons": {
         "WRONG_INFO": "Wrong details",
         "FAKE": "May be counterfeit",
-        "PRICE": "Price is off",
+        "WRONG_PRICE": "Price is off",
+        "OFFENSIVE": "Offensive content",
         "OTHER": "Other"
       },
       "details": "Details (optional)",
       "submit": "Send",
-      "unavailable": "Sending reports will be available soon. Nothing is sent yet."
+      "sending": "Sending",
+      "sent": "Your report has been sent. The team will check the product.",
+      "rateLimited": "Too many reports in a short time. Please try again a little later.",
+      "failed": "Your report could not be sent. Your text is still here, please try again shortly."
     },
     "howWeVerify": "How we verify",
     "recentlyViewed": "Recently viewed",
@@ -1242,6 +1246,7 @@
     "browse": "Browse the catalog",
     "clearAll": "Clear all",
     "deviceNote": "The list is kept in this browser. When you are signed in it is also kept in your account and shows on your other devices.",
+    "gone": "{count, plural, one {# product is} other {# products are}} no longer on sale and left the list.",
     "favoritesEmptyTitle": "No favorites yet",
     "favoritesEmptyText": "Tap the heart on a product card and it will show up here.",
     "favoritesCount": "{count, plural, one {# product} other {# products}}",
@@ -1741,12 +1746,22 @@
       "colActions": "Actions",
       "edit": "Edit",
       "editNamed": "Edit {name}",
-      "deactivate": "Deactivate",
-      "activate": "Activate",
+      "deactivate": "Hide",
+      "activate": "Show",
       "toggleNamed": "{action}: {name}",
       "toggled": {
-        "INACTIVE": "{name} is inactive: it is hidden from the catalog.",
-        "APPROVED": "{name} is live again."
+        "INACTIVE": "{name} is hidden: it is not shown on the site.",
+        "APPROVED": "{name} is shown on the site again."
+      },
+      "delete": {
+        "button": "Delete",
+        "named": "Delete: {name}",
+        "title": "Delete “{name}”?",
+        "text": "The product leaves the site and cannot be brought back. To take it off for a while, hide it instead.",
+        "cancel": "Cancel",
+        "confirm": "Delete product",
+        "done": "{name} was deleted.",
+        "failed": "The product was not deleted. Try again."
       },
       "toggleFailed": "The status did not change. Try again.",
       "variants": "{count, plural, one {# variant} other {# variants}}",
@@ -3975,7 +3990,8 @@
       "pagination": "Pages",
       "page": "Page {page} / {total}",
       "prev": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "pick": "Choose a conversation on the left to read it."
     }
   },
   "MetalPrices": {
@@ -4500,15 +4516,16 @@
     "input": {
       "label": "Message",
       "placeholder": "Write a message",
-      "caption": "Write the details: fineness, weight, price",
-      "captionFashion": "Write the details: material, price",
+      "caption": "Fineness, weight, price",
+      "captionFashion": "Material, price",
       "send": "Send",
       "photos": "Choose photos",
       "camera": "Take a photo",
       "remove": "Remove photo {n}",
       "preparing": "Preparing the photo",
       "unreadable": "{count, plural, one {One photo} other {# photos}} could not be opened. Send JPEG, PNG or WebP.",
-      "tooMany": "Send up to {max} photos at a time."
+      "tooMany": "Send up to {max} photos at a time.",
+      "drop": "Drop the photos here"
     },
     "photo": {
       "alt": "Photo {n}",
@@ -4734,7 +4751,8 @@
         "name": "Your first and last name?",
         "phoneHint": "The store's number we had when we prepared the page: {number}.",
         "linkGone": "This link no longer works. Ask us for a new one, or open your store without it: the products we prepared will not come with it."
-      }
+      },
+      "aside": "Store details"
     },
     "readBy": "The Jeparla team can read this chat too.",
     "privacy": "Privacy policy",
@@ -4753,6 +4771,10 @@
       "goOn": "Continue",
       "noted": "Noted",
       "list": "Before sending: {ready, plural, one {# product} other {# products}} complete, {rest, plural, other {#}} unfinished."
+    },
+    "aside": {
+      "title": "Your products",
+      "empty": "The products you send will appear here."
     }
   },
   "Samples": {

@@ -18,6 +18,7 @@ import { aiStudioHref } from "@/lib/merchant/on-model";
 import { merchantContext } from "@/lib/merchant/server";
 import { MerchantIntl, SellerBanner } from "./merchant-shell";
 import { MetalSiblingPicker } from "./metal-sibling-picker";
+import { ProductDeleteButton } from "./product-delete-button";
 import { ProductForm } from "./product-form";
 
 /** Server part of /merchant/products/new and /[id]/edit: options, seller status, product. */
@@ -114,17 +115,18 @@ export async function ProductFormPage({
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
         {product && (
-          <Link
-            href={aiStudioHref(product.id)}
-            className={buttonVariants({
-              variant: "outline",
-              size: "lg",
-              className: "self-start sm:self-auto",
-            })}
-          >
-            <Sparkles aria-hidden />
-            {t("aiStudio")}
-          </Link>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Link
+              href={aiStudioHref(product.id)}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <Sparkles aria-hidden />
+              {t("aiStudio")}
+            </Link>
+            <MerchantIntl>
+              <ProductDeleteButton id={product.id} name={product.input.name} />
+            </MerchantIntl>
+          </div>
         )}
       </div>
       <SellerBanner status={store.sellerStatus} />

@@ -16,6 +16,40 @@ import type { ChatOptions } from "@/lib/merchant/chat/understand";
 import { PhotoThumb, useFieldText } from "./item-card";
 import { useErrorText } from "./use-error-text";
 
+/** One line about a piece: what is known, and what it still lacks. */
+export function useItemLines(state: ChatState, options: ChatOptions) {
+  const t = useTranslations("Chat");
+  const fieldText = useFieldText(options);
+  return {
+    details: (item: ChatItem) =>
+      (
+        [
+          "category",
+          item.values.metal ? "metal" : "material",
+          "fineness",
+          "weight",
+          "price",
+        ] as const
+      )
+        .map((f) => fieldText(item, f))
+        .filter(Boolean)
+        .join(", "),
+    why: (item: ChatItem): string => {
+      const fields = missingFields(item, options);
+      if (fields.length > 0)
+        return t("summary.needs", {
+          fields: fields.map((f) => t(`field.${f}`).toLocaleLowerCase()).join(", "),
+        });
+      const photos = item.photos.map((k) => state.photos[k]);
+      return t(
+        photos.some((p) => p?.upload === "failed" || photoOpen(p))
+          ? "summary.photoFailed"
+          : "summary.uploading",
+      );
+    },
+  };
+}
+
 /** The list before sending: what goes to review now, and what still misses something. */
 export function Summary({
   state,
@@ -34,13 +68,8 @@ export function Summary({
 }) {
   const t = useTranslations("Chat");
   const errorText = useErrorText();
-  const fieldText = useFieldText(options);
-  /** What will be sent, so a wrong value is seen here and not only on the card above. */
-  const details = (item: ChatItem) =>
-    (["category", item.values.metal ? "metal" : "material", "fineness", "weight", "price"] as const)
-      .map((f) => fieldText(item, f))
-      .filter(Boolean)
-      .join(", ");
+  // The details are what will be sent, so a wrong value is seen here and not only on the card above.
+  const { details, why } = useItemLines(state, options);
   const id = useId();
   const [ticked, setTicked] = useState(false);
   const [warned, setWarned] = useState(false);
@@ -51,20 +80,6 @@ export function Summary({
     (i) => (options.sellerKind === "MIXED" ? i.values.kind : options.sellerKind) === "FASHION",
   );
   const lacking = rest.some((i) => missingFields(i, options).length > 0);
-
-  const why = (item: ChatItem): string => {
-    const fields = missingFields(item, options);
-    if (fields.length > 0)
-      return t("summary.needs", {
-        fields: fields.map((f) => t(`field.${f}`).toLocaleLowerCase()).join(", "),
-      });
-    const photos = item.photos.map((k) => state.photos[k]);
-    return t(
-      photos.some((p) => p?.upload === "failed" || photoOpen(p))
-        ? "summary.photoFailed"
-        : "summary.uploading",
-    );
-  };
 
   const row = (item: ChatItem, complete: boolean) => (
     <li key={item.id} className="flex items-center gap-3">
