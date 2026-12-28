@@ -636,3 +636,37 @@ describe("lines that stay apart (#617)", () => {
     expect(read(text)).toMatchObject({ price, weight });
   });
 });
+
+describe("gilded silver and steel, however the lines fall (#617)", () => {
+  it.each([
+    "Gümüş üzük, 18K qızıl\nörtüklüdür",
+    "Gümüş üzük, 18K qızıl\nsuyuna salınmış Çəki: 3,2 q",
+    "Silver ring, 18K gold\ncoated finish",
+    "Silver ring, 18K gold\nvermeil",
+    "Серебряное кольцо, гальваническое покрытие\nзолото 585",
+    "Üzük, material: gümüş, örtük: 18K qızıl",
+    "Metal\nÖrtük\nGümüş\nQızıl 18K",
+    "Polad üzük, 18K qızıl\nkaplamalı",
+  ])("never says gold: %s", (text) => {
+    const { metal, fineness } = read(text);
+    expect(metal).not.toBe("GOLD");
+    expect(["2", "3"]).not.toContain(fineness);
+  });
+
+  it.each<[string, string | null, string | null]>([
+    ["Gold ring\nSKU\nFineness\n750\n585", "GOLD", null],
+    ["Металл\nПокрытие\nЗолото 585\nРодий", "GOLD", "2"],
+    ["Metal: 14K qızıl\nÖrtüklü qutu", "GOLD", "2"],
+    ["Qızıl və gümüş üzüklər mağazası\nQızıl üzük 585", "GOLD", "2"],
+  ])("keeps what is said clearly: %s", (text, metal, fineness) => {
+    expect(read(text)).toMatchObject({ metal, fineness });
+  });
+
+  it.each([
+    ["Üzük\nEndirim qiymətimizlə 480 AZN\n600 AZN", "480"],
+    ["Ring from 480 AZN, free delivery", "480"],
+    ["Кольцо от 480 AZN, доставка бесплатно", "480"],
+  ])("reads the price: %s", (text, price) => {
+    expect(read(text).price).toBe(price);
+  });
+});

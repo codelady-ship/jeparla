@@ -69,7 +69,7 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
             "^\\s*(?:usd|dollar|\\$|eur|€|руб|р\\.|₽|rub|tl|₺|try|доллар|евро)");
     private static final Pattern NEW_PRICE = Pattern.compile("yeni\\s+qiymet|yeni\\s*:?\\s*$|endiriml[ie]|new price"
             + "|(?<!\\p{L})now(?!\\p{L})|нов\\p{L}*\\s+цен|со скидкой|endirim(?:den\\s+sonra"
-            + "|\\s+qiymet(?:i(?:ne|miz)?)?(?!\\p{L}))|after discount"
+            + "|\\s+qiymet(?:i(?:ne|miz\\p{L}*)?)?(?!\\p{L}))|after discount"
             + "|sale price|после скидк");
     /** "500 AZN, 350 AZN endirimdən sonra"; not "500 AZN endirimdən sonra 350 AZN". */
     private static final Pattern NEW_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:endirimden\\s+sonra"
@@ -206,8 +206,9 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
                 if (PER_GRAM_BEFORE.matcher(words).find() || PER_GRAM_AFTER.matcher(after).find()) {
                     continue;
                 }
-                if ((FROM_AMOUNT.matcher(after).find() || FROM_BEFORE.matcher(words).find())
-                        && DELIVERY.matcher(lineBefore(text, m.start()) + after).find()) {
+                String line = lineBefore(text, m.start());
+                if (FROM_AMOUNT.matcher(after).find() && DELIVERY.matcher(line + after).find()
+                        || FROM_BEFORE.matcher(words).find() && DELIVERY.matcher(line).find()) {
                     continue;
                 }
                 if (NEW_PRICE.matcher(words).find() || NEW_PRICE_AFTER.matcher(after).find()) {

@@ -102,7 +102,7 @@ const after = (text: string, end: number) => text.slice(end, end + 30).split("\n
 const RANGE_BEFORE = /\d\s*[-–—]\s*$/u;
 const OTHER_CURRENCY = /^\s*(?:usd|dollar|\$|eur|€|руб|р\.|₽|rub|tl|₺|try|доллар|евро)/u;
 const NEW_PRICE =
-  /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой|endirim(?:den\s+sonra|\s+qiymet(?:i(?:ne|miz)?)?(?!\p{L}))|after discount|sale price|после скидк/u;
+  /yeni\s+qiymet|yeni\s*:?\s*$|endiriml[ie]|new price|(?<!\p{L})now(?!\p{L})|нов\p{L}*\s+цен|со скидкой|endirim(?:den\s+sonra|\s+qiymet(?:i(?:ne|miz\p{L}*)?)?(?!\p{L}))|after discount|sale price|после скидк/u;
 /** "500 AZN, 350 AZN endirimdən sonra"; not "500 AZN endirimdən sonra 350 AZN". */
 const NEW_PRICE_AFTER =
   /^\s*\(?\s*(?:endirimden\s+sonra|endirim\s+qiymeti|after discount|после скидки)(?!\s*[:\-–—]?\s*\d)/u;
@@ -146,9 +146,10 @@ function price(text: string): string | null {
       const v = decimal(m[1], m[2]);
       if (!(Number(v) > 0) || v.replace(".", "").length > 10) continue;
       if (PER_GRAM_BEFORE.test(words) || PER_GRAM_AFTER.test(next)) continue;
+      const line = lineBefore(text, at);
       if (
-        (FROM_AMOUNT.test(next) || FROM_BEFORE.test(words)) &&
-        DELIVERY.test(lineBefore(text, at) + next)
+        (FROM_AMOUNT.test(next) && DELIVERY.test(line + next)) ||
+        (FROM_BEFORE.test(words) && DELIVERY.test(line))
       )
         continue;
       if (NEW_PRICE.test(words) || NEW_PRICE_AFTER.test(next)) marked.push(v);
@@ -260,14 +261,14 @@ const METAL_END =
 /** Words that also start a sentence of their own ("Layered look", "Rəngli sirkonlar") need an end or a piece after them. */
 const PHRASE_END = String.raw`(?=\s*(?:$|[,.;)])|\s+(?:uzu[ky]|sirga|zencir|qolbaq|asqi|boyunbag|ring|necklace|chain|bracelet|earring|pendant|кольц|серьг|цеп|браслет))`;
 const COATING_START = re(
-  String.raw`^(?:suyu(?:na)?(?!\p{L})|suya\s+(?:cekil|salin)|ortuklu(?!\p{L})|ile\s+ortul|cekil(?!is|\p{L}*\s+is(?!\p{L}))|salin(?:mis|ib)|over\s+(?:sterling|925|silver|brass|steel|stainless|copper)|(?:electro)?plated(?!\p{L}|\s+(?:with|in)(?!\p{L}))|(?:ortulu|kaplama|plating|coating|layered|filled|coated|dipped|tone|colou?red|rengli|rengde)${PHRASE_END})`,
+  String.raw`^(?:suyu(?:na)?(?!\p{L})|suya\s+(?:cekil|salin)|ortuklu(?:dur)?(?!\p{L}|\s+qutu)|ile\s+ortul|cekil(?!is|\p{L}*\s+is(?!\p{L}))|salin(?:mis|ib)|over\s+(?:sterling|925|silver|brass|steel|stainless|copper)|(?:electro)?plated(?!\p{L}|\s+(?:with|in)(?!\p{L}))|(?:ortulu|kaplama|plating|coating|layered|filled|coated|dipped|tone|colou?red|rengli|rengde)${PHRASE_END})`,
 );
 /** "золотом / покрытое"; not "Золото 585 / Покрыто родием". */
 const COVERED_WITH = /(?:золот|серебр)(?:ом|ое|ым|яное|яным)$/u;
 const COVERED_START = /^(?:покрыт|напылен)\p{L}*(?!\p{L}|\s+роди)/u;
 /** "plated with / 18K gold", "покрытие / золото 585"; not "родиевое покрытие / Золото 585". */
 const COATING_END =
-  /(?<!\p{L})(?:(?:plated|coated|dipped|covered)\s+(?:with|in)|покрыт[оаы]|под|pvd|over)$|(?:^|[,;]\s*|\sс\s+)(?:покрыт|напылен)\p{L}*$/u;
+  /(?<!\p{L})(?:(?:plated|coated|dipped|covered)\s+(?:with|in)|покрыт[оаы]|под|pvd|over)$|(?:[,;]\s*|\sс\s+)(?:покрыт|напылен)\p{L}*$/u;
 /** "Örtük: / 18K qızıl": the label of a coating without its value. */
 const COATING_LABEL_ALONE = re(String.raw`${COATING_LABEL}[:\-–—]?$`);
 const STARTS_WITH_METAL = re(String.raw`^${METAL_START}`);
@@ -283,7 +284,8 @@ const BARE_LABEL =
 function wholeLines(text: string): string[] {
   const out: string[] = [];
   let above = "";
-  for (const line of text.split("\n")) {
+  const all = text.split("\n");
+  for (const [i, line] of all.entries()) {
     const last = out.at(-1);
     const goesOn =
       last !== undefined &&
@@ -293,7 +295,10 @@ function wholeLines(text: string): string[] {
         (COATING_END.test(last) && STARTS_WITH_METAL.test(line)) ||
         (!BARE_LABEL.test(above) &&
           ((COATING_LABEL_ALONE.test(last) && STARTS_WITH_METAL.test(line)) ||
-            (FINENESS_LABEL.test(last) && /^\d{1,3}(?![\d.,])/u.test(line)))));
+            (FINENESS_LABEL.test(last) &&
+              /^\d{1,3}(?![\d.,])/u.test(line) &&
+              // Two numbers under a label: which one is its value is not said.
+              !/^\d{3}(?!\d)/u.test(all[i + 1] ?? "")))));
     if (goesOn) out[out.length - 1] = `${last} ${line}`;
     else {
       above = last ?? "";
@@ -437,6 +442,17 @@ const COLOUR_OF: Partial<Record<MetalType, RegExp>> = {
   GOLD: /(?:qizil|gold)[\s-]*(?:rengli|rengde|tone|colou?red)/u,
   SILVER: /(?:gumus|silver)[\s-]*(?:rengli|rengde|tone|colou?red)/u,
 };
+
+/** Any word of a coating or a colour, wherever it stands. */
+const COATING_ANYWHERE =
+  /plated|plating|layer|filled|coat|dipp|vermeil|(?<!\p{L})pvd|(?<!\p{L})(?:suyu(?:na)?(?!\p{L})|suya\s+(?:cekil|salin)|ortuk|ortuyu|ortul|kaplama|cekil(?!is)|salin|rengli|rengde)|(?<!\p{L})tone|colou?red|покрыт|напылен|гальван|позоло|цвета/u;
+/**
+ * Gold is never filled in when the text also names silver or a base metal and a coating: however the words are
+ * placed, the gold may be the coating only (#617). The seller chooses.
+ */
+const maybeGilded = (text: string) =>
+  COATING_ANYWHERE.test(text) &&
+  (/gumus|silver|серебр/u.test(text) || MATERIAL_WORDS.some(([, w]) => text.search(w) >= 0));
 
 function metalAndFineness(
   text: string,
@@ -630,7 +646,9 @@ export function readProductText(
       .join("\n"),
   );
   const sure = stated(folded);
-  const { metal, fineness } = metalAndFineness(sure, options.finenesses);
+  const read = metalAndFineness(sure, options.finenesses);
+  const { metal, fineness } =
+    read.metal === "GOLD" && maybeGilded(folded) ? { metal: null, fineness: null } : read;
   return {
     name: title,
     category: category(folded, fold(title ?? ""), options.categories),

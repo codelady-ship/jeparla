@@ -90,7 +90,10 @@ class DraftSuggestionsTests {
             "'Üzük 480 AZN\n100 AZN və yuxarı çatdırılma pulsuz' | 480 | ",
             "'Qızıl üzük 585\n3,2 q\nBrilyant' |  | 3.2",
             "'Gold ring\nStones: diamonds, weight 0.3 g\nWeight 3.2 g' |  | 3.2",
-            "'Gold ring\nStones: diamonds, weight 0.3 g' |  | "
+            "'Gold ring\nStones: diamonds, weight 0.3 g' |  | ",
+            "'Üzük\nEndirim qiymətimizlə 480 AZN\n600 AZN' | 480 | ",
+            "'Ring from 480 AZN, free delivery' | 480 | ",
+            "'Кольцо от 480 AZN, доставка бесплатно' | 480 | "
     })
     void onlyThePieceItselfIsRead(String text, BigDecimal price, BigDecimal weight) {
         DraftSuggestions read = DraftSuggestions.of(text);
