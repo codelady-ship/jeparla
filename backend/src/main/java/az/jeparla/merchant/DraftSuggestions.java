@@ -90,11 +90,16 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static final String NOT_PRICE_WORDS = "kohne|evvelki|old price|(?<!\\p{L})was(?!\\p{L})|стар\\p{L}*\\s+цен"
             + "|раньше|endirim|discount|скидк|(?:catdirilma|delivery|shipping|доставк)"
             + "(?!\\p{L}*\\s+(?:pulsuz|odenissiz|daxil|ile(?!\\p{L})|var(?!\\p{L}|\\s*:)|free|included|бесплатн|включен))";
-    /** A part of the price: "ayda 45 AZN", "ilkin ödəniş 100 AZN", "beh 50 AZN". */
-    private static final String INSTALMENT = "(?<!\\p{L})(?:ayda|ayliq|ilkin|avans|beh(?!\\p{L}{3})|per month|monthly"
+    /** A part of the price: "ayda 45 AZN", "hər ay 45 AZN", "ilkin ödəniş 100 AZN", "beh 50 AZN". */
+    private static final String INSTALMENT = "(?<!\\p{L})(?:ayda|ayliq|ayina|her\\s+ay(?!\\p{L})|ilkin|avans"
+            + "|beh(?!\\p{L}{3})|per month|monthly"
             + "|deposit|в месяц|ежемесячн|первонач|задаток|аванс)";
-    /** "hissə-hissə 45 AZN"; after the amount it says only how one may pay. */
-    private static final String IN_PARTS = "(?<!\\p{L})(?:hisse[\\s-]+hisse|taksit|рассрочк|instal?lment)";
+    /** "hissə-hissə 45 AZN", "kredit 45 AZN", "12 ay 45 AZN"; after the amount it says only how one may pay. */
+    private static final String IN_PARTS = "(?<!\\p{L})(?:hisse[\\s-]+hisse|taksit|kredit(?!siz)|кредит|рассрочк"
+            + "|instal?lment)|\\d\\s*ay\\s*[:=x*\\-–—]?\\s*$";
+    /** "45 AZN/ay", "45 AZN/month". */
+    private static final Pattern PER_MONTH_AFTER = Pattern.compile(
+            "^\\s*/\\s*(?:ay|month|mo|мес\\p{L}*)(?!\\p{L})");
     private static final String REGION = "(?<!\\p{L})(?:rayon|bolge|region|район|регион)";
     private static final Pattern NOT_THE_PRICE = Pattern.compile(NOT_PRICE_WORDS + "|" + INSTALMENT + "|"
             + IN_PARTS + "|" + REGION
@@ -224,7 +229,8 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
                 if (value.isEmpty()) {
                     continue;
                 }
-                if (PER_GRAM_BEFORE.matcher(words).find() || PER_GRAM_AFTER.matcher(after).find()) {
+                if (PER_GRAM_BEFORE.matcher(words).find() || PER_GRAM_AFTER.matcher(after).find()
+                        || PER_MONTH_AFTER.matcher(after).find()) {
                     continue;
                 }
                 String line = lineBefore(text, m.start());
