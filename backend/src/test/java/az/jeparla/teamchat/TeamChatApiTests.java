@@ -186,7 +186,9 @@ class TeamChatApiTests extends MerchantApiTestBase {
     @Test
     void theAdminsAreToldOnceAndCloseWhatIsDone() throws Exception {
         long buyer = newBuyer();
-        write(buyer(buyer), message("Bir")).andExpect(status().isOk());
+        // A code somebody sends all the same is never kept.
+        write(buyer(buyer), message("SMS kodu 482193")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.messages[0].text").value("SMS kodu ***"));
         write(buyer(buyer), message("İki")).andExpect(status().isOk());
         int chat = chatId();
         String notice = "$.content[?(@.kind == 'ADMIN_TEAM_CHAT')]";

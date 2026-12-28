@@ -115,13 +115,14 @@ public class TeamChatService {
         random.nextBytes(bytes);
         String key = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         Instant now = clock.instant();
-        long id = chats.addGuest(hash(key), clean(request.name()).replaceAll("\\s+", " "), contact(request.contact()), now);
+        String name = TeamChatText.clean(request.name()).replaceAll("\\s+", " ");
+        long id = chats.addGuest(hash(key), name, contact(request.contact()), now);
         add(chats.lock(id).orElseThrow(), request.message(), now);
         return new TeamChatStartDto(key, lastDay(chats.lock(id).orElseThrow()));
     }
 
     private void add(Chat chat, TeamMessageRequest request, Instant now) {
-        String text = clean(request.text());
+        String text = TeamChatText.kept(request.text());
         if (text.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "team_chat.empty", "text");
         }
@@ -169,7 +170,7 @@ public class TeamChatService {
     }
 
     private static String contact(String raw) {
-        String typed = clean(raw);
+        String typed = TeamChatText.clean(raw);
         if (typed.contains("@")) {
             if (EMAIL.matcher(typed).matches()) {
                 return typed;
@@ -182,11 +183,6 @@ public class TeamChatService {
             }
         }
         throw new ApiException(HttpStatus.BAD_REQUEST, "team_chat.contact", "contact");
-    }
-
-    /** PostgreSQL text has no NUL. */
-    static String clean(String text) {
-        return text.replace("\0", "").strip();
     }
 
     private static String hash(String key) {

@@ -14,7 +14,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** The SQL of the team chat (#641, V107). Every statement about messages names the conversation. */
+/** The SQL of the team chat (#641, V109). Every statement about messages names the conversation. */
 @Repository
 public class TeamChatStore {
 

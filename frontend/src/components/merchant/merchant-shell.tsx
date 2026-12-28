@@ -24,6 +24,7 @@ type PageKey =
   | "interest"
   | "promo"
   | "chat"
+  | "jeparla"
   | "aiStudio";
 
 /** Cabinet pages are private: noindex, and robots.txt already disallows /merchant. */
@@ -35,7 +36,9 @@ export async function merchantMetadata(page: PageKey): Promise<Metadata> {
   const title =
     page === "newProduct"
       ? t("form.newTitle")
-      : page === "aiStudio"
+      : page === "jeparla"
+        ? t("nav.jeparla")
+        : page === "aiStudio"
         ? t("ai.title")
         : page === "chat"
           ? (await getTranslations({ locale, namespace: "Chat" }))("title")

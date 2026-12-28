@@ -80,7 +80,7 @@ async function Chat({ params, searchParams }: Pick<Props, "params" | "searchPara
         />
         {pager}
         <Link
-          href="/admin/chats"
+          href="/admin/chats?tab=products"
           className={buttonVariants({ variant: "outline", size: "lg", className: "self-start" })}
         >
           <ArrowLeft aria-hidden />

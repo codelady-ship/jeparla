@@ -86,7 +86,7 @@ public class AdminTeamChatService {
     @Transactional
     public AdminTeamChatDto write(long id, TeamMessageRequest request) {
         Chat chat = chats.lock(id).orElseThrow(ApiException::notFound);
-        String text = TeamChatService.clean(request.text());
+        String text = TeamChatText.kept(request.text());
         if (text.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "team_chat.empty", "text");
         }
