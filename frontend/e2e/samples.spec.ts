@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import {
   account,
+  allowNotFound,
   expect,
   expectNoA11yViolations,
   isPhone,
@@ -17,9 +18,10 @@ const PAGE = "/az/stores/uydurma-zergerlik";
 const SOURCE = "Mağaza hələ təsdiqləməyib. Məlumat onun Instagram səhifəsindəndir.";
 
 async function noSideScroll(page: Page) {
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-  ).toBeLessThanOrEqual(0);
+  // Polled: right after a resize the page may still have its old layout.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+    .toBeLessThanOrEqual(0);
 }
 
 async function signIn(page: Page) {
@@ -194,7 +196,11 @@ test("screenshots", async ({ page }) => {
   }
 });
 
-test("admin previews a package, imports it and gets the links", async ({ page }, info) => {
+test("admin opens a store from a package in one step and gets the links", async ({
+  page,
+}, info) => {
+  // The page is looked up first, and there is none yet.
+  allowNotFound();
   const root = info.outputPath("paket");
   mkdirSync(`${root}/images/a`, { recursive: true });
   writeFileSync(
@@ -209,12 +215,28 @@ test("admin previews a package, imports it and gets the links", async ({ page },
   writeFileSync(`${root}/1.mp4`, "video");
 
   const calls: string[] = [];
+  let saved: Record<string, unknown> | null = null;
   await page.route("**/api/admin/sample-stores/**", async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace("/api/admin/sample-stores", "");
     calls.push(`${request.method()} ${path}`);
+    if (path === "/intake/match")
+      return saved
+        ? route.fulfill({
+            json: {
+              state: "SAME",
+              slug: "yeni-magaza",
+              id: 7,
+              status: "DRAFT",
+              page: saved,
+              products: [5],
+            },
+          })
+        : route.fulfill({ status: 404, json: {} });
+    if (path === "/7/status") return route.fulfill({ json: { id: 7, status: "OPEN" } });
     if (path === "/import") {
       const { dryRun, stores } = request.postDataJSON();
+      saved = stores[0];
       const [image] = stores[0].products[0].images;
       return route.fulfill({
         json: {
@@ -257,18 +279,14 @@ test("admin previews a package, imports it and gets the links", async ({ page },
   await expect(page.getByText("Silmə sorğusu")).toBeVisible();
   await noSideScroll(page);
   await expectNoA11yViolations(page);
-  const choose = page.getByRole("button", { name: "Qovluq seç" });
-  await waitForHydration(choose);
-  await page.locator('input[type="file"]').setInputFiles(root);
-  await expect(
-    page.getByText("1 məhsul: 1 yeni, 0 dəyişən. Yüklənəcək şəkil: 1, video: 1."),
-  ).toBeVisible();
-  expect(calls).toEqual(["POST /import"]);
-  await page.getByRole("button", { name: "Bazaya yüklə" }).click();
-  await expect(page.getByText(/Paket yükləndi/)).toBeVisible();
+  const folder = page.locator("input[webkitdirectory]");
+  await waitForHydration(folder);
+  await folder.setInputFiles(root);
+  await expect(page.getByText("Saytda açıldı", { exact: true })).toBeVisible();
   // The files go up side by side: only their own steps have an order.
   const of = (kind: string) => calls.filter((c) => c.includes(`/products/5/${kind}`));
-  expect(calls.slice(0, 2)).toEqual(["POST /import", "POST /import"]);
+  expect(calls.slice(0, 2)).toEqual(["POST /intake/match", "POST /import"]);
+  expect(calls.at(-1)).toBe("PUT /7/status");
   expect(calls.filter((c) => c === "PUT /storage")).toHaveLength(2);
   expect(of("images")).toEqual(["POST /products/5/images/uploads", "POST /products/5/images"]);
   expect(of("video")).toEqual(["POST /products/5/video/uploads", "POST /products/5/video"]);
@@ -296,6 +314,76 @@ test("admin previews a package, imports it and gets the links", async ({ page },
     "Uydurma Zərgərlik\n+994500000000\nhttps://jeparla.test/az/stores/uydurma-zergerlik\nhttps://jeparla.test/az/sell/chat#token=abc",
   );
   await expectNoA11yViolations(page);
+});
+
+test("admin opens a store from photos, asked only for its name", async ({ page }, info) => {
+  let saved: { name: string; products: object[] } | null = null;
+  const imports: { ownFiles: boolean; stores: { products: Record<string, unknown>[] }[] }[] = [];
+  await page.route("**/api/admin/sample-stores/**", (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace("/api/admin/sample-stores", "");
+    if (path === "/intake/match")
+      return route.fulfill({
+        json: saved
+          ? { state: "SAME", slug: "yeni", id: 7, status: "DRAFT", page: saved, products: [5, 6] }
+          : { state: "NEW", slug: "yeni", page: null, products: [] },
+      });
+    if (path === "/import") {
+      const body = request.postDataJSON();
+      imports.push(body);
+      saved = body.stores[0];
+      return route.fulfill({
+        json: {
+          dryRun: false,
+          stores: [
+            {
+              state: "NEW",
+              gaps: { metal: 2, fineness: 2, weight: 2, price: 2 },
+              errors: [],
+              missing: [],
+              missingVideos: [],
+            },
+          ],
+        },
+      });
+    }
+    if (path === "/7/status") return route.fulfill({ json: { id: 7, status: "OPEN" } });
+    return route.fulfill({ status: 204 });
+  });
+
+  await signIn(page);
+  const files = page.locator('input[type="file"]:not([webkitdirectory])');
+  await waitForHydration(files);
+  await files.setInputFiles(["public/demo/ring-gold-1.jpg", "public/demo/earrings-gold-2.jpg"]);
+  await page.getByLabel("Mağazanın adı").fill("Yeni Mağaza");
+  await page.getByRole("button", { name: "Davam et" }).click();
+  await expect(page.getByText("Saytda açıldı", { exact: true })).toBeVisible();
+
+  // Nothing was written about the pieces, so nothing is claimed.
+  expect(imports).toHaveLength(1);
+  expect(imports[0].ownFiles).toBe(true);
+  expect(imports[0].stores[0].products).toHaveLength(2);
+  for (const p of imports[0].stores[0].products)
+    expect(p).toMatchObject({ metal: "", fineness: "", weightGrams: "", price: "" });
+  await expect(page.getByText(/Əlaqə tapılmadı/)).toBeVisible();
+
+  await page.getByText("Düzəliş et", { exact: true }).click();
+  await page.getByLabel("Qiymət, AZN").first().fill("120,5");
+  const { width, height } = page.viewportSize()!;
+  for (const w of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width: w, height });
+    await noSideScroll(page);
+    if (process.env.SAMPLE_SHOTS && info.project.name === "desktop")
+      await page.screenshot({
+        path: `${process.env.SAMPLE_SHOTS}/10-admin-yukleme-${w}.png`,
+        fullPage: true,
+      });
+  }
+  await page.setViewportSize({ width, height });
+  await expectNoA11yViolations(page);
+  await page.getByRole("button", { name: "Yadda saxla" }).click();
+  await expect(page.getByText("Düzəlişlər saxlanıldı.")).toBeVisible();
+  expect(imports[1].stores[0].products[0]).toMatchObject({ price: "120.5" });
 });
 
 test("the link opens the chat with the page's answers and leaves the address bar", async ({

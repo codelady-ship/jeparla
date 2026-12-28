@@ -10,9 +10,16 @@ import java.util.List;
  * the cells: the service reads them and answers what is wrong per store and product, so one bad cell does not stop
  * the rest. Files are only named by their SHA-256; those the server does not have are uploaded afterwards.
  *
- * @param dryRun only answer what would change
+ * @param dryRun   only answer what would change
+ * @param ownFiles the admin's own files of the store (#646): what they do not say, the Instagram page and the category
+ *                 included, stays unknown, and a price needs no post it was seen in
  */
-public record SampleImportRequest(boolean dryRun, @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Store> stores) {
+public record SampleImportRequest(boolean dryRun, Boolean ownFiles,
+        @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Store> stores) {
+
+    public boolean lenient() {
+        return Boolean.TRUE.equals(ownFiles);
+    }
 
     /**
      * One line of stores.csv with its products.

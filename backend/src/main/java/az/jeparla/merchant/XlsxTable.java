@@ -30,7 +30,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
  * {@code 4.2} stays {@code "4.2"} and is parsed to {@code BigDecimal} by the import, like a CSV cell; no
  * floating-point value is kept or used for money or weight.
  */
-final class XlsxTable {
+public final class XlsxTable {
 
     /** The import accepts this many columns at most; anything to the right is ignored. */
     private static final int MAX_COLUMNS = 40;
@@ -76,6 +76,15 @@ final class XlsxTable {
         } catch (IOException | RuntimeException e) {
             throw new IllegalArgumentException("not a readable xlsx workbook", e);
         }
+    }
+
+    /**
+     * The cells alone, for a table whose columns the reader has to find out itself.
+     *
+     * @throws IllegalArgumentException when the bytes are not a readable .xlsx workbook
+     */
+    public static List<List<String>> cells(byte[] bytes, int maxRows) {
+        return parse(bytes, maxRows).stream().map(Row::fields).toList();
     }
 
     /** An empty workbook with the header row in bold and the columns sized to it (the Excel template). */

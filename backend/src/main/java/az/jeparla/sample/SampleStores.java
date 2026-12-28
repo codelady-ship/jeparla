@@ -332,6 +332,34 @@ public class SampleStores {
                 d.fineness(), d.weightGrams(), d.size(), d.price(), d.postUrl(), d.postDate());
     }
 
+    public void deleteProduct(long id) {
+        jdbc.update("DELETE FROM sample_products WHERE id = ?", id);
+    }
+
+    /**
+     * Pages that may be the same store: the address, the Instagram page or the number is the same.
+     */
+    public List<StoreRow> alike(String slug, String instagram, String whatsapp) {
+        return jdbc.query(SELECT_STORE + " WHERE m.slug = ? OR lower(m.instagram) = lower(?) OR m.whatsapp = ?"
+                + " ORDER BY m.id", SampleStores::store, slug, instagram, whatsapp);
+    }
+
+    /** A store of the site itself, as far as it is needed to tell whether it is the same one. */
+    public record Joined(String slug, String name, boolean sameContact) {
+    }
+
+    /** Stores that joined and have the address, the Instagram page or the number; a refused one is not on the site. */
+    public List<Joined> joined(String slug, String instagram, String whatsapp) {
+        return jdbc.query("""
+                SELECT slug, name,
+                       COALESCE(lower(instagram) = lower(?), FALSE) OR COALESCE(whatsapp = ?, FALSE) AS same_contact
+                FROM stores
+                WHERE status <> 'REJECTED' AND (slug = ? OR lower(instagram) = lower(?) OR whatsapp = ?)
+                ORDER BY same_contact DESC, id
+                """, (rs, i) -> new Joined(rs.getString("slug"), rs.getString("name"), rs.getBoolean("same_contact")),
+                instagram, whatsapp, slug, instagram, whatsapp);
+    }
+
     public void updateProduct(long id, ProductData d) {
         jdbc.update("""
                 UPDATE sample_products SET name_az = ?, name_en = ?, name_ru = ?, description_az = ?,

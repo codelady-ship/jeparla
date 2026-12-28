@@ -110,6 +110,22 @@ public class AdminSampleService {
         return views.admin(row);
     }
 
+    /** Takes one product off the page for good, with its photos and video: an import is undone this way. */
+    @Transactional
+    public void deleteProduct(long id, long productId) {
+        StoreRow row = locked(id);
+        ProductRow product = samples.product(productId).filter(p -> p.sampleStoreId() == id)
+                .orElseThrow(ApiException::notFound);
+        if (row.claimedAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "sample.claimed");
+        }
+        files.deleteAfterCommit(samples.images(id).stream().filter(i -> i.productId() == productId).toList());
+        files.deleteVideosAfterCommit(samples.videos(id).stream().filter(v -> v.productId() == productId).toList());
+        samples.deleteProduct(productId);
+        audit.record("SAMPLE_PRODUCT_DELETED", AuditTargetType.SAMPLE_STORE, id, row.data().name(), null,
+                AuditDetails.of("ref", product.data().ref()));
+    }
+
     /** For good, with the photos, videos and requests. What an approved store took over is its own and stays. */
     @Transactional
     public void delete(long id) {

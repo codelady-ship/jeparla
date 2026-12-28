@@ -38,12 +38,11 @@ test("a hidden or deleted store leaves every list and page at once", async ({ pa
   await page.locator('input[type="password"]').fill(password);
   await page.locator('form button[type="submit"]').first().click();
   await page.waitForURL("**/admin/stores/samples");
-  await waitForHydration(page.getByRole("button", { name: "Qovluq seç" }));
-  await page.locator('input[type="file"]').setInputFiles(root);
-  await page.getByRole("button", { name: "Bazaya yüklə" }).click();
-  await expect(page.getByText(/Paket yükləndi/)).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: `Saytda aç: ${name}` }).click();
-  await expect(page.getByText("Səhifə saytda açıldı.")).toBeVisible();
+  const folder = page.locator("input[webkitdirectory]");
+  await waitForHydration(folder);
+  await folder.setInputFiles(root);
+  // One step (#646): the files are read, saved and open on the site.
+  await expect(page.getByText("Saytda açıldı", { exact: true })).toBeVisible({ timeout: 30_000 });
 
   const places = [
     "/az/stores?q=yoxlama",
