@@ -19,7 +19,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
       body: { status, reason },
       pick: (u) => ({ id: u.id, status: u.status }),
     });
-  const user = (await adminApi.users()).find((u) => u.id === id);
+  const user = (await adminApi.users()).content.find((u) => u.id === id);
   if (!user) return notFound();
   if (user.email?.toLowerCase() === read.session.email.toLowerCase())
     return fieldConflict("form", "self");

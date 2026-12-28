@@ -177,8 +177,10 @@ Filtr nümunəsi: GET /api/v1/products?category=uzuk&store=zerger-x&fineness=585
 &maxWeight=5&minPrice=300&maxPrice=1200&sort=price_asc&page=0&size=24
 
 ### 5.6 Satıcı qeydiyyatı (P0)
-Sihirbaz: (1) hesab — telefon, SMS kodu, ad, şifrə; (2) mağaza — ad, telefon/WhatsApp,
-ünvan, şəhər, sosial şəbəkə, VÖEN/fərdi sahibkar; (3) təsdiq sənədləri; (4) ilk məhsul.
+İki qısa addım (#562, sahibin istəyi 2026-12-24): (1) hesab: ad, telefon, şifrə (SMS kodu sonra);
+(2) mağaza: nə satır, ad, WhatsApp (hesab nömrəsi hazır yazılır), şəhər, ünvan, VÖEN (qiymətli metal üçün
+məcburi; hüquqi forma ondan müəyyən olunur), qaydaların qəbulu. Təsdiq sənədləri son ekranda və ya kabinetdə,
+ilk məhsul və sosial şəbəkə linki kabinetdə əlavə olunur.
 UX: addımlar yuxarıda OXLA birləşmiş göstərici; tamamlanan addım YAŞIL; sonda
 "Təbriklər! Siz qeydiyyatdan keçdiniz" ekranı. Təsdiqdən əvvəl məhsul qaralama olur,
 yayımlanmır. Addımlar arası məlumat itmir.

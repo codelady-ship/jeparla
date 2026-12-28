@@ -9,7 +9,7 @@ import java.util.Map;
  * transliterated, everything else dropped, words joined with "-" ({@code ^[a-z0-9]+(-[a-z0-9]+)*$}, the
  * CHECK of stores and products).
  */
-final class Slugs {
+public final class Slugs {
 
     private static final Map<Character, String> CYRILLIC = Map.ofEntries(
             Map.entry('а', "a"), Map.entry('б', "b"), Map.entry('в', "v"), Map.entry('г', "g"), Map.entry('д', "d"),
@@ -27,7 +27,7 @@ final class Slugs {
     }
 
     /** The slug of {@code name}, at most {@code maxLength} characters, or {@code fallback} when nothing is left. */
-    static String of(String name, int maxLength, String fallback) {
+    public static String of(String name, int maxLength, String fallback) {
         StringBuilder out = new StringBuilder();
         for (char c : SearchText.fold(name).toCharArray()) {
             if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
@@ -46,7 +46,7 @@ final class Slugs {
     }
 
     /** {@code base} plus "-" and {@code length} random letters and digits (unique enough without a lookup). */
-    static String withSuffix(String base, int length) {
+    public static String withSuffix(String base, int length) {
         StringBuilder out = new StringBuilder(base).append('-');
         for (int i = 0; i < length; i++) {
             out.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));

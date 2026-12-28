@@ -146,6 +146,9 @@ jeparla:
       # Private bucket: uploads wait under staging/ until their check and only then are copied to the
       # public bucket (#154); verification documents (#40). Must differ from the public bucket.
       private-bucket: ${JEPARLA_S3_PRIVATE_BUCKET:jeparla-private}
+  samples:
+    # Sample store pages (#646): how long a one-time take-over link works.
+    link-ttl: ${JEPARLA_SAMPLE_LINK_TTL:14d}
   merchant:
     images:
       # Presigned photo uploads per store in 24 hours, attached or not (#154). Per seller account the

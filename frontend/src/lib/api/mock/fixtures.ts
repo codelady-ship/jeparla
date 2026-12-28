@@ -193,6 +193,11 @@ const CAT_SEEDS: CatSeed[] = [
   [10, "broslar", null, "Broşlar", "Brooches", "Броши"],
   [11, "kisi-zergerliyi", null, "Kişi zərgərliyi", "Men's jewelry", "Мужские украшения"],
   [12, "usaq-zergerliyi", null, "Uşaq zərgərliyi", "Kids' jewelry", "Детские украшения"],
+  [13, "diger-uzukler", 1, "Digər üzüklər", "Other rings", "Другие кольца"],
+  [14, "diger-boyunbagilar", 5, "Digər boyunbağılar", "Other necklaces", "Другие колье"],
+  [15, "ayaq-qolbaqlari", null, "Ayaq qolbaqları", "Anklets", "Браслеты на ногу"],
+  [16, "zaponkalar", null, "Zaponkalar", "Cufflinks", "Запонки"],
+  [17, "diger-zinet-esyalari", null, "Digər zinət əşyaları", "Other jewelry", "Другие украшения"],
 ];
 
 /** Singular product nouns per leaf category. */

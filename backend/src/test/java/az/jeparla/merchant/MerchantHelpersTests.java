@@ -67,6 +67,8 @@ class MerchantHelpersTests {
             "18 carat ring                    | 18 carat",
             "Кольцо 24 карата                 | 24 карата",
             // Metal and stone words in more languages.
+            "Palladium üzük                   | Palladium",
+            "Кольцо из палладия               | палладия",
             "Sterling sırğa                   | Sterling",
             "altın yüzük                      | altın",
             "altın kolye                      | altın",

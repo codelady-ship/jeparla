@@ -1,5 +1,7 @@
 import { apiFetch, isNotFound } from "./http";
 import { mockApi } from "./mock";
+import { findSample } from "@/lib/samples/catalog";
+import type { SampleStore } from "@/types/sample";
 
 /**
  * Does a public product, store or category exist? Asked by the proxy before a detail page
@@ -22,8 +24,16 @@ const memory = new Map<string, { exists: boolean; until: number }>();
 
 async function ask(kind: DetailKind, slug: string, mock: boolean): Promise<boolean | null> {
   if (mock) {
-    if (kind === "products") return (await mockApi.getProduct(slug)) !== null;
-    if (kind === "stores") return (await mockApi.getStore(slug)) !== null;
+    if (kind === "products")
+      return (
+        (await mockApi.getProduct(slug)) !== null ||
+        findSample(await mockApi.listSampleStores(), slug) !== null
+      );
+    if (kind === "stores")
+      return (
+        (await mockApi.getStore(slug)) !== null ||
+        (await mockApi.listSampleStores()).some((s) => s.slug === slug)
+      );
     if (kind === "collections")
       return (await mockApi.listCollections()).some((c) => c.slug === slug);
     return (await mockApi.listCategories()).some((c) => c.slug === slug);
@@ -36,7 +46,28 @@ async function ask(kind: DetailKind, slug: string, mock: boolean): Promise<boole
     await apiFetch(`/${kind}/${encodeURIComponent(slug)}`, { timeoutMs: 3_000 });
     return true;
   } catch (e) {
+    // The page of a store that has not joined (#646) is on the same address.
+    if (kind === "stores" && isNotFound(e)) return sampleExists(slug);
+    if (kind === "products" && isNotFound(e)) return sampleProductExists(slug);
     return isNotFound(e) ? false : null;
+  }
+}
+
+async function sampleExists(slug: string): Promise<boolean | null> {
+  try {
+    await apiFetch(`/sample-stores/${encodeURIComponent(slug)}`, { timeoutMs: 3_000 });
+    return true;
+  } catch (e) {
+    return isNotFound(e) ? false : null;
+  }
+}
+
+async function sampleProductExists(slug: string): Promise<boolean | null> {
+  try {
+    const stores = await apiFetch<SampleStore[]>("/sample-stores", { timeoutMs: 3_000 });
+    return findSample(stores, slug) !== null;
+  } catch {
+    return null;
   }
 }
 

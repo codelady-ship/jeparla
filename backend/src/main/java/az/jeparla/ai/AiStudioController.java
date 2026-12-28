@@ -63,16 +63,17 @@ public class AiStudioController {
     }
 
     @GetMapping("/store-models")
-    @Operation(summary = "The store's AI models (#496): the first photo of a product becomes an on-model image on each")
+    @Operation(summary = "The store's AI models (#496): the first photo of a product becomes an on-model image on at most two of them, in turn")
     public List<AiModelDto> storeModels() {
         return studio.storeModels();
     }
 
     @PutMapping("/store-models")
-    @Operation(summary = "Pick the store's AI models (at most two, in order; an empty list clears them)",
-            description = "400 ai.store_models for more than two or a model twice, 400 ai.model_inactive for a model"
-                    + " the library does not offer.")
+    @Operation(summary = "Pick the store's AI models (any number of the library, in order; an empty list clears them)",
+            description = "400 ai.store_models for a model twice, 400 ai.model_inactive for a model"
+                    + " the library does not offer, 429 over the store-change-account rate limit.")
     public List<AiModelDto> updateStoreModels(@Valid @RequestBody StoreModelsRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
         return studio.updateStoreModels(request.modelIds());
     }
 

@@ -472,6 +472,51 @@ class MerchantProductApiTests extends MerchantApiTestBase {
         createProduct(seller(SellerKind.FASHION, false), withSku);
     }
 
+    /** #663: only the owner hides or deletes a live product, and it leaves every public endpoint at once. */
+    @Test
+    void aHiddenOrDeletedProductLeavesThePublicSiteAndOnlyItsOwnerCanDoIt() throws Exception {
+        Seller owner = seller(SellerKind.FASHION, true);
+        Seller other = seller(SellerKind.FASHION, true);
+        String name = "Qoruqlu" + UUID.randomUUID().toString().replaceAll("[^a-f]", "");
+        long productId = createProduct(owner, beadsProduct(category(), name));
+        attachPng(owner, productId);
+        jdbc.update("UPDATE products SET status = 'APPROVED', published_at = now() WHERE id = ?", productId);
+        String slug = jdbc.queryForObject("SELECT slug FROM products WHERE id = ?", String.class, productId);
+        String store = jdbc.queryForObject("SELECT slug FROM stores WHERE id = ?", String.class, owner.storeId());
+        String base = PRODUCTS + "/" + productId;
+        expectPublic(productId, slug, store, name, true);
+
+        mvc.perform(json(patch(base + "/status"), "{\"status\": \"INACTIVE\"}").with(other.token()))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("auth.forbidden"));
+        mvc.perform(delete(base).with(other.token()))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("auth.forbidden"));
+        expectPublic(productId, slug, store, name, true);
+
+        expectStatus(owner, base + "/status", "INACTIVE", 200, null);
+        expectPublic(productId, slug, store, name, false);
+        expectStatus(owner, base + "/status", "APPROVED", 200, null);
+        expectPublic(productId, slug, store, name, true);
+
+        mvc.perform(delete(base).with(owner.token())).andExpect(status().isNoContent());
+        expectPublic(productId, slug, store, name, false);
+        // A deleted product cannot be shown again.
+        expectStatus(owner, base + "/status", "APPROVED", 404, "not_found");
+    }
+
+    /** The product page, the cards by id, the store page, the catalog and the search. */
+    private void expectPublic(long productId, String slug, String store, String name, boolean shown) throws Exception {
+        mvc.perform(get("/api/v1/products/" + slug)).andExpect(status().is(shown ? 200 : 404));
+        mvc.perform(get("/api/v1/products").param("ids", String.valueOf(productId))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(shown ? 1 : 0));
+        var listed = shown ? Matchers.hasItem(slug) : Matchers.not(Matchers.hasItem(slug));
+        mvc.perform(get("/api/v1/stores/" + store + "/products")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].slug").value(listed));
+        mvc.perform(get("/api/v1/products").param("store", store)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].slug").value(listed));
+        mvc.perform(get("/api/v1/search").param("q", name)).andExpect(status().isOk())
+                .andExpect(jsonPath("$..slug").value(listed));
+    }
+
     private void expectInvalid(Seller seller, String body, String code, String field) throws Exception {
         mvc.perform(json(post(PRODUCTS), body).with(seller.token()))
                 .andExpect(status().isBadRequest())

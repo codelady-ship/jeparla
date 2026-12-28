@@ -18,7 +18,10 @@ import az.jeparla.product.FirstOriginalPhotoAttached;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -106,7 +109,7 @@ class AutoTryOnTests {
 
     @Test
     void theStoresModelsEachGetAJobEvenWithAutomaticTryOnOff() {
-        when(studio.storeModelsFor(5L)).thenReturn(List.of(8L, 9L));
+        when(studio.storeModelsFor(5L, 50L)).thenReturn(List.of(8L, 9L));
 
         autoTryOn(false, true).onFirstOriginalPhoto(new FirstOriginalPhotoAttached(5, 50, null));
 
@@ -118,7 +121,7 @@ class AutoTryOnTests {
 
     @Test
     void aRefusedFirstStoreModelStillQueuesTheSecond() {
-        when(studio.storeModelsFor(5L)).thenReturn(List.of(8L, 9L));
+        when(studio.storeModelsFor(5L, 50L)).thenReturn(List.of(8L, 9L));
         when(studio.create(eq(new AiJobRequest(5L, 50L, AiJobKind.VIRTUAL_TRY_ON, 8L)), any()))
                 .thenThrow(new ApiException(HttpStatus.BAD_REQUEST, "ai.model_inactive"));
 
@@ -129,11 +132,46 @@ class AutoTryOnTests {
 
     @Test
     void aPickAtUploadIsTheOnlyJob() {
-        when(studio.storeModelsFor(5L)).thenReturn(List.of(8L, 9L));
+        when(studio.storeModelsFor(5L, 50L)).thenReturn(List.of(8L, 9L));
 
         autoTryOn(true, true).onFirstOriginalPhoto(new FirstOriginalPhotoAttached(5, 50, 7L));
 
         verify(studio).create(eq(new AiJobRequest(5L, 50L, AiJobKind.VIRTUAL_TRY_ON, 7L)), any(UUID.class));
-        verify(studio, never()).storeModelsFor(5L);
+        verify(studio, never()).storeModelsFor(5L, 50L);
+    }
+
+    @Test
+    void aStoreWithManyModelsStillGetsAtMostTwoJobsPerPhoto() {
+        when(studio.storeModelsFor(5L, 50L)).thenReturn(List.of(8L, 9L, 10L, 11L));
+
+        autoTryOn(true, true).onFirstOriginalPhoto(new FirstOriginalPhotoAttached(5, 50, null));
+
+        ArgumentCaptor<AiJobRequest> requests = ArgumentCaptor.forClass(AiJobRequest.class);
+        verify(studio, org.mockito.Mockito.times(2)).create(requests.capture(), any(UUID.class));
+        assertThat(requests.getAllValues()).extracting(AiJobRequest::modelId).containsExactly(8L, 9L);
+    }
+
+    @Test
+    void withoutAProviderTheStoresModelsQueueNothing() {
+        when(studio.storeModelsFor(5L, 50L)).thenReturn(List.of(8L, 9L, 10L));
+
+        autoTryOn(true, false).onFirstOriginalPhoto(new FirstOriginalPhotoAttached(5, 50, null));
+
+        verify(studio, never()).create(any(), any());
+    }
+
+    @Test
+    void theModelsTakeTurnsSoAllAreUsedAcrossProducts() {
+        List<Long> picked = List.of(8L, 9L, 10L, 11L, 12L);
+        Map<Long, Long> lastJobs = new HashMap<>();
+        List<Long> used = new ArrayList<>();
+        long job = 1;
+        for (int product = 0; product < 5; product++) {
+            for (Long modelId : StoreTryOnModels.inTurn(picked, lastJobs).subList(0, AutoTryOn.MAX_STORE_JOBS)) {
+                used.add(modelId);
+                lastJobs.put(modelId, job++);
+            }
+        }
+        assertThat(used).containsExactly(8L, 9L, 10L, 11L, 12L, 8L, 9L, 10L, 11L, 12L);
     }
 }

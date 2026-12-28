@@ -65,7 +65,7 @@ test.describe("v1 pages: axe and 390px", () => {
     await check(page, "/az/products?kind=FASHION");
     const card = page.getByRole("article").filter({ hasText: "Paslanmaz polad qolbaq" });
     await expect(card).toBeVisible();
-    await expect(card.getByText("Bijuteriya")).toBeVisible();
+    await expect(card.getByText("Polad", { exact: true })).toBeVisible();
   });
 
   test("product page with hallmark and label photos, and the catalog filter", async ({ page }) => {
@@ -172,6 +172,28 @@ test.describe("v1 pages: axe and 390px", () => {
     await page.getByRole("combobox", { name: "Plan", exact: true }).selectOption("PREMIUM");
     await expect(page).toHaveURL(/status=APPROVED&plan=PREMIUM/);
   });
+
+  // Read only: AdminListsApiTests takes a product down and checks that it answers 404 afterwards.
+  test("admin finds a live product by name and can take it down (#524)", async ({ page }) => {
+    await signIn(page, "admin");
+    await check(page, "/az/admin/products?status=APPROVED");
+    const search = page.getByRole("searchbox", { name: "Məhsul və ya mağaza" });
+    await waitForHydration(search);
+    await search.fill("sirga sema 585");
+    await expect(page).toHaveURL(/q=sirga\+sema\+585&status=APPROVED/);
+    await expect(search).toHaveValue("sirga sema 585");
+    const takeDown = page.getByRole("button", { name: "Saytdan götür: Səma — qızıl sırğa 585" });
+    await takeDown.first().click();
+    await expect(page.getByRole("dialog").getByLabel(/Səbəb/)).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  for (const path of ["/az/admin/users", "/az/admin/audit", "/az/admin/verification"]) {
+    test(`admin list ${path}`, async ({ page }) => {
+      await signIn(page, "admin");
+      await check(page, path);
+    });
+  }
 
   // The sample data has no admin actions: the page shows a note there, so only the API run has rows.
   test("admin evidence queue with a photo waiting for the check", async ({ page }) => {

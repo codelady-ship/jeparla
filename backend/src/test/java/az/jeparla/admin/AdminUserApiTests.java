@@ -11,6 +11,7 @@ import az.jeparla.store.SellerKind;
 import az.jeparla.support.AuthIntegrationTest;
 import az.jeparla.support.AuthTestClient;
 import az.jeparla.support.TestData;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -77,6 +78,30 @@ class AdminUserApiTests extends MerchantApiTestBase {
         mvc.perform(get(USERS).param("size", "101").with(AdminTestTokens.admin(adminId)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("admin.page"));
+    }
+
+    /** #532: the search runs over every account, not over the first page the panel has read. */
+    @Test
+    void theSearchFindsAnAccountByNameOrStoreBeyondTheFirstPage() throws Exception {
+        long adminId = newBuyer();
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        jdbc.update("UPDATE users SET display_name = ?, created_at = TIMESTAMPTZ '2001-01-01 00:00Z' WHERE id = ?",
+                "Günəş Əliyeva" + seller.userId(), seller.userId());
+        jdbc.update("UPDATE stores SET name = ? WHERE id = ?", "Şirvan" + seller.storeId(), seller.storeId());
+        for (int i = 0; i < 101; i++) {
+            newBuyer();
+        }
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, seller.userId());
+        String here = "$.content[?(@.id == " + seller.userId() + ")]";
+        mvc.perform(get(USERS).param("size", "100").with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath(here).isEmpty());
+        for (String q : List.of(email, "eliyeva" + seller.userId() + " gunes", "ŞİRVAN" + seller.storeId())) {
+            mvc.perform(get(USERS).param("q", q).param("size", "100").with(AdminTestTokens.admin(adminId)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath(here).isNotEmpty());
+        }
+        mvc.perform(get(USERS).param("q", "gunes yoxdur").with(AdminTestTokens.admin(adminId)))
+                .andExpect(jsonPath("$.totalElements").value(0));
     }
 
     @Test

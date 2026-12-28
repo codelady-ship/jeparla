@@ -1,4 +1,4 @@
-import { Eye, MessageCircle, Plus, Sparkles, Undo2 } from "lucide-react";
+import { Eye, MessageCircle, MessagesSquare, Plus, Sparkles, Undo2 } from "lucide-react";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -15,6 +15,7 @@ import {
 } from "@/components/merchant/merchant-shell";
 import { PlanCard } from "@/components/merchant/plan-card";
 import { SellerGuide } from "@/components/merchant/seller-guide";
+import { StoreApplication } from "@/components/merchant/store-application";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,7 +25,7 @@ import { USING_MOCK } from "@/lib/api";
 import { formatDecimal } from "@/lib/money";
 import { codeState } from "@/lib/merchant/code";
 import { aiStudioHref } from "@/lib/merchant/on-model";
-import { merchantContext } from "@/lib/merchant/server";
+import { hasNoStore, merchantContext } from "@/lib/merchant/server";
 import { CONTACT_QUESTIONS } from "@/lib/whatsapp";
 import type { ProductStatus } from "@/types/api";
 
@@ -35,11 +36,14 @@ const ORDER: ProductStatus[] = ["APPROVED", "IN_REVIEW", "DRAFT", "RETURNED", "I
 async function Dashboard() {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) return null;
-  const { api } = await merchantContext();
-  const [t, ts, tq, store, stats, rows, link, intake] = await Promise.all([
+  const context = await merchantContext({ storeRequired: false });
+  if (await hasNoStore(context)) return <StoreApplication locale={locale} />;
+  const { api } = context;
+  const [t, ts, tq, tc, store, stats, rows, link, intake] = await Promise.all([
     getTranslations("Merchant.dashboard"),
     getTranslations("Merchant.status"),
     getTranslations("Pdp.contact.questions"),
+    getTranslations("Chat.entry"),
     api.store(),
     api.dashboard(),
     api.products(),
@@ -65,10 +69,19 @@ async function Dashboard() {
         {/* One primary button per screen (#176): with no products yet, the empty state below
             carries "New product", so the header does not repeat it. */}
         {rows.length > 0 && (
-          <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
-            <Plus aria-hidden />
-            {t("newProduct")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/merchant/chat"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <MessagesSquare aria-hidden />
+              {tc("cabinet")}
+            </Link>
+            <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
+              <Plus aria-hidden />
+              {t("newProduct")}
+            </Link>
+          </div>
         )}
       </div>
 
@@ -91,7 +104,7 @@ async function Dashboard() {
       )}
       <MerchantIntl>
         <SellerGuide dismissed={store.guideDismissed === true} />
-        <DraftResume />
+        <DraftResume storeId={store.id} />
       </MerchantIntl>
 
       <PlanCard
@@ -105,10 +118,19 @@ async function Dashboard() {
         <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-14 text-center">
           <h2 className="text-2xl">{t("emptyTitle")}</h2>
           <p className="max-w-md text-muted-foreground">{t("emptyText")}</p>
-          <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
-            <Plus aria-hidden />
-            {t("newProduct")}
-          </Link>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link
+              href="/merchant/chat"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <MessagesSquare aria-hidden />
+              {tc("cabinet")}
+            </Link>
+            <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
+              <Plus aria-hidden />
+              {t("newProduct")}
+            </Link>
+          </div>
         </section>
       ) : (
         <>

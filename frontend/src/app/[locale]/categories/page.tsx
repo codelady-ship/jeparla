@@ -11,6 +11,8 @@ import { openGraph } from "@/lib/seo/open-graph";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { api } from "@/lib/api";
+import { countSamples } from "@/lib/samples/catalog";
+import { preparedStores } from "@/lib/samples/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   "use cache";
@@ -26,15 +28,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CategoriesPage() {
-  const [t, tc, locale, categories, collections] = await Promise.all([
+  const [t, tc, locale, categories, prepared, collections] = await Promise.all([
     getTranslations("Categories"),
     getTranslations("Collections"),
     getLocale(),
     api.listCategories(),
+    preparedStores(),
     // Occasion collections (#115) are a second way in; the page works without them.
     api.listCollections().catch(() => []),
   ]);
-  const roots = categories.filter((c) => c.parentId === null);
+  const roots = countSamples(categories, prepared).filter((c) => c.parentId === null);
   const occasions = collections.filter((c) => c.productCount > 0);
   return (
     <div className="container-page py-8 sm:py-12">

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { isVerified } from "@/components/product/product-card";
-import { FashionBadge } from "@/components/product/fashion-badge";
+import { MaterialBadge, materialLabel } from "@/components/product/material-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
@@ -211,7 +211,7 @@ export function CompareView() {
                     >
                       {x.product.name[locale]}
                     </Link>
-                    <FashionBadge product={x.product} label={tp("fashionBadge")} />
+                    <MaterialBadge product={x.product} label={materialLabel(x.product, tp)} />
                     <span className="text-xs text-muted-foreground">
                       {t("sku", { sku: x.variant.sku })}
                     </span>

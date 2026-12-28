@@ -1,5 +1,6 @@
 package az.jeparla.store;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
@@ -104,6 +105,49 @@ class StoreCatalogApiTests {
                 .andExpect(jsonPath("$.content[*].metal", everyItem(is("SILVER"))));
         mvc.perform(get("/api/v1/stores/lale-atelye/products?size=500")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/stores/no-such-store/products")).andExpect(status().isNotFound());
+    }
+
+    /** #639: a store and its pieces are labelled with their materials, whether it has a VOEN or not. */
+    @Test
+    void aBijouterieStoreIsLabelledWithItsMaterials() throws Exception {
+        Object[] steel = (Object[]) em.createNativeQuery("SELECT p.id, p.store_id, s.slug FROM products p"
+                + " JOIN stores s ON s.id = p.store_id WHERE p.material = 'STAINLESS_STEEL' AND p.status = 'APPROVED'"
+                + " ORDER BY p.id LIMIT 1").getSingleResult();
+        String store = "/api/v1/stores/" + steel[2];
+        for (String taxId : new String[] {"1234567891", null}) {
+            voen(steel[1], taxId);
+            em.clear();
+            mvc.perform(get("/api/v1/products?ids=" + steel[0]))
+                    .andExpect(jsonPath("$[0].material").value("STAINLESS_STEEL"));
+            mvc.perform(get(store)).andExpect(jsonPath("$.materials", hasItem("STAINLESS_STEEL")));
+            mvc.perform(get("/api/v1/stores"))
+                    .andExpect(jsonPath("$[?(@.slug == '" + steel[2] + "')].materials[*]", hasItem("STAINLESS_STEEL")));
+        }
+
+        // Names of their own: the suggestions are cached by their words.
+        em.createNativeQuery("UPDATE products SET name_az = 'Metaladsinagi' WHERE id = ?1").setParameter(1, steel[0])
+                .executeUpdate();
+        mvc.perform(get("/api/v1/search/suggest?q=metaladsinagi"))
+                .andExpect(jsonPath("$.products", hasSize(1)))
+                .andExpect(jsonPath("$.products[0].material").value("STAINLESS_STEEL"))
+                .andExpect(jsonPath("$.products[0].metal").isEmpty());
+        em.createNativeQuery("UPDATE products SET name_az = 'Qizilsinagi' WHERE id = (SELECT min(p.id) FROM products p"
+                + " WHERE p.metal = 'GOLD' AND p.status = 'APPROVED')").executeUpdate();
+        mvc.perform(get("/api/v1/search/suggest?q=qizilsinagi"))
+                .andExpect(jsonPath("$.products[0].metal").value("GOLD"))
+                .andExpect(jsonPath("$.products[0].fineness").isNumber());
+
+        em.createNativeQuery("UPDATE stores SET seller_kind = 'PRECIOUS' WHERE id = ?1").setParameter(1, steel[1])
+                .executeUpdate();
+        em.clear();
+        mvc.perform(get(store)).andExpect(jsonPath("$.materials").doesNotExist());
+    }
+
+    private void voen(Object storeId, String taxId) {
+        em.createNativeQuery("UPDATE stores SET seller_kind = 'FASHION', makes_gold = false,"
+                + " makes_silver = false, makes_diamond = false, tax_id = CAST(?1 AS varchar) WHERE id = ?2")
+                .setParameter(1, taxId).setParameter(2, storeId).executeUpdate();
+        em.clear();
     }
 
     @Test

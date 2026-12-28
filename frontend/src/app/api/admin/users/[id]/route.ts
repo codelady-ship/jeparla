@@ -22,7 +22,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/user
       `/admin/users/${id}/role`,
       { body: { role, reason }, pick: (u) => ({ id: u.id, role: toAdminUser(u).role }) },
     );
-  const users = await adminApi.users();
+  const users = (await adminApi.users()).content;
   const user = users.find((u) => u.id === id);
   if (!user) return notFound();
   if (user.email?.toLowerCase() === read.session.email.toLowerCase())

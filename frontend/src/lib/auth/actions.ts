@@ -1,11 +1,15 @@
 "use client";
 
 import type { Session } from "./session";
+import type { ApplyResult } from "@/lib/seller/apply";
 import { setSession } from "./client";
 import { cartMirror } from "@/lib/cart/cart";
+import { tellSignedOut } from "./tabs";
 import { syncCart } from "@/lib/cart/sync";
 import { favoritesMirror } from "@/lib/saved/account";
 import { syncFavorites } from "@/lib/saved/account-sync";
+import { forgetChats, leaveChats } from "@/lib/merchant/chat/forget";
+import { sellerDraft } from "@/lib/seller/draft";
 import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-session";
 
 // Kept apart from the session hook so pages only ship this with the forms and
@@ -14,10 +18,12 @@ import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-sess
 /**
  * Signs out. This browser's push subscription goes too (#374): the server removes the
  * account's row for it and the browser drops the subscription, so nobody else using this
- * browser sees the account's notices.
+ * browser sees the account's notices. The seller form's draft holds a phone, VOEN and address, so it
+ * goes as well, and so do the seller chats (#611) after their last messages reached the server (#632), and the
+ * unfinished product forms (#648), in every open tab.
  */
 export async function signOut() {
-  const push = await currentPushSubscription();
+  const [push] = await Promise.all([currentPushSubscription(), leaveChats()]);
   await fetch("/api/auth/logout", {
     method: "POST",
     ...(push && {
@@ -27,6 +33,9 @@ export async function signOut() {
   }).catch(() => undefined);
   await push?.unsubscribe().catch(() => false);
   forgetAccountLists();
+  sellerDraft.clear();
+  forgetChats();
+  tellSignedOut();
   setSession(null);
 }
 
@@ -40,7 +49,7 @@ function forgetAccountLists() {
 }
 
 export type AuthResult =
-  | { ok: true; session: Session; productId?: number; photosSaved?: number }
+  | { ok: true; session: Session; application?: ApplyResult }
   | { ok: false; errors: Record<string, string> };
 
 /** Posts a form to an auth route. The password is only in the request body. */
@@ -52,10 +61,8 @@ export async function postAuth(path: string, body: unknown): Promise<AuthResult>
   });
   const data = (await res.json().catch(() => ({}))) as {
     session?: Session;
-    productId?: number;
-    photosSaved?: number;
     errors?: Record<string, string>;
-  };
+  } & Partial<ApplyResult>;
   if (res.ok && data.session) {
     setSession(data.session);
     // Push left in this browser by another account stops here (#374).
@@ -69,8 +76,8 @@ export async function postAuth(path: string, body: unknown): Promise<AuthResult>
     return {
       ok: true,
       session: data.session,
-      productId: data.productId,
-      photosSaved: data.photosSaved,
+      // Seller sign-up only: what was kept besides the account (#533).
+      ...(typeof data.storeSaved === "boolean" && { application: data as ApplyResult }),
     };
   }
   return {

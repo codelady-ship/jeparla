@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Inbox,
   LayoutDashboard,
+  MessagesSquare,
   PackageCheck,
   ShieldAlert,
   ShieldCheck,
@@ -25,7 +26,9 @@ import { cn } from "cn";
 
 const ITEMS = [
   { href: "/admin", key: "overview", icon: LayoutDashboard },
+  { href: "/admin/notifications", key: "notifications", icon: Bell },
   { href: "/admin/intake", key: "intake", icon: Inbox },
+  { href: "/admin/chats", key: "chats", icon: MessagesSquare },
   { href: "/admin/stores", key: "stores", icon: Store },
   { href: "/admin/products", key: "products", icon: PackageCheck },
   { href: "/admin/verification", key: "checks", icon: ShieldCheck },
@@ -40,7 +43,6 @@ const ITEMS = [
   { href: "/admin/photos", key: "photos", icon: ImagePlus },
   { href: "/admin/users", key: "users", icon: Users },
   { href: "/admin/audit", key: "audit", icon: History },
-  { href: "/admin/notifications", key: "notifications", icon: Bell },
 ] as const;
 
 export type AdminNavKey = (typeof ITEMS)[number]["key"];

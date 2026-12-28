@@ -23,6 +23,7 @@
           "Sign-in session: a signed session token and the hash of a refresh token. Purpose: so you do not have to sign in on every page.",
           "Email verification and password reset links: only the hash of the link and its expiry. Purpose: the link works once and only for you.",
           "Store details: the store's name, city, address, WhatsApp and phone number, social link, opening hours, map point, logo, legal form, VOEN (tax ID) and, if the seller gives them, the registered name, the name and number of the repair contact, the name of the manager at the main address, and the branches' names, addresses and managers' names and numbers. Purpose: to show the store in the catalog, to verify it and to tell buyers who sells (Law on Electronic Commerce). These details are public on the store page; the VOEN and legal form are shown only together with the registered name, once the seller gives it.",
+          "Stores that have not joined yet: for some jewelry stores Jeparla prepares a page from their public Instagram page: name, city, address, WhatsApp number, and the product photos, descriptions and prices in their posts. Purpose: to show the store in the catalog and to invite it to join. The page says that the store has not confirmed it yet and is kept out of search engines; when the store asks for its removal with the \"Remove this page\" button, we delete the page and its photos.",
           "Verification documents (registration, VOEN, assay document, lab report): the file, its SHA-256 hash and the review decision. Purpose: to verify the seller and the product details. Files stay in private storage; only the verification team opens them through a short-lived link, and every view is logged.",
           "Seller declaration: the text confirmed before every document upload, its version and language, the time, the IP address and the name and contact of the person who confirmed it. Purpose: to prove who submitted a document and under which declaration.",
           "Acceptance of the code of conduct and the Seller terms: the version of the code and of the terms, the date and the account that accepted them.",
@@ -32,6 +33,7 @@
           "WhatsApp button clicks: only a daily count per product. Who clicked is not stored.",
           "Abuse protection: counters per IP address or account (for example sign-in attempts). Each counter is deleted when its period ends; the longest is 30 days.",
           "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted.",
+          "The chat in which a seller adds products on Jeparla: the texts written, the photos sent, the bot's answers and the unfinished products. Purpose: to keep the chat after a sign-out and on another device, and to help the seller. The seller and the Jeparla team can read it; every chat the team opens is written to the audit log (the list and the search are not). Long numbers such as phone, tax ID and card numbers are hidden before the chat is saved, and we never ask for a password in this chat.",
           "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name."
         ]
       },
@@ -70,6 +72,7 @@
           "Cloudflare R2: backups, or images if they are moved to this storage.",
           "An email delivery service (SMTP): verification, password reset and notification emails. Its name is added to this list when the service is connected.",
           "Sentry: only when it is connected, error reports. IP addresses, cookies, request bodies and user identifiers are not sent.",
+          "YouTube (Google): a video on the home page loads directly from YouTube only when you play it (by pressing it or resting the mouse on it). YouTube then sees your IP address and browser details, and its own rules apply.",
           "WhatsApp (Meta) and Google Maps: only when you press the button or the map link, you go directly to that service, and its own rules apply.",
           "Central Bank of Azerbaijan: metal and currency rates are read; no personal data is sent there.",
           "State authorities and courts: only when the law requires it, on a written request and to the extent requested."
@@ -82,6 +85,7 @@
           "Session: the session cookie 7 days, the refresh token 30 days (one sign-in is renewed for at most 90 days). Verification and reset links are deleted when they expire.",
           "Notifications and the email queue: until the account is deleted.",
           "Names of the repair contact and managers, numbers of the repair contact and branches: until the seller removes them from the profile or the cooperation with the store ends.",
+          "The seller's product chat: until the store is deleted; it is deleted together with the store.",
           "Approved verification documents: 3 years after the cooperation with the store ends.",
           "A rejected ordinary document (unreadable, expired and so on): 90 days after the decision.",
           "Seller declaration: never deleted, as it is evidence. Its IP address and the name and contact of the person who confirmed it are pseudonymised 7 years after the later of the store's last declaration and the end of the cooperation: the IP is deleted and the name and contact are replaced by a keyed hash that cannot be turned back.",
@@ -247,7 +251,7 @@
       "eligibility": {
         "heading": "Who can sell",
         "items": [
-          "A legal entity or sole trader registered in the Republic of Azerbaijan (with a VOEN); an authorized person aged 18 or over registers on its behalf.",
+          "A legal entity or sole trader registered in the Republic of Azerbaijan; an authorized person aged 18 or over registers on its behalf. Giving the VOEN on Jeparla is optional; the seller is responsible for its own tax obligations.",
           "A store that sells precious metal and stone jewelry meets the legal requirements for that activity (including the state assay hallmark requirement).",
           "A store that sells fashion jewelry and handmade pieces does not present its products as precious metal or precious stones."
         ]
@@ -256,7 +260,7 @@
         "heading": "Verification and documents",
         "items": [
           "A store is reviewed before it is published. Products are moderated before they are published.",
-          "Precious metal sellers are asked for registration, VOEN and assay documents. Before every document upload the seller declares that the documents are genuine and the details are accurate. The text, time and IP address of the declaration are kept as evidence.",
+          "For the \"Documents checked\" badge precious metal sellers are asked for registration, VOEN and assay documents; a store that gives no VOEN does not get this badge. Before every document upload the seller declares that the documents are genuine and the details are accurate. The text, time and IP address of the declaration are kept as evidence.",
           "Submitting false documents or false information may lead to liability under the law, including the Criminal Code. Jeparla does not punish anyone; it can only reject or hide a listing, suspend a store and, where the law requires, give information to the competent authorities.",
           "Verification does not release the seller from its legal obligations and does not replace an inspection by a state authority."
         ]

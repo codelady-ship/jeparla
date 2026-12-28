@@ -178,7 +178,7 @@ public class AiStudioService {
     }
 
     /**
-     * Replaces the store's AI models (#496): at most {@value StoreTryOnModels#MAX}, no model twice (400
+     * Replaces the store's AI models (#496): any number (#582), no model twice (400
      * {@code ai.store_models}), each offered by the library (400 {@code ai.model_inactive}). A BLOCKED store is
      * read-only (403 {@code merchant.store_blocked}).
      */
@@ -189,7 +189,7 @@ public class AiStudioService {
         if (store.getStatus() == StoreStatus.BLOCKED) {
             throw new ApiException(HttpStatus.FORBIDDEN, "merchant.store_blocked");
         }
-        if (modelIds.size() > StoreTryOnModels.MAX || new HashSet<>(modelIds).size() != modelIds.size()) {
+        if (new HashSet<>(modelIds).size() != modelIds.size()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "ai.store_models", "modelIds");
         }
         List<Long> offered = modelCatalog.selectable(null).stream().map(AiModelDto::id).toList();
@@ -203,15 +203,18 @@ public class AiStudioService {
     }
 
     /**
-     * The store's picked models that fit the audience of the seller's own product (#496), in the store's order:
-     * the models its first photo is made into on-model images on. Empty when the store picked none.
+     * The store's picked models that fit the audience of the seller's own product (#496), the ones whose turn it
+     * is first (#582, {@link StoreTryOnModels#inTurn}): the caller takes as many as one photo may get. Empty when
+     * the store picked none that fits.
      */
     @Transactional(readOnly = true)
-    public List<Long> storeModelsFor(long productId) {
+    public List<Long> storeModelsFor(long productId, long imageId) {
         Product product = products.owned(productId);
-        return pickedModels(product.getStore().getId()).stream()
+        long storeId = product.getStore().getId();
+        List<Long> fitting = pickedModels(storeId).stream()
                 .filter(model -> AudienceRules.fits(product.getAudience(), model.audience()))
                 .map(AiModelDto::id).toList();
+        return StoreTryOnModels.inTurn(fitting, storeModels.lastJobs(storeId, imageId));
     }
 
     private List<AiModelDto> pickedModels(long storeId) {

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { emptyModelInput, upsertModel } from "@/lib/admin/ai-models";
-import { adminApi } from "../admin";
+import { adminApi, sampleProduct } from "../admin";
 import { CONNECTED_AI_STATUS, REVIEW_REQUIRED_JOB, SAMPLE_AI_MODELS, sampleAiModels } from "./ai";
 import { AI_IMAGE_PRODUCT_ID, PRODUCTS } from "./fixtures";
 
@@ -59,9 +59,9 @@ describe("sample AI data (#318)", () => {
   });
 
   it("marks that product in the admin's moderation queue", async () => {
-    const item = await adminApi.product(AI_IMAGE_PRODUCT_ID);
-    expect(item?.hasAiImage).toBe(true);
-    const others = (await adminApi.products()).filter((p) => p.id !== AI_IMAGE_PRODUCT_ID);
+    expect(sampleProduct(AI_IMAGE_PRODUCT_ID)?.hasAiImage).toBe(true);
+    const { content } = await adminApi.products({ status: "ALL" });
+    const others = content.filter((p) => p.id !== AI_IMAGE_PRODUCT_ID);
     expect(others.every((p) => !p.hasAiImage)).toBe(true);
   });
 

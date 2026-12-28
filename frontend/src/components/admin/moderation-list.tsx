@@ -7,35 +7,37 @@ import { useEffect, useId, useRef, useState } from "react";
 import { StatusBadge } from "@/components/merchant/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { PRODUCT_ACTIONS } from "@/lib/admin/decisions";
-import { filterList, PRODUCT_FILTERS, shortDate } from "@/lib/admin/filter";
+import { PRODUCT_FILTERS, shortDate } from "@/lib/admin/filter";
 import { sendJson } from "@/lib/merchant/client";
 import { formatPrice } from "@/lib/money";
 import { notices } from "@/lib/notice";
-import type { ProductStatus } from "@/types/api";
+import type { Page, ProductStatus } from "@/types/api";
 import type { ModerationItem } from "@/types/admin";
 import { DecisionButtons } from "./decision-buttons";
-import { EmptyFiltered, ListToolbar, useListFilter } from "./list-toolbar";
+import { EmptyFiltered, ListToolbar } from "./list-toolbar";
+import { ListPager, useServerFilter, useServerRows } from "./server-list";
 import { Note } from "./stores-list";
 
 type Filter = (typeof PRODUCT_FILTERS)[number];
 
 /** Product moderation: approve or return what sellers submit, take down live products. */
 export function ModerationList({
-  rows: initial,
+  data,
   initialQuery,
   initialStatus,
 }: {
-  rows: ModerationItem[];
+  /** The page the API found for the filters. */
+  data: Page<ModerationItem>;
   initialQuery: string;
   initialStatus: Filter;
 }) {
   const t = useTranslations("Admin");
   const ts = useTranslations("Merchant.status");
   const locale = useLocale() as Locale;
-  const [rows, setRows] = useState(initial);
+  const [rows, setRows] = useServerRows(data.content);
   // Bulk approval (#505): the admin picks products in review and approves them in one go.
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [confirming, setConfirming] = useState(false);
@@ -54,13 +56,16 @@ export function ModerationList({
       approveRef.current?.focus();
     }
   }, [confirming, bulkBusy]);
-  const filter = useListFilter<Filter>(initialQuery, initialStatus, "IN_REVIEW");
-  const shown = filterList(
-    rows,
-    filter.q,
-    filter.status,
-    (r) => `${r.name.az} ${r.name.en} ${r.name.ru} ${r.store.name}`,
-  );
+  const router = useRouter();
+  const filter = useServerFilter<Filter>(initialQuery, initialStatus, "IN_REVIEW");
+  // A product that was just decided leaves the list of its old status.
+  const shown = rows.filter((r) => initialStatus === "ALL" || r.status === initialStatus);
+  const total = data.totalElements - (rows.length - shown.length);
+  // Everything on this page is decided and more waits on the next one: ask for it.
+  const pageDone = rows.length > 0 && shown.length === 0 && total > 0 && !bulkBusy;
+  useEffect(() => {
+    if (pageDone) router.refresh();
+  }, [pageDone, router]);
 
   const reviewable = shown.filter((r) => r.status === "IN_REVIEW");
   const chosen = reviewable.filter((r) => picked.has(r.id));
@@ -150,7 +155,7 @@ export function ModerationList({
         labels={{ search: t("products.search"), status: t("statusLabel") }}
       />
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {t("products.count", { count: shown.length })}
+        {t("products.count", { count: total })}
       </p>
 
       {reviewable.length > 1 && (
@@ -229,7 +234,7 @@ export function ModerationList({
       {shown.length === 0 ? (
         <EmptyFiltered
           text={
-            filter.status === "IN_REVIEW" && !filter.q
+            initialStatus === "IN_REVIEW" && !initialQuery && total === 0
               ? t("products.queueEmpty")
               : t("emptyFiltered")
           }
@@ -310,6 +315,7 @@ export function ModerationList({
           ))}
         </ul>
       )}
+      <ListPager path="/admin/products" data={data} query={initialQuery} status={initialStatus} />
     </div>
   );
 }

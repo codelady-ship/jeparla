@@ -86,13 +86,14 @@ final class SearchSql {
         return VISIBLE_CATEGORIES + "SELECT count(*) FROM (" + scoredProducts("p.id") + ") x" + where();
     }
 
-    /** {@code [slug, name_az, name_en, name_ru, price, currency]} of the best products (header suggestions). */
+    /** {@code [slug, name_az, name_en, name_ru, price, currency, kind, material, store without a VOEN]} of the best products (header suggestions). */
     String productSuggestions(int limit) {
         param("limit", limit);
         return VISIBLE_CATEGORIES + "SELECT x.slug, x.name_az, x.name_en, x.name_ru, d.price, d.currency,"
-                + " x.material_kind FROM ("
-                + scoredProducts("p.id, p.slug, p.name_az, p.name_en, p.name_ru, p.material_kind") + ") x"
-                + " JOIN LATERAL (SELECT v.price, v.currency FROM product_variants v"
+                + " x.material, x.metal, d.fineness FROM ("
+                + scoredProducts("p.id, p.slug, p.name_az, p.name_en, p.name_ru, p.material, p.metal") + ") x"
+                + " JOIN LATERAL (SELECT v.price, v.currency, f.value AS fineness FROM product_variants v"
+                + " LEFT JOIN finenesses f ON f.id = v.fineness_id"
                 + " WHERE v.product_id = x.id AND v.deleted_at IS NULL ORDER BY v.price, v.id LIMIT 1) d ON TRUE"
                 + where() + orderBy("x.id") + " LIMIT :limit";
     }

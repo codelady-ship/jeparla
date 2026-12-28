@@ -29,6 +29,10 @@ export type Notification = {
   link: string | null;
   createdAt: IsoDate;
   readAt: IsoDate | null;
+  /** How many events of one store the row stands for (#633). */
+  count?: number;
+  /** Admin notices about a decision: whether it was made; null for the others. */
+  handled?: boolean | null;
 };
 
 export type DocumentKind = "TAX_ID" | "TRADE_LICENSE" | "ASSAY_CERTIFICATE" | "LAB_REPORT";

@@ -53,6 +53,11 @@ public abstract class MerchantApiTestBase {
         }
     }
 
+    /** For tests of other packages, which open the store themselves. */
+    protected static Seller sellerOf(long userId, long storeId) {
+        return new Seller(userId, storeId);
+    }
+
     protected static JwtRequestPostProcessor merchant(long userId) {
         return jwt().jwt(token -> token.subject(String.valueOf(userId)))
                 .authorities(new SimpleGrantedAuthority("ROLE_MERCHANT"));

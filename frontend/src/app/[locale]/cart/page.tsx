@@ -54,7 +54,8 @@ export default async function CartPage() {
           Product: {
             stock: m.Product.stock,
             aiImage: m.Product.aiImage,
-            fashionBadge: m.Product.fashionBadge,
+            metal: m.Product.metal,
+            materialBadge: m.Product.materialBadge,
           },
         }}
       >

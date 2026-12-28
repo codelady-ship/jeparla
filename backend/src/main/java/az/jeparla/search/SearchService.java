@@ -4,7 +4,8 @@ import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.common.dto.MoneyDto;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.i18n.LocalizedText;
-import az.jeparla.product.MaterialKind;
+import az.jeparla.product.FashionMaterial;
+import az.jeparla.product.Metal;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.dto.CategoryDto;
 import az.jeparla.product.dto.ProductSummaryDto;
@@ -102,9 +103,14 @@ public class SearchService {
                 .stream()
                 .map(r -> new ProductSuggestion((String) r[0], text(r[1], r[2], r[3]),
                         MoneyDto.of((BigDecimal) r[4], Currency.getInstance(r[5].toString().strip())),
-                        MaterialKind.valueOf((String) r[6])))
+                        enumOf(FashionMaterial.class, r[6]),
+                        enumOf(Metal.class, r[7]), r[8] == null ? null : ((Number) r[8]).intValue()))
                 .toList();
         return new SuggestionsDto("", storeRows, categoryRows, productRows);
+    }
+
+    private static <E extends Enum<E>> E enumOf(Class<E> type, Object value) {
+        return value == null ? null : Enum.valueOf(type, (String) value);
     }
 
     // ------------------------------------------------------------------ groups

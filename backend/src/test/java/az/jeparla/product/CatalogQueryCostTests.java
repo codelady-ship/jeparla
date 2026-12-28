@@ -65,13 +65,14 @@ class CatalogQueryCostTests {
 
     /**
      * Search (#38): synonyms, one ranked statement per group, then the product cards in batches as in
-     * the catalog, the store cards and the category counts. The same for 2 and 48 products.
+     * the catalog, the store cards with the materials of their bijouterie (#639, two statements) and the category
+     * counts. The same for 2 and 48 products.
      */
     @ParameterizedTest(name = "{0}")
     @CsvSource({
-            "/api/v1/search?q=q%C4%B1z%C4%B1l&size=2, /api/v1/search?q=q%C4%B1z%C4%B1l&size=48, 16",
-            "/api/v1/search?q=qizil+nisan+uzuk&size=2, /api/v1/search?q=qizil+nisan+uzuk&size=48, 16",
-            "/api/v1/search?size=2, /api/v1/search?size=48, 16",
+            "/api/v1/search?q=q%C4%B1z%C4%B1l&size=2, /api/v1/search?q=q%C4%B1z%C4%B1l&size=48, 18",
+            "/api/v1/search?q=qizil+nisan+uzuk&size=2, /api/v1/search?q=qizil+nisan+uzuk&size=48, 18",
+            "/api/v1/search?size=2, /api/v1/search?size=48, 18",
             "/api/v1/search?q=qizil&type=products&size=2, /api/v1/search?q=qizil&type=products&size=48, 10",
             "/api/v1/search/suggest?q=q, /api/v1/search/suggest?q=qizil+nisan, 4",
     })
@@ -89,9 +90,10 @@ class CatalogQueryCostTests {
         assertThat(statements("/api/v1/products/nisan-uzukleri-gold-585-1")).isLessThanOrEqualTo(9);
         assertThat(statements("/api/v1/categories")).isLessThanOrEqualTo(2);
         assertThat(statements("/api/v1/finenesses")).isOne();
-        assertThat(statements("/api/v1/stores")).isLessThanOrEqualTo(3);
+        // + what the bijouterie of the stores is made of (#639): two statements for any number of stores
+        assertThat(statements("/api/v1/stores")).isLessThanOrEqualTo(5);
         // + the store's branches (#474), one statement however many there are
-        assertThat(statements("/api/v1/stores/semender-zerger")).isLessThanOrEqualTo(4);
+        assertThat(statements("/api/v1/stores/semender-zerger")).isLessThanOrEqualTo(6);
         assertThat(statements("/api/v1/stores/ayzer-zerger")).isLessThanOrEqualTo(4);
         assertThat(statements("/api/v1/metal-prices/latest")).isLessThanOrEqualTo(4);
     }

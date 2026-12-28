@@ -23,6 +23,7 @@ type PageKey =
   | "posts"
   | "interest"
   | "promo"
+  | "chat"
   | "aiStudio";
 
 /** Cabinet pages are private: noindex, and robots.txt already disallows /merchant. */
@@ -36,29 +37,31 @@ export async function merchantMetadata(page: PageKey): Promise<Metadata> {
       ? t("form.newTitle")
       : page === "aiStudio"
         ? t("ai.title")
-        : page === "editProduct" || page === "viewProduct"
-          ? t(page === "editProduct" ? "form.editTitle" : "view.title")
-          : page === "profile"
-            ? t("profile.title")
-            : page === "documents"
-              ? t("documents.title")
-              : page === "import"
-                ? t("import.title")
-                : page === "share"
-                  ? t("share.title")
-                  : page === "posts"
-                    ? t("posts.title")
-                    : page === "interest"
-                      ? t("interest.title")
-                      : page === "promo"
-                        ? t("nav.promo")
-                        : page === "notifications"
-                          ? t("notifications.title")
-                          : page === "products"
-                            ? t("products.title")
-                            : page === "pricing"
-                              ? t("smartPricing.title")
-                              : t("dashboard.title");
+        : page === "chat"
+          ? (await getTranslations({ locale, namespace: "Chat" }))("title")
+          : page === "editProduct" || page === "viewProduct"
+            ? t(page === "editProduct" ? "form.editTitle" : "view.title")
+            : page === "profile"
+              ? t("profile.title")
+              : page === "documents"
+                ? t("documents.title")
+                : page === "import"
+                  ? t("import.title")
+                  : page === "share"
+                    ? t("share.title")
+                    : page === "posts"
+                      ? t("posts.title")
+                      : page === "interest"
+                        ? t("interest.title")
+                        : page === "promo"
+                          ? t("nav.promo")
+                          : page === "notifications"
+                            ? t("notifications.title")
+                            : page === "products"
+                              ? t("products.title")
+                              : page === "pricing"
+                                ? t("smartPricing.title")
+                                : t("dashboard.title");
   return { title: `${title} · ${t("title")}`, robots: { index: false, follow: false } };
 }
 

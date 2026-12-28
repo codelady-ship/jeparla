@@ -5,6 +5,7 @@ import az.jeparla.store.SellerKind;
 import az.jeparla.store.Store;
 import az.jeparla.store.StorePlan;
 import az.jeparla.store.StoreStatus;
+import az.jeparla.store.VideoSharing;
 import az.jeparla.store.dto.StoreDto;
 import az.jeparla.store.dto.StoreDtos;
 import az.jeparla.verification.CheckStatus;
@@ -32,6 +33,8 @@ import java.time.LocalDate;
  * @param plan         FREE or PREMIUM (#397); the join date is {@code createdAt}
  * @param planEndsOn   the day the plan's period ends (Asia/Baku); nothing changes for the store by itself then
  * @param planRequestedAt when the seller asked for PREMIUM, while the request is open, or null
+ * @param videoSharing whether videos of its pieces may be shared on Jeparla's pages (#611): TOLD, DECLINED, or null
+ *                     when the seller was never told
  */
 @Schema(name = "AdminStore", requiredProperties = {
         "id", "slug", "name", "city", "sellerKind", "legalType", "taxId", "status", "sellerStatus", "documentsStatus",
@@ -45,7 +48,7 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
         @Schema(nullable = true) StoreDto.GeoDto geo, @Schema(nullable = true) Instant legalHoldAt,
         StorePlan plan, LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt,
         @Schema(nullable = true) Instant taxIdChangedAt, @Schema(nullable = true) String taxIdBefore,
-        boolean taxIdNeedsCheck) {
+        boolean taxIdNeedsCheck, @Schema(nullable = true) VideoSharing videoSharing) {
 
     public static AdminStoreDto of(Store store, long productCount) {
         String contact = store.getOwner().getEmail() != null ? store.getOwner().getEmail() : store.getOwner().getPhone();
@@ -57,6 +60,7 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
                 store.getAddress(), StoreDtos.geo(store), store.getLegalHoldAt(),
                 store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
                 store.getPlanPeriod().getRequestedAt(), store.getTaxIdChangedAt(),
-                store.getTaxIdBefore(), store.needsTaxIdCheck());
+                store.getTaxIdBefore(), store.needsTaxIdCheck(),
+                store.getVideoSharing());
     }
 }

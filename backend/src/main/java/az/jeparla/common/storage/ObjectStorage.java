@@ -115,6 +115,11 @@ public interface ObjectStorage {
     /** Size, type and ETag of a private object (a draft photo becoming a product photo, #109), or empty. */
     Optional<StoredObject> headPrivate(String key);
 
+    /** Size, type and ETag of a public object (a sample photo becoming a product photo, #646), or empty. */
+    default Optional<StoredObject> headPublic(String key) {
+        return Optional.empty();
+    }
+
     /**
      * A private object (a draft photo, #398) to check it before it becomes public; empty when it does not exist, is
      * larger than {@code maxBytes} or this storage cannot read it back.

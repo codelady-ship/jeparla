@@ -1,7 +1,9 @@
 package az.jeparla.ai;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,6 +42,31 @@ class AiStudioOffApiTests extends MerchantApiTestBase {
                         .with(seller.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    /** An offered model: active, with a photo. */
+    private long offeredModel(String name) {
+        long id = jdbc.queryForObject("INSERT INTO ai_models (name, audience, skin_tone, style, origin) VALUES (?, 'WOMEN', 'MEDIUM',"
+                + " 'CLASSIC', 'test') RETURNING id", Long.class, name);
+        jdbc.update("INSERT INTO ai_model_images (model_id, storage_key, pose, content_type, width, height,"
+                + " size_bytes) VALUES (?, ?, 'HAND', 'image/png', 800, 1000, 1000)", id, "ai-models/" + id + "/test.png");
+        return id;
+    }
+
+    @Test
+    void theStorePicksModelsButAPhotoQueuesNothing() throws Exception {
+        long model = offeredModel("Seçilən");
+        Seller seller = seller(SellerKind.FASHION, false);
+        mvc.perform(json(put("/api/v1/merchant/ai/store-models"), "{\"modelIds\": [" + model + "]}")
+                        .with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(model));
+
+        long productId = createProduct(seller, beadsProduct(category(), "Muncuqlu qolbaq"));
+        attachPng(seller, productId);
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ai_jobs WHERE product_id = ?", Integer.class,
+                productId)).isZero();
     }
 
     @Test

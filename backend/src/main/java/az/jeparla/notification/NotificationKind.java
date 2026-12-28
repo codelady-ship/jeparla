@@ -50,7 +50,23 @@ public enum NotificationKind {
     /** For the admins, in-app only (#397): the plan period of a store ended. */
     STORE_PLAN_ENDED(false),
     /** For the admins, in-app only (#397): a seller asked for the PREMIUM plan. */
-    STORE_PLAN_REQUESTED(false);
+    STORE_PLAN_REQUESTED(false),
+    /** For the admins, in-app only (#646): somebody says a sample page is their store. */
+    SAMPLE_OWNER_REQUESTED(false),
+    /** For the admins, in-app only (#646): somebody wants a sample page removed. */
+    SAMPLE_REMOVAL_REQUESTED(false),
+    /** For the admins, in-app only (#646): a store used its link and took its sample page over. */
+    SAMPLE_STORE_CLAIMED(false),
+    /** To the admins (#633, {@link AdminNotices}): a new store application. */
+    ADMIN_STORE_APPLIED(false),
+    /** To the admins (#633): products of a store were sent to review. */
+    ADMIN_PRODUCTS_SENT(false),
+    /** To the admins (#633): returned products of a store were corrected and sent again. */
+    ADMIN_PRODUCTS_RESENT(false),
+    /** To the admins (#633): a store uploaded a document to check. */
+    ADMIN_DOCUMENT_SENT(false),
+    /** To the admins (#633): a seller wrote in the product chat (#632) for the first time. */
+    ADMIN_CHAT_WRITTEN(false);
 
     private final boolean supportContact;
 
@@ -71,6 +87,25 @@ public enum NotificationKind {
         return switch (this) {
             case PRICE_DROPPED, PRICE_TARGET_REACHED, PRICE_DISCOUNT_TODAY, PRODUCT_OUT_OF_STOCK,
                     PRODUCT_BACK_IN_STOCK, STORE_NEW_PRODUCT -> true;
+            default -> false;
+        };
+    }
+
+    /** Where an admin acts on a notice about a store (#633); null for every other kind. */
+    String adminLink(long storeId) {
+        return switch (this) {
+            case ADMIN_STORE_APPLIED -> "/admin/stores?status=PENDING";
+            case ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT -> "/admin/intake/" + storeId;
+            case ADMIN_DOCUMENT_SENT -> "/admin/verification";
+            case ADMIN_CHAT_WRITTEN -> "/admin/chats/" + storeId;
+            default -> null;
+        };
+    }
+
+    /** Whether the notice is about work that an admin decides and that can be done. */
+    public boolean adminTask() {
+        return switch (this) {
+            case ADMIN_STORE_APPLIED, ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT, ADMIN_DOCUMENT_SENT -> true;
             default -> false;
         };
     }

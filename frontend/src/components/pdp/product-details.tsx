@@ -42,6 +42,7 @@ import type { CheckStatus, Dimensions, Product, Store, StoreServiceKind } from "
 import { Gallery } from "./gallery";
 import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
+import { materialLabel } from "@/components/product/material-badge";
 import { MakeInGold } from "./make-in-gold";
 import { REPORT_REASONS } from "@/lib/report";
 import { ReportButton } from "./report-button";
@@ -169,10 +170,7 @@ export async function ProductDetails({
   const hallmark = evidence.find((e) => e.kind === "HALLMARK");
   const facts: [string, ReactNode, ReactNode?][] = [
     ...(fashion
-      ? [
-          [t("facts.kind"), t("fashionTitle")] as [string, string],
-          [t("facts.material"), tp(`material.${p.material ?? "OTHER"}`)] as [string, string],
-        ]
+      ? [[t("facts.material"), tp(`material.${p.material ?? "OTHER"}`)] as [string, string]]
       : [
           [t("facts.metal"), p.metal ? tp(`metal.${p.metal}`) : ""] as [string, string],
           [
@@ -454,7 +452,7 @@ export async function ProductDetails({
               <Shapes aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
               <div>
                 <p id="fashion" className="font-medium">
-                  {t("fashionTitle")}
+                  {materialLabel(p, tp)}
                 </p>
                 <p className="text-muted-foreground">{t("fashionNote")}</p>
                 <RelatedGuides locale={locale} slugs={["bijouterie-vs-precious"]} />

@@ -17,11 +17,18 @@ import { Stepper } from "@/components/sell/stepper";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/money";
 import { sendJson } from "@/lib/merchant/client";
 import type { MerchantVideo } from "@/lib/merchant/video";
-import { firstOpenStep, productDraft, STEPS, type ProductDraft } from "@/lib/merchant/draft";
+import {
+  afterFailedSave,
+  firstOpenStep,
+  productDraft,
+  STEPS,
+  type PartialSave,
+  type ProductDraft,
+} from "@/lib/merchant/draft";
 import {
   basicsStep,
   docsStep,
@@ -34,7 +41,8 @@ import {
   pathErrors,
   stonesStep,
 } from "@/lib/merchant/schemas";
-import { doneKey, type DoneKey } from "@/lib/merchant/intake";
+import { mixedFields, variantRule, withoutVariant } from "@/lib/merchant/variant-rules";
+import { doneKey, intakePromised, type DoneKey } from "@/lib/merchant/intake";
 import type { DocMeta } from "@/lib/seller/schemas";
 import type { AiModel } from "@/types/ai";
 import type { MetalType, ProductStatus, StockStatus, StoneType } from "@/types/api";
@@ -75,12 +83,8 @@ type SaveAnswer = {
   onModel?: "queued" | "not_started";
 };
 
-/** The save route's answer when the API refused photos (#398). */
-type PhotosRefusedAnswer = {
-  productId: number;
-  attached: Record<string, number>;
-  refused: Record<string, string>;
-};
+/** The save route's answer when the product was saved in part; `refused` photos (#398). */
+type FailedAnswer = PartialSave & { refused?: Record<string, string> };
 
 const STEP_KEYS = ["1", "2", "3", "4", "5"] as const;
 const METALS: MetalType[] = ["GOLD", "SILVER", "PLATINUM", "PALLADIUM"];
@@ -100,6 +104,7 @@ const newKey = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(perfor
  */
 export function ProductForm({
   draftKey,
+  storeId,
   initial,
   productStatus,
   productId,
@@ -129,8 +134,10 @@ export function ProductForm({
   occasions?: Option[];
   /** What the store sells (#128): FASHION stores add bijouterie, MIXED stores choose per new product. */
   sellerKind?: SellerKind;
-  /** "new" or the product id. */
+  /** "new", "draft-<id>" or the product id. */
   draftKey: string;
+  /** The draft in this browser belongs to this store. */
+  storeId: number;
   initial?: ProductInput;
   productStatus?: ProductStatus;
   /** The saved product: its id and video (#117). The video is uploaded on its own, not with the form. */
@@ -151,12 +158,13 @@ export function ProductForm({
 }) {
   const t = useTranslations("Merchant.form");
   const locale = useLocale();
+  const router = useRouter();
   const tm = useTranslations("Merchant");
   const tp = useTranslations("Product");
   const tpd = useTranslations("Pdp");
   const ts = useTranslations("Sell");
   const ta = useTranslations("Auth");
-  const store = productDraft(draftKey, initial);
+  const store = productDraft(draftKey, initial, storeId);
   // "new" or "draft-<id>" (a photo draft, #109) create a product; a number edits one.
   const creating = draftKey === "new" || draftKey.startsWith("draft-");
   const hydrated = useSyncExternalStore(
@@ -186,6 +194,16 @@ export function ProductForm({
     formRef.current?.querySelector<HTMLElement>("[aria-invalid=true], [role=alert]")?.focus();
   }, [errors]);
 
+  // A page left through a link stays mounted, hidden: opened again it shows the form, not "saved".
+  useEffect(
+    () => () => {
+      setDone(null);
+      setSavedId(null);
+      setOnModelStart(undefined);
+    },
+    [],
+  );
+
   const current = step ?? firstOpenStep(draft.done);
   const canSend = sellerApproved || storeChecking;
   const titles = STEP_KEYS.map((n) => t(`steps.${n}.title`));
@@ -213,7 +231,11 @@ export function ProductForm({
         <h2 className="text-2xl" tabIndex={-1} ref={(el) => el?.focus()}>
           {t(`done.${done}.title`)}
         </h2>
-        <p className="max-w-md text-muted-foreground">{t(`done.${done}.text`)}</p>
+        <p className="max-w-md text-muted-foreground">
+          {done === "IN_REVIEW" && !intakePromised()
+            ? t("done.IN_REVIEW.textNoTime")
+            : t(`done.${done}.text`)}
+        </p>
         {savedId !== null && (
           <div className="w-full max-w-xl">
             <OnModelPrompt
@@ -326,46 +348,31 @@ export function ProductForm({
       return fail({ form: "docsRequired" });
     setPending(intent);
     const existingId = creating ? draft.productId : draftKey;
+    // Kept in the draft before sending: a retry after a lost answer finds the same product (#536).
+    const createKey = existingId ? undefined : (draft.createKey ?? crypto.randomUUID?.());
+    if (createKey !== draft.createKey) update((d) => ({ ...d, createKey }));
     const result = !existingId
-      ? await sendJson<SaveAnswer>("POST", "/api/merchant/products", { intent, product: withKind })
+      ? await sendJson<SaveAnswer>("POST", "/api/merchant/products", {
+          intent,
+          product: withKind,
+          idempotencyKey: createKey,
+          retry: draft.createKey !== undefined,
+        })
       : await sendJson<SaveAnswer>("PUT", `/api/merchant/products/${existingId}`, {
           intent,
           product: withKind,
         });
     setPending(null);
     if (!result.ok) {
-      const photos = result.data as Partial<PhotosRefusedAnswer> | undefined;
-      if (photos?.refused && photos.productId) {
-        const { productId: id, attached = {} } = photos;
-        // The product and its good photos are saved: the next save goes on from there.
-        update((d) => ({
-          ...d,
-          ...(creating ? { productId: id } : {}),
-          input: {
-            ...d.input,
-            images: d.input.images.map((img) =>
-              attached[img.id] ? { ...img, id: `img${attached[img.id]}` } : img,
-            ),
-          },
-        }));
-        setRefused(photos.refused);
+      const answer = (result.data ?? {}) as FailedAnswer;
+      update((d) => afterFailedSave(d, creating, result.status, answer));
+      if (answer.refused) {
+        setRefused(answer.refused);
         // Focus goes to the refused photo, not to the heading of the step.
         lastStep.current = 1;
         setStep(1);
         return fail({});
       }
-      if (result.status === 404 && creating && draft.productId)
-        // Deleted in the product list meanwhile: the next save creates it again, with all photos.
-        update((d) => ({
-          ...d,
-          productId: undefined,
-          input: {
-            ...d.input,
-            images: d.input.images.map((img) =>
-              img.url.startsWith("data:") ? { ...img, id: `new-${img.id}` } : img,
-            ),
-          },
-        }));
       const errs = result.errors;
       return fail(errs.form ? errs : { ...errs, form: "check" });
     }
@@ -375,18 +382,24 @@ export function ProductForm({
     setSavedId(result.data.id ?? productId ?? null);
     setOnModelStart(result.data.onModel);
     setDone(doneKey(result.data.status, result.data.reviewRequested === true));
+    // The product as it is saved now: the form starts from it when it is opened again (#528).
+    if (!creating) router.refresh();
   }
 
   /** "Fill from text" (#329): only empty fields change; the panel lists what was kept. */
   function autofill(a: Autofill): AutofillOutcome {
-    const { patch, filled, kept, same } = applyAutofill(p, a, categories, fashion);
+    const { patch, filled, kept, same } = applyAutofill(p, a, categories, fashion, chooseKind);
     if (filled.length > 0) set(patch);
     return { filled, kept, same };
   }
 
   const time = draft.savedAt ? new Date(draft.savedAt).toTimeString().slice(0, 5) : null;
   const metalFinenesses = finenesses.filter((f) => f.metal === p.metal);
-  const finenessValue = finenesses.find((f) => f.value === p.fineness)?.fineness ?? null;
+  const finenessOf = (v: VariantInput | undefined) =>
+    finenesses.find((f) => f.value === (v?.fineness ?? p.fineness))?.fineness ?? null;
+  // Another metal or fineness is for every size; until then each keeps its own (#530).
+  const setFineness = (patch: Pick<ProductInput, "fineness"> & Partial<ProductInput>) =>
+    set({ ...patch, variants: p.variants.map((v) => ({ ...v, fineness: undefined })) });
   const quote = p.metal ? (quotes[p.metal] ?? null) : null;
   const linked = !fashion && p.pricingMode === "METAL_LINKED";
 
@@ -406,6 +419,12 @@ export function ProductForm({
 
       {creating && (
         <AutofillText categories={categories} finenesses={finenesses} onFill={autofill} />
+      )}
+
+      {draft.outdated && (
+        <p role="status" className="rounded-lg border bg-card p-3 text-sm">
+          {t("outdated")}
+        </p>
       )}
 
       <form
@@ -707,7 +726,9 @@ export function ProductForm({
                   placeholder={t("choose")}
                   options={METALS.map((m) => ({ value: m, label: tp(`metal.${m}`) }))}
                   value={p.metal}
-                  onChange={(e) => set({ metal: e.target.value as MetalType, fineness: "" })}
+                  onChange={(e) =>
+                    setFineness({ metal: e.target.value as MetalType, fineness: "" })
+                  }
                   error={err(errors.metal)}
                 />
                 <SelectField
@@ -717,9 +738,15 @@ export function ProductForm({
                   options={metalFinenesses}
                   value={p.fineness}
                   disabled={!p.metal}
-                  onChange={(e) => set({ fineness: e.target.value })}
+                  onChange={(e) => setFineness({ fineness: e.target.value })}
                   error={err(errors.fineness)}
-                  hint={p.metal ? undefined : t("hints.fineness")}
+                  hint={
+                    !p.metal
+                      ? t("hints.fineness")
+                      : p.variants.some((v) => v.fineness)
+                        ? t("pricing.hints.perSize")
+                        : undefined
+                  }
                 />
               </div>
             )}
@@ -728,8 +755,10 @@ export function ProductForm({
               <PricingFields
                 mode={p.pricingMode}
                 pricing={p.pricing}
+                rule={p.variants[0] ? variantRule(p, p.variants[0]) : p.pricing}
+                mixed={mixedFields(p)}
                 variants={p.variants}
-                fineness={finenessValue}
+                fineness={finenessOf(p.variants[0])}
                 quote={quote}
                 errors={errors}
                 err={err}
@@ -774,7 +803,7 @@ export function ProductForm({
                           <span className="text-sm font-medium">{t("pricing.computed")}</span>
                           <span className="flex h-11 items-center text-base font-semibold tabular-nums">
                             {(() => {
-                              const b = previewPrice(v, finenessValue, quote, p.pricing);
+                              const b = previewPrice(v, finenessOf(v), quote, variantRule(p, v));
                               return b ? formatPrice(b.total, locale) : t("pricing.pending");
                             })()}
                           </span>
@@ -818,7 +847,7 @@ export function ProductForm({
                         variant="ghost"
                         size="lg"
                         className="self-start"
-                        onClick={() => set({ variants: p.variants.filter((x) => x.key !== v.key) })}
+                        onClick={() => set(withoutVariant(p, v.key))}
                       >
                         <Trash2 aria-hidden />
                         {t("variants.remove", { n: i + 1 })}
@@ -992,7 +1021,15 @@ export function ProductForm({
               <h3 className="font-sans font-semibold">{t("review.title")}</h3>
               {canSend ? (
                 <>
-                  <p>{t(storeChecking ? "review.checking" : "review.ready")}</p>
+                  <p>
+                    {t(
+                      storeChecking
+                        ? "review.checking"
+                        : intakePromised()
+                          ? "review.ready"
+                          : "review.readyNoTime",
+                    )}
+                  </p>
                   {requireDocs &&
                     !fashion &&
                     p.docs.length === 0 &&
