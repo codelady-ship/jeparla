@@ -232,7 +232,6 @@ function listProducts(f: ProductFilters = {}): Page<ProductSummary> {
   return paginate(sorted.map(toSummary), f.page, f.size);
 }
 
-/** In-memory implementation of the API, used only when NEXT_PUBLIC_USE_MOCK is "true". */
 /** What the store's bijouterie is made of (#639), as the API counts it; no key without any. */
 function madeOf(store: { id: number }): { materials?: FashionMaterial[] } {
   const found = PRODUCTS.filter((p) => p.store.id === store.id).map((p) => p.material);
@@ -240,6 +239,7 @@ function madeOf(store: { id: number }): { materials?: FashionMaterial[] } {
   return materials.length > 0 ? { materials } : {};
 }
 
+/** In-memory implementation of the API, used only when NEXT_PUBLIC_USE_MOCK is "true". */
 export const mockApi: JeparlaApi = {
   async listProducts(filters) {
     return listProducts(filters);
