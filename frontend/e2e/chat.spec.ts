@@ -140,7 +140,7 @@ test.describe("seller chat", () => {
     await shot(page, "05-question");
     await expectNoA11yViolations(page);
     await hand.tap("Nişan üzükləri");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
     // A correction in plain words.
     await page.getByRole("textbox", { name: "Mesaj" }).fill("yox, qiymət 480");
     await page.getByRole("button", { name: "Göndər", exact: true }).click();
@@ -157,7 +157,7 @@ test.describe("seller chat", () => {
       if (kind) await hand.tap(kind);
       await expect(page.getByText("Hamısı budursa").last()).toBeVisible();
     }
-    await expect(page.getByText("Tamdır")).toHaveCount(5);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(5);
     await shot(page, "06-cards");
     await hand.tap("Bitdi");
     const send = page.getByRole("button", { name: "5 məhsulu yoxlamaya göndər" });
@@ -223,7 +223,7 @@ test.describe("seller chat", () => {
     await hand.say("3,2");
     // A line with a phone number never becomes the name: the bot offers one.
     await hand.tap("Sırğa, qızıl 585");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(
       "123 45 67",
     );
@@ -323,7 +323,7 @@ test.describe("seller chat", () => {
     await shot(page, "09-blurry");
     await expect(page.getByRole("button", { name: "Yenidən çək" })).toBeVisible();
     await hand.tap("Belə saxla");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
   });
 
   test("a lost connection is said clearly and the products stay", async ({ page }) => {
@@ -332,7 +332,7 @@ test.describe("seller chat", () => {
     const hand = new Hand(page);
     await hand.photo(PHOTOS[3]);
     await hand.say("Qızıl sırğa 585, 3 q, 450 azn");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
     await hand.tap("Bitdi");
     await page.unroute("**/api/merchant/products");
     await page.route("**/api/merchant/products", (r) => r.abort());
