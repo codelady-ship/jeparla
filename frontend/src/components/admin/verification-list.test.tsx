@@ -50,3 +50,26 @@ it("verifies a rejected seller, not a rejected document", async () => {
     }),
   );
 });
+
+/** #638: "no VOEN" is said where a VOEN belongs, and not on the expertise of a product. */
+it("says that a store has no VOEN on its application and documents only", () => {
+  const owner = { name: "Test Satıcı", contact: null, taxId: null };
+  render(
+    <NextIntlClientProvider locale="az" messages={az} timeZone="Asia/Baku">
+      <VerificationList
+        rows={[
+          { ...row("s4", "seller"), owner },
+          { ...row("d1", "documents"), taxId: null },
+          { ...row("e1", "expertise"), product: { id: 7, name: "Üzük" } },
+        ]}
+        live
+        initialQuery=""
+        initialStatus="REJECTED"
+      />
+    </NextIntlClientProvider>,
+  );
+  const says = screen
+    .getAllByRole("listitem")
+    .map((item) => item.textContent?.includes(az.Admin.stores.taxIdNone));
+  expect(says).toEqual([true, true, false]);
+});

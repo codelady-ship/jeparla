@@ -23,8 +23,10 @@ public class SampleService {
     /** Where the admins see the pages, their requests and who took them over. */
     public static final String ADMIN_LINK = "/admin/stores/samples";
 
-    /** Open requests of one page; more would only be noise. */
-    private static final int MAX_REQUESTS = 20;
+    /** Open "this is my store" requests of one page; more would only be noise. */
+    private static final int MAX_OWNER_REQUESTS = 20;
+    /** Far above it and counted apart: made-up requests must not keep a store from asking for its page to go. */
+    private static final int MAX_REMOVAL_REQUESTS = 500;
 
     private final SampleStores samples;
     private final SampleViews views;
@@ -62,7 +64,8 @@ public class SampleService {
         if (samples.hasRequest(id, request.kind(), phone)) {
             return;
         }
-        if (samples.requests(id).size() >= MAX_REQUESTS) {
+        int limit = request.kind() == SampleRequestKind.REMOVE ? MAX_REMOVAL_REQUESTS : MAX_OWNER_REQUESTS;
+        if (samples.countRequests(id, request.kind()) >= limit) {
             throw new ApiException(HttpStatus.CONFLICT, "sample.requests_full");
         }
         String note = request.note() == null || request.note().isBlank() ? null
@@ -78,7 +81,12 @@ public class SampleService {
         StoreRow row = links.find(token)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "sample.link_invalid"));
         return new SampleInviteDto(row.data().slug(), row.data().name(), row.data().kind(), row.data().city(),
-                row.data().address(), row.data().whatsapp(), views.page(row).products().size());
+                row.data().address(), masked(row.data().whatsapp()), samples.handedByLink(row));
+    }
+
+    /** "+994 50 *** ** 33": enough for the store to know its number, not for a stranger with the link to type it. */
+    private static String masked(String phone) {
+        return phone == null ? null : "+994 " + phone.substring(4, 6) + " *** ** " + phone.substring(phone.length() - 2);
     }
 
     /** In-app only: the text names the page, the numbers stay in the admin panel. */

@@ -217,7 +217,7 @@ test("the link opens the chat with the page's answers and leaves the address bar
         sellerKind: "PRECIOUS",
         city: "Bakı",
         address: "Nizami küçəsi 10",
-        whatsapp: "+994501112233",
+        whatsapp: "+994 50 *** ** 33",
         productCount: 2,
       },
     });
@@ -235,7 +235,10 @@ test("the link opens the chat with the page's answers and leaves the address bar
   const input = page.getByRole("textbox");
   await input.fill("Aysel Məmmədova");
   await input.press("Enter");
-  await page.getByRole("button", { name: "+994501112233" }).click();
+  // Only the masked number of the page is named: the owner types the whole one.
+  await expect(page.getByText(/nömrəsi bizdə \+994 50 \*\*\* \*\* 33 idi/)).toBeVisible();
+  await input.fill("050 111 22 33");
+  await input.press("Enter");
   await page.locator("#chat-password").fill("Gizli-sifre-1");
   await page.getByRole("button", { name: "Hesab yarat" }).click();
   await page.getByRole("button", { name: "VÖEN yoxdur" }).click();

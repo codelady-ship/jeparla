@@ -55,6 +55,8 @@ export type ChatPhoto = {
 export type ChatItem = {
   id: string;
   photos: string[];
+  /** The server's draft of the values while there is no photo; its photo's draft keeps them afterwards. */
+  noteId?: number;
   values: ChatValues;
   /** What was written about it, to narrow the choices of a question. */
   said: string;
@@ -67,6 +69,16 @@ export type ChatItem = {
   productId?: number;
   sent?: boolean;
   error?: string;
+};
+
+/** A private draft of an earlier visit. */
+export type RestoredDraft = {
+  key: string;
+  draftId: number;
+  text: string | null;
+  name: string | null;
+  /** Only values: the photo is asked for. */
+  noPhoto?: boolean;
 };
 
 export type AskField = ChatField | "photo";
@@ -144,12 +156,14 @@ export type ChatEvent =
   | {
       type: "start";
       name: string;
-      restore?: { key: string; draftId: number; text: string | null; name: string | null }[];
+      restore?: RestoredDraft[];
     }
   | { type: "send"; text: string; photos: NewPhoto[] }
   | { type: "uploaded"; key: string; draftId: number }
   | { type: "uploadFailed"; key: string }
   | { type: "uploading"; key: string }
+  /** The values are with the photo now: the draft without one is not needed. */
+  | { type: "noteMoved"; item: string }
   /** `label` is how the button read: it becomes the seller's message. */
   | { type: "pick"; value: string; label: string }
   | { type: "retake"; key: string; photo: NewPhoto }
@@ -347,7 +361,11 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     more: { numbers?: string[]; edit?: boolean } = {},
   ) => {
     s.question = { kind: "field", item: item.id, field, ...more };
-    say(`ask.${field}`, undefined, openItems(s).length > 1 ? item.photos[0] : undefined);
+    const several = openItems(s).length > 1;
+    // A piece that came without its photo (#646): the name says which one is meant.
+    if (field === "photo" && several && item.noteId && item.values.name)
+      return say("ask.photoOf", { name: item.values.name });
+    say(`ask.${field}`, undefined, several ? item.photos[0] : undefined);
   };
 
   const remove = (item: ChatItem) => {
@@ -641,7 +659,8 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       if (s.messages.length > 0) break;
       say("hello", { name: event.name, kind: options.sellerKind });
       const restore = event.restore ?? [];
-      for (const r of restore)
+      for (const r of restore) {
+        if (r.noPhoto) continue;
         s.photos[r.key] = {
           key: r.key,
           draftId: r.draftId,
@@ -649,15 +668,17 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
           fault: null,
           kept: true,
         };
+      }
       const written = restore.filter((r) => r.text);
       for (const r of written) {
-        const item = add([r.key]);
+        const item = add(r.noPhoto ? [] : [r.key]);
+        if (r.noPhoto) item.noteId = r.draftId;
         tell(item, r.text!);
         // The first line of the kept text is the name the seller gave.
         if (r.name) item.values.name = r.name;
         card(item);
       }
-      const bare = restore.filter((r) => !r.text).map((r) => r.key);
+      const bare = restore.filter((r) => !r.text && !r.noPhoto).map((r) => r.key);
       if (written.length > 0) {
         say("welcomeBack");
         advance();
@@ -728,6 +749,9 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       break;
     case "uploadFailed":
       if (s.photos[event.key]) s.photos[event.key].upload = "failed";
+      break;
+    case "noteMoved":
+      delete itemOf(event.item)?.noteId;
       break;
     case "pick":
       push({ from: "me", text: event.label });

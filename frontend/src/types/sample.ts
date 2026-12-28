@@ -48,6 +48,7 @@ export type SampleInvite = {
   sellerKind: SellerKind;
   city: string | null;
   address: string | null;
+  /** Masked: "+994 50 *** ** 33". */
   whatsapp: string | null;
   productCount: number;
 };

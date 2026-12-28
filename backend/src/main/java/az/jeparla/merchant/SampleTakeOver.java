@@ -27,7 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Hands a sample page (#646) to the store that is being opened with its link: the address, the profile texts and the
  * products. The products become photo drafts, which the chat asks about one by one, so what is missing (a fineness, a
  * weight) is said by the seller and every product still goes through the ordinary review. Studio photos made with AI
- * are not handed over as if they were the seller's own.
+ * are not handed over as if they were the seller's own: a product that has no other photo comes with its values, and
+ * the chat asks for a photo.
  */
 @Component
 class SampleTakeOver {
@@ -84,11 +85,15 @@ class SampleTakeOver {
                 .collect(Collectors.groupingBy(ImageRow::productId));
         for (ProductRow product : samples.products(page.id())) {
             // One draft per product: the chat makes a product of each.
-            photos.getOrDefault(product.id(), List.of()).stream().findFirst().filter(image -> !image.handedOver())
+            DraftSuggestions values = MerchantDraftService.suggestions(text(product.data()));
+            List<ImageRow> own = photos.getOrDefault(product.id(), List.of());
+            if (own.isEmpty()) {
+                drafts.save(ProductDraft.text(store.getId(), values, now));
+            }
+            own.stream().findFirst().filter(image -> !image.handedOver())
                     .ifPresent(image -> {
                         drafts.save(new ProductDraft(store.getId(), ProductDraft.Source.PHOTO, image.storageKey(),
-                                image.contentType(), image.width(), image.height(), null,
-                                MerchantDraftService.suggestions(text(product.data())), now));
+                                image.contentType(), image.width(), image.height(), null, values, now));
                         samples.markHandedOver(image.id());
                     });
         }

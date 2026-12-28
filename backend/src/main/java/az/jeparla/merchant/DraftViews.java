@@ -19,10 +19,11 @@ class DraftViews {
     }
 
     DraftDto draft(ProductDraft draft) {
-        PresignedDownload view = storage.presignPrivateDownload(draft.getImageKey(), draft.getContentType(),
+        PresignedDownload view = draft.getImageKey() == null ? null : storage.presignPrivateDownload(draft.getImageKey(), draft.getContentType(),
                 "draft-" + draft.getId() + draft.getImageKey().substring(draft.getImageKey().lastIndexOf('.')),
                 VIEW_TTL);
-        return new DraftDto(draft.getId(), draft.getSource().name(), view.url(), view.expiresAt(), draft.getWidth(),
+        return new DraftDto(draft.getId(), draft.getSource().name(), view == null ? null : view.url(),
+                view == null ? null : view.expiresAt(), draft.getWidth(),
                 draft.getHeight(), draft.getPdfPage(), draft.getSuggestedName(),
                 draft.getSuggestedPrice() == null ? null : draft.getSuggestedPrice().toPlainString(),
                 draft.getSuggestedWeight() == null ? null : draft.getSuggestedWeight().toPlainString(),

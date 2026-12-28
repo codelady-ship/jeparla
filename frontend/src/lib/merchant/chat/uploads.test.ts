@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { openChat } from "./session";
+import { dropGone, openChat } from "./session";
 import { TEST_OPTIONS } from "./test-options";
 import { act, localPhotos, upload } from "./uploads";
 
@@ -51,4 +51,27 @@ it("a photo taken again during the question replaces the first", async () => {
   await vi.waitFor(() => expect(chat.get().photos.c.upload).toBe("sent"));
   act(chat, { type: "pick", value: "new", label: "Yeni" });
   expect(chat.get().items[1].photos).toEqual(["c"]);
+});
+
+it("deletes the draft without a photo once its piece is sent or taken out (#646)", () => {
+  const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", fetchMock);
+  const draft = (draftId: number) => ({
+    key: `d${draftId}`,
+    draftId,
+    text: "Kulonlu sep\nQızıl 585\nQiymət: 185 AZN",
+    name: "Kulonlu sep",
+    noPhoto: true,
+  });
+  const chat = openChat(46, "Test", TEST_OPTIONS, [draft(11), draft(12)]);
+  const [first, second] = chat.get().items;
+  act(chat, { type: "saved", item: first.id, productId: 5 });
+  act(chat, { type: "remove", item: second.id });
+  act(chat, { type: "pick", value: "yes", label: "Bəli" });
+  expect(chat.get().items).toHaveLength(1);
+  const deleted = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url]) => url);
+  expect(deleted).toEqual(["/api/merchant/drafts/11", "/api/merchant/drafts/12"]);
+  // Used up on another device meanwhile: the piece leaves the chat there too.
+  const left = openChat(47, "Test", TEST_OPTIONS, [draft(13), draft(14)]).get();
+  expect(dropGone(left, [draft(14)]).items.map((i) => i.noteId)).toEqual([14]);
 });

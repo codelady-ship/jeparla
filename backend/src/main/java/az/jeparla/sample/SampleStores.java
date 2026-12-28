@@ -111,6 +111,11 @@ public class SampleStores {
                 timestamp(expiresAt), id);
     }
 
+    /** The open links of the page {@code storeId} took over. */
+    public void revokeLinks(long storeId) {
+        jdbc.update("UPDATE sample_stores SET link_hash = NULL, link_expires_at = NULL WHERE store_id = ?", storeId);
+    }
+
     public Optional<StoreRow> byLink(String hash, Instant now) {
         return one(jdbc.query(SELECT_STORE + " WHERE m.link_hash = ? AND m.link_expires_at > ?", SampleStores::store,
                 hash, timestamp(now)));
@@ -147,6 +152,18 @@ public class SampleStores {
                 """, storeId, id, fromStoreId);
     }
 
+    /** How many products a link brings its store: every one that is new to it, and the drafts it gets from before. */
+    public int handedByLink(StoreRow page) {
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM sample_products p
+                WHERE p.sample_store_id = ?
+                  AND (NOT EXISTS (SELECT 1 FROM sample_images i
+                                   WHERE i.sample_product_id = p.id AND i.handed_over)
+                       OR EXISTS (SELECT 1 FROM sample_images i JOIN product_drafts d ON d.image_key = i.storage_key
+                                  WHERE i.sample_product_id = p.id AND i.handed_over AND d.store_id = ?))
+                """, Integer.class, page.id(), page.storeId());
+    }
+
     /** The stores that took pages over, by sample id. */
     public Optional<AdminSampleStoreDto.Claim> claimOf(StoreRow sample) {
         if (sample.claimedAt() == null) {
@@ -161,7 +178,9 @@ public class SampleStores {
                     String whatsapp = rs.getString("whatsapp");
                     return new AdminSampleStoreDto.Claim(rs.getLong("id"), rs.getString("name"),
                             StoreStatus.valueOf(rs.getString("status")), phone, whatsapp,
-                            expected == null ? null : expected.equals(phone) || expected.equals(whatsapp),
+                            // Every number: whoever has the link is told the page's one and can type it as one of them.
+                            expected == null ? null
+                                    : expected.equals(whatsapp) && (phone == null || expected.equals(phone)),
                             sample.claimedAt());
                 }, sample.storeId());
         // The store is gone (its account was deleted): the page stays taken over.
@@ -270,6 +289,11 @@ public class SampleStores {
                         SampleRequestKind.valueOf(rs.getString("kind")), rs.getString("phone"), rs.getString("note"),
                         rs.getTimestamp("created_at").toInstant()),
                 sampleStoreId);
+    }
+
+    public int countRequests(long sampleStoreId, SampleRequestKind kind) {
+        return jdbc.queryForObject("SELECT count(*) FROM sample_requests WHERE sample_store_id = ? AND kind = ?",
+                Integer.class, sampleStoreId, kind.name());
     }
 
     /** Whether the same number asked for the same already and waits. */

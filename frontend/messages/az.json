@@ -3795,7 +3795,7 @@
       "copied": "Kopyalandı",
       "claimed": "Qoşulub: {store}, {date}",
       "claimPhone": "Hesabın nömrəsi: {phone}.",
-      "samePhone": "Səhifədəki nömrə ilə eynidir.",
+      "samePhone": "Səhifədəki nömrə ilə eynidir, amma təsdiqlənməyib: mağazanı təsdiqləməzdən əvvəl həmin nömrəyə yazın.",
       "otherPhone": "Səhifədəki nömrədən fərqlidir: təsdiqdən əvvəl yoxlayın.",
       "toApproval": "Təsdiqə keç",
       "request": {
@@ -4449,6 +4449,7 @@
       },
       "ask": {
         "photo": "Bu məhsulun şəklini göndərin.",
+        "photoOf": "{name}: bu məhsulun öz çəkdiyiniz şəklini göndərin.",
         "category": "Bu nədir?",
         "metal": "Hansı metaldandır?",
         "material": "Əsas materialı nədir?",
@@ -4613,6 +4614,7 @@
         "hello": "Salam! {store} üçün bu səhifəni hazırlamışıq: {count} məhsul Instagram paylaşımlarınızdan.",
         "look": "<page>Səhifəyə baxın</page>. Sizindirsə, bir neçə suala cavab verin və onu öz hesabınıza keçirin. İstəmirsinizsə, həmin səhifədə \"Səhifəni silin\" düyməsi var.",
         "name": "Adınız və soyadınız?",
+        "phoneHint": "Səhifəni hazırlayanda mağazanın nömrəsi bizdə {number} idi.",
         "linkGone": "Bu link artıq işləmir. Yeni link istəyin və ya mağazanızı linksiz açın: hazırladığımız məhsullar onda gəlməyəcək."
       }
     }

@@ -314,6 +314,9 @@ public class MerchantImageService {
         if (!draft.getStoreId().equals(product.getStore().getId())) {
             throw new AccessDeniedException("Another store's draft");
         }
+        if (draft.getImageKey() == null) {
+            throw invalid("merchant.image_missing", "draftId");
+        }
         return draft;
     }
 

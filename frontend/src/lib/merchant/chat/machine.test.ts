@@ -369,6 +369,25 @@ describe("coming back", () => {
     expect(c.said()).toBe("ask.price");
   });
 
+  it("asks by name for the photo of a piece that came with its values only (#646)", () => {
+    const c = chat();
+    const text = "Kulonlu sep\nQızıl 585\nÇəki: 3.5 q\nQiymət: 185 AZN";
+    const restore = [
+      { key: "d1", draftId: 1, text, name: "Kulonlu sep", noPhoto: true },
+      { key: "d2", draftId: 2, text, name: "Zəncir", noPhoto: true },
+    ];
+    c.run({ type: "start", name: "Test", restore });
+    expect(c.state.photos).toEqual({});
+    expect(c.state.items.map((i) => i.noteId)).toEqual([1, 2]);
+    expect(c.values()).toMatchObject({ metal: "GOLD", weight: "3.5", price: "185" });
+    expect(c.said()).toBe("ask.photoOf");
+    expect(c.state.messages.at(-1)).toMatchObject({ params: { name: "Kulonlu sep" } });
+    c.photos(1);
+    expect(c.item(0).photos).toHaveLength(1);
+    c.run({ type: "noteMoved", item: c.item(0).id });
+    expect(c.item(0).noteId).toBeUndefined();
+  });
+
   it("photos without text are only used after a yes", () => {
     const c = chat();
     const restore = [{ key: "d2", draftId: 2, text: null, name: null }];
