@@ -7,8 +7,13 @@ import az.jeparla.sample.dto.SampleImageAttachRequest;
 import az.jeparla.sample.dto.SampleImportRequest;
 import az.jeparla.sample.dto.SampleImportResult;
 import az.jeparla.sample.dto.SampleLinkDto;
+import az.jeparla.sample.dto.SampleMatchDto;
+import az.jeparla.sample.dto.SampleMatchRequest;
+import az.jeparla.sample.dto.SamplePdfDto;
+import az.jeparla.sample.dto.SamplePdfRequest;
 import az.jeparla.sample.dto.SampleStatusRequest;
 import az.jeparla.sample.dto.SampleStoreRequest;
+import az.jeparla.sample.dto.SampleTableRequest;
 import az.jeparla.sample.dto.SampleVideoAttachRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,10 +40,12 @@ public class AdminSampleController {
 
     private final AdminSampleService samples;
     private final SampleImportService imports;
+    private final SampleIntakeService intake;
 
-    public AdminSampleController(AdminSampleService samples, SampleImportService imports) {
+    public AdminSampleController(AdminSampleService samples, SampleImportService imports, SampleIntakeService intake) {
         this.samples = samples;
         this.imports = imports;
+        this.intake = intake;
     }
 
     @GetMapping
@@ -72,6 +79,38 @@ public class AdminSampleController {
     public AdminSampleStoreDto showProduct(@PathVariable long id, @PathVariable long productId,
             @Valid @RequestBody SampleStatusRequest request) {
         return samples.showProduct(id, productId, request.open());
+    }
+
+    @DeleteMapping("/{id}/products/{productId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete one product of the page for good, photos and video included")
+    public void deleteProduct(@PathVariable long id, @PathVariable long productId) {
+        samples.deleteProduct(id, productId);
+    }
+
+    @PostMapping("/intake/match")
+    @Operation(summary = "Whether the store of the admin's files is on the site or in the list already")
+    public SampleMatchDto match(@Valid @RequestBody SampleMatchRequest request) {
+        return intake.match(request);
+    }
+
+    @PostMapping("/intake/pdf/uploads")
+    @Operation(summary = "Presigned upload URL for one catalog PDF (up to 20 MB)")
+    public ImageUploadDto uploadPdf(@Valid @RequestBody ImageUploadRequest request) {
+        return intake.uploadPdf(request);
+    }
+
+    @PostMapping("/intake/pdf")
+    @Operation(summary = "The text and the photos of an uploaded catalog PDF, page by page",
+            description = "At most 30 pages and 60 photos. The PDF is deleted; a photo is attached to a product by its key.")
+    public SamplePdfDto readPdf(@Valid @RequestBody SamplePdfRequest request) {
+        return intake.readPdf(request.key().strip());
+    }
+
+    @PostMapping("/intake/table")
+    @Operation(summary = "The rows of the first sheet of an Excel file (.xlsx, up to 1 MB, as base64)")
+    public List<List<String>> readTable(@Valid @RequestBody SampleTableRequest request) {
+        return intake.readTable(request.xlsx());
     }
 
     @DeleteMapping("/{id}")

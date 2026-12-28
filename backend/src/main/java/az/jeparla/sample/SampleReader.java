@@ -38,10 +38,16 @@ final class SampleReader {
 
     private final Known known;
     private final List<Problem> problems = new ArrayList<>();
+    private final boolean ownFiles;
     private String ref;
 
     SampleReader(Known known) {
+        this(known, false);
+    }
+
+    SampleReader(Known known, boolean ownFiles) {
         this.known = known;
+        this.ownFiles = ownFiles;
     }
 
     List<Problem> problems() {
@@ -55,7 +61,7 @@ final class SampleReader {
             wrong("slug", "invalid");
         }
         String name = text("name", s.name(), 80, true);
-        String instagram = text("instagram", s.instagram(), 200, true);
+        String instagram = text("instagram", s.instagram(), 200, !ownFiles);
         if (instagram != null) {
             instagram = InstagramHandle.parse(instagram).orElseGet(() -> wrong("instagram", "invalid"));
         }
@@ -108,7 +114,7 @@ final class SampleReader {
         if (number != null && !REF.matcher(number).matches()) {
             wrong("no", "invalid");
         }
-        String category = text("category_slug", p.category(), 100, true);
+        String category = text("category_slug", p.category(), 100, !ownFiles);
         Long categoryId = category == null ? null : known.categories().get(category);
         if (category != null && categoryId == null) {
             wrong("category_slug", "unknown");
@@ -140,8 +146,8 @@ final class SampleReader {
             }
         }
         BigDecimal price = number("price_azn", p.price(), 2);
-        if (price != null && (post == null || date == null)) {
-            // The page never shows a price without where and when it was seen.
+        if (price != null && !ownFiles && (post == null || date == null)) {
+            // A price of the store's Instagram is shown with where and when it was seen.
             wrong(post == null ? "post_url" : "post_date", "required");
         }
         return new ProductData(number, text("name_az", p.nameAz(), 160, true), text("name_en", p.nameEn(), 160, false),

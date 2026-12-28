@@ -167,6 +167,11 @@ public class FakeObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public void putStaged(String key, byte[] bytes, String contentType) {
+        put(key, bytes, contentType);
+    }
+
+    @Override
     public void putPrivate(String key, byte[] bytes, String contentType) {
         privateObjects.put(key, new Stored(bytes.clone(), contentType, etag(bytes)));
     }

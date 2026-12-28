@@ -51,7 +51,7 @@ class SampleViews {
             List<SampleStoreDto.Product> products) {
         StoreData d = row.data();
         return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
-                InstagramHandle.url(d.instagram()), whatsapp, d.kind(), LocalizedTextDto.of(d.description()), joined,
+                d.instagram() == null ? null : InstagramHandle.url(d.instagram()), whatsapp, d.kind(), LocalizedTextDto.of(d.description()), joined,
                 products);
     }
 

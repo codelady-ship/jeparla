@@ -9,6 +9,7 @@ import az.jeparla.common.storage.ObjectStorage.StoredObject;
 import az.jeparla.common.storage.StagedUploadChangedException;
 import az.jeparla.common.storage.VideoProbe;
 import az.jeparla.common.storage.VideoProbe.VideoInfo;
+import az.jeparla.merchant.MerchantDraftService;
 import az.jeparla.merchant.MerchantImageService;
 import az.jeparla.merchant.MerchantVideoService;
 import az.jeparla.merchant.dto.ImageUploadDto;
@@ -37,6 +38,10 @@ class SampleFiles {
 
     private static final Logger log = LoggerFactory.getLogger(SampleFiles.class);
 
+    private static final String PDF = "samples/pdf/";
+    /** Photos taken out of a catalog PDF, before it is known whose they are. */
+    private static final String FROM_PDF = PDF + "photos/";
+
     private final ObjectStorage storage;
 
     SampleFiles(ObjectStorage storage) {
@@ -59,9 +64,49 @@ class SampleFiles {
                 MerchantImageService.MAX_BYTES);
     }
 
+    ImageUploadDto uploadPdf(ImageUploadRequest request) {
+        if (!request.contentType().strip().equalsIgnoreCase("application/pdf")) {
+            throw invalid("merchant.pdf_type", "contentType");
+        }
+        if (request.sizeBytes() > MerchantDraftService.MAX_PDF_BYTES) {
+            throw invalid("merchant.pdf_size", "sizeBytes");
+        }
+        String key = PDF + UUID.randomUUID() + ".pdf";
+        PresignedUpload upload = storage.presignStagedUpload(key, "application/pdf", request.sizeBytes(),
+                MerchantImageService.UPLOAD_TTL);
+        return new ImageUploadDto(key, upload.url(), upload.method(), upload.headers(), upload.expiresAt(),
+                MerchantDraftService.MAX_PDF_BYTES);
+    }
+
+    /** The uploaded PDF, which is deleted: it is read once. */
+    byte[] takePdf(String key) {
+        if (!Pattern.matches(PDF + "[0-9a-f-]{36}\\.pdf", key)) {
+            throw invalid("merchant.pdf_key", "key");
+        }
+        StoredObject stored = storage.headStaged(key).orElseThrow(() -> invalid("merchant.pdf_missing", "key"));
+        try {
+            if (stored.sizeBytes() <= 0 || stored.sizeBytes() > MerchantDraftService.MAX_PDF_BYTES) {
+                throw invalid("merchant.pdf_size", "key");
+            }
+            return storage.readStagedStart(key, stored, (int) stored.sizeBytes());
+        } catch (StagedUploadChangedException e) {
+            throw invalid("merchant.pdf_missing", "key");
+        } finally {
+            storage.deleteStaged(key);
+        }
+    }
+
+    /** A photo of the PDF waits like an uploaded one until it is attached to its product. */
+    String stagePdfPhoto(byte[] jpeg) {
+        String key = FROM_PDF + UUID.randomUUID() + ".jpg";
+        storage.putStaged(key, jpeg, "image/jpeg");
+        return key;
+    }
+
     /** Checks the uploaded file and publishes it; whatever is refused is deleted. */
     ImageInfo publish(long sampleStoreId, String key, String sha256, boolean keepPrivate) {
-        if (!Pattern.matches(Pattern.quote(prefix(sampleStoreId)) + "[0-9a-f-]{36}\\.(jpg|png|webp)", key)) {
+        if (!Pattern.matches(Pattern.quote(prefix(sampleStoreId)) + "[0-9a-f-]{36}\\.(jpg|png|webp)", key)
+                && !Pattern.matches(FROM_PDF + "[0-9a-f-]{36}\\.jpg", key)) {
             throw invalid("merchant.image_key", "key");
         }
         StoredObject stored = storage.headStaged(key).orElseThrow(() -> invalid("merchant.image_missing", "key"));

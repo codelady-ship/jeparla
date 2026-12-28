@@ -92,6 +92,11 @@ public class StorageConfig {
         }
 
         @Override
+        public void putStaged(String key, byte[] bytes, String contentType) {
+            throw unavailable();
+        }
+
+        @Override
         public void putPrivate(String key, byte[] bytes, String contentType) {
             throw unavailable();
         }
