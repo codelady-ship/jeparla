@@ -88,7 +88,7 @@ describe("readMessage", () => {
     const fashion: ChatOptions = { ...options, sellerKind: "FASHION" };
     expect(readMessage("Qızıl üzük 585 450 azn", fashion)).not.toHaveProperty("metal");
     expect(namesOtherKind("Qızıl üzük 585", fashion)).toBe("PRECIOUS");
-    expect(readMessage("Polad qolbaq 40 azn", fashion)).toMatchObject({
+    expect(readMessage("Paslanmayan polad qolbaq 40 azn", fashion)).toMatchObject({
       material: "STAINLESS_STEEL",
       kind: "FASHION",
     });
@@ -207,6 +207,43 @@ it("the text kept with a photo reads back as the same values", () => {
         size: "17",
       });
     }
+});
+
+describe("what the store tests left over (#619)", () => {
+  const mixed = { ...options, sellerKind: "MIXED" as const };
+
+  it("steel is stainless only when the store says so, or when it was asked", () => {
+    const read = readMessage("Polad qolbaq 40 azn", mixed);
+    expect(read).toMatchObject({ kind: "FASHION", price: "40" });
+    expect(read).not.toHaveProperty("material");
+    expect(readMessage("Paslanmaz polad qolbaq", mixed).material).toBe("STAINLESS_STEEL");
+    const values = { ...EMPTY_VALUES, kind: "FASHION" as const };
+    expect(readAnswer("material", "polad", values, mixed)).toMatchObject({
+      material: "STAINLESS_STEEL",
+    });
+  });
+
+  it("a name typed without the Azerbaijani letters gets them", () => {
+    expect(readMessage("Yasil dasli dest, 925, 40 azn", options).name).toBe("Yaşıl daşlı dəst");
+    // Any such letter means that the store writes them: nothing is changed.
+    expect(readMessage("Ad: Yasil daşlı dest", options).name).toBe("Yasil daşlı dest");
+    expect(readMessage("Name: Heart ring", options).name).toBe("Heart ring");
+  });
+
+  it("a remark on the line of the price is kept for the buyer", () => {
+    const read = readMessage("Gümüş sırğa 925, 40 azn, iki rəngi var", options);
+    expect(read).toMatchObject({ price: "40", description: "İki rəngi var" });
+  });
+
+  it("every material reads back from the text kept with a photo", () => {
+    for (const { value } of options.materials) {
+      const values = { ...EMPTY_VALUES, kind: "FASHION" as const, material: value };
+      for (const more of [{}, { price: "40" }]) {
+        const text = toDraftText({ ...values, ...more }, mixed);
+        expect(readMessage(text, mixed), text).toMatchObject({ kind: "FASHION", material: value });
+      }
+    }
+  });
 });
 
 describe("what the store tests of #611 found", () => {

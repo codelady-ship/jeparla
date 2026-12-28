@@ -7,9 +7,12 @@ import az.jeparla.auth.dto.ChangePasswordRequest;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
+import az.jeparla.notification.NotificationService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.LockModeType;
+import java.time.Clock;
+import java.time.Duration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,10 +20,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The signed-in user changes their own password (#491). Only the hash is stored, so nobody, an admin included, can
- * read a password. As after a reset, every session and every open reset link of the account ends.
+ * read a password. As after a reset, every session and every open reset link of the account ends. An account with an
+ * email gets a notice (#493): whoever changed the password with an open session, its owner hears of it.
  */
 @Service
 public class PasswordChangeService {
+
+    /** A notice that could not be sent for days says nothing new. */
+    private static final Duration NOTICE_TTL = Duration.ofDays(3);
 
     private final UserRepository users;
     private final AccountTokenService tokens;
@@ -29,10 +36,12 @@ public class PasswordChangeService {
     private final RateLimitService rateLimits;
     private final AuditService audit;
     private final EntityManager entityManager;
+    private final NotificationService notifications;
+    private final Clock clock;
 
     public PasswordChangeService(UserRepository users, AccountTokenService tokens, RefreshTokenService refreshTokens,
             PasswordEncoder passwordEncoder, RateLimitService rateLimits, AuditService audit,
-            EntityManager entityManager) {
+            EntityManager entityManager, NotificationService notifications, Clock clock) {
         this.users = users;
         this.tokens = tokens;
         this.refreshTokens = refreshTokens;
@@ -40,13 +49,15 @@ public class PasswordChangeService {
         this.rateLimits = rateLimits;
         this.audit = audit;
         this.entityManager = entityManager;
+        this.notifications = notifications;
+        this.clock = clock;
     }
 
     /**
      * The account is locked and read again after the slow password work: a block, a reset or another change committed
      * meanwhile wins.
      *
-     * @throws ApiException 400 {@code auth.wrong_password}, 403 {@code auth.account_blocked}
+     * @throws ApiException 400 {@code auth.wrong_password} or {@code auth.same_password}, 403 {@code auth.account_blocked}
      */
     @Transactional
     public void change(long userId, ChangePasswordRequest request) {
@@ -55,6 +66,9 @@ public class PasswordChangeService {
         String checkedHash = user.getPasswordHash();
         if (!passwordEncoder.matches(request.currentPassword(), checkedHash)) {
             throw wrongPassword();
+        }
+        if (request.newPassword().equals(request.currentPassword())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "auth.same_password", "newPassword");
         }
         String newHash = passwordEncoder.encode(request.newPassword());
         try {
@@ -71,6 +85,10 @@ public class PasswordChangeService {
         user.setPasswordHash(newHash);
         audit.recordAs(user, "PASSWORD_RESET", AuditTargetType.USER, userId, user.getDisplayName(), null,
                 "{\"via\":\"account\"}");
+        if (user.getEmail() != null) {
+            notifications.queueAccountEmail(user, user.getEmail(), "password_changed", locale -> new Object[0],
+                    clock.instant().plus(NOTICE_TTL));
+        }
         // Bulk updates last: they flush the changes above and detach the entities.
         tokens.useAllOf(userId, Purpose.PASSWORD_RESET);
         refreshTokens.revokeAllOf(userId);

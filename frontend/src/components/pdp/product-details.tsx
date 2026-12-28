@@ -80,7 +80,7 @@ export async function ProductDetails({
   product: Product;
   store: Store | null;
 }) {
-  const [t, tp, tc, format, locale, categories, similar, share, rates, metalPrices, ta] =
+  const [t, tp, tc, format, locale, categories, similar, share, rates, metalPrices, ta, tStores] =
     await Promise.all([
       getTranslations("Pdp"),
       getTranslations("Product"),
@@ -95,6 +95,7 @@ export async function ProductDetails({
       // The price breakdown (#104) works without them: a FIXED price then shows the total only.
       api.latestMetalPrices().catch(() => []),
       getTranslations("PriceAlerts"),
+      getTranslations("Stores"),
     ]);
   const rateDate = rates[0]?.date;
   const name = p.name[locale];
@@ -261,7 +262,7 @@ export async function ProductDetails({
         </ol>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-12">
         <Gallery
           productId={p.id}
           images={[
@@ -639,6 +640,15 @@ export async function ProductDetails({
                 <MapPin aria-hidden className="size-4" />
                 {store.address}
               </p>
+              {!!store.branches?.length && (
+                <Link
+                  href={`/stores/${store.slug}`}
+                  prefetch={false}
+                  className="touch-target relative self-start link-underline text-sm font-medium"
+                >
+                  {tStores("branches.all", { count: store.branches.length + 1 })}
+                </Link>
+              )}
               <p className="text-sm text-muted-foreground">{store.description[locale]}</p>
               <PromoNote storeId={store.id} />
               {((store.services ?? []).length > 0 || store.returnPolicy) && (

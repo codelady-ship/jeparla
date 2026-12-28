@@ -249,6 +249,7 @@ describe("JSON-LD store, lists and pages", () => {
       {
         ...STORES[0],
         phone: "",
+        whatsapp: "",
         address: " ",
         city: "",
         openingHours: "",
@@ -261,6 +262,11 @@ describe("JSON-LD store, lists and pages", () => {
     for (const k of ["telephone", "address", "openingHours", "geo", "image", "description"])
       expect(bare).not.toHaveProperty(k);
     expect(bare).toMatchObject({ "@type": "JewelryStore", name: STORES[0].name });
+  });
+
+  it("a store without a second number is called on its WhatsApp number (#485)", () => {
+    const ld = jewelryStore({ ...STORES[0], phone: "", whatsapp: "+994501234567" }, "az");
+    expect(ld).toMatchObject({ telephone: "+994501234567" });
   });
 
   it("ItemList numbers its items from 1 with absolute URLs", () => {

@@ -70,6 +70,27 @@ class PasswordChangeTests {
                 WHERE a.action = 'PASSWORD_RESET' AND u.email = ?
                 """, String.class, email);
         assertThat(audit).contains("account").doesNotContain(PASSWORD, CHANGED);
+        assertThat(notices(email)).as("the owner hears of it (#493)").isOne();
+    }
+
+    private long notices(String email) {
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM email_outbox o JOIN users u ON u.id = o.user_id
+                WHERE u.email = ? AND o.subject = 'Jeparla: şifrəniz dəyişdirildi'
+                """, Long.class, email);
+    }
+
+    /** #493: nothing changed, so nobody is signed out and nothing is announced. */
+    @Test
+    void theSamePasswordAgainEndsNoSession() throws Exception {
+        String email = uniqueEmail();
+        MockHttpServletResponse session = client.register("Alıcı", email, PASSWORD);
+
+        change(accessToken(session), PASSWORD, PASSWORD).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("auth.same_password"));
+
+        assertThat(client.refresh(refreshCookie(session)).getStatus()).isEqualTo(200);
+        assertThat(notices(email)).isZero();
     }
 
     @Test

@@ -251,7 +251,8 @@ export function jewelryStore(
   const description = text(s.description[locale]);
   const street = text(s.address);
   const city = text(s.city);
-  const phone = text(s.phone);
+  // As on the page: a store without a second number is called on its WhatsApp number (#485).
+  const phone = text(s.phone) || text(s.whatsapp);
   const repairContact = s.jewelerServices?.repairContact;
   const service = (name: string) => ({
     "@type": "Offer",

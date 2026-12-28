@@ -52,6 +52,8 @@ export async function authLabels(kind: Exclude<AuthKind, "verify">): Promise<Aut
     pending: t("pending"),
     showPassword: t("showPassword"),
     hidePassword: t("hidePassword"),
+    showConfirm: t("showConfirm"),
+    hideConfirm: t("hideConfirm"),
     sentNotice: kind === "forgot" ? t("forgot.notice") : undefined,
   };
 }

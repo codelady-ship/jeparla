@@ -82,6 +82,8 @@ class SearchIndexTests {
                          CROSS JOIN (SELECT p.* FROM products p JOIN categories c ON c.id = p.category_id
                                      WHERE c.slug = 'broslar' ORDER BY p.id LIMIT 1) b
                 """, SLUG_PREFIX, EXTRA_PRODUCTS);
+        // Without them the next statement was sometimes planned for a few products and took minutes (#651).
+        superuser.jdbc().execute("ANALYZE products");
         jdbc.update("""
                 INSERT INTO product_variants (product_id, store_id, sku, fineness_id, weight_grams, price, currency)
                 SELECT p.id, p.store_id, 'IDX-' || p.id, v.fineness_id, v.weight_grams, v.price, v.currency
