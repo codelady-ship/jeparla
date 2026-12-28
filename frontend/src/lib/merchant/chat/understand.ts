@@ -85,7 +85,22 @@ const tidy = (text: string) =>
     .replace(
       /(\d\p{L}{0,5}) (?=(?:çəki|ceki|qiymət|qiymet|вес|цена|weight|price)(?!\p{L}))/giu,
       "$1, ",
+    )
+    // "11.00 qr qaş 0.30 karat": the weight is the piece's, the carats are the stone's.
+    .replace(
+      /(\d(?:\s?(?:qram|qr|gr|q|g))?) (?=(?:qaş|qas|daş|das|brilyant)\p{L}{0,4}\s?:?\s?\d{1,3}(?:[.,]\d{1,3})?\s?(?:ct|karat|kr)(?!\p{L}))/giu,
+      "$1, ",
     );
+
+/** "4,00 və 5,29 q", "4.00/5.29 qr", "çəkisi 4 və 5,29": a pair weighed one by one. Which number is wanted is asked. */
+const ONE_WEIGHT = String.raw`(?:\d{1,2}|\d{1,4}[.,]\d{1,3})`;
+const GRAMS = String.raw`\s?(?:qram|gram|qr|gr|q|g|грамм?|гр|г)(?!\p{L})`;
+const DECIMAL = String.raw`\d{1,4}[.,]\d{1,3}`;
+const TWO = String.raw`(?<![\d.,])(?:${ONE_WEIGHT}(?:${GRAMS})?\s*(?:(?:ve|and|и)\s|[+/&])\s*${ONE_WEIGHT}|${DECIMAL}\s+${DECIMAL})`;
+const TWO_WEIGHTS = new RegExp(
+  String.raw`(?<!(?:olcu\p{L}{0,3}|size|размер)\s*:?\s*)${TWO}${GRAMS}|(?:ceki\p{L}{0,3}|weight|вес)\s*:?\s*${TWO}(?![\d.,]|\s*(?:azn|manat))`,
+  "u",
+);
 
 /** A name found by itself: numbers that trail it are data, and it starts with a capital. */
 function foundName(name: string): string {
@@ -98,16 +113,33 @@ function foundName(name: string): string {
 }
 
 const PIECE =
-  /uzu[ky]|sirga|zencir|asqi|qolba[qg]|bilerzi|boyunbag|(?<!\p{L})bros|(?<!\p{L})dest(?!ek)|zaponka|xalxal|alyans|bros|ring|necklace|chain|pendant|bracelet|brooch|cuff|anklet|кольц|серьг|серег|цеп|подвес|кулон|браслет|колье|брош|запонк|комплект/u;
+  /uzu[ky]|sirga|zencir|asqi|qolba[qg]|bilerzi|boyunbag|kulon|(?<!\p{L})bros|(?<!\p{L})dest(?!ek)|zaponka|xalxal|alyans|bros|ring|necklace|chain|pendant|bracelet|brooch|cuff|anklet|кольц|серьг|серег|цеп|подвес|кулон|браслет|колье|брош|запонк|комплект/u;
 /** Whether the words name a piece of jewellery. */
 export const namesPiece = (text: string) => PIECE.test(fold(text));
 
 const STONE =
-  /brilyant|almaz|zumrud|yaqut|sapfir|mirvari|diamond|emerald|ruby|sapphire|pearl|бриллиант|алмаз|изумруд|рубин|сапфир|жемчуг/u;
+  /brilyant|almaz|zumrud|yaqut|sapfir|mirvari|diamond|emerald|ruby|sapphire|pearl|бриллиант|алмаз|изумруд|рубин|сапфир|жемчуг|(?<!\p{L})(?:qas|das)(?:l[iu]|i|lar\p{L}*)?(?!\p{L})|\d\s?ct(?!\p{L})/u;
 export const namesStone = (text: string) => STONE.test(fold(text));
 
 const SIZE =
   /(?:olcu\p{L}{0,3}|size|размер\p{L}{0,2})\s*[:\-]?\s*(\d{1,2})(?:[.,](\d))?(?![\d.,]|\s*(?:mm|cm|sm|мм|см))/u;
+/** "Yaşıl daşlı dəst: kulon, sırğa, üzük": the pieces of a set belong to its name. */
+const SET_LIST = /^\s*([^,;:(\n\d]{3,60}(?::|\()\s*([^.;:()\n\d]{3,90})\)?)/u;
+function setName(text: string): string | null {
+  const m = SET_LIST.exec(text);
+  const pieces = m?.[2].split(/,|\s(?:və|ve|and|и)\s/u).filter((p) => p.trim()) ?? [];
+  return pieces.length > 1 && pieces.every(namesPiece) ? m![1].replace(/[\s,]+$/u, "") : null;
+}
+
+/** Steel or another base metal as what the piece is made of, not its box, pin or colour. */
+const BASE_METAL =
+  /(?<!\p{L})(?:polad|latun|bijuteri\p{L}*|stainless|steel|brass|бижутери\p{L}*|латун\p{L}*|сталь\p{L}*)(?!\p{L}*\s+(?:qutu|iyne|qifil|qarmaq|reng|deyil|box|clasp|pin|colou?r))/u;
+const PRECIOUS_WORD = /qizil|gumus|platin|palladi|gold|silver|золот|серебр|платин|паллади/u;
+
+/** Said about every piece: "hamısı 925 əyardır". */
+export const saysAll = (raw: string) =>
+  /^(?:hamisi\p{L}*|butun\p{L}*|all|все|всё)(?!\p{L})/u.test(fold(raw).trim());
+
 const NAME_LABEL = /(?:^|\n)\s*(?:adı|ad|name|название|имя)\s*(?::|-|—)\s*([^\n]{3,120})/iu;
 
 /** What a message says; only fields it clearly states are there. */
@@ -131,13 +163,21 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
     out.material = read.material;
     out.kind = "FASHION";
   }
-  if (read.weight) out.weight = read.weight;
+  // "muncuqlu sırğa, polad": the material is the seller's choice, but it is no precious metal.
+  if (options.sellerKind === "MIXED" && !out.kind) {
+    const plain = fold(text);
+    if (BASE_METAL.test(plain) && !PRECIOUS_WORD.test(plain)) out.kind = "FASHION";
+  }
+  if (read.weight && !TWO_WEIGHTS.test(fold(text))) out.weight = read.weight;
   if (read.price) out.price = read.price;
-  if (read.description) out.description = read.description;
+  // "qiyməti WhatsApp-da" is a word to the buyer or to the bot, not about the piece.
+  if (read.description && !/whats?app|qiymet|direct|цен[аыу]/u.test(fold(read.description)))
+    out.description = read.description;
   const size = SIZE.exec(fold(text));
   if (size) out.size = size[1] + (size[2] ? `.${size[2]}` : "");
   const label = NAME_LABEL.exec(text);
   if (label) out.name = label[1].trim();
+  else if (setName(text)) out.name = foundName(setName(text)!);
   // "çəkisi bir az çoxdur" also looks like a name: a name found by itself has to name the piece.
   else if (read.name && namesPiece(read.name)) out.name = foundName(read.name);
   return out;
@@ -164,6 +204,30 @@ function bareNumber(text: string, unit: RegExp, decimals: number): string | null
 }
 
 const KARAT: Record<string, number> = { 9: 375, 14: 585, 18: 750, 22: 916, 24: 999 };
+
+const NOT_FINENESS =
+  /\d\s?(?:azn|manat|манат|₼|qram|gram|qr|gr|q|g|гр|г)(?!\p{L})|(?<!\p{L})(?:deyil|not|не)(?!\p{L})/u;
+
+/**
+ * A fineness said before the metal was known ("alyans cüt 585"): the one bare number of the text that this metal can
+ * have. A number with a unit or after a word such as "qiymət", "ölçü" is something else.
+ */
+export function finenessSaid(said: string, metal: string, options: ChatOptions): string | null {
+  const text = fold(tidy(said));
+  const found = new Set<string>();
+  for (const m of text.matchAll(/(?<![\d.,+])(\d{3})(?!\d|[.,]\d)/gu)) {
+    if (NOT_FINENESS.test(text.slice(m.index, m.index + 12))) continue;
+    if (
+      /(?:qiymet|ceki|olcu|model|kod|№|цена|вес|price|weight|size)\p{L}*\s*:?\s*$/u.test(
+        text.slice(0, m.index),
+      )
+    )
+      continue;
+    const option = finenessesOf(metal, options).find((f) => f.fineness === Number(m[1]));
+    if (option) found.add(option.value);
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
 
 /** The kinds of piece a plain word leaves open ("üzük": engagement, wedding or other rings), by category slug. */
 const LOOSE_PIECES: [RegExp, RegExp][] = [
@@ -204,8 +268,12 @@ export function readAnswer(
       return v && Number(v) <= 10_000_000 ? { ...read, price: v } : null;
     }
     case "fineness": {
-      const m = /^(\d{1,3})\s?(?:k|kt|karat|карат|eyar\p{L}{0,3}|proba|проба)?$/u.exec(plain);
-      const wanted = m && (KARAT[m[1]] && values.metal === "GOLD" ? KARAT[m[1]] : Number(m[1]));
+      // "750di", "18 ayar", "möhürdə 750 yazılıb": the only number of the answer, unless it is money or grams.
+      const numbers = plain.match(/\d+(?:[.,]\d+)?/gu) ?? [];
+      if (numbers.length !== 1 || !/^\d{1,3}$/.test(numbers[0]) || NOT_FINENESS.test(plain))
+        return null;
+      const n = numbers[0];
+      const wanted = KARAT[n] && values.metal === "GOLD" ? KARAT[n] : Number(n);
       const found = finenessesOf(values.metal, options).find((f) => f.fineness === wanted);
       return found ? { ...read, fineness: found.value } : null;
     }
@@ -266,7 +334,9 @@ export const isDone = says(
 export const isUnknown = says(
   "bilmirem|bilmirem ki|yadimda deyil|deye bilmerem|i don'?t know|dont know|not sure|не знаю|не помню",
 );
-export const isLater = says("sonra|sonra yazaram|kec|later|skip|потом|позже|пропустить");
+export const isLater = says(
+  "sonra|kec|(?:(?:cek|qiymet|eyar)\\p{L}*\\s+)?(?:sonra\\s+)?(?:yazaram|deyerem|yazacam|deyecem)|razilasma(?:\\s+yolu)?(?:\\s+ile)?|later|skip|потом|позже|пропустить",
+);
 export const isKeep = says(
   "saxla|bele saxla|qalsin|bele qalsin|keep|keep it|оставь|оставить|пусть останется",
 );

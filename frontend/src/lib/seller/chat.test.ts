@@ -49,6 +49,17 @@ describe("sign-up chat", () => {
     });
   });
 
+  it("explains the VOEN to a seller who has none, and wants a real address", () => {
+    for (const text of ["yoxdur", "VÖEN yoxdur", "necə edim?", "sonra yazaram", "bilmirəm"])
+      expect(readSignup("taxId", text, { kind: "PRECIOUS" }), text).toEqual({
+        error: "taxIdMissing",
+      });
+    expect(readSignup("taxId", "yoxdur", { kind: "FASHION" })).toEqual({
+      answers: { taxId: NO_TAX_ID },
+    });
+    expect(readSignup("address", "yoxdur", {})).toEqual({ error: "addressNeeded" });
+  });
+
   it("reads the city and the address from one message", () => {
     expect(readSignup("city", "bakı, Nizami küçəsi 10", {})).toEqual({
       answers: { city: "Bakı", address: "Nizami küçəsi 10" },

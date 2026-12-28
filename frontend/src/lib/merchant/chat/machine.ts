@@ -6,6 +6,8 @@ import {
   correction,
   EMPTY_VALUES,
   finenessesOf,
+  finenessSaid,
+  saysAll,
   isDone,
   isFix,
   isKeep,
@@ -94,7 +96,7 @@ export type Message = { id: string; at: string } & (
   | { from: "bot"; say: string; params?: Record<string, string | number>; photo?: string }
   | { from: "bot"; card: string }
   | { from: "bot"; summary: true }
-  | { from: "bot"; closing: { count: number; documents: boolean } }
+  | { from: "bot"; closing: { count: number; documents: boolean; left?: number } }
   | { from: "bot"; news: CatalogNews }
 );
 
@@ -254,6 +256,14 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     return item;
   };
 
+  /** "alyans 585", then "qızıl": the number was the fineness. */
+  const put = (item: ChatItem, read: Partial<ChatValues>) => {
+    const hadMetal = item.values.metal !== "";
+    item.values = merge(item.values, read, options);
+    if (!hadMetal && item.values.metal && !item.values.fineness)
+      item.values.fineness = finenessSaid(item.said, item.values.metal, options) ?? "";
+  };
+
   /** Reads a text about a piece; false when it said nothing the bot understands. */
   const tell = (item: ChatItem, text: string, read = readMessage(text, options)): boolean => {
     const taken = { ...read };
@@ -262,9 +272,22 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     if (item.values.description && taken.description) delete taken.description;
     item.said = `${item.said}\n${text}`.slice(-2000).trim();
     if (Object.keys(taken).length === 0) return false;
-    item.values = merge(item.values, taken, options);
+    put(item, taken);
     item.skipped = item.skipped.filter((f) => f === "photo" || !item.values[f]);
     return true;
+  };
+  /** "hamısı 925 əyardır": what the pieces are made of, for every open piece that does not say it yet. */
+  const forAll = (from: ChatItem, read: Partial<ChatValues>) => {
+    for (const item of openItems(s)) {
+      if (item === from) continue;
+      const v = item.values;
+      if (read.metal && !v.metal && !v.material) v.metal = from.values.metal;
+      if (read.fineness && v.metal === from.values.metal && !v.fineness)
+        v.fineness = from.values.fineness;
+      if (read.material && !v.material && !v.metal)
+        item.values = merge(v, { kind: "FASHION", material: read.material }, options);
+      item.skipped = item.skipped.filter((f) => f === "photo" || !item.values[f]);
+    }
   };
   const asksName = (item: ChatItem) =>
     s.question?.kind === "field" && s.question.item === item.id && s.question.field === "name";
@@ -298,7 +321,10 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     }
     if (s.finishing !== "summary")
       for (const item of waiting) {
-        const field = missingFields(item, options).find((f) => !item.skipped.includes(f));
+        const field = missingFields(item, options).find(
+          // Without the metal there is nothing to choose a fineness from.
+          (f) => !item.skipped.includes(f) && !(f === "fineness" && !item.values.metal),
+        );
         if (field) return ask(item, field);
       }
     if (s.finishing) {
@@ -453,6 +479,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       if (answer) {
         if (!corrects && !q.edit && isNewPiece(item, text, answer)) return newPiece(item, text);
         tell(item, text, answer);
+        if (saysAll(text)) forAll(item, answer);
         card(item);
         notes(item, text);
         return advance();
@@ -548,7 +575,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
             : q.field === "material"
               ? { material: value as FashionMaterial, kind: "FASHION" }
               : { [q.field]: value };
-        item.values = merge(item.values, read, options);
+        put(item, read);
         item.skipped = item.skipped.filter((f) => f !== q.field);
         card(item);
         return advance();
@@ -707,14 +734,17 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       }
       break;
     }
-    case "sentAll":
-      s.finishing = openItems(s).length > 0 ? "summary" : false;
+    case "sentAll": {
+      const left = openItems(s).length;
+      s.finishing = event.count === 0 && left > 0 ? "summary" : false;
       s.messages = s.messages.filter((m) => !("summary" in m));
       s.question = null;
+      // The video notice has to be seen, so it is the last thing said; "Done" shows the unfinished pieces again.
       if (event.count > 0)
-        push({ from: "bot", closing: { count: event.count, documents: event.documents } });
-      if (openItems(s).length > 0) advance();
+        push({ from: "bot", closing: { count: event.count, documents: event.documents, left } });
+      else if (left > 0) advance();
       break;
+    }
     case "news": {
       const last = s.messages.findLast((m) => "news" in m);
       if (last && "news" in last && JSON.stringify(last.news) === JSON.stringify(event.news)) break;

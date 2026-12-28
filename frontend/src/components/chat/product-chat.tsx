@@ -70,6 +70,8 @@ export function ProductChat(props: ProductChatProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.id]);
   const state = useSyncExternalStore(session.subscribe, session.get, () => EMPTY);
+  // The seller may have changed what the store sells in its profile since the chat opened.
+  useEffect(() => session.open().setOptions(options), [session, options]);
 
   const [typing, setTyping] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);

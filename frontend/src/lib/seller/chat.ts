@@ -83,11 +83,22 @@ export function readSignup(step: SignupStep, raw: string, a: SignupAnswers): Rea
       return { answers: { city, ...(rest.length >= 5 && !a.address ? { address: rest } : {}) } };
     }
     case "address":
+      if (
+        /^(?:yox(?:dur?)?|bilmirem|sonra(?:\s+yazaram)?|no address|нет(?: адреса)?)[.!]*$/u.test(
+          plain,
+        )
+      )
+        return { error: "addressNeeded" };
       if (text.length < 5) return { error: "addressShort" };
       return text.length > 200 ? { error: "addressLong" } : { answers: { address: text } };
     case "taxId": {
       if (text === NO_TAX_ID)
         return taxIdRequired(a.kind) ? { error: "taxIdNeeded" } : { answers: { taxId: text } };
+      // "yoxdur", "sonra yazaram": not a mistyped number, so say what the number is for.
+      if (!/\d/.test(text)) {
+        if (taxIdRequired(a.kind)) return { error: "taxIdMissing" };
+        if (/(?<!\p{L})(?:yox|no|нет)/u.test(plain)) return { answers: { taxId: NO_TAX_ID } };
+      }
       const digits = text.replace(/[\s-]/g, "");
       return isTaxId(digits) ? { answers: { taxId: digits } } : { error: "taxIdInvalid" };
     }

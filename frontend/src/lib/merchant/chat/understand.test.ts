@@ -6,10 +6,13 @@ import {
   cleanMessage,
   correction,
   EMPTY_VALUES,
+  finenessSaid,
   isDone,
+  isLater,
   isUnknown,
   looseNumbers,
   namesOtherKind,
+  namesStone,
   readAnswer,
   readMessage,
   splitPieces,
@@ -204,4 +207,80 @@ it("the text kept with a photo reads back as the same values", () => {
         size: "17",
       });
     }
+});
+
+describe("what the store tests of #611 found", () => {
+  it("two weights are asked about, never chosen from", () => {
+    for (const text of [
+      "Alyans cüt 585, 4.00 və 5.29 qr",
+      "alyans cut 585 4.00 ve 5.29 qr",
+      "qızıl alyans 585, 4,00/5,29 q",
+      "qızıl alyans 585, 4 q + 5,29 q",
+      "qızıl alyans 585, 4.00 5.29 qr",
+      "qızıl alyans, çəkisi 4 və 5,29",
+    ]) {
+      expect(readMessage(text, options).weight, text).toBeUndefined();
+      expect(readAnswer("weight", text, gold, options)?.weight, text).toBeUndefined();
+    }
+    for (const text of ["qızıl üzük 585, 3,2 q, 450 azn", "çəki 3,2 45 azn", "ölçü 17, 3,2 q"])
+      expect(readMessage(text, options).weight, text).toBe("3.2");
+  });
+
+  it("the stone's carats do not take the weight away", () => {
+    expect(readMessage("ceki 11.00 qas 0.30 karat", options).weight).toBe("11.00");
+    expect(namesStone("qaş 0.30 karat")).toBe(true);
+    expect(namesStone("qaşqa")).toBe(false);
+  });
+
+  it("reads a fineness as sellers write it", () => {
+    for (const text of ["750di", "750", "18 ayar", "750lik", "möhürdə 750 yazılıb"])
+      expect(readAnswer("fineness", text, gold, options)?.fineness, text).toBe(
+        readAnswer("fineness", "750", gold, options)!.fineness,
+      );
+    for (const text of ["750 azn", "750 deyil", "585 və ya 750", "3,2"])
+      expect(readAnswer("fineness", text, gold, options)?.fineness, text).toBeUndefined();
+    expect(finenessSaid("alyans 585", "GOLD", options)).toBe("2");
+    for (const text of ["alyans 585 azn", "model 585", "585 750", "alyans 925"])
+      expect(finenessSaid(text, "GOLD", options), text).toBeNull();
+  });
+
+  it("knows a later answer", () => {
+    for (const text of [
+      "çəkib yazaram",
+      "qiyməti sonra deyərəm",
+      "sonra yazaram",
+      "razılaşma yolu ilə",
+      "keç",
+    ])
+      expect(isLater(text), text).toBe(true);
+    expect(isLater("qiyməti 450")).toBe(false);
+  });
+
+  it("a set keeps all its pieces in the name", () => {
+    expect(
+      readMessage("Yaşıl daşlı dəst gümüş: kulon, sırğa, üzük. 75 azn", options),
+    ).toMatchObject({
+      name: "Yaşıl daşlı dəst gümüş: kulon, sırğa, üzük",
+      price: "75",
+      metal: "SILVER",
+    });
+    expect(readMessage("yaşıl dəst gümüş (kulon, sırğa) 75 azn", options).name).toBe(
+      "Yaşıl dəst gümüş (kulon, sırğa)",
+    );
+  });
+
+  it("steel next to beads is bijouterie, the material stays the seller's choice", () => {
+    const mixed: ChatOptions = { ...options, sellerKind: "MIXED" };
+    const read = readMessage("qirmizi muncuqlu salxim sirga polad 25 azn", mixed);
+    expect(read.kind).toBe("FASHION");
+    expect(read.material).toBeUndefined();
+    expect(readMessage("gümüş üzük 925, polad qutuda, 25 azn", mixed).kind).toBe("PRECIOUS");
+    expect(readMessage("üzük, polad qutuda, 25 azn", mixed).kind).toBeUndefined();
+  });
+
+  it("a word about the price is not a description", () => {
+    expect(
+      readMessage("Qızıl üzük 585, 3,2 q\nqiyməti WhatsApp-da", options).description,
+    ).toBeUndefined();
+  });
 });

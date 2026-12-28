@@ -7,6 +7,8 @@ export type ChatSession = {
   get(): ChatState;
   subscribe(cb: () => void): () => void;
   dispatch(event: ChatEvent): ChatState;
+  /** The page was read again: the store may sell something else now. */
+  setOptions(options: ChatOptions): void;
   /** False when the browser refused to keep the last change. */
   kept(): boolean;
 };
@@ -54,6 +56,9 @@ export function openChat(
       kept = saveChat(storeId, state);
       listeners.forEach((l) => l());
       return state;
+    },
+    setOptions(next) {
+      env.options = next;
     },
     kept: () => kept,
   };

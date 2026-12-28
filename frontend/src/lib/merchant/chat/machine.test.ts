@@ -401,3 +401,46 @@ describe("the catalog's state", () => {
     expect(catalogNews({ status: "REJECTED" }, [])?.state).toBe("rejected");
   });
 });
+
+describe("what the store tests of #611 found", () => {
+  it("the closing text is the last thing said while other pieces are unfinished", () => {
+    const c = chat();
+    c.photos(1, FULL);
+    c.photos(1, "Gümüş sırğa, 60 azn");
+    c.text("bitdi");
+    c.run({ type: "saved", item: c.item().id, productId: 7 });
+    c.run({ type: "sentAll", count: 1, documents: false });
+    expect(c.state.messages.at(-1)).toMatchObject({ closing: { count: 1, left: 1 } });
+    c.text("bitdi");
+    expect(c.state.messages.at(-1)).toHaveProperty("summary");
+  });
+
+  it("a fineness said before the metal is used once the metal is known", () => {
+    const c = chat();
+    c.photos(1, "Alyans 585, 450 azn");
+    expect(c.said()).toBe("ask.metal");
+    c.pick("GOLD");
+    expect(c.values()).toMatchObject({ metal: "GOLD", fineness: "2" });
+  });
+
+  it("a skipped metal does not lead to a fineness without choices", () => {
+    const c = chat();
+    c.photos(1, "Sırğa, 450 azn");
+    expect(c.said()).toBe("ask.metal");
+    c.text("bilmirəm");
+    expect(c.said()).toBe("ask.weight");
+  });
+
+  it("one answer for all pieces", () => {
+    const c = chat();
+    const [a, b, d] = c.photos(3);
+    expect([a, b, d]).toHaveLength(3);
+    c.pick("separate");
+    c.state.items.forEach((i, n) =>
+      Object.assign(i.values, { metal: n === 2 ? "GOLD" : "SILVER" }),
+    );
+    c.run({ type: "edit", item: c.item().id, field: "fineness" });
+    c.text("hamısı 925 əyardır");
+    expect(c.state.items.map((i) => i.values.fineness)).toEqual(["5", "5", ""]);
+  });
+});

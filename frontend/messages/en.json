@@ -4315,9 +4315,9 @@
     },
     "fashionKind": "Fashion jewellery",
     "say": {
-      "hello": "Hello, {name}! Send a photo of a product and write its details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
-      "help": "Send a photo of a product and write its details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
-      "nothingYet": "There is nothing to send yet. Send a photo and write the details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
+      "hello": "Hello, {name}! Send a photo of a product and write its details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} MIXED {For example: Silver ring 925, 3.2 g, 60 AZN. Or: steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
+      "help": "Send a photo of a product and write its details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} MIXED {For example: Silver ring 925, 3.2 g, 60 AZN. Or: steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
+      "nothingYet": "There is nothing to send yet. Send a photo and write the details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} MIXED {For example: Silver ring 925, 3.2 g, 60 AZN. Or: steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
       "welcomeBack": "Your unfinished products are still here. Let us go on.",
       "next": "Got it. Send a photo of the next product. If that is all, press “Done”.",
       "nextTip": "Got it. Send a photo of the next product. If you like, take this one slightly from the right too and add it with “+” on the card. If that is all, press “Done”.",
@@ -4356,8 +4356,8 @@
         "category": "I did not understand. Choose one below.",
         "metal": "I did not understand. Choose the metal below.",
         "material": "I did not understand. Choose the material below.",
-        "fineness": "This metal has no such fineness. Choose one below.",
-        "weight": "I did not understand. Write the weight in grams, for example 3.2.",
+        "fineness": "I did not get the fineness. Choose one below.",
+        "weight": "Write the weight in grams as one number, for example 3.2. For a pair, write the total.",
         "price": "I did not understand. Write the price in manat, for example 450.",
         "name": "That does not look like a name. Write a short one, for example “Leyla ring”."
       }
@@ -4419,7 +4419,8 @@
       "mediaRunning": "{count, plural, one {# AI picture is} other {# AI pictures are}} being made.",
       "mediaReview": "{count, plural, one {# AI picture is} other {# AI pictures are}} finished. It is used only if you approve it.",
       "mediaFailed": "{count, plural, one {# AI picture} other {# AI pictures}} did not work out, your own photo stays.",
-      "mediaLink": "See the AI pictures"
+      "mediaLink": "See the AI pictures",
+      "left": "{count, plural, one {# product is} other {# products are}} still unfinished and stayed here. Press “Done” to see them."
     },
     "news": {
       "ready": "Your catalogue is ready: {count, plural, one {# product is} other {# products are}} on the site. Send this link to your customers.",
@@ -4496,7 +4497,9 @@
       "haveAccount": "I have an account",
       "change": "{field}: {value}. Change",
       "short": "That is too short, please write it in full.",
-      "kindAgain": "Choose one below."
+      "kindAgain": "Choose one below.",
+      "taxIdMissing": "A store that sells gold or silver needs a VOEN, we cannot open it without one. The State Tax Service issues it. Your account stays: once you have the VOEN, sign in with the same number and go on.",
+      "addressNeeded": "We need an address. If you have no shop, write at least the district or the metro station."
     }
   }
 }

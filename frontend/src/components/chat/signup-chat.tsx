@@ -10,6 +10,7 @@ import { postAuth } from "@/lib/auth/actions";
 import { useSession } from "@/lib/auth/client";
 import { PASSWORD_MIN } from "@/lib/auth/schemas";
 import { sendJson } from "@/lib/merchant/client";
+import { cleanMessage } from "@/lib/merchant/chat/understand";
 import type { ApplyResult } from "@/lib/seller/apply";
 import {
   checkStore,
@@ -71,6 +72,8 @@ function Signup({
   const [hasAccount, setHasAccount] = useState(signedIn);
   const [editing, setEditing] = useState<SignupStep | null>(null);
   const [error, setError] = useState("");
+  /** The answer that was not taken, shown above the reason. */
+  const [refused, setRefused] = useState("");
   const [pending, setPending] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -90,14 +93,18 @@ function Signup({
   }, [step]);
 
   const say = (key: string) => {
-    if (key === "kindAgain") return ts("kindAgain");
+    if (key === "kindAgain" || key === "taxIdMissing" || key === "addressNeeded") return ts(key);
     return errorText(key);
   };
 
   function answer(raw: string) {
     if (step === "review" || step === "password") return;
     const read = readSignup(step, raw, answers);
-    if ("error" in read) return setError(read.error);
+    if ("error" in read) {
+      setRefused(cleanMessage(raw));
+      return setError(read.error);
+    }
+    setRefused("");
     // A new phone of the account is also the store's number, unless another one was given.
     const next = { ...answers, ...read.answers };
     setAnswers(next);
@@ -108,6 +115,7 @@ function Signup({
   }
 
   async function createAccount() {
+    setRefused("");
     const checked = accountStep.shape.password.safeParse(password);
     if (!checked.success) return setError(checked.error.issues[0].message);
     setPending(true);
@@ -130,6 +138,7 @@ function Signup({
   }
 
   async function openStore() {
+    setRefused("");
     const checked = checkStore(answers, accepted);
     if (!checked.success) {
       const issue = checked.error.issues[0];
@@ -218,7 +227,7 @@ function Signup({
       backHref={signedIn ? "/merchant" : "/sell"}
       backLabel={t("back")}
       logLabel={t("log")}
-      scrollKey={`${step}:${error}:${opened}:${hasAccount}`}
+      scrollKey={`${step}:${error}:${refused}:${opened}:${hasAccount}`}
       actions={
         <Link
           href={signedIn ? "/merchant" : "/sell#start"}
@@ -373,6 +382,11 @@ function Signup({
               {pending ? ts("opening") : ts("open")}
             </Button>
           </div>
+        </Bubble>
+      )}
+      {error && refused && (
+        <Bubble mine who={t("you")}>
+          <p className="break-words">{refused}</p>
         </Bubble>
       )}
       {error && (

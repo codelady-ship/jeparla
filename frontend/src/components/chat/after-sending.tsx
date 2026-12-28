@@ -20,6 +20,7 @@ const link = buttonVariants({ variant: "outline", className: "h-11 self-start te
 /** After the products went to review: the video notice with "do not share", and what comes next. */
 export function Closing({
   count,
+  left = 0,
   documents,
   media,
   productIds,
@@ -27,6 +28,8 @@ export function Closing({
   onSharing,
 }: {
   count: number;
+  /** Unfinished pieces that stayed in the chat. */
+  left?: number;
   documents: boolean;
   media: ChatMedia;
   productIds: number[];
@@ -76,6 +79,7 @@ export function Closing({
           </p>
         )}
       </div>
+      {left > 0 && <p>{t("left", { count: left })}</p>}
       <p className="text-muted-foreground">{t("more")}</p>
     </div>
   );

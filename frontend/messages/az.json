@@ -4315,9 +4315,9 @@
     },
     "fashionKind": "Bijuteriya",
     "say": {
-      "hello": "Salam, {name}! Məhsulun şəklini göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
-      "help": "Məhsulun şəklini göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
-      "nothingYet": "Hələ göndəriləcək məhsul yoxdur. Şəkil göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
+      "hello": "Salam, {name}! Məhsulun şəklini göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} MIXED {Məsələn: Gümüş üzük 925, 3,2 q, 60 azn. Və ya: polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
+      "help": "Məhsulun şəklini göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} MIXED {Məsələn: Gümüş üzük 925, 3,2 q, 60 azn. Və ya: polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
+      "nothingYet": "Hələ göndəriləcək məhsul yoxdur. Şəkil göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} MIXED {Məsələn: Gümüş üzük 925, 3,2 q, 60 azn. Və ya: polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
       "welcomeBack": "Yarımçıq məhsullarınız burada qalıb. Davam edək.",
       "next": "Qeyd etdim. Növbəti məhsulun şəklini göndərin. Hamısı budursa, «Bitdi» düyməsini basın.",
       "nextTip": "Qeyd etdim. Növbəti məhsulun şəklini göndərin. İstəsəniz, bu məhsulu bir az sağdan da çəkib kartdakı «+» ilə əlavə edin. Hamısı budursa, «Bitdi» düyməsini basın.",
@@ -4356,8 +4356,8 @@
         "category": "Anlamadım. Aşağıdan birini seçin.",
         "metal": "Anlamadım. Metalı aşağıdan seçin.",
         "material": "Anlamadım. Materialı aşağıdan seçin.",
-        "fineness": "Bu metalda belə əyar yoxdur. Aşağıdan birini seçin.",
-        "weight": "Anlamadım. Çəkini qramla yazın, məsələn 3,2.",
+        "fineness": "Əyarı anlamadım. Aşağıdan birini seçin.",
+        "weight": "Çəkini qramla, bir rəqəmlə yazın, məsələn 3,2. Cütdürsə, ikisinin cəmini yazın.",
         "price": "Anlamadım. Qiyməti manatla yazın, məsələn 450.",
         "name": "Bu ada oxşamır. Qısa ad yazın, məsələn «Leyla üzüyü»."
       }
@@ -4419,7 +4419,8 @@
       "mediaRunning": "{count, plural, other {# AI şəkli hazırlanır.}}",
       "mediaReview": "{count, plural, other {# AI şəkli hazırdır.}} Yalnız siz təsdiq etsəniz istifadə olunur.",
       "mediaFailed": "{count, plural, other {# AI şəkli alınmadı,}} öz şəkliniz qalır.",
-      "mediaLink": "AI şəkillərə bax"
+      "mediaLink": "AI şəkillərə bax",
+      "left": "{count, plural, other {# məhsul}} hələ yarımçıqdır və burada qalıb. Onlara baxmaq üçün «Bitdi» düyməsini basın."
     },
     "news": {
       "ready": "Kataloqunuz hazırdır: {count, plural, other {# məhsul}} saytdadır. Bu linki müştərilərinizə göndərin.",
@@ -4496,7 +4497,9 @@
       "haveAccount": "Hesabım var",
       "change": "{field}: {value}. Dəyiş",
       "short": "Çox qısadır, tam yazın.",
-      "kindAgain": "Aşağıdan birini seçin."
+      "kindAgain": "Aşağıdan birini seçin.",
+      "taxIdMissing": "Qızıl və gümüş satan mağaza üçün VÖEN lazımdır, onsuz mağazanı aça bilmirik. VÖEN-i Dövlət Vergi Xidməti verir. Hesabınız qalır: VÖEN alandan sonra eyni nömrə ilə daxil olub davam edin.",
+      "addressNeeded": "Ünvan lazımdır. Mağazanız yoxdursa, heç olmasa rayonu və ya metronu yazın."
     }
   }
 }

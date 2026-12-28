@@ -299,6 +299,36 @@ test.describe("seller chat", () => {
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
   });
 
+  test("the page after the chat is visible", async ({ page }) => {
+    await page.goto("/az/sell/chat");
+    await waitForHydration(page.getByRole("textbox").last());
+    await page.getByRole("link", { name: "Geri", exact: true }).click();
+    await page.waitForURL("**/az/sell");
+    await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+  });
+
+  test("the video notice is in sight while other pieces are unfinished", async ({ page }) => {
+    const { sharing } = await stubApi(page);
+    await signIn(page);
+    const hand = new Hand(page);
+    await hand.photo(PHOTOS[3]);
+    await hand.say("Qızıl sırğa 585, 2,8 q, 520 azn");
+    await expect(page.getByText("Hamısı budursa").last()).toBeVisible();
+    for (const file of [PHOTOS[1], PHOTOS[2], PHOTOS[4]]) {
+      await hand.photo(file);
+      await hand.say("Gümüş sırğa, 3 q, 60 azn");
+      await expect(page.getByText("Əyarı neçədir?").last()).toBeVisible();
+      await hand.say("bilmirəm");
+      await expect(page.getByText("Hamısı budursa").last()).toBeVisible();
+    }
+    await hand.tap("Bitdi");
+    await page.getByRole("button", { name: "1 məhsulu yoxlamaya göndər" }).click();
+    await expect(page.getByRole("button", { name: "Paylaşmayın" })).toBeInViewport();
+    await expect(page.getByText(/3 məhsul hələ yarımçıqdır/)).toBeInViewport();
+    await expect.poll(() => sharing).toEqual(["TOLD"]);
+  });
+
   test("dark theme and the other languages at 360 px", async ({ page }) => {
     test.skip(!isPhone(page));
     await page.setViewportSize({ width: 360, height: 740 });
