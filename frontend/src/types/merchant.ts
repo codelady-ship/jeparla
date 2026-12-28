@@ -27,7 +27,7 @@ export type SellerStatus = CheckStatus;
 export type JewelerServicesForm = {
   buys: ServiceMaterial[];
   repairs: ServiceMaterial[];
-  /** Made to order (#464); only a store with a VOEN may have any. */
+  /** Made to order (#464). */
   makes: ServiceMaterial[];
   /** Public name of the jeweler; "" when none. */
   contactName: string;
@@ -47,7 +47,7 @@ export type StoreBranchForm = {
 
 export type MerchantStore = {
   id: number;
-  /** Backend only: VOEN; null for a bijouterie store without one (#317). */
+  /** Backend only: VOEN; null for a store without one (#638). */
   taxId?: string | null;
   slug: string;
   name: string;

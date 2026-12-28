@@ -42,6 +42,11 @@ class SellerCodeTests {
     void codeVersionTwoCarriesTheConsumerRightsClause() {
         // V58 adds version 2 with the clause (Verified.code.8 in the message files).
         assertThat(SellerCode.CURRENT_VERSION).isEqualTo(2);
-        assertThat(SellerCode.CURRENT_TERMS_VERSION).isEqualTo(1);
+    }
+
+    @Test
+    void termsVersionTwoDoesNotAskForATaxId() {
+        // V101 adds version 2 (#638).
+        assertThat(SellerCode.CURRENT_TERMS_VERSION).isEqualTo(2);
     }
 }

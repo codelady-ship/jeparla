@@ -107,19 +107,15 @@ export function VerificationList({
                       <dd className="break-all">{row.owner.contact}</dd>
                     </>
                   )}
-                  {row.owner.taxId && (
-                    <>
-                      <dt className="text-muted-foreground">{t("checks.taxId")}</dt>
-                      <dd className="tabular-nums">{row.owner.taxId}</dd>
-                    </>
-                  )}
+                  <dt className="text-muted-foreground">{t("checks.taxId")}</dt>
+                  <dd className="tabular-nums">{row.owner.taxId ?? t("stores.taxIdNone")}</dd>
                 </dl>
               )}
 
-              {row.taxId && (
+              {row.taxId !== undefined && (
                 <p className="text-sm">
                   <span className="text-muted-foreground">{t("checks.taxId")}: </span>
-                  <span className="tabular-nums">{row.taxId}</span>
+                  <span className="tabular-nums">{row.taxId ?? t("stores.taxIdNone")}</span>
                 </p>
               )}
 

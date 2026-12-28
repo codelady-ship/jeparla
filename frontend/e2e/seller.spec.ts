@@ -43,6 +43,8 @@ test.describe("seller sign-up wizard", () => {
     await page.getByLabel("WhatsApp nömrəsi").fill("055 765 43 21");
     await page.getByLabel("Şəhər").selectOption({ label: "Gəncə" });
     await page.getByLabel("Ünvan").fill("Nizami küçəsi 12");
+    // Optional for every store (#638): without it the legal form is asked.
+    await expect(page.getByRole("radio", { name: "Fərdi sahibkar" })).toBeVisible();
     await page.getByLabel("VÖEN").fill(uniqueTaxId());
     // The number says the legal form by itself (#469), so it is not asked.
     await expect(page.getByRole("radio", { name: "Fərdi sahibkar" })).toHaveCount(0);

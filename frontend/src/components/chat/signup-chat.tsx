@@ -27,7 +27,7 @@ import {
   type SignupStep,
 } from "@/lib/seller/chat";
 import { CITIES } from "@/lib/seller/cities";
-import { accountStep, LEGAL_TYPES, taxIdRequired } from "@/lib/seller/schemas";
+import { accountStep, LEGAL_TYPES } from "@/lib/seller/schemas";
 import { SELLER_KINDS } from "@/types/merchant";
 import { Composer } from "./composer";
 import { Bubble, ChatFrame, Chips, type ChipOption } from "./frame";
@@ -98,7 +98,7 @@ function Signup({
   }, [step]);
 
   const say = (key: string) => {
-    if (key === "kindAgain" || key === "taxIdMissing" || key === "addressNeeded") return ts(key);
+    if (key === "kindAgain" || key === "addressNeeded") return ts(key);
     return errorText(key);
   };
 
@@ -177,7 +177,7 @@ function Signup({
       case "password":
         return ts("password", { min: PASSWORD_MIN });
       case "taxId":
-        return ts(taxIdRequired(answers.kind) ? "taxId" : "taxIdOptional");
+        return ts("taxIdOptional");
       case "whatsapp":
         return ts("whatsappAsk");
       default:
@@ -197,9 +197,7 @@ function Signup({
       case "city":
         return CITIES.map((c) => ({ value: c, label: c }));
       case "taxId":
-        return taxIdRequired(answers.kind)
-          ? []
-          : [{ value: NO_TAX_ID, label: ts("noTaxId"), quiet: true }];
+        return [{ value: NO_TAX_ID, label: ts("noTaxId"), quiet: true }];
       case "legalType":
         return LEGAL_TYPES.map((l) => ({ value: l, label: ts(`legalTypes.${l}`) }));
       default:

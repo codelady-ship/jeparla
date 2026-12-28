@@ -35,28 +35,21 @@ describe("sign-up chat", () => {
     expect(nextStep({ ...full, phone: undefined }, true)).toBe("whatsapp");
   });
 
-  it("only a bijouterie store may have no VOEN, also after the kind changed", () => {
-    expect(readSignup("taxId", NO_TAX_ID, { kind: "PRECIOUS" })).toEqual({ error: "taxIdNeeded" });
-    expect(readSignup("taxId", NO_TAX_ID, { kind: "MIXED" })).toEqual({ error: "taxIdNeeded" });
-    expect(readSignup("taxId", NO_TAX_ID, { kind: "FASHION" })).toEqual({
-      answers: { taxId: NO_TAX_ID },
-    });
-    const none = { ...full, kind: "FASHION", taxId: NO_TAX_ID };
-    expect(nextStep(none, true)).toBe("legalType");
-    expect(nextStep({ ...none, kind: "PRECIOUS" }, true)).toBe("taxId");
-    expect(readSignup("taxId", "1234567890", { kind: "PRECIOUS" })).toEqual({
-      error: "taxIdInvalid",
-    });
+  it("every store may have no VOEN, and then the legal form is asked (#638)", () => {
+    for (const kind of ["PRECIOUS", "MIXED", "FASHION"]) {
+      for (const text of [NO_TAX_ID, "yoxdur", "VÖEN yoxdur", "sonra yazaram", "нет", "no"])
+        expect(readSignup("taxId", text, { kind }), text).toEqual({
+          answers: { taxId: NO_TAX_ID },
+        });
+      expect(readSignup("taxId", "1234567890", { kind })).toEqual({ error: "taxIdInvalid" });
+      expect(nextStep({ ...full, kind, taxId: NO_TAX_ID }, true)).toBe("legalType");
+      const answers = { ...full, kind, taxId: NO_TAX_ID, legalType: "SOLE_TRADER" };
+      expect(nextStep(answers, true)).toBe("review");
+      expect(checkStore(answers, true).success).toBe(true);
+    }
   });
 
-  it("explains the VOEN to a seller who has none, and wants a real address", () => {
-    for (const text of ["yoxdur", "VÖEN yoxdur", "necə edim?", "sonra yazaram", "bilmirəm"])
-      expect(readSignup("taxId", text, { kind: "PRECIOUS" }), text).toEqual({
-        error: "taxIdMissing",
-      });
-    expect(readSignup("taxId", "yoxdur", { kind: "FASHION" })).toEqual({
-      answers: { taxId: NO_TAX_ID },
-    });
+  it("wants a real address", () => {
     expect(readSignup("address", "yoxdur", {})).toEqual({ error: "addressNeeded" });
   });
 

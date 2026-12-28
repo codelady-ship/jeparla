@@ -215,7 +215,7 @@ export type StorePost = {
 export type SellerIdentity = {
   legalName: string;
   legalType: "COMPANY" | "SOLE_TRADER";
-  /** Null for a bijouterie store that applied without a VOEN (#317). */
+  /** Null for a store that applied without a VOEN (#638). */
   taxId: string | null;
 };
 
