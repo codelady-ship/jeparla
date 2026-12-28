@@ -90,8 +90,8 @@ final class SearchSql {
     String productSuggestions(int limit) {
         param("limit", limit);
         return VISIBLE_CATEGORIES + "SELECT x.slug, x.name_az, x.name_en, x.name_ru, d.price, d.currency,"
-                + " x.material_kind, x.material, x.metal, d.fineness FROM ("
-                + scoredProducts("p.id, p.slug, p.name_az, p.name_en, p.name_ru, p.material_kind, p.material, p.metal") + ") x"
+                + " x.material, x.metal, d.fineness FROM ("
+                + scoredProducts("p.id, p.slug, p.name_az, p.name_en, p.name_ru, p.material, p.metal") + ") x"
                 + " JOIN LATERAL (SELECT v.price, v.currency, f.value AS fineness FROM product_variants v"
                 + " LEFT JOIN finenesses f ON f.id = v.fineness_id"
                 + " WHERE v.product_id = x.id AND v.deleted_at IS NULL ORDER BY v.price, v.id LIMIT 1) d ON TRUE"

@@ -233,10 +233,11 @@ function listProducts(f: ProductFilters = {}): Page<ProductSummary> {
 }
 
 /** In-memory implementation of the API, used only when NEXT_PUBLIC_USE_MOCK is "true". */
-/** What the store's bijouterie is made of (#639), as the API counts it. */
-function materialsOf(store: { id: number }): FashionMaterial[] {
+/** What the store's bijouterie is made of (#639), as the API counts it; no key without any. */
+function madeOf(store: { id: number }): { materials?: FashionMaterial[] } {
   const found = PRODUCTS.filter((p) => p.store.id === store.id).map((p) => p.material);
-  return [...new Set(found.filter((m): m is FashionMaterial => m !== null))];
+  const materials = [...new Set(found.filter((m): m is FashionMaterial => m !== null))];
+  return materials.length > 0 ? { materials } : {};
 }
 
 export const mockApi: JeparlaApi = {
@@ -305,7 +306,7 @@ export const mockApi: JeparlaApi = {
         madeToOrder: _m,
         seller: _sl,
         ...summary
-      }) => ({ ...summary, materials: materialsOf(summary) }),
+      }) => ({ ...summary, ...madeOf(summary) }),
     );
     const near = parseNear(params.near);
     if (!near) return found;
@@ -319,7 +320,7 @@ export const mockApi: JeparlaApi = {
   },
   async getStore(slug) {
     const store = STORES.find((s) => s.slug === slug);
-    return store ? { ...store, materials: materialsOf(store) } : null;
+    return store ? { ...store, ...madeOf(store) } : null;
   },
   async getStoreFacts(slug) {
     return mockStoreFacts(slug);
