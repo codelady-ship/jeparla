@@ -2,6 +2,7 @@ package az.jeparla.sample;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -246,6 +247,52 @@ class SampleApiTests extends MerchantApiTestBase {
         long requestId = jdbc.queryForObject("SELECT id FROM sample_requests WHERE sample_store_id = ?", Long.class, id);
         mvc.perform(delete(ADMIN + "/" + id + "/requests/" + requestId).with(admin())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.requests", hasSize(0)));
+    }
+
+    /** Made-up "this is my store" requests must not keep a store from asking for its page to go. */
+    @Test
+    void manyOwnerRequestsDoNotBlockARemoval() throws Exception {
+        long id = openPage();
+        jdbc.update("""
+                INSERT INTO sample_requests (sample_store_id, kind, phone, created_at)
+                SELECT ?, 'OWNER', '+99450' || (1000000 + n), now() FROM generate_series(1, 20) n
+                """, id);
+        String url = PUBLIC + "/" + slug + "/requests";
+        mvc.perform(json(post(url), "{\"kind\": \"OWNER\", \"phone\": \"050 765 43 21\"}").with(from("203.0.113.64")))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.requests_full"));
+        mvc.perform(json(post(url), "{\"kind\": \"REMOVE\", \"phone\": \"050 765 43 21\"}").with(from("203.0.113.64")))
+                .andExpect(status().isNoContent());
+        assertThat(notices("SAMPLE_REMOVAL_REQUESTED")).isEqualTo(1);
+    }
+
+    @Test
+    void aProductWithOnlyAnAiPhotoComesWithItsValuesAndAsksForAPhoto() throws Exception {
+        String onlyStudio = packageJson(false, "3.5").replace("\"fineness\": \"\"", "\"fineness\": \"585\"")
+                .replace(", {\"sha256\": \"" + sha256(original) + "\", \"aiGenerated\": false}", "");
+        assertThat(onlyStudio).doesNotContain(sha256(original));
+        upload(runImport(onlyStudio));
+        String token = token(sampleId());
+        mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.65")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.productCount").value(1));
+
+        long owner = newMerchant();
+        long storeId = id(mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(owner)))
+                .andExpect(status().isCreated()).andReturn());
+        String drafts = body(mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].source").value("TEXT"))
+                .andExpect(jsonPath("$[0].imageUrl").isEmpty())
+                .andExpect(jsonPath("$[0].suggestedName").value("Kulonlu sep"))
+                .andExpect(jsonPath("$[0].suggestedPrice").value("185.00"))
+                .andExpect(jsonPath("$[0].suggestedWeight").value("3.500"))
+                .andExpect(jsonPath("$[0].pageText").value(containsString("585"))).andReturn());
+        // No photo of the store waits for the admins to prepare.
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_drafts WHERE store_id = ? AND image_key IS NOT NULL",
+                Long.class, storeId)).isZero();
+
+        int draft = JsonPath.read(drafts, "$[0].id");
+        mvc.perform(delete("/api/v1/merchant/drafts/" + draft).with(merchant(owner)))
+                .andExpect(status().isNoContent());
     }
 
     @Test

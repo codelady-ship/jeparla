@@ -4445,6 +4445,7 @@
       },
       "ask": {
         "photo": "Send a photo of this product.",
+        "photoOf": "{name}: send your own photo of this product.",
         "category": "What is it?",
         "metal": "Which metal is it?",
         "material": "What is it mainly made of?",

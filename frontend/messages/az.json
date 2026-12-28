@@ -4445,6 +4445,7 @@
       },
       "ask": {
         "photo": "Bu məhsulun şəklini göndərin.",
+        "photoOf": "{name}: bu məhsulun öz çəkdiyiniz şəklini göndərin.",
         "category": "Bu nədir?",
         "metal": "Hansı metaldandır?",
         "material": "Əsas materialı nədir?",

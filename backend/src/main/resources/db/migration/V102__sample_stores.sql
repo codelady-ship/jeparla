@@ -103,6 +103,19 @@ CREATE TABLE sample_requests
 
 CREATE INDEX sample_requests_store ON sample_requests (sample_store_id, created_at);
 
+-- A product whose only photo was made with AI is handed over as its values alone (source TEXT): the chat asks the store
+-- for its own photo.
+ALTER TABLE product_drafts
+    ALTER COLUMN image_key DROP NOT NULL,
+    ALTER COLUMN content_type DROP NOT NULL,
+    ALTER COLUMN width DROP NOT NULL,
+    ALTER COLUMN height DROP NOT NULL,
+    DROP CONSTRAINT product_drafts_source,
+    ADD CONSTRAINT product_drafts_source CHECK (source IN ('PHOTO', 'CAMERA', 'PDF', 'TEXT')),
+    ADD CONSTRAINT product_drafts_photo CHECK (
+        (source = 'TEXT' AND num_nonnulls(image_key, content_type, width, height) = 0)
+        OR (source <> 'TEXT' AND num_nonnulls(image_key, content_type, width, height) = 4));
+
 ALTER TABLE audit_logs
     DROP CONSTRAINT audit_logs_target_type,
     ADD CONSTRAINT audit_logs_target_type CHECK (

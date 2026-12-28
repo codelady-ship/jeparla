@@ -45,6 +45,7 @@ public class StoreUploads {
      */
     public List<DraftDto> photos(long storeId, Instant after) {
         List<ProductDraft> waiting = drafts.findByStoreIdOrderByCreatedAtAscIdAsc(storeId).stream()
+                .filter(draft -> draft.getImageKey() != null)
                 .filter(draft -> after == null || draft.getCreatedAt().isAfter(after)).toList();
         int shown = Math.min(MAX_PHOTOS, waiting.size());
         while (shown > 0 && shown < waiting.size()

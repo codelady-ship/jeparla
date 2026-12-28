@@ -145,6 +145,18 @@ public class SampleStores {
                 """, storeId, id, fromStoreId);
     }
 
+    /** How many products a link brings its store: every one that is new to it, and the drafts it gets from before. */
+    public int handedByLink(StoreRow page) {
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM sample_products p
+                WHERE p.sample_store_id = ?
+                  AND (NOT EXISTS (SELECT 1 FROM sample_images i
+                                   WHERE i.sample_product_id = p.id AND i.handed_over)
+                       OR EXISTS (SELECT 1 FROM sample_images i JOIN product_drafts d ON d.image_key = i.storage_key
+                                  WHERE i.sample_product_id = p.id AND i.handed_over AND d.store_id = ?))
+                """, Integer.class, page.id(), page.storeId());
+    }
+
     /** The stores that took pages over, by sample id. */
     public Optional<AdminSampleStoreDto.Claim> claimOf(StoreRow sample) {
         if (sample.claimedAt() == null) {
@@ -249,6 +261,11 @@ public class SampleStores {
                         SampleRequestKind.valueOf(rs.getString("kind")), rs.getString("phone"), rs.getString("note"),
                         rs.getTimestamp("created_at").toInstant()),
                 sampleStoreId);
+    }
+
+    public int countRequests(long sampleStoreId, SampleRequestKind kind) {
+        return jdbc.queryForObject("SELECT count(*) FROM sample_requests WHERE sample_store_id = ? AND kind = ?",
+                Integer.class, sampleStoreId, kind.name());
     }
 
     /** Whether the same number asked for the same already and waits. */
