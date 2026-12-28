@@ -670,3 +670,32 @@ describe("gilded silver and steel, however the lines fall (#617)", () => {
     expect(read(text).price).toBe(price);
   });
 });
+
+describe("the order of the metals decides (#617)", () => {
+  it.each([
+    "Gümüş üzük, 18K qızıl\nsuyunadır",
+    "Gümüş üzük, 18K qızıl\ntəbəqəli",
+    "Gümüş üzük, 18K qızıl\nilə üzlənib",
+    "Silver ring gilded with 18K gold",
+    "Silver ring, 18K gold finish",
+    "Qolbaq, qızıl\nrəngli metal",
+    "Qolbaq, qızıl\nrəngində",
+    "Qolbaq qızıl\nkaplamadır",
+    "Bracelet, gold\nfilled beads",
+    "Кольцо цвета\nзолота",
+    "Кольцо, цвет\nзолото",
+  ])("does not say gold: %s", (text) => {
+    expect(read(text).metal).not.toBe("GOLD");
+  });
+
+  it.each([
+    ["Qızıl və gümüş zərgərlik\nAğ qızıl üzük 585\nRodium örtüklü", "2"],
+    ["Ağ qızıl sırğa 585\nRodium örtüklü\nPolad qıfıl", "2"],
+    ["18K white gold ring, rhodium plated\nSteel gift box", "3"],
+    ["Qızıl üzük 585\nRəngli daşlar\nGümüş sırğa ilə dəst", "2"],
+    ["Solid 14K gold ring, not plated, not silver", "2"],
+    ["Qızıl üzük 585\nGümüş sırğa ilə dəst", "2"],
+  ])("keeps genuine gold: %s", (text, fineness) => {
+    expect(read(text)).toMatchObject({ metal: "GOLD", fineness });
+  });
+});

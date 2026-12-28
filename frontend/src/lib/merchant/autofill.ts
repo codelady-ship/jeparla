@@ -259,16 +259,16 @@ const COATING_LINE = re(String.raw`${COATING_LABEL}(?:[:\-–—]|(?<!finish\s*)
 const METAL_END =
   /(?:(?:qizil|gumus)\p{L}{0,3}|gold|silver|золот\p{L}*|серебр\p{L}*|(?<![\d.,])\d{1,2}\s?(?:k|kt|karat|карат))\s*-?$/u;
 /** Words that also start a sentence of their own ("Layered look", "Rəngli sirkonlar") need an end or a piece after them. */
-const PHRASE_END = String.raw`(?=\s*(?:$|[,.;)])|\s+(?:uzu[ky]|sirga|zencir|qolbaq|asqi|boyunbag|ring|necklace|chain|bracelet|earring|pendant|кольц|серьг|цеп|браслет))`;
+const PHRASE_END = String.raw`(?=\s*(?:$|[,.;)])|\s+(?:metal|beads?|muncuq|uzu[ky]|sirga|zencir|qolbaq|asqi|boyunbag|ring|necklace|chain|bracelet|earring|pendant|кольц|серьг|цеп|браслет))`;
 const COATING_START = re(
-  String.raw`^(?:suyu(?:na)?(?!\p{L})|suya\s+(?:cekil|salin)|ortuklu(?:dur)?(?!\p{L}|\s+qutu)|ile\s+ortul|cekil(?!is|\p{L}*\s+is(?!\p{L}))|salin(?:mis|ib)|over\s+(?:sterling|925|silver|brass|steel|stainless|copper)|(?:electro)?plated(?!\p{L}|\s+(?:with|in)(?!\p{L}))|(?:ortulu|kaplama|plating|coating|layered|filled|coated|dipped|tone|colou?red|rengli|rengde)${PHRASE_END})`,
+  String.raw`^(?:suyu(?:na)?(?!\p{L})|suya\s+(?:cekil|salin)|ortuklu(?:dur)?(?!\p{L}|\s+qutu)|ile\s+ortul|cekil(?!is|\p{L}*\s+is(?!\p{L}))|salin(?:mis|ib)|over\s+(?:sterling|925|silver|brass|steel|stainless|copper)|(?:electro)?plated(?!\p{L}|\s+(?:with|in)(?!\p{L}))|(?:ortulu|kaplama|plating|coating|layered|filled|coated|dipped|tone|colou?red|rengli|rengde|kaplama(?:li|dir)|rengin\p{L}*)${PHRASE_END})`,
 );
 /** "золотом / покрытое"; not "Золото 585 / Покрыто родием". */
 const COVERED_WITH = /(?:золот|серебр)(?:ом|ое|ым|яное|яным)$/u;
 const COVERED_START = /^(?:покрыт|напылен)\p{L}*(?!\p{L}|\s+роди)/u;
 /** "plated with / 18K gold", "покрытие / золото 585"; not "родиевое покрытие / Золото 585". */
 const COATING_END =
-  /(?<!\p{L})(?:(?:plated|coated|dipped|covered)\s+(?:with|in)|покрыт[оаы]|под|pvd|over)$|(?:[,;]\s*|\sс\s+)(?:покрыт|напылен)\p{L}*$/u;
+  /(?<!\p{L})(?:(?:plated|coated|dipped|covered)\s+(?:with|in)|покрыт[оаы]|под|pvd|over)$|(?<=\p{L}[\s,]+)(?<!(?:ого|его|ый|ий)\s)цвета?$|(?:[,;]\s*|\sс\s+)(?:покрыт|напылен)\p{L}*$/u;
 /** "Örtük: / 18K qızıl": the label of a coating without its value. */
 const COATING_LABEL_ALONE = re(String.raw`${COATING_LABEL}[:\-–—]?$`);
 const STARTS_WITH_METAL = re(String.raw`^${METAL_START}`);
@@ -445,14 +445,30 @@ const COLOUR_OF: Partial<Record<MetalType, RegExp>> = {
 
 /** Any word of a coating or a colour, wherever it stands. */
 const COATING_ANYWHERE =
-  /plated|plating|layer|filled|coat|dipp|vermeil|(?<!\p{L})pvd|(?<!\p{L})(?:suyu(?:na)?(?!\p{L})|suya\s+(?:cekil|salin)|ortuk|ortuyu|ortul|kaplama|cekil(?!is)|salin|rengli|rengde)|(?<!\p{L})tone|colou?red|покрыт|напылен|гальван|позоло|цвета/u;
+  /plated|plating|electropl|layer|filled|coat|dipp|vermeil|gild|gilt|(?<!\p{L})pvd|(?<!\p{L})(?:suyu(?:na?)?(?!\p{L})|suyun[ad]|suya\s+(?:cekil|salin)|ortuk|ortuyu|ortul|kapla|uzlen|tebeqe|cekil(?!is)|salin|rengli|rengde|rengin)|(?<!\p{L})tone|colou?red|покрыт|напылен|гальван|позоло|цвета/u;
+/** Rhodium on white gold and coloured stones say nothing about gilding. */
+const NOT_GILDING =
+  /(?:rodi|rhodium|роди)\p{L}*[\s-]+(?:ile\s+)?\p{L}+|\p{L}+\s*(?:[:\-–—]\s*|(?:with|in)\s+)?(?:rodi|rhodium|роди)\p{L}*|(?:rengli|colou?red)\s+(?:das|qas|sirkon|zirkon|brilyant|stone|gem|diamond|crystal)\p{L}*/gu;
+const GOLD_NAMED =
+  /qizil|gold|золот|(?<![\d.,])(?:9|14|18|22|24)\s?(?:k|kt|karat|карат)(?![\p{L}\p{N}])/u;
 /**
- * Gold is never filled in when the text also names silver or a base metal and a coating: however the words are
- * placed, the gold may be the coating only (#617). The seller chooses.
+ * Whether gold may be only the coating of silver or a base metal (#617). Named before the gold, that metal is what
+ * the piece is made of ("Gümüş üzük, 18K qızıl ..."), whatever words follow; named after it, a coating word decides.
+ * Then gold is never filled in and the seller chooses.
  */
-const maybeGilded = (text: string) =>
-  COATING_ANYWHERE.test(text) &&
-  (/gumus|silver|серебр/u.test(text) || MATERIAL_WORDS.some(([, w]) => text.search(w) >= 0));
+function maybeGilded(sure: string, folded: string): boolean {
+  const under: [string, RegExp][] = [
+    ...METAL_WORDS.filter(([m]) => m === "SILVER"),
+    ...MATERIAL_WORDS,
+  ];
+  const parts = sure.split(";");
+  const named = parts.findIndex((part) => mentions(part, under).length > 0);
+  if (named < 0) return false;
+  const gold = parts.findIndex((part) => GOLD_NAMED.test(part));
+  const at = Math.min(...under.map(([, w]) => parts[named].search(w)).filter((n) => n >= 0));
+  if (named < gold || (named === gold && at < parts[named].search(GOLD_NAMED))) return true;
+  return COATING_ANYWHERE.test(folded.replace(NOT_GILDING, " "));
+}
 
 function metalAndFineness(
   text: string,
@@ -648,7 +664,7 @@ export function readProductText(
   const sure = stated(folded);
   const read = metalAndFineness(sure, options.finenesses);
   const { metal, fineness } =
-    read.metal === "GOLD" && maybeGilded(folded) ? { metal: null, fineness: null } : read;
+    read.metal === "GOLD" && maybeGilded(sure, folded) ? { metal: null, fineness: null } : read;
   return {
     name: title,
     category: category(folded, fold(title ?? ""), options.categories),
