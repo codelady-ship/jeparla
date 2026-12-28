@@ -3380,6 +3380,7 @@
       "AUTHENTICITY": "Authenticity not confirmed"
     },
     "auditCode": {
+      "VIDEO_SHARING_ANSWERED": "Answered about video sharing",
       "STORE_CREATED": "Store created",
       "STORE_UPDATED": "Store edited",
       "STORE_TAX_ID_CHANGED": "Tax ID changed",

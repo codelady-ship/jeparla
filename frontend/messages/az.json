@@ -3380,6 +3380,7 @@
       "AUTHENTICITY": "Həqiqiliyi təsdiqlənmədi"
     },
     "auditCode": {
+      "VIDEO_SHARING_ANSWERED": "Video paylaşımı haqqında cavab verildi",
       "STORE_CREATED": "Mağaza yaradıldı",
       "STORE_UPDATED": "Mağaza dəyişdirildi",
       "STORE_TAX_ID_CHANGED": "VÖEN dəyişdirildi",

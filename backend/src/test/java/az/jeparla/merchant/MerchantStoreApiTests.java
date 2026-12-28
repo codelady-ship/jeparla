@@ -298,7 +298,7 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         assertThat(jdbc.queryForObject("SELECT video_sharing_at FROM stores WHERE id = ?",
                 java.sql.Timestamp.class, seller.storeId())).isEqualTo(at);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'VIDEO_SHARING_ANSWERED'"
-                + " AND target_id = ?", Long.class, seller.storeId())).isEqualTo(2);
+                + " AND target_id = ?", Long.class, String.valueOf(seller.storeId()))).isEqualTo(2);
 
         mvc.perform(json(put(path), "{\"answer\": \"MAYBE\"}").with(seller.token())).andExpect(status().isBadRequest());
         mvc.perform(json(put(path), "{}").with(seller.token())).andExpect(status().isBadRequest());

@@ -3380,6 +3380,7 @@
       "AUTHENTICITY": "Подлинность не подтверждена"
     },
     "auditCode": {
+      "VIDEO_SHARING_ANSWERED": "Ответ о публикации видео",
       "STORE_CREATED": "Магазин создан",
       "STORE_UPDATED": "Магазин изменён",
       "STORE_TAX_ID_CHANGED": "ИНН изменён",
