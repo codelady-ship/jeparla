@@ -27,6 +27,8 @@ const CALLS: [method: string, path: RegExp][] = [
   ["DELETE", new RegExp(`^${ID}/requests/${ID}$`)],
   ["POST", new RegExp(`^products/${ID}/images/uploads$`)],
   ["POST", new RegExp(`^products/${ID}/images$`)],
+  ["POST", new RegExp(`^products/${ID}/video/uploads$`)],
+  ["POST", new RegExp(`^products/${ID}/video$`)],
 ];
 
 export function sampleCall(method: string, path: string[]): string | null {

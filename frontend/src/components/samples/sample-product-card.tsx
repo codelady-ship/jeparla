@@ -1,10 +1,12 @@
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, Video } from "lucide-react";
 import Image from "next/image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { MaterialBadge, materialLabel } from "@/components/product/material-badge";
+import { VideoSlide } from "@/components/pdp/video-slide";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { formatGrams, formatPrice } from "@/lib/money";
+import { clipLength } from "@/lib/merchant/video";
 import { gaps } from "@/lib/samples/catalog";
 import type { SampleProduct } from "@/types/sample";
 
@@ -24,6 +26,7 @@ export function SampleProductCard({
 }) {
   const t = useTranslations("Samples");
   const tp = useTranslations("Product");
+  const tv = useTranslations("Pdp.video");
   const locale = useLocale();
   const format = useFormatter();
   const missing = gaps(p);
@@ -34,6 +37,8 @@ export function SampleProductCard({
     p.size && t("size", { size: p.size }),
   ].filter(Boolean);
   const images = store ? p.images.slice(0, 1) : p.images;
+  const video = store ? null : p.video;
+  const slides = images.length + (video ? 1 : 0);
   const name = p.name[locale];
 
   return (
@@ -41,8 +46,8 @@ export function SampleProductCard({
       <div className="relative">
         <div
           className="flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-lg bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          // More than one photo scrolls sideways: the keyboard needs a way in.
-          {...(images.length > 1 && {
+          // More than one photo or a video scrolls sideways: the keyboard needs a way in.
+          {...(slides > 1 && {
             tabIndex: 0,
             role: "group",
             "aria-label": t("photosOf", { name }),
@@ -59,18 +64,44 @@ export function SampleProductCard({
               />
             </div>
           ))}
+          {video && (
+            <div className="relative h-full w-full shrink-0 snap-start">
+              <VideoSlide
+                onCard
+                video={{ ...video, length: clipLength(video.durationMs) }}
+                poster={images[0]}
+                sizes={SIZES}
+                labels={{
+                  badge: tv("badge"),
+                  ai: tv("ai"),
+                  play: tv("play", { name }),
+                  label: tv("label", { name }),
+                  position: "",
+                  loading: tv("loading"),
+                  fromPhotos: tv("fromPhotos"),
+                }}
+              />
+            </div>
+          )}
         </div>
         <div className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
           <Badge variant="secondary">{t("badge")}</Badge>
           {(p.metal || p.material) && <MaterialBadge product={p} label={materialLabel(p, tp)} />}
         </div>
-        {images.length > 1 && (
+        {slides > 1 && (
           <span
             aria-hidden
             className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-xs text-foreground tabular-nums"
           >
             <ImageIcon className="size-3.5" />
             {images.length}
+            {video && <Video className="size-3.5" />}
+          </span>
+        )}
+        {store && p.video && (
+          <span className="absolute bottom-2 left-2 inline-flex size-7 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm">
+            <Video aria-hidden className="size-4" />
+            <span className="sr-only">{tp("hasVideo")}</span>
           </span>
         )}
       </div>

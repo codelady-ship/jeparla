@@ -55,6 +55,30 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("the video of a sample product loads only when it is played, with its AI label", async ({
+  page,
+}) => {
+  let asked = 0;
+  page.on("request", (r) => {
+    if (r.url().includes("ring-video")) asked++;
+  });
+  await page.goto(PAGE);
+  const card = page.getByRole("main").getByRole("article").first();
+  const play = card.getByRole("button", { name: "Videonu oynat: Qaşlı üzük" });
+  await waitForHydration(play);
+  await play.scrollIntoViewIfNeeded();
+  await expect(card.getByText("AI video")).toBeVisible();
+  expect(asked).toBe(0);
+  await expectNoA11yViolations(page);
+  await play.click();
+  const video = card.locator("video");
+  await expect(video).toBeVisible();
+  expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
+  await expect(card.getByText("AI video")).toBeVisible();
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await noSideScroll(page);
+});
+
 test("a store asks for its page to be removed", async ({ page }) => {
   const sent: unknown[] = [];
   await page.route("**/api/samples/*/requests", async (route) => {
@@ -103,9 +127,10 @@ test("admin previews a package, imports it and gets the links", async ({ page },
   );
   writeFileSync(
     `${root}/products.csv`,
-    "store_slug,no,name_az,category_slug,images,ai_generated\nyeni-magaza,01,Üzük,uzukler,images/a/1.jpg,false\n",
+    "store_slug,no,name_az,category_slug,images,ai_generated,video\nyeni-magaza,01,Üzük,uzukler,images/a/1.jpg,false,1.mp4\n",
   );
   writeFileSync(`${root}/images/a/1.jpg`, "photo");
+  writeFileSync(`${root}/1.mp4`, "video");
 
   const calls: string[] = [];
   await page.route("**/api/admin/sample-stores/**", async (route) => {
@@ -127,9 +152,11 @@ test("admin previews a package, imports it and gets the links", async ({ page },
               productsNew: 1,
               productsChanged: 0,
               photosToUpload: 1,
+              videosToUpload: 1,
               gaps: { metal: 1, fineness: 1, weight: 1, price: 1 },
               errors: [],
               missing: dryRun ? [] : [{ productId: 5, position: 0, ...image }],
+              missingVideos: dryRun ? [] : [{ productId: 5, ...stores[0].products[0].video }],
             },
           ],
         },
@@ -156,17 +183,18 @@ test("admin previews a package, imports it and gets the links", async ({ page },
   const choose = page.getByRole("button", { name: "Qovluq seç" });
   await waitForHydration(choose);
   await page.locator('input[type="file"]').setInputFiles(root);
-  await expect(page.getByText("1 məhsul: 1 yeni, 0 dəyişən. Yüklənəcək şəkil: 1.")).toBeVisible();
+  await expect(
+    page.getByText("1 məhsul: 1 yeni, 0 dəyişən. Yüklənəcək şəkil: 1, video: 1."),
+  ).toBeVisible();
   expect(calls).toEqual(["POST /import"]);
   await page.getByRole("button", { name: "Bazaya yüklə" }).click();
   await expect(page.getByText(/Paket yükləndi/)).toBeVisible();
-  expect(calls).toEqual([
-    "POST /import",
-    "POST /import",
-    "POST /products/5/images/uploads",
-    "PUT /storage",
-    "POST /products/5/images",
-  ]);
+  // The files go up side by side: only their own steps have an order.
+  const of = (kind: string) => calls.filter((c) => c.includes(`/products/5/${kind}`));
+  expect(calls.slice(0, 2)).toEqual(["POST /import", "POST /import"]);
+  expect(calls.filter((c) => c === "PUT /storage")).toHaveLength(2);
+  expect(of("images")).toEqual(["POST /products/5/images/uploads", "POST /products/5/images"]);
+  expect(of("video")).toEqual(["POST /products/5/video/uploads", "POST /products/5/video"]);
 
   await page.getByRole("button", { name: "Yeni link: Nümunə Zərgərlik" }).click();
   const links = page.getByRole("textbox", { name: "Hazır linklər" });

@@ -3770,7 +3770,7 @@
       "hidden": "The page is hidden.",
       "removed": "The page and its photos were deleted.",
       "removeTitle": "Delete {name}?",
-      "removeText": "The page, its products, photos and requests are deleted forever. This cannot be undone.",
+      "removeText": "The page, its products, photos, videos and requests are deleted forever. This cannot be undone.",
       "named": "{action}: {name}",
       "none": "none",
       "failed": "It did not work. Try again.",
@@ -3824,15 +3824,15 @@
       },
       "import": {
         "title": "Import a package",
-        "text": "Choose the folder with stores.csv, products.csv and images. You see what would change first. The same package again makes no duplicates.",
+        "text": "Choose the folder with stores.csv, products.csv, images and videos. You see what would change first. The same package again makes no duplicates.",
         "choose": "Choose folder",
         "reading": "Reading the package",
         "preview": "Stores in the package",
         "save": "Import",
-        "progress": "Uploading photos: {done} / {total}",
+        "progress": "Uploading files: {done} / {total}",
         "done": "The package is imported. Check the pages and open them on the site.",
         "nothing": "No changes: this package is already imported.",
-        "photosFailed": "{count} photos were not uploaded. Choose the same folder again: only the missing ones are sent.",
+        "filesFailed": "{count} files were not uploaded. Choose the same folder again: only the missing ones are sent.",
         "state": {
           "NEW": "New",
           "CHANGED": "Changed",
@@ -3840,8 +3840,9 @@
           "CLAIMED": "The store has joined, left as is",
           "FAILED": "Has errors"
         },
-        "counts": "{products} products: {created} new, {changed} changed. Photos to upload: {photos}.",
+        "counts": "{products} products: {created} new, {changed} changed. To upload: photos {photos}, videos {videos}.",
         "gaps": "Unknown: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
+        "waiting": "Products waiting for a photo: {count}. They are not uploaded; those uploaded earlier stay as they are.",
         "problem": "{ref} {field}: {what}",
         "codes": {
           "required": "is empty",
@@ -3850,7 +3851,7 @@
           "unknown": "is not a known value",
           "taken": "a store already has this address",
           "duplicate": "is repeated",
-          "missing": "the photo is not in the folder"
+          "missing": "the file is not in the folder"
         },
         "errors": {
           "noFiles": "stores.csv and products.csv are not in the folder.",

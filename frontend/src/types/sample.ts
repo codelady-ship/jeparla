@@ -1,4 +1,11 @@
-import type { FashionMaterial, LocalizedText, MetalType, Money, SellerKind } from "./api";
+import type {
+  FashionMaterial,
+  LocalizedText,
+  MetalType,
+  Money,
+  ProductVideo,
+  SellerKind,
+} from "./api";
 
 /** Sample store pages (#646): backend `az.jeparla.sample.dto`. */
 
@@ -19,6 +26,7 @@ export type SampleProduct = {
   postUrl: string | null;
   postDate: string | null;
   images: SampleImage[];
+  video: ProductVideo | null;
 };
 
 export type SampleStore = {
@@ -82,8 +90,10 @@ export type SampleImportResult = {
     productsNew: number;
     productsChanged: number;
     photosToUpload: number;
+    videosToUpload: number;
     gaps: { metal: number; fineness: number; weight: number; price: number };
     errors: SampleProblem[];
     missing: { productId: number; sha256: string; position: number; aiGenerated: boolean }[];
+    missingVideos: { productId: number; sha256: string; aiGenerated: boolean }[];
   }[];
 };

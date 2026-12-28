@@ -5,6 +5,7 @@ import az.jeparla.admin.AuditTargetType;
 import az.jeparla.auth.PhoneNumbers;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.storage.ImageProbe.ImageInfo;
+import az.jeparla.common.storage.VideoProbe.VideoInfo;
 import az.jeparla.merchant.Slugs;
 import az.jeparla.merchant.dto.ImageUploadDto;
 import az.jeparla.merchant.dto.ImageUploadRequest;
@@ -15,6 +16,7 @@ import az.jeparla.sample.dto.AdminSampleStoreDto;
 import az.jeparla.sample.dto.SampleImageAttachRequest;
 import az.jeparla.sample.dto.SampleLinkDto;
 import az.jeparla.sample.dto.SampleStoreRequest;
+import az.jeparla.sample.dto.SampleVideoAttachRequest;
 import az.jeparla.store.InstagramHandle;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.StoreStatus;
@@ -92,11 +94,12 @@ public class AdminSampleService {
         return views.admin(locked(id));
     }
 
-    /** For good, with the photos and requests. What a store took over already is its own and stays. */
+    /** For good, with the photos, videos and requests. What a store took over already is its own and stays. */
     @Transactional
     public void delete(long id) {
         StoreRow row = locked(id);
         files.deleteAfterCommit(samples.images(id));
+        files.deleteVideosAfterCommit(samples.videos(id));
         samples.delete(id);
         audit.record("SAMPLE_STORE_DELETED", AuditTargetType.SAMPLE_STORE, id, row.data().name(), null, null);
     }
@@ -164,6 +167,33 @@ public class AdminSampleService {
         } finally {
             if (!saved) {
                 files.delete(key, !request.aiGenerated());
+            }
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public ImageUploadDto uploadVideo(long productId, ImageUploadRequest request) {
+        return files.uploadVideo(product(productId).sampleStoreId(), request);
+    }
+
+    /** The same as {@link #attach} for the product's video. */
+    public void attachVideo(long productId, SampleVideoAttachRequest request) {
+        long sampleStoreId = tx.execute(status -> product(productId).sampleStoreId());
+        String key = request.key().strip();
+        VideoInfo info = files.publishVideo(sampleStoreId, key, request.sha256());
+        boolean saved = false;
+        try {
+            saved = Boolean.TRUE.equals(tx.execute(status -> {
+                StoreRow row = locked(sampleStoreId);
+                product(productId);
+                if (row.claimedAt() != null) {
+                    throw new ApiException(HttpStatus.CONFLICT, "sample.claimed");
+                }
+                return samples.insertVideo(productId, request.sha256(), key, info, request.aiGenerated());
+            }));
+        } finally {
+            if (!saved) {
+                files.delete(key, false);
             }
         }
     }
