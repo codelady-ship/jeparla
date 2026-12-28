@@ -11,6 +11,8 @@ export type ChatSession = {
   setOptions(options: ChatOptions): void;
   /** False when the browser refused to keep the last change. */
   kept(): boolean;
+  /** Signed out: nothing is written to the browser any more. */
+  close(): void;
 };
 
 export type RestoredDraft = {
@@ -41,6 +43,7 @@ export function openChat(
   const saved = loadChat(storeId);
   let state = saved ? dropGone(saved, drafts) : emptyChat();
   let kept = true;
+  let closed = false;
   if (!saved) {
     state = step(state, { type: "start", name: storeName, restore: drafts ?? [] }, env);
     kept = saveChat(storeId, state);
@@ -53,7 +56,7 @@ export function openChat(
     },
     dispatch(event) {
       state = step(state, event, env);
-      kept = saveChat(storeId, state);
+      if (!closed) kept = saveChat(storeId, state);
       listeners.forEach((l) => l());
       return state;
     },
@@ -61,6 +64,9 @@ export function openChat(
       env.options = next;
     },
     kept: () => kept,
+    close() {
+      closed = true;
+    },
   };
 }
 

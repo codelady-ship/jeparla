@@ -42,6 +42,10 @@ export function Closing({
   const declined = sharing === "DECLINED";
 
   const notice = useRef<HTMLParagraphElement>(null);
+  const declinedElsewhere = useRef(onSharing);
+  useEffect(() => {
+    declinedElsewhere.current = onSharing;
+  });
   // Told only once the notice was on the screen. If this fails, the admin sees "not told" and shares nothing.
   useEffect(() => {
     const el = notice.current;
@@ -52,9 +56,13 @@ export function Closing({
         if (sent || !entry.isIntersecting) return;
         sent = true;
         seen.disconnect();
-        void sendJson("PUT", "/api/merchant/store/video-sharing", {
-          answer: "TOLD",
-          automatic: true,
+        // An answer given meanwhile on another device stays, and is shown here.
+        void sendJson<{ videoSharing?: VideoSharing | null }>(
+          "PUT",
+          "/api/merchant/store/video-sharing",
+          { answer: "TOLD", onlyIfUnanswered: true },
+        ).then((r) => {
+          if (r.ok && r.data.videoSharing === "DECLINED") declinedElsewhere.current("DECLINED");
         });
       },
       { threshold: 1 },

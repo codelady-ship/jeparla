@@ -76,6 +76,8 @@ export const cleanMessage = (text: string) =>
 /** Everyday spellings the product reader does not know: "eyyar", "450 man". */
 const tidy = (text: string) =>
   text
+    // Runs of any kind of space (also of a text kept on the server): the patterns below are slow on them.
+    .replace(/[^\S\n]{2,}/gu, " ")
     .replace(GREETING, "")
     .replace(/(?<!\p{L})(?:əyyar|eyyar|eyar|əyər)(?=\p{L}{0,4}(?!\p{L}))/giu, "əyar")
     .replace(/(\d)\s?man(?![\p{L}.])/giu, "$1 manat")

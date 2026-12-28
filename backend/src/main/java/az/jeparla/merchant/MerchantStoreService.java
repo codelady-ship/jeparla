@@ -160,14 +160,14 @@ public class MerchantStoreService {
     }
 
     /**
-     * Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. An automatic report never
-     * replaces an answer: a page on another device may not know of it.
+     * Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. With
+     * {@code onlyIfUnanswered} an earlier answer stays, so a page opened before never undoes a refusal.
      */
     @Transactional
-    public MerchantStoreDto answerVideoSharing(VideoSharing answer, boolean automatic) {
+    public MerchantStoreDto answerVideoSharing(VideoSharing answer, boolean onlyIfUnanswered) {
         Store store = merchantStores.own();
         locks.lock(store);
-        boolean keep = automatic && store.getVideoSharing() != null;
+        boolean keep = onlyIfUnanswered && store.getVideoSharing() != null;
         if (!keep && store.getVideoSharing() != answer) {
             store.answerVideoSharing(answer, clock.instant());
             audit.record("VIDEO_SHARING_ANSWERED", AuditTargetType.STORE, store.getId(), store.getName(), null,

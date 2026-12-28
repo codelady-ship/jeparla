@@ -14,6 +14,7 @@ import {
   type ChatItem,
   type Message,
 } from "@/lib/merchant/chat/machine";
+import { onForget } from "@/lib/merchant/chat/forget";
 import { toDraftText, toProductInput } from "@/lib/merchant/chat/product";
 import { EMPTY, openChat, type ChatSession, type RestoredDraft } from "@/lib/merchant/chat/session";
 import { categoriesFor, finenessesOf, type ChatOptions } from "@/lib/merchant/chat/understand";
@@ -45,6 +46,10 @@ export type ProductChatProps = {
 
 /** Sessions stay while the site is open, so an upload goes on when the seller looks at another page. */
 const sessions = new Map<string, ChatSession>();
+onForget(() => {
+  sessions.forEach((s) => s.close());
+  sessions.clear();
+});
 const POLL_MS = 45_000;
 const TYPING_MS = 450;
 

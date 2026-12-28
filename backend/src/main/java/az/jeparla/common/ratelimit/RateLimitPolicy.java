@@ -97,6 +97,11 @@ public enum RateLimitPolicy {
      */
     CATALOG_PDF_ACCOUNT("catalog-pdf-account", 5, Duration.ofHours(1)),
     /**
+     * Texts kept with photo drafts by one seller account (#611): the chat saves each open product after a change.
+     * Every text of up to 4000 characters is read by the suggestion patterns, so a script cannot keep the CPU busy.
+     */
+    DRAFT_TEXT_ACCOUNT("draft-text-account", 120, Duration.ofMinutes(1)),
+    /**
      * Product spreadsheet imports by one seller account (#109): each creates up to 200 DRAFT products, so a day
      * allows a few thousand, more than any seller moving a catalog needs, and a script cannot fill the database.
      */

@@ -300,8 +300,8 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'VIDEO_SHARING_ANSWERED'"
                 + " AND target_id = ?", Long.class, String.valueOf(seller.storeId()))).isEqualTo(2);
 
-        // A page that only reports the notice does not undo the refusal; the seller's own tap does.
-        mvc.perform(json(put(path), "{\"answer\": \"TOLD\", \"automatic\": true}").with(seller.token()))
+        // A page that only reports the notice as shown never undoes a refusal given elsewhere.
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\", \"onlyIfUnanswered\": true}").with(seller.token()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.videoSharing").value("DECLINED"));
         mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}").with(seller.token())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.videoSharing").value("TOLD"));

@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotNull;
 /**
  * {@code PUT /merchant/store/video-sharing} (#611): TOLD (the notice was shown) or DECLINED.
  *
- * @param automatic true when the page reports that the notice was seen, not a tap of the seller: it never replaces an
- *                  answer that is there already (#621)
+ * @param onlyIfUnanswered true when the page reports by itself that the notice was shown: an answer the seller gave
+ *                         before, also on another device, stays
  */
-public record VideoSharingRequest(@NotNull VideoSharing answer, Boolean automatic) {
+public record VideoSharingRequest(@NotNull VideoSharing answer, Boolean onlyIfUnanswered) {
 }

@@ -1,4 +1,5 @@
 import { fold } from "@/lib/merchant/autofill";
+import { SIGNUP_CHAT_KEY as KEY } from "@/lib/merchant/chat/forget";
 import { cleanMessage } from "@/lib/merchant/chat/understand";
 import { SELLER_KINDS, type SellerKind } from "@/types/merchant";
 import { CITIES } from "./cities";
@@ -130,7 +131,6 @@ export const checkStore = (a: SignupAnswers, codeAccepted: boolean) =>
   storeStep.safeParse(toStore(a, codeAccepted));
 
 /** Kept in this browser until the store is sent: nothing personal (no name, phone, address, VOEN or password). */
-const KEY = "jeparla-signup-chat";
 const KEPT = ["kind", "storeName", "city"] as const;
 
 export function keepSignup(a: SignupAnswers) {
