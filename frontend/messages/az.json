@@ -3792,7 +3792,7 @@
       "copied": "Kopyalandı",
       "claimed": "Qoşulub: {store}, {date}",
       "claimPhone": "Hesabın nömrəsi: {phone}.",
-      "samePhone": "Səhifədəki nömrə ilə eynidir.",
+      "samePhone": "Səhifədəki nömrə ilə eynidir, amma təsdiqlənməyib: mağazanı təsdiqləməzdən əvvəl həmin nömrəyə yazın.",
       "otherPhone": "Səhifədəki nömrədən fərqlidir: təsdiqdən əvvəl yoxlayın.",
       "toApproval": "Təsdiqə keç",
       "request": {

@@ -159,7 +159,9 @@ public class SampleStores {
                     String whatsapp = rs.getString("whatsapp");
                     return new AdminSampleStoreDto.Claim(rs.getLong("id"), rs.getString("name"),
                             StoreStatus.valueOf(rs.getString("status")), phone, whatsapp,
-                            expected == null ? null : expected.equals(phone) || expected.equals(whatsapp),
+                            // Every number: whoever has the link is told the page's one and can type it as one of them.
+                            expected == null ? null
+                                    : expected.equals(whatsapp) && (phone == null || expected.equals(phone)),
                             sample.claimedAt());
                 }, sample.storeId());
         // The store is gone (its account was deleted): the page stays taken over.

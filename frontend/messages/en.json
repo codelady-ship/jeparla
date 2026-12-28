@@ -3792,7 +3792,7 @@
       "copied": "Copied",
       "claimed": "Joined: {store}, {date}",
       "claimPhone": "Account number: {phone}.",
-      "samePhone": "Same as the number of the page.",
+      "samePhone": "Same as the number of the page, but not confirmed: write to that number before you approve the store.",
       "otherPhone": "Different from the number of the page: check before you approve.",
       "toApproval": "Go to approval",
       "request": {

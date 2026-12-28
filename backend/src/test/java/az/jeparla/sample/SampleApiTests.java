@@ -295,6 +295,21 @@ class SampleApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void theNumberOfThePageOnTheStoreAloneIsNotAMatch() throws Exception {
+        long id = openPage();
+        long owner = newMerchant();
+        // The link shows the page's number, so a stranger can give it as the store's WhatsApp.
+        String claim = claimJson(token(id)).replace("050 123 45 67", "050 111 22 33");
+        jdbc.update("UPDATE users SET phone = '+994559998877' WHERE id = ?", owner);
+        mvc.perform(json(post("/api/v1/merchant/stores"), claim).with(merchant(owner))).andExpect(status().isCreated());
+        String same = "$[?(@.id == " + id + ")].claim.samePhone";
+        mvc.perform(get(ADMIN).with(admin())).andExpect(jsonPath(same, contains(false)));
+
+        jdbc.update("UPDATE users SET phone = NULL WHERE id = ?", owner);
+        mvc.perform(get(ADMIN).with(admin())).andExpect(jsonPath(same, contains(true)));
+    }
+
+    @Test
     void aRefusedStoreGivesThePageBack() throws Exception {
         long id = openPage();
         long stranger = newMerchant();
