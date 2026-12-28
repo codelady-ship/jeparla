@@ -99,7 +99,7 @@ class AdminNoticesApiTests extends MerchantApiTestBase {
         submit(seller, first);
         assertThat(notices(admin, "ADMIN_PRODUCTS_RESENT", seller)).hasSize(1);
 
-        jdbc.update("UPDATE products SET status = 'APPROVED' WHERE store_id = ?", seller.storeId());
+        jdbc.update("UPDATE products SET status = 'APPROVED', published_at = now() WHERE store_id = ?", seller.storeId());
         assertThat(notices(admin, "ADMIN_PRODUCTS_SENT", seller))
                 .allSatisfy(notice -> assertThat(notice).containsEntry("handled", true));
     }
