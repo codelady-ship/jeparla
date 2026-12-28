@@ -10,7 +10,8 @@ import { StoreCard } from "@/components/stores/store-card";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { parseFilters, type SearchParams } from "@/lib/catalog/filters";
+import { parseFilters, toQuery, type SearchParams } from "@/lib/catalog/filters";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
 import {
   asStoreSummary,
   countSamples,
@@ -60,16 +61,28 @@ export async function SearchResults({
   // The products tab pages through the same ranked search the counts come from (#41 review:
   // the catalog's word-start filter found fewer products than "Products N" promised).
   const page = tab === "products" ? (parseFilters(sp).page ?? 0) : 0;
-  const [t, answer, tree, prepared] = await Promise.all([
+  const listed = Promise.all([api.listCategories(), preparedStores()]);
+  const [t, answer, [tree, prepared]] = await Promise.all([
     getTranslations("SearchPage"),
-    q ? api.search(q, "all", page) : Promise.resolve(null),
-    api.listCategories(),
-    preparedStores(),
+    q
+      ? pageOrLast(
+          page,
+          // Paged as one list with the prepared products: the last page may hold only those.
+          async (n) => {
+            const [found, [all, samples]] = await Promise.all([api.search(q, "all", n), listed]);
+            return {
+              ...found,
+              products: withSamples(found.products, sampleItems(samples, { q }, all)),
+            };
+          },
+          (r) => r.products,
+        )
+      : Promise.resolve(null),
+    listed,
   ]);
   const categories = countSamples(tree, prepared);
   const result: Found | null = answer && {
     ...answer,
-    products: withSamples(answer.products, sampleItems(prepared, { q }, tree)),
     stores: [...answer.stores, ...sampleStoresFor(prepared, { q }).map(asStoreSummary)],
     categories: answer.categories.map((c) => categories.find((x) => x.id === c.id) ?? c),
     joined: answer.stores.length,
@@ -78,7 +91,7 @@ export async function SearchResults({
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterForm action={tabPath(tab)} className="flex gap-2">
+      <FilterForm action={tabPath(tab)} applied={toQuery({ q })} className="flex gap-2">
         <label className="sr-only" htmlFor="search-q">
           {t("label")}
         </label>
@@ -203,7 +216,7 @@ async function TabPanel({
   );
 
   if (tab === "products")
-    return result.products.totalElements ? (
+    return result.products.content.length ? (
       <div className="flex flex-col gap-6">
         <h2 className="sr-only">{t("tab.products")}</h2>
         <ProductGrid products={result.products.content} />

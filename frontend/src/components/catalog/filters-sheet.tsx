@@ -34,7 +34,15 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 }
 
 /** Where the fields live: the sidebar, or the mobile sheet while it is open. */
-export function FilterSlot({ action, children }: { action: string; children: ReactNode }) {
+export function FilterSlot({
+  action,
+  applied,
+  children,
+}: {
+  action: string;
+  applied: string;
+  children: ReactNode;
+}) {
   const { open, setOpen, node } = useFilters();
   if (open && node) {
     return createPortal(
@@ -42,13 +50,15 @@ export function FilterSlot({ action, children }: { action: string; children: Rea
       // bubble phase, after the form has navigated: closing in the capture phase unmounted
       // the form before its own onSubmit ran, and the browser dropped the submission.
       <div onSubmit={() => setOpen(false)}>
-        <FilterForm action={action}>{children}</FilterForm>
+        <FilterForm action={action} applied={applied}>
+          {children}
+        </FilterForm>
       </div>,
       node,
     );
   }
   return (
-    <FilterForm action={action} auto>
+    <FilterForm action={action} applied={applied} auto>
       {children}
     </FilterForm>
   );

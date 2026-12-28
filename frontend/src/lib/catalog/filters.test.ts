@@ -73,6 +73,23 @@ describe("parseFilters", () => {
     const f = parseFilters({ minCarat: "0.25" });
     expect(f.minCarat).toBe("0.25");
   });
+
+  it.each([
+    ["minPrice", "maxPrice"],
+    ["minWeight", "maxWeight"],
+    ["minCarat", "maxCarat"],
+  ])("turns a reversed %s/%s range round: the API answers 400 to it (#542)", (min, max) => {
+    expect(parseFilters({ [min]: "20", [max]: "5" })).toEqual({ [min]: "5", [max]: "20" });
+    expect(parseFilters({ [min]: "9", [max]: "10,5" })).toEqual({ [min]: "9", [max]: "10.5" });
+    expect(parseFilters({ [min]: "9" })).toEqual({ [min]: "9" });
+  });
+
+  it("never asks the API for more than it accepts (#542)", () => {
+    expect(parseFilters({ page: "999999999" })).toEqual({ page: 10_000 });
+    expect(parseFilters({ minWeight: "123456", minPrice: "1.234", fineness: "000" })).toEqual({});
+    const store = Array.from({ length: 25 }, (_, i) => `store-${i}`);
+    expect(parseFilters({ store }).store).toHaveLength(20);
+  });
 });
 
 describe("toQuery", () => {
