@@ -80,7 +80,11 @@ export const docSchema = z.object({
 });
 
 /** The store application: step 2 of the wizard, and the form of a seller without a store. */
-export const sellerApplication = z.object({ store: storeStep });
+export const sellerApplication = z.object({
+  store: storeStep,
+  /** The take-over link of the store's sample page (#646). */
+  sampleToken: z.string().max(128).optional(),
+});
 
 export const sellerSignup = sellerApplication.extend({ account: accountStep });
 

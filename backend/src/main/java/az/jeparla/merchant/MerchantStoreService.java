@@ -19,6 +19,8 @@ import az.jeparla.product.MaterialKind;
 import az.jeparla.product.ProductContactClickRepository;
 import az.jeparla.product.ProductRepository;
 import az.jeparla.product.ProductStatus;
+import az.jeparla.sample.SampleRows.StoreRow;
+import az.jeparla.sample.SampleStores;
 import az.jeparla.store.GeoPoint;
 import az.jeparla.store.InstagramHandle;
 import az.jeparla.store.SellerCode;
@@ -66,11 +68,16 @@ public class MerchantStoreService {
     private final CatalogLocks locks;
     private final StoreDocumentsRecheck documentsRecheck;
     private final Clock clock;
+    private final SampleTakeOver samples;
+    private final SampleStores sampleStores;
 
     public MerchantStoreService(StoreRepository stores, MerchantStores merchantStores, UserRepository users,
             ProductRepository products, ProductContactClickRepository clicks, AiReviewCounts aiReviews,
             AuditService audit, ReviewRequests reviewRequests, CatalogLocks locks,
-            StoreDocumentsRecheck documentsRecheck, Clock clock) {
+            StoreDocumentsRecheck documentsRecheck, Clock clock, SampleTakeOver samples,
+            SampleStores sampleStores) {
+        this.samples = samples;
+        this.sampleStores = sampleStores;
         this.documentsRecheck = documentsRecheck;
         this.locks = locks;
         this.reviewRequests = reviewRequests;
@@ -88,7 +95,8 @@ public class MerchantStoreService {
      * The store application of the /sell wizard: a PENDING store whose seller check is PENDING. A second
      * application is 409 {@code merchant.store_exists}, unless it repeats the Idempotency-Key of the first
      * (a double submit): then the existing store is returned. The VOEN is optional for every kind of store
-     * (#638); a number that is given is checked.
+     * (#638); a number that is given is checked. With the link of a sample page (#646) the store takes that page
+     * over; it is a new store in every other way.
      */
     @Transactional
     public Created<MerchantStoreDto> create(StoreRequest request, UUID idempotencyKey) {
@@ -108,11 +116,21 @@ public class MerchantStoreService {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "merchant.tax_id_legal_type", "taxId");
             }
         }
-        Store store = new Store(users.getReferenceById(userId), uniqueSlug(request.name()), request.name().strip(),
+        StoreRow page = request.sampleToken() == null || request.sampleToken().isBlank() ? null
+                : samples.open(request.sampleToken());
+        String slug = page != null && !stores.existsBySlug(page.data().slug()) ? page.data().slug()
+                : uniqueSlug(request.name());
+        Store store = new Store(users.getReferenceById(userId), slug, request.name().strip(),
                 request.city().strip(), request.address().strip(), PhoneNumbers.normalize(request.whatsapp()),
                 request.legalType(), taxId);
         store.setSellerKind(request.sellerKind());
         applyProfile(store, request.phone(), request.social(), request.description(), request.openingHours());
+        if (page != null) {
+            store.setInstagram(page.data().instagram());
+            if (store.getDescription() == null) {
+                store.setDescription(page.data().description());
+            }
+        }
         store.setSellerStatus(CheckStatus.PENDING);
         store.setIdempotencyKey(idempotencyKey);
         stores.saveAndFlush(store);
@@ -120,6 +138,10 @@ public class MerchantStoreService {
                 "{\"sellerKind\":\"" + store.getSellerKind() + "\"}");
         if (Boolean.TRUE.equals(request.codeAccepted())) {
             recordCodeAcceptance(store, userId);
+        }
+        if (page != null) {
+            stores.flush();
+            samples.hand(page, store, clock.instant());
         }
         return new Created<>(MerchantStoreDto.of(store), true);
     }
@@ -328,10 +350,10 @@ public class MerchantStoreService {
         store.setOpeningHours(blankToNull(openingHours));
     }
 
-    /** The name's slug, or the slug with a random suffix when another store has it. */
+    /** The name's slug, or the slug with a random suffix when another store or a sample page has it. */
     private String uniqueSlug(String name) {
         String base = Slugs.of(name, 100, "store");
-        return stores.existsBySlug(base) ? Slugs.withSuffix(base, 6) : base;
+        return stores.existsBySlug(base) || sampleStores.slugTaken(base) ? Slugs.withSuffix(base, 6) : base;
     }
 
     private static String blankToNull(String value) {

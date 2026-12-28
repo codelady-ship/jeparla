@@ -243,6 +243,9 @@ public class MerchantDraftService {
             drafts.delete(draft);
             return draft.getImageKey();
         });
+        if (key == null) {
+            return;
+        }
         try {
             storage.deletePrivate(key);
         } catch (RuntimeException e) {

@@ -3214,7 +3214,8 @@
       "CATALOG": "Kataloq",
       "PRICE": "Metal qiyməti",
       "REPORT": "Şikayət",
-      "DOCUMENT": "Sənəd"
+      "DOCUMENT": "Sənəd",
+      "SAMPLE_STORE": "Nümunə mağaza"
     },
     "auditAction": {
       "approve": "Təsdiqləndi",
@@ -3471,7 +3472,16 @@
       "DECLARATIONS_PSEUDONYMISED": "Köhnə bəyannamələr psevdonimləşdirildi",
       "CATALOG_PDF_IMPORTED": "PDF kataloqdan şəkillər yükləndi",
       "METAL_SIBLING_SET": "Başqa metaldakı eyni məhsul bağlandı",
-      "METAL_SIBLING_REMOVED": "Başqa metaldakı məhsulun bağlantısı silindi"
+      "METAL_SIBLING_REMOVED": "Başqa metaldakı məhsulun bağlantısı silindi",
+      "SAMPLE_STORE_IMPORTED": "Nümunə mağaza paketdən yükləndi",
+      "SAMPLE_STORE_CREATED": "Nümunə mağaza yaradıldı",
+      "SAMPLE_STORE_OPENED": "Nümunə səhifə saytda açıldı",
+      "SAMPLE_STORE_HIDDEN": "Nümunə səhifə gizlədildi",
+      "SAMPLE_STORE_DELETED": "Nümunə mağaza silindi",
+      "SAMPLE_LINK_ISSUED": "Nümunə səhifə üçün link yaradıldı",
+      "SAMPLE_LINK_REVOKED": "Nümunə səhifənin linki ləğv edildi",
+      "SAMPLE_REQUEST_CLOSED": "Nümunə səhifə sorğusu bağlandı",
+      "SAMPLE_STORE_CLAIMED": "Mağaza nümunə səhifəni öz hesabına keçirdi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -3745,6 +3755,107 @@
       "TOLD": "satıcıya deyilib, etiraz etməyib",
       "DECLINED": "satıcı istəmir, paylaşmayın",
       "NONE": "satıcıya deyilməyib, paylaşmayın"
+    },
+    "samples": {
+      "title": "Nümunə mağazalar",
+      "intro": "Mağaza qoşulmamışdan əvvəl onun üçün hazırladığımız səhifələr. Hər səhifə \"Nümunə\" kimi işarələnir və axtarış sistemlərinə verilmir.",
+      "open": "Saytda aç",
+      "hide": "Gizlət",
+      "remove": "Həmişəlik sil",
+      "view": "Səhifəyə bax",
+      "opened": "Səhifə saytda açıldı.",
+      "hidden": "Səhifə gizlədildi.",
+      "removed": "Səhifə və şəkilləri silindi.",
+      "removeTitle": "{name} silinsin?",
+      "removeText": "Səhifə, məhsulları, şəkilləri və sorğuları həmişəlik silinir. Bunu geri qaytarmaq olmaz.",
+      "named": "{action}: {name}",
+      "none": "yoxdur",
+      "failed": "Alınmadı. Yenidən cəhd edin.",
+      "status": {
+        "DRAFT": "Qaralama",
+        "OPEN": "Saytda",
+        "HIDDEN": "Gizli"
+      },
+      "contents": "Məzmun",
+      "contentsValue": "{products} məhsul, {photos} şəkil",
+      "link": "Mağaza üçün link",
+      "linkUntil": "{date} tarixinə qədər işləyir",
+      "noLink": "yoxdur",
+      "newLink": "Link yarat",
+      "renewLink": "Yeni link",
+      "revokeLink": "Linki ləğv et",
+      "linkRevoked": "Link ləğv edildi.",
+      "linkAll": "Açıq səhifələr üçün link yarat ({count})",
+      "linksTitle": "Hazır linklər",
+      "linksText": "Hər mağaza üçün: ad, WhatsApp, səhifə, çat linki. Çat linki bir dəfə işləyir, {date} tarixinə qədər, və yalnız indi görünür. Onu yalnız mağazanın öz nömrəsinə göndərin.",
+      "copy": "Hamısını kopyala",
+      "copied": "Kopyalandı",
+      "claimed": "Qoşulub: {store}, {date}",
+      "claimPhone": "Hesabın nömrəsi: {phone}.",
+      "samePhone": "Səhifədəki nömrə ilə eynidir, amma təsdiqlənməyib: mağazanı təsdiqləməzdən əvvəl həmin nömrəyə yazın.",
+      "otherPhone": "Səhifədəki nömrədən fərqlidir: təsdiqdən əvvəl yoxlayın.",
+      "toApproval": "Təsdiqə keç",
+      "request": {
+        "OWNER": "\"Bu mənim mağazamdır\" sorğusu",
+        "REMOVE": "Silmə sorğusu"
+      },
+      "requestDone": "Baxıldı",
+      "requestClosed": "Sorğu bağlandı.",
+      "empty": "Hələ nümunə mağaza yoxdur. Yuxarıdan paket seçin.",
+      "add": "Nümunə mağaza yarat",
+      "addText": "Məhsullar və şəkillər sonra paketlə əlavə olunur.",
+      "save": "Yadda saxla",
+      "added": "Nümunə mağaza yaradıldı.",
+      "fields": {
+        "name": "Mağazanın adı",
+        "instagram": "Instagram",
+        "whatsapp": "WhatsApp nömrəsi",
+        "city": "Şəhər",
+        "address": "Ünvan",
+        "kind": "Nə satır"
+      },
+      "kinds": {
+        "PRECIOUS": "Qızıl, gümüş, brilyant",
+        "FASHION": "Bijuteriya, əl işi",
+        "MIXED": "Hər ikisi"
+      },
+      "import": {
+        "title": "Paketdən yüklə",
+        "text": "stores.csv, products.csv və images olan qovluğu seçin. Əvvəl nə dəyişəcəyini göstəririk. Eyni paketi təkrar yükləmək təkrar məhsul yaratmır.",
+        "choose": "Qovluq seç",
+        "reading": "Paket oxunur",
+        "preview": "Paketdəki mağazalar",
+        "save": "Bazaya yüklə",
+        "progress": "Şəkillər yüklənir: {done} / {total}",
+        "done": "Paket yükləndi. Səhifələrə baxın və saytda açın.",
+        "nothing": "Dəyişiklik yoxdur: bu paket artıq yüklənib.",
+        "photosFailed": "{count} şəkil yüklənmədi. Eyni qovluğu yenidən seçin: yalnız qalanlar yüklənəcək.",
+        "state": {
+          "NEW": "Yeni",
+          "CHANGED": "Dəyişib",
+          "SAME": "Eyni",
+          "CLAIMED": "Mağaza qoşulub, toxunulmur",
+          "FAILED": "Səhv var"
+        },
+        "counts": "{products} məhsul: {created} yeni, {changed} dəyişən. Yüklənəcək şəkil: {photos}.",
+        "gaps": "Bilinməyən: material {metal}, əyar {fineness}, çəki {weight}, qiymət {price}.",
+        "problem": "{ref} {field}: {what}",
+        "codes": {
+          "required": "boşdur",
+          "tooLong": "çox uzundur",
+          "invalid": "oxunmur",
+          "unknown": "belə dəyər yoxdur",
+          "taken": "bu ünvanda mağaza var",
+          "duplicate": "təkrarlanır",
+          "missing": "şəkil qovluqda yoxdur"
+        },
+        "errors": {
+          "noFiles": "Qovluqda stores.csv və products.csv tapılmadı.",
+          "noStores": "stores.csv boşdur.",
+          "unknownStore": "products.csv-də stores.csv-də olmayan mağaza var.",
+          "unreadable": "Paketi oxumaq alınmadı."
+        }
+      }
     }
   },
   "MetalPrices": {
@@ -4334,6 +4445,7 @@
       },
       "ask": {
         "photo": "Bu məhsulun şəklini göndərin.",
+        "photoOf": "{name}: bu məhsulun öz çəkdiyiniz şəklini göndərin.",
         "category": "Bu nədir?",
         "metal": "Hansı metaldandır?",
         "material": "Əsas materialı nədir?",
@@ -4493,7 +4605,57 @@
       "change": "{field}: {value}. Dəyiş",
       "short": "Çox qısadır, tam yazın.",
       "kindAgain": "Aşağıdan birini seçin.",
-      "addressNeeded": "Ünvan lazımdır. Mağazanız yoxdursa, heç olmasa rayonu və ya metronu yazın."
+      "addressNeeded": "Ünvan lazımdır. Mağazanız yoxdursa, heç olmasa rayonu və ya metronu yazın.",
+      "sample": {
+        "hello": "Salam! {store} üçün bu səhifəni hazırlamışıq: {count} məhsul Instagram paylaşımlarınızdan.",
+        "look": "<page>Səhifəyə baxın</page>. Sizindirsə, bir neçə suala cavab verin və onu öz hesabınıza keçirin. İstəmirsinizsə, həmin səhifədə \"Səhifəni silin\" düyməsi var.",
+        "name": "Adınız və soyadınız?",
+        "phoneHint": "Səhifəni hazırlayanda mağazanın nömrəsi bizdə {number} idi.",
+        "linkGone": "Bu link artıq işləmir. Yeni link istəyin və ya mağazanızı linksiz açın: hazırladığımız məhsullar onda gəlməyəcək."
+      }
+    }
+  },
+  "Samples": {
+    "badge": "Nümunə",
+    "notice": "Nümunə: bu səhifəni Jeparla mağazanın Instagram paylaşımları əsasında hazırlayıb. Mağaza hələ qoşulmayıb.",
+    "notJoined": "Mağaza hələ qoşulmayıb",
+    "storesTitle": "Nümunə səhifələr",
+    "productsTitle": "Nümunə səhifələrdəki məhsullar",
+    "allStores": "Bütün nümunə səhifələr",
+    "instagram": "Instagram səhifəsi",
+    "photosOf": "{name}: şəkillər",
+    "photo": "{name}, şəkil {number}",
+    "size": "ölçü {size}",
+    "priceSource": "Instagram paylaşımındakı qiymət, {date}",
+    "askStore": "Mağazadan dəqiqləşdirilir: {what}",
+    "gap": {
+      "material": "material",
+      "fineness": "əyar",
+      "weight": "çəki",
+      "price": "qiymət"
+    },
+    "post": "Instagram paylaşımı",
+    "postOf": "Instagram paylaşımı: {name}",
+    "request": {
+      "OWNER": {
+        "button": "Bu mənim mağazamdır",
+        "text": "Nömrənizi yazın. Səhifəni sizə vermək üçün əlaqə saxlayacağıq.",
+        "sent": "Sorğunuz göndərildi. Sizinlə əlaqə saxlayacağıq."
+      },
+      "REMOVE": {
+        "button": "Səhifəni silin",
+        "text": "Mağazanın nömrəsini yazın. Yoxlayıb səhifəni və şəkilləri siləcəyik.",
+        "sent": "Silmə sorğunuz göndərildi."
+      },
+      "phone": "Telefon nömrəsi",
+      "note": "Qeyd (istəyə bağlı)",
+      "send": "Göndər",
+      "cancel": "Bağla",
+      "errors": {
+        "phoneInvalid": "Mobil nömrəni tam yazın, məsələn 050 000 00 00.",
+        "network": "İnternet bağlantısı yoxdur. Yenidən cəhd edin.",
+        "server": "Göndərmək alınmadı. Bir az sonra yenidən cəhd edin."
+      }
     }
   }
 }

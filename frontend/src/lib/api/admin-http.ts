@@ -1,3 +1,4 @@
+import type { AdminSampleStore } from "@/types/sample";
 import { userFetch } from "@/lib/auth/backend";
 import type { Role } from "@/lib/auth/session";
 import type { CheckStatus, LocalizedText, MetalType, Money, ProductStatus } from "@/types/api";
@@ -364,6 +365,7 @@ export const httpAdminApi: AdminApi = {
   async stores() {
     return (await everyStatus<BackendStore>("/admin/stores", STORE_STATUSES)).map(toAdminStore);
   },
+  sampleStores: () => userFetch<AdminSampleStore[]>("/admin/sample-stores"),
   async taxIdChecks() {
     const found = await userFetch<Page<unknown>>("/admin/stores/tax-id-checks", {
       query: { size: 1 },

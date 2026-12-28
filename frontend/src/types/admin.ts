@@ -210,7 +210,15 @@ export type ProductReport = {
 // ---------------------------------------------------------------- audit log
 
 export type AuditTarget =
-  "STORE" | "PRODUCT" | "CHECK" | "DOCUMENT" | "USER" | "CATALOG" | "PRICE" | "REPORT";
+  | "STORE"
+  | "PRODUCT"
+  | "CHECK"
+  | "DOCUMENT"
+  | "USER"
+  | "CATALOG"
+  | "PRICE"
+  | "REPORT"
+  | "SAMPLE_STORE";
 
 export type AuditEntry = {
   id: number;

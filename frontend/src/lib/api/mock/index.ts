@@ -8,6 +8,7 @@ import { modelChoice } from "@/types/ai";
 import type { StoreFacts, StorePreview } from "@/types/share";
 import type { JeparlaApi } from "../types";
 import { SAMPLE_AI_MODELS } from "./ai";
+import { SAMPLE_STORES } from "./samples";
 import {
   CATEGORIES,
   FINENESSES,
@@ -268,6 +269,9 @@ export const mockApi: JeparlaApi = {
   },
   async listFinenesses() {
     return FINENESSES;
+  },
+  async listSampleStores() {
+    return SAMPLE_STORES;
   },
   async listStores(params = {}) {
     const found = STORES.filter(

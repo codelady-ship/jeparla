@@ -10,6 +10,7 @@ export type AdminPage =
   | "overview"
   | "intake"
   | "stores"
+  | "samples"
   | "products"
   | "checks"
   | "catalog"

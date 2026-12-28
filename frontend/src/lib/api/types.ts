@@ -22,6 +22,7 @@ import type {
   StoreSummary,
   Suggestions,
 } from "@/types/api";
+import type { SampleStore } from "@/types/sample";
 import type { StoreFacts, StorePreview } from "@/types/share";
 
 /**
@@ -30,6 +31,8 @@ import type { StoreFacts, StorePreview } from "@/types/share";
  * `null` means 404.
  */
 export interface JeparlaApi {
+  /** GET /api/v1/sample-stores (#646): pages prepared for stores that have not joined, with their products. */
+  listSampleStores(): Promise<SampleStore[]>;
   /** GET /api/v1/products */
   listProducts(filters?: ProductFilters): Promise<Page<ProductSummary>>;
   /** GET /api/v1/products?ids= (favorites); unknown or hidden ids are left out. */

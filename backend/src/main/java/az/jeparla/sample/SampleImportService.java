@@ -1,0 +1,197 @@
+package az.jeparla.sample;
+
+import az.jeparla.admin.AuditService;
+import az.jeparla.admin.AuditTargetType;
+import az.jeparla.product.Metal;
+import az.jeparla.sample.SampleReader.Known;
+import az.jeparla.sample.SampleRows.ImageRow;
+import az.jeparla.sample.SampleRows.ProductData;
+import az.jeparla.sample.SampleRows.ProductRow;
+import az.jeparla.sample.SampleRows.StoreData;
+import az.jeparla.sample.SampleRows.StoreRow;
+import az.jeparla.sample.dto.SampleImportRequest;
+import az.jeparla.sample.dto.SampleImportResult;
+import az.jeparla.sample.dto.SampleImportResult.Gaps;
+import az.jeparla.sample.dto.SampleImportResult.MissingImage;
+import az.jeparla.sample.dto.SampleImportResult.Problem;
+import az.jeparla.sample.dto.SampleImportResult.State;
+import az.jeparla.store.StoreRepository;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Imports a package of sample stores (#646), ADMIN only. The slug of a store and the number of a product are their
+ * keys, and a photo is known by its SHA-256, so the same package a second time changes nothing. A product or a store
+ * that is not in the package stays: removing is the admin's own decision. New pages are not public.
+ */
+@Service
+@PreAuthorize("hasRole('ADMIN')")
+public class SampleImportService {
+
+    private final SampleStores samples;
+    private final SampleFiles files;
+    private final StoreRepository stores;
+    private final AuditService audit;
+    private final JdbcTemplate jdbc;
+
+    public SampleImportService(SampleStores samples, SampleFiles files, StoreRepository stores, AuditService audit,
+            JdbcTemplate jdbc) {
+        this.samples = samples;
+        this.files = files;
+        this.stores = stores;
+        this.audit = audit;
+        this.jdbc = jdbc;
+    }
+
+    @Transactional
+    public SampleImportResult run(SampleImportRequest request) {
+        Known known = known();
+        Set<String> slugs = new HashSet<>();
+        List<SampleImportResult.Store> results = new ArrayList<>();
+        for (SampleImportRequest.Store store : request.stores()) {
+            results.add(one(store, known, slugs, request.dryRun()));
+        }
+        return new SampleImportResult(request.dryRun(), results);
+    }
+
+    private SampleImportResult.Store one(SampleImportRequest.Store raw, Known known, Set<String> slugs,
+            boolean dryRun) {
+        SampleReader reader = new SampleReader(known);
+        StoreData data = reader.store(raw);
+        List<ProductData> products = reader.products(raw);
+        List<Problem> errors = new ArrayList<>(reader.problems());
+        Gaps gaps = gaps(products);
+        if (data.slug() != null && !slugs.add(data.slug())) {
+            errors.add(new Problem(null, "slug", "duplicate"));
+        }
+        Optional<StoreRow> found = data.slug() == null ? Optional.empty() : samples.lock(data.slug());
+        if (found.isPresent() && found.get().claimedAt() != null) {
+            return new SampleImportResult.Store(data.slug(), data.name(), State.CLAIMED, products.size(), 0, 0, 0,
+                    gaps, List.of(), List.of());
+        }
+        if (found.isEmpty() && data.slug() != null && stores.existsBySlug(data.slug())) {
+            errors.add(new Problem(null, "slug", "taken"));
+        }
+        if (!errors.isEmpty()) {
+            return new SampleImportResult.Store(raw.slug(), raw.name(), State.FAILED, products.size(), 0, 0, 0, gaps,
+                    errors, List.of());
+        }
+
+        boolean changed = found.isPresent() && !found.get().data().equals(data);
+        long id = found.map(StoreRow::id).orElse(0L);
+        if (!dryRun) {
+            if (found.isEmpty()) {
+                id = samples.insert(data);
+            } else if (changed) {
+                samples.update(id, data);
+            }
+        }
+        Map<String, ProductRow> before = found.isEmpty() ? Map.of() : samples.products(id).stream()
+                .collect(Collectors.toMap(p -> p.data().ref(), Function.identity()));
+        Map<Long, List<ImageRow>> photos = found.isEmpty() ? Map.of() : samples.images(id).stream()
+                .collect(Collectors.groupingBy(ImageRow::productId));
+        int added = 0;
+        int edited = 0;
+        int uploads = 0;
+        List<MissingImage> missing = new ArrayList<>();
+        for (int i = 0; i < products.size(); i++) {
+            ProductData product = products.get(i);
+            ProductRow old = before.get(product.ref());
+            long productId = old == null ? 0 : old.id();
+            boolean otherValues = old != null && !old.data().equals(product);
+            if (!dryRun && old == null) {
+                productId = samples.insertProduct(id, product);
+            } else if (!dryRun && otherValues) {
+                samples.updateProduct(productId, product);
+            }
+            Photos result = photos(productId, raw.products().get(i).images(),
+                    photos.getOrDefault(productId, List.of()), dryRun);
+            missing.addAll(result.missing());
+            uploads += result.missing().size();
+            if (old == null) {
+                added++;
+            } else if (otherValues || result.changed()) {
+                edited++;
+            }
+        }
+        State state = found.isEmpty() ? State.NEW : changed || added + edited > 0 ? State.CHANGED : State.SAME;
+        if (!dryRun && state != State.SAME) {
+            audit.record("SAMPLE_STORE_IMPORTED", AuditTargetType.SAMPLE_STORE, id, data.name(), null,
+                    "{\"productsNew\":" + added + ",\"productsChanged\":" + edited + "}");
+        }
+        return new SampleImportResult.Store(data.slug(), data.name(), state, products.size(), added, edited, uploads,
+                gaps, List.of(), dryRun ? List.of() : missing);
+    }
+
+    private record Photos(List<MissingImage> missing, boolean changed) {
+    }
+
+    /** The product's photos become those of the package, in its order; what the server lacks is answered. */
+    private Photos photos(long productId, List<SampleImportRequest.Image> wanted, List<ImageRow> before,
+            boolean dryRun) {
+        Map<String, ImageRow> have = new HashMap<>();
+        for (ImageRow image : before) {
+            have.put(image.sha256(), image);
+        }
+        List<MissingImage> missing = new ArrayList<>();
+        boolean changed = false;
+        for (int position = 0; position < wanted.size(); position++) {
+            SampleImportRequest.Image image = wanted.get(position);
+            ImageRow old = have.get(image.sha256());
+            if (old != null && old.aiGenerated() == image.aiGenerated()) {
+                have.remove(image.sha256());
+                if (old.position() != position) {
+                    changed = true;
+                    if (!dryRun) {
+                        samples.moveImage(old.id(), position);
+                    }
+                }
+            } else {
+                changed = true;
+                missing.add(new MissingImage(productId, image.sha256(), position, image.aiGenerated()));
+            }
+        }
+        for (ImageRow gone : have.values()) {
+            changed = true;
+            if (!dryRun) {
+                samples.deleteImage(gone.id());
+                files.deleteAfterCommit(List.of(gone));
+            }
+        }
+        return new Photos(missing, changed);
+    }
+
+    private static Gaps gaps(List<ProductData> products) {
+        return new Gaps(count(products, p -> p.metal() == null && p.material() == null),
+                count(products, p -> p.material() == null && p.fineness() == null),
+                count(products, p -> p.weightGrams() == null), count(products, p -> p.price() == null));
+    }
+
+    private static int count(List<ProductData> products, Predicate<ProductData> missing) {
+        return (int) products.stream().filter(missing).count();
+    }
+
+    private Known known() {
+        Map<String, Long> categories = new HashMap<>();
+        jdbc.query("SELECT slug, id FROM categories",
+                (RowCallbackHandler) rs -> categories.put(rs.getString("slug"), rs.getLong("id")));
+        Map<Metal, Set<Integer>> finenesses = new HashMap<>();
+        jdbc.query("SELECT metal, value FROM finenesses",
+                (RowCallbackHandler) rs -> finenesses.computeIfAbsent(Metal.valueOf(rs.getString("metal")),
+                        metal -> new HashSet<>()).add(rs.getInt("value")));
+        return new Known(categories, finenesses);
+    }
+}

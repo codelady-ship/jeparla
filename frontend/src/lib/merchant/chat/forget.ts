@@ -5,6 +5,8 @@
  */
 export const PRODUCT_CHAT_KEY = "jeparla-product-chat:";
 export const SIGNUP_CHAT_KEY = "jeparla-signup-chat";
+/** The take-over link of a sample page (#646), in the session storage of its tab. */
+export const SAMPLE_LINK_KEY = "jeparla-sample-link";
 
 let times = 0;
 const listeners = new Set<() => void>();
@@ -23,6 +25,7 @@ export function forgetChats() {
   // The memory first: an open chat must not write itself back.
   listeners.forEach((l) => l());
   try {
+    sessionStorage.removeItem(SAMPLE_LINK_KEY);
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? "");
     for (const key of keys)
       if (key === SIGNUP_CHAT_KEY || key.startsWith(PRODUCT_CHAT_KEY)) localStorage.removeItem(key);
