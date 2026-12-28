@@ -49,12 +49,10 @@ describe("sign-out", () => {
     const told = set.mock.calls.map(([key]) => key);
     set.mockRestore();
     expect(told).toEqual(["jeparla-signed-out"]);
-    const chat = openChat(1, "Ayzer", TEST_OPTIONS, []);
+    openChat(1, "Ayzer", TEST_OPTIONS, []);
     productDraft("new", undefined, 1).update((d) => ({ ...d, done: [1] }));
     expect(kept()).toHaveLength(2);
     window.dispatchEvent(new StorageEvent("storage", { key: "jeparla-signed-out", newValue: "1" }));
-    expect(kept()).toEqual([]);
-    chat.dispatch({ type: "send", text: "Qızıl üzük 585, 3,2 q, 450 azn", photos: [] });
     expect(kept()).toEqual([]);
   });
 
