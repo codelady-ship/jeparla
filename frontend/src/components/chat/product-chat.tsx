@@ -38,6 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Bubble, ChatFrame, Chips, Typing, type ChipOption } from "./frame";
 import { byDay, KeptMessages, StopCard } from "./history";
 import { ItemCard, MessagePhotos, PhotoThumb } from "./item-card";
+import { ProductsAside } from "./products-aside";
 import { Summary } from "./summary";
 import { useErrorText } from "./use-error-text";
 
@@ -118,7 +119,14 @@ export function ProductChat(props: ProductChatProps) {
   }, [fresh, ready]);
   if (fresh && ready) return <OpenChat key={forgotten} {...props} times={forgotten} />;
   return (
-    <ChatFrame title={t("title")} backHref="/merchant" backLabel={t("back")} logLabel={t("log")}>
+    <ChatFrame
+      title={t("title")}
+      backHref="/merchant"
+      backLabel={t("back")}
+      logLabel={t("log")}
+      asideLabel={t("aside.title")}
+      aside={<Skeleton className="h-14 w-full" />}
+    >
       {!fresh && <ReadAgain />}
       <Skeleton className="h-20 w-3/4 rounded-2xl" />
     </ChatFrame>
@@ -582,6 +590,8 @@ function OpenChat(props: ProductChatProps & { times: number }) {
       backHref="/merchant"
       backLabel={t("back")}
       logLabel={t("log")}
+      asideLabel={t("aside.title")}
+      aside={<ProductsAside state={state} options={options} urlOf={urlOf} />}
       topKey={older.messages[0]?.id}
       scrollKey={`${last?.id}:${typing}:${state.question ? "q" : ""}:${problem}`}
       actions={

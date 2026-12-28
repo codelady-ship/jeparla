@@ -6,8 +6,9 @@ import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { PAGE_SIZE, parseFilters, toQuery, type SearchParams } from "@/lib/catalog/filters";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
 import { mergedPage, sampleItems, withSamples } from "@/lib/samples/catalog";
-import { PAGE_SIZE, parseFilters, type SearchParams } from "@/lib/catalog/filters";
 import type { SampleStore } from "@/types/sample";
 
 const field =
@@ -34,19 +35,23 @@ export async function StoreProducts({
     getLocale(),
     api.listCategories(),
   ]);
-  const none = { content: [], page: page ?? 0, size: PAGE_SIZE, totalElements: 0, totalPages: 0 };
+  const none = { content: [], size: PAGE_SIZE, totalElements: 0, totalPages: 0 };
   const [result, has] = sample
     ? [
-        withSamples(none, sampleItems([sample], { q, category }, categories)),
+        await pageOrLast(page, async (n) =>
+          withSamples({ ...none, page: n }, sampleItems([sample], { q, category }, categories)),
+        ),
         categories
           .filter((c) => sample.products.some((p) => p.categorySlug === c.slug))
           .map((c) => c.id),
       ]
     : await Promise.all([
-        mergedPage(
-          { ...filters, size: PAGE_SIZE },
-          waiting ? sampleItems([waiting], { q, category }, categories) : [],
-          (f) => api.listStoreProducts(slug, f),
+        pageOrLast(page, (n) =>
+          mergedPage(
+            { ...filters, page: n, size: PAGE_SIZE },
+            waiting ? sampleItems([waiting], { q, category }, categories) : [],
+            (f) => api.listStoreProducts(slug, f),
+          ),
         ),
         api.listStoreProducts(slug, { size: 96 }).then((p) => p.content.map((x) => x.categoryId)),
       ]);
@@ -59,7 +64,11 @@ export async function StoreProducts({
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterForm action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <FilterForm
+        action={action}
+        applied={toQuery({ q, category })}
+        className="flex flex-col gap-3 sm:flex-row sm:items-end"
+      >
         <label className="flex flex-1 flex-col gap-1 text-sm">
           {t("searchInStore")}
           <span className="relative">

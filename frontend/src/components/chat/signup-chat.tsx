@@ -274,6 +274,27 @@ function Signup({
       backHref={signedIn ? "/merchant" : "/sell"}
       backLabel={t("back")}
       logLabel={t("log")}
+      asideLabel={ts("aside")}
+      aside={
+        <div className="flex flex-col gap-4">
+          <h2 className="text-xl">{ts("aside")}</h2>
+          <dl className="flex flex-col divide-y">
+            {lines.map((s) => {
+              const value = s === "whatsapp" ? (answers.whatsapp ?? answers.phone) : shown(s);
+              return (
+                <div key={s} className="flex flex-col py-2.5 wrap-anywhere first:pt-0">
+                  <dt className="text-xs text-muted-foreground">
+                    {s === "whatsapp" ? ts("whatsapp") : ts(`fields.${s}`)}
+                  </dt>
+                  <dd className={value ? "font-medium" : "text-muted-foreground"}>
+                    {value || t("card.missing")}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      }
       scrollKey={`${invite !== null}:${linkGone}:${step}:${error}:${refused}:${opened}:${hasAccount}`}
       actions={
         <Link
