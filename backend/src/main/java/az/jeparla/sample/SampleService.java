@@ -12,6 +12,7 @@ import az.jeparla.sample.dto.SamplePublicRequest;
 import az.jeparla.sample.dto.SampleStoreDto;
 import java.time.Clock;
 import java.util.List;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +48,9 @@ public class SampleService {
 
     @Transactional(readOnly = true)
     public List<SampleStoreDto> list() {
-        return samples.publicPages().stream().map(views::page).toList();
+        return Stream.concat(samples.publicPages().stream().map(views::page),
+                samples.approvedPages().stream().map(views::joined).filter(page -> !page.products().isEmpty()))
+                .toList();
     }
 
     @Transactional(readOnly = true)

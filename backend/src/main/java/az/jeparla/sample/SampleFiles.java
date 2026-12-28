@@ -148,7 +148,8 @@ class SampleFiles {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                videos.forEach(video -> delete(video.storageKey(), false));
+                videos.stream().filter(video -> !video.handedOver())
+                        .forEach(video -> delete(video.storageKey(), false));
             }
         });
     }
@@ -158,7 +159,9 @@ class SampleFiles {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                images.forEach(image -> delete(image.storageKey(), !image.aiGenerated() && !image.handedOver()));
+                // A handed over AI photo is the same file as the store's product photo; an own one was copied.
+                images.stream().filter(image -> !image.aiGenerated() || !image.handedOver())
+                        .forEach(image -> delete(image.storageKey(), !image.aiGenerated() && !image.handedOver()));
             }
         });
     }

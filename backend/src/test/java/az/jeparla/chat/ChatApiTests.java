@@ -13,6 +13,7 @@ import az.jeparla.support.AuthIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -165,7 +166,7 @@ class ChatApiTests extends MerchantApiTestBase {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         UUID phone = UUID.randomUUID();
         UUID laptop = UUID.randomUUID();
-        String stop = "{\"sent\": 0, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
+        String stop = "{\"at\": \"2026-12-07T06:00:00Z\", \"sent\": 0, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
         sync(seller, request(seller.storeId(), phone, 0, List.of(said(MONDAY, "a")), "{\"n\": 1}", stop))
                 .andExpect(jsonPath("$.version").value(1)).andExpect(jsonPath("$.stored").value(true));
         // The laptop opened before that: its state is not taken, its message is.
@@ -198,6 +199,60 @@ class ChatApiTests extends MerchantApiTestBase {
                 + " WHERE store_id = ?", Boolean.class, seller.storeId())).isTrue();
     }
 
+    /** Every kind of message the browser sends (frontend: toKept in log.ts), with the summary of an unfinished product. */
+    @Test
+    void aNormalChatIsSavedAndComesBackAfterAReload() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        String question = "{\"say\": \"ask.photoOf\", \"params\": {\"name\": \"Üzük\"}}";
+        String stop = "{\"at\": \"2026-12-07T06:00:00.000Z\", \"sent\": 1, \"open\": [{\"name\": \"Üzük\","
+                + " \"missing\": [\"photo\", \"price\"], \"photo\": \"p1\"}, {\"name\": \"\", \"missing\": []}],"
+                + " \"question\": " + question + "}";
+        List<String> said = List.of(question,
+                "{\"say\": \"photo.refused\", \"params\": {\"reason\": \"x\"}, \"photo\": \"p1\"}",
+                "{\"card\": \"i1\", \"values\": {\"category\": \"rings\", \"kind\": \"PRECIOUS\", \"metal\": \"GOLD\","
+                        + " \"material\": \"\", \"fineness\": \"585\", \"weight\": \"3.2\", \"price\": \"\", \"name\": \"Üzük\","
+                        + " \"size\": \"\", \"description\": \"\"}, \"photos\": [\"p1\"]}",
+                "{\"list\": {\"ready\": 1, \"rest\": 1}}",
+                "{\"closing\": {\"count\": 1, \"documents\": true, \"left\": 1}}",
+                "{\"news\": {\"state\": \"partly\", \"approved\": 1, \"waiting\": 0, \"returned\": 1}}",
+                "{\"resume\": " + stop + "}");
+        List<String> messages = new ArrayList<>(List.of(said(MONDAY, "Qızıl üzük 585, 3,2 q")));
+        for (String content : said) {
+            messages.add(bot(MONDAY.plusSeconds(messages.size()), content));
+        }
+        sync(seller, request(seller.storeId(), UUID.randomUUID(), 0, messages,
+                "{\"version\": 1, \"items\": [], \"photos\": {}}", stop)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1)).andExpect(jsonPath("$.stored").value(true));
+
+        ResultActions opened = mvc.perform(get(CHAT).with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1)).andExpect(jsonPath("$.state.version").value(1))
+                .andExpect(jsonPath("$.messages.length()").value(messages.size()))
+                .andExpect(jsonPath("$.messages[0].content.text").value("Qızıl üzük 585, 3,2 q"));
+        for (int i = 0; i < said.size(); i++) {
+            opened.andExpect(jsonPath("$.messages[" + (i + 1) + "].content")
+                    .value((Object) JsonPath.read(said.get(i), "$")));
+        }
+        mvc.perform(get(ADMIN + "/" + seller.storeId()).with(adminToken())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.chat.stop.open.length()").value(2))
+                .andExpect(jsonPath("$.chat.stop.question.say").value("ask.photoOf"));
+    }
+
+    @Test
+    void whatThePagesCannotDrawIsRefused() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        List<String> messages = List.of(said(MONDAY, "a"));
+        for (String stop : List.of("{\"open\": [null]}",
+                "{\"at\": \"2026-12-07T06:00:00Z\", \"sent\": 0, \"open\": [{\"name\": {}, \"missing\": []}]}")) {
+            sync(seller, request(seller.storeId(), UUID.randomUUID(), 0, messages, "{}", stop))
+                    .andExpect(status().isBadRequest());
+        }
+        sync(seller, request(seller.storeId(), UUID.randomUUID(), 0,
+                List.of(said(Instant.parse("-4000-01-01T00:00:00Z"), "a")), "null", "null"))
+                .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM chat_messages WHERE store_id = ?", Long.class,
+                seller.storeId())).isZero();
+    }
+
     @Test
     void aDayHasALimit() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
@@ -223,7 +278,7 @@ class ChatApiTests extends MerchantApiTestBase {
     void theAdminSeesEveryDayWithTheSummaryAndTheOpeningIsAudited() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
         String word = "sedef" + UUID.randomUUID().toString().substring(0, 6);
-        String stop = "{\"sent\": 2, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
+        String stop = "{\"at\": \"2026-12-07T20:30:00Z\", \"sent\": 2, \"open\": [{\"name\": \"Üzük\", \"missing\": [\"price\"]}]}";
         sync(seller, request(seller.storeId(), UUID.randomUUID(), 0, List.of(said(MONDAY, word),
                 bot(MONDAY.plusSeconds(1), "{\"closing\": {\"count\": 2, \"documents\": false}}"),
                 said(TUESDAY, "yeni üzük")), "{\"photos\": {}}", stop)).andExpect(status().isOk());

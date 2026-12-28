@@ -306,7 +306,8 @@
     "cartRemove": "Remove from cart",
     "cartFull": "The cart holds up to 100 items. Remove one to add another.",
     "cartOpen": "View cart",
-    "cartAdded": "Added to the cart."
+    "cartAdded": "Added to the cart.",
+    "askPrice": "Ask for the price"
   },
   "Catalog": {
     "title": "Catalog",
@@ -1666,12 +1667,22 @@
       "colActions": "Actions",
       "edit": "Edit",
       "editNamed": "Edit {name}",
-      "deactivate": "Deactivate",
-      "activate": "Activate",
+      "deactivate": "Hide",
+      "activate": "Show",
       "toggleNamed": "{action}: {name}",
       "toggled": {
-        "INACTIVE": "{name} is inactive: it is hidden from the catalog.",
-        "APPROVED": "{name} is live again."
+        "INACTIVE": "{name} is hidden: it is not shown on the site.",
+        "APPROVED": "{name} is shown on the site again."
+      },
+      "delete": {
+        "button": "Delete",
+        "named": "Delete: {name}",
+        "title": "Delete “{name}”?",
+        "text": "The product leaves the site and cannot be brought back. To take it off for a while, hide it instead.",
+        "cancel": "Cancel",
+        "confirm": "Delete product",
+        "done": "{name} was deleted.",
+        "failed": "The product was not deleted. Try again."
       },
       "toggleFailed": "The status did not change. Try again.",
       "variants": "{count, plural, one {# variant} other {# variants}}",
@@ -3768,7 +3779,7 @@
     },
     "samples": {
       "title": "Sample stores",
-      "intro": "Pages we prepare for a store before it joins. Every page is marked as a sample and kept out of search engines.",
+      "intro": "Pages we prepare for stores before they join. On the site they look like any other store page, say that the store has not confirmed them yet and are kept out of search engines.",
       "open": "Open on the site",
       "hide": "Hide",
       "remove": "Delete forever",
@@ -3803,7 +3814,7 @@
       "claimed": "Joined: {store}, {date}",
       "claimPhone": "Account number: {phone}.",
       "samePhone": "Same as the number of the page, but not confirmed: write to that number before you approve the store.",
-      "otherPhone": "Different from the number of the page: check before you approve.",
+      "otherPhone": "Different from the number of the page: write to the number of the page before you approve the store.",
       "toApproval": "Go to approval",
       "request": {
         "OWNER": "\"This is my store\" request",
@@ -4688,26 +4699,13 @@
     }
   },
   "Samples": {
-    "badge": "Sample",
-    "notice": "Sample: Jeparla made this page from the store's Instagram posts. The store has not joined yet.",
-    "notJoined": "The store has not joined yet",
-    "storesTitle": "Sample pages",
-    "productsTitle": "Products from sample pages",
-    "allStores": "All sample pages",
+    "source": "The store has not confirmed this yet. The information comes from its Instagram page.",
+    "message": "Hello! I am interested in this item on Jeparla: {product}",
+    "piece": "{name}. {url}",
     "instagram": "Instagram page",
-    "photosOf": "{name}: photos",
     "photo": "{name}, photo {number}",
-    "size": "size {size}",
     "priceSource": "Price from an Instagram post, {date}",
-    "askStore": "To be confirmed with the store: {what}",
-    "gap": {
-      "material": "material",
-      "fineness": "fineness",
-      "weight": "weight",
-      "price": "price"
-    },
     "post": "Instagram post",
-    "postOf": "Instagram post: {name}",
     "request": {
       "OWNER": {
         "button": "This is my store",

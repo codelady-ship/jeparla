@@ -37,7 +37,8 @@ public class SampleController {
 
     @GetMapping
     @Operation(summary = "Sample pages with their products",
-            description = "Never part of /stores, /products, search or any price figure.")
+            description = "Never part of /stores, /products, search or any price figure. An approved store that took its"
+                    + " page over is here with joined = true and only the products it has not finished yet.")
     public List<SampleStoreDto> list() {
         return samples.list();
     }

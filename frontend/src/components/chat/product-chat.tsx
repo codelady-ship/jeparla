@@ -277,7 +277,11 @@ function OpenChat(props: ProductChatProps & { times: number }) {
         if (!draftId || item.productId || !text || savedText.current.get(draftId) === text)
           continue;
         savedText.current.set(draftId, text);
-        void sendJson("PUT", `/api/merchant/drafts/${draftId}/text`, { text }).then((r) => {
+        void sendJson("PUT", `/api/merchant/drafts/${draftId}/text`, {
+          text,
+          // The photo that was asked for takes the place of the draft without one (#662).
+          ...(photoId && item.noteId && { noteId: item.noteId }),
+        }).then((r) => {
           if (!r.ok) return void savedText.current.delete(draftId);
           // The photo that was asked for is there and has the values.
           if (photoId && item.noteId) act(session.open(), { type: "noteMoved", item: item.id });

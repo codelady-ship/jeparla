@@ -296,6 +296,19 @@ test.describe("seller chat", () => {
     await page.waitForURL(/\/az\/login/);
   });
 
+  test("a cabinet link read ahead for a guest is empty, the page itself leads to the login", async ({
+    request,
+  }) => {
+    const ask = (dest: string) =>
+      request.get("/az/merchant/profile", { headers: { "Sec-Fetch-Dest": dest }, maxRedirects: 0 });
+    const ahead = await ask("empty");
+    expect(ahead.status()).toBe(200);
+    expect(await ahead.text()).toBe("");
+    const page = await ask("document");
+    expect(page.status()).toBe(307);
+    expect(page.headers().location).toContain("/az/login?next=%2Fmerchant%2Fprofile");
+  });
+
   test("a blurry photo is told at once and may be kept", async ({ page }) => {
     await stubApi(page);
     await signIn(page);
