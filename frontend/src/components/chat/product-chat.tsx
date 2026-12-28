@@ -59,7 +59,8 @@ export function ProductChat(props: ProductChatProps) {
 
   // Opened on the first read in the browser; the server renders an empty chat.
   const session = useMemo(() => {
-    const key = `${store.id}:${options.categories[0]?.label ?? ""}`;
+    // One chat per store in every language: the labels come with the options.
+    const key = String(store.id);
     const open = () => {
       let s = sessions.get(key);
       if (!s) sessions.set(key, (s = openChat(store.id, store.name, options, drafts)));
@@ -239,11 +240,6 @@ export function ProductChat(props: ProductChatProps) {
     setProgress(null);
     if (stop) setProblem(stop);
     if (sent.length === 0) return;
-    // The seller has read the video notice now. If this fails, the admin sees "not told" and shares nothing.
-    if (sharing === null)
-      void sendJson("PUT", "/api/merchant/store/video-sharing", { answer: "TOLD" }).then((r) => {
-        if (r.ok) setSharing((now) => now ?? "TOLD");
-      });
     if (media.studio)
       for (const item of sent)
         void sendJson("POST", `/api/merchant/products/${item.productId}/studio-look`, {});

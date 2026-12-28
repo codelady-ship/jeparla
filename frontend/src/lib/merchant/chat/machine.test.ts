@@ -444,3 +444,98 @@ describe("what the store tests of #611 found", () => {
     expect(c.state.items.map((i) => i.values.fineness)).toEqual(["5", "5", ""]);
   });
 });
+
+describe("a finished piece never changes unasked (#620)", () => {
+  const start = () => {
+    const c = chat();
+    c.photos(1, FULL);
+    return c;
+  };
+  const before = { metal: "GOLD", fineness: "2", weight: "3.2", price: "450" };
+
+  it.each(["Gümüş zəncir, 925 əyar", "Qızıl sırğa 750", "Gümüş üzük", "qutu 10 azn"])(
+    "%s",
+    (text) => {
+      const c = start();
+      c.text(text);
+      expect(c.said()).toBe("ask.conflict");
+      expect(c.values()).toMatchObject(before);
+      c.pick("new");
+      expect(c.values()).toMatchObject(before);
+      expect(c.state.items).toHaveLength(2);
+    },
+  );
+
+  it("a monthly payment is no price", () => {
+    const c = start();
+    c.text("Ayda 45 azn ödənişlə");
+    expect(c.values().price).toBe("450");
+  });
+
+  it("a plain correction still takes one step", () => {
+    for (const [text, value] of [
+      ["yox, qiymət 480", { price: "480" }],
+      ["qiymət 480", { price: "480" }],
+      ["480 azn", { price: "480" }],
+      ["əyar 750", { fineness: "3" }],
+    ] as const) {
+      const c = start();
+      c.text(text);
+      expect(c.said(), text).not.toBe("ask.conflict");
+      expect(c.values(), text).toMatchObject(value);
+    }
+  });
+
+  it("asks about the number of a correction it could not place", () => {
+    const c = start();
+    c.text("yox, 750, 5 q");
+    expect(c.values()).toMatchObject({ weight: "5", fineness: "2" });
+    expect(c.said()).toBe("ask.fineness");
+  });
+
+  it("a photo of another piece does not land on the one that waits for its photo", () => {
+    const c = chat();
+    c.text("Qızıl zəncir 585, 3,2 q, 450 azn");
+    expect(c.said()).toBe("ask.photo");
+    c.photos(1, "Gümüş sırğa 925, 5 q, 100 azn");
+    expect(c.said()).toBe("ask.conflict");
+    c.pick("new");
+    expect(c.values(0)).toMatchObject({ metal: "GOLD", price: "450" });
+    expect(c.item(0).photos).toEqual([]);
+    expect(c.values(1)).toMatchObject({ metal: "SILVER", price: "100" });
+    expect(c.item(1).photos).toEqual(["p1"]);
+  });
+});
+
+describe("an open question loses no text (#623)", () => {
+  const second = "Qızıl sırğa 750, 5 q, 900 azn";
+  it("a photo sent instead of an answer belongs to the text", () => {
+    const c = chat();
+    c.photos(1, FULL);
+    c.text(second);
+    c.photos(1);
+    expect(c.state.items).toHaveLength(2);
+    expect(c.values(1)).toMatchObject({ price: "900", weight: "5" });
+    expect(c.item(1).photos).toEqual(["p2"]);
+  });
+  it("done instead of an answer keeps the piece", () => {
+    const c = chat();
+    c.photos(1, FULL);
+    c.text(second);
+    c.text("bitdi");
+    expect(c.values(1)).toMatchObject({ price: "900" });
+    expect(c.state.messages.at(-1)).toHaveProperty("summary");
+  });
+});
+
+it("no phone number stays in the browser (#624)", () => {
+  const c = chat();
+  c.photos(1, FULL);
+  c.text("Qızıl sırğa 750, 5 q, 900 azn 050 123 45 67");
+  expect(c.said()).toBe("ask.conflict");
+  expect(JSON.stringify(forStorage(c.state))).not.toContain("123 45 67");
+  const d = chat();
+  d.photos(1, "Qızıl sırğa 585, 5 q, 900 azn\nAd: Leyla 050 123 45 67");
+  expect(d.values().name).toBe("Leyla");
+  expect(JSON.stringify(forStorage(d.state))).not.toContain("123 45 67");
+});

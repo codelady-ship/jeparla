@@ -2,7 +2,7 @@
 
 import { FileText, PartyPopper, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ShareButton } from "@/components/share/share-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -41,6 +41,28 @@ export function Closing({
   const [saving, setSaving] = useState(false);
   const declined = sharing === "DECLINED";
 
+  const notice = useRef<HTMLParagraphElement>(null);
+  // Told only once the notice was on the screen. If this fails, the admin sees "not told" and shares nothing.
+  useEffect(() => {
+    const el = notice.current;
+    if (sharing !== null || !el || typeof IntersectionObserver === "undefined") return;
+    let sent = false;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (sent || !entry.isIntersecting) return;
+        sent = true;
+        seen.disconnect();
+        void sendJson("PUT", "/api/merchant/store/video-sharing", {
+          answer: "TOLD",
+          automatic: true,
+        });
+      },
+      { threshold: 1 },
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [sharing]);
+
   async function answer(next: VideoSharing) {
     setSaving(true);
     const saved = await sendJson("PUT", "/api/merchant/store/video-sharing", { answer: next });
@@ -63,7 +85,7 @@ export function Closing({
       )}
       <MediaNote media={media} productIds={productIds} />
       <div className="flex flex-col gap-2">
-        <p>{t(declined ? "declined" : "video")}</p>
+        <p ref={notice}>{t(declined ? "declined" : "video")}</p>
         <Button
           type="button"
           variant="outline"

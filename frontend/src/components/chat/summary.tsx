@@ -13,7 +13,7 @@ import {
   type ChatState,
 } from "@/lib/merchant/chat/machine";
 import type { ChatOptions } from "@/lib/merchant/chat/understand";
-import { PhotoThumb } from "./item-card";
+import { PhotoThumb, useFieldText } from "./item-card";
 import { useErrorText } from "./use-error-text";
 
 /** The list before sending: what goes to review now, and what still misses something. */
@@ -34,6 +34,13 @@ export function Summary({
 }) {
   const t = useTranslations("Chat");
   const errorText = useErrorText();
+  const fieldText = useFieldText(options);
+  /** What will be sent, so a wrong value is seen here and not only on the card above. */
+  const details = (item: ChatItem) =>
+    (["category", item.values.metal ? "metal" : "material", "fineness", "weight", "price"] as const)
+      .map((f) => fieldText(item, f))
+      .filter(Boolean)
+      .join(", ");
   const id = useId();
   const [ticked, setTicked] = useState(false);
   const [warned, setWarned] = useState(false);
@@ -64,6 +71,7 @@ export function Summary({
       <PhotoThumb url={urlOf(item.photos[0])} alt="" className="size-12 shrink-0" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{item.values.name || t("card.title")}</span>
+        <span className="text-sm text-muted-foreground">{details(item)}</span>
         {!complete && <span className="text-sm text-muted-foreground">{why(item)}</span>}
         {item.error && (
           <span className="text-sm text-destructive">

@@ -123,6 +123,9 @@ export const namesStone = (text: string) => STONE.test(fold(text));
 
 const SIZE =
   /(?:olcu\p{L}{0,3}|size|размер\p{L}{0,2})\s*[:\-]?\s*(\d{1,2})(?:[.,](\d))?(?![\d.,]|\s*(?:mm|cm|sm|мм|см))/u;
+/** Runs of digits as long as a phone or a tax number. */
+export const LONG_NUMBER = /\+?\d(?:[\s()-]{0,3}\d){8,}/g;
+
 /** "Yaşıl daşlı dəst: kulon, sırğa, üzük": the pieces of a set belong to its name. */
 const SET_LIST = /^\s*([^,;:(\n\d]{3,60}(?::|\()\s*([^.;:()\n\d]{3,90})\)?)/u;
 function setName(text: string): string | null {
@@ -176,8 +179,14 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
   const size = SIZE.exec(fold(text));
   if (size) out.size = size[1] + (size[2] ? `.${size[2]}` : "");
   const label = NAME_LABEL.exec(text);
-  if (label) out.name = label[1].trim();
-  else if (setName(text)) out.name = foundName(setName(text)!);
+  if (label) {
+    // A phone number is never part of the name.
+    const name = label[1]
+      .replace(LONG_NUMBER, "")
+      .replace(/[\s,;:–-]+$/u, "")
+      .trim();
+    if (name.length >= 3) out.name = name;
+  } else if (setName(text)) out.name = foundName(setName(text)!);
   // "çəkisi bir az çoxdur" also looks like a name: a name found by itself has to name the piece.
   else if (read.name && namesPiece(read.name)) out.name = foundName(read.name);
   return out;
@@ -190,6 +199,10 @@ export function namesOtherKind(raw: string, options: ChatOptions): "PRECIOUS" | 
   if (options.sellerKind === "PRECIOUS") return read.material && !read.metal ? "FASHION" : null;
   return read.metal ? "PRECIOUS" : null;
 }
+
+/** "qiymət 480", "480 azn": nothing but the price, so it may replace the one that is there. */
+const ONLY_PRICE = /(?<!\p{L})(?:qiymet|price|цен)|^\s*\d[\d\s.,]*(?:azn|manat|манат|₼)?[\s.!]*$/u;
+export const statesPrice = (raw: string) => ONLY_PRICE.test(fold(tidy(raw)));
 
 export const labelsName = (raw: string) => NAME_LABEL.test(tidy(raw));
 
@@ -214,6 +227,7 @@ const NOT_FINENESS =
  */
 export function finenessSaid(said: string, metal: string, options: ChatOptions): string | null {
   const text = fold(tidy(said));
+  const priced = Boolean(readMessage(said, options).price);
   const found = new Set<string>();
   for (const m of text.matchAll(/(?<![\d.,+])(\d{3})(?!\d|[.,]\d)/gu)) {
     // Only what belongs to this number: "585, 450 azn" is a fineness and a price.
@@ -224,6 +238,15 @@ export function finenessSaid(said: string, metal: string, options: ChatOptions):
       )
     )
       continue;
+    const line = text.slice(text.lastIndexOf("\n", m.index) + 1, m.index);
+    // After other numbers, or before more words ("750 ədəd", "750-yə verirəm"), it may count or cost something.
+    if (
+      /\d/.test(line) ||
+      !/^\s*(?:$|\n|[,;.]|\d(?!\d\d\s*(?:$|[,;\n])))/u.test(text.slice(m.index + 3))
+    )
+      continue;
+    // 750 is a price as often as a fineness.
+    if (m[1] === "750" && !priced) continue;
     const option = finenessesOf(metal, options).find((f) => f.fineness === Number(m[1]));
     if (option) found.add(option.value);
   }
@@ -262,6 +285,9 @@ export function readAnswer(
   switch (field) {
     case "weight": {
       const v = bareNumber(text, /\s*(?:qram|gram|qr|gr|q|g|гр|г)\.?$/u, 3);
+      // "585" without a unit is more likely the fineness that was asked before: it is offered, not taken.
+      if (v && /^\d{3}$/.test(plain) && options.finenesses.some((f) => f.fineness === Number(v)))
+        return null;
       return v && Number(v) <= 10_000 ? { ...read, weight: v } : null;
     }
     case "price": {
@@ -381,7 +407,7 @@ export function looseNumbers(
       .filter(Boolean)
       .map(Number),
   );
-  const found = [...text.matchAll(/(?<![\d.,+])\d{1,6}(?:[.,]\d{1,3})?(?![\d.,]|\s?[k%])/gu)]
+  const found = [...text.matchAll(/(?<![\d.,+])\d{1,6}(?:[.,]\d{1,3})?(?!\d|[.,]\d|\s?[k%])/gu)]
     .map((m) => m[0].replace(",", "."))
     .filter((n) => Number(n) > 0 && !known.has(Number(n)));
   return [...new Set(found)].slice(0, 3);

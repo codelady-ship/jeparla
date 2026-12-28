@@ -1,4 +1,5 @@
 import { emptyChat, type ChatState } from "./machine";
+import { LONG_NUMBER } from "./understand";
 
 /**
  * The chat kept in this browser, one per store, so a closed tab goes on where it stopped. The photos and their values
@@ -6,9 +7,6 @@ import { emptyChat, type ChatState } from "./machine";
  */
 const KEY = "jeparla-product-chat:";
 const KEEP_MESSAGES = 150;
-
-/** Runs of digits as long as a phone or a tax number. */
-const LONG_NUMBER = /\+?\d(?:[\s()-]{0,3}\d){8,}/g;
 
 /** What is written to localStorage: long numbers masked, only the last messages, photos that are still used. */
 export function forStorage(s: ChatState): ChatState {
@@ -27,8 +25,14 @@ export function forStorage(s: ChatState): ChatState {
     items: s.items.map((i) => ({
       ...i,
       said: mask(i.said),
-      values: { ...i.values, description: mask(i.values.description) },
+      values: {
+        ...i.values,
+        name: mask(i.values.name),
+        description: mask(i.values.description),
+      },
     })),
+    question:
+      s.question?.kind === "conflict" ? { ...s.question, text: mask(s.question.text) } : s.question,
     group: s.group && { ...s.group, text: mask(s.group.text) },
     photos: Object.fromEntries(Object.entries(s.photos).filter(([k]) => used.has(k))),
   };

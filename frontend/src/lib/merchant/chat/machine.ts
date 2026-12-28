@@ -8,6 +8,7 @@ import {
   finenessesOf,
   finenessSaid,
   saysAll,
+  statesPrice,
   isDone,
   isFix,
   isKeep,
@@ -78,7 +79,7 @@ export type Question =
   /** As many lines as photos: is each photo its own line? */
   | { kind: "pair" }
   /** A second description of a piece that has one. */
-  | { kind: "conflict"; item: string; text: string }
+  | { kind: "conflict"; item: string; text: string; photos?: string[] }
   | { kind: "remove"; item: string }
   /** Photos of an earlier visit. */
   | { kind: "restore" };
@@ -371,7 +372,14 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     if (text) notes(item, text);
   };
 
+  const addPhotos = (item: ChatItem, keys: string[]) => {
+    const room = MAX_IMAGES - item.photos.length;
+    item.photos.push(...keys.slice(0, room));
+    if (keys.length > room) say("tooManyPhotos", { max: MAX_IMAGES });
+  };
+
   const finish = () => {
+    settleConflict();
     if (openItems(s).length === 0) {
       s.question = null;
       return say("nothingYet", { kind: options.sellerKind });
@@ -407,15 +415,38 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     tell(last, text, read);
     card(last);
     notes(last, text);
+    if (corrects && corrected(last, text, read)) return;
     advance();
   };
-  const isNewPiece = (item: ChatItem, text: string, read: Partial<ChatValues>) =>
-    namesPiece(text) &&
-    Boolean(read.price || read.weight) &&
-    conflicts(item.values, read).length > 0;
-  const newPiece = (last: ChatItem | undefined, text: string) => {
+  /** Another piece, or an amount that may be no price ("qutu 10 azn"): what is known is not replaced unasked. */
+  const isNewPiece = (item: ChatItem, text: string, read: Partial<ChatValues>) => {
+    const other = conflicts(item.values, read);
+    return (
+      other.length > 0 && (namesPiece(text) || (other.includes("price") && !statesPrice(text)))
+    );
+  };
+  /** "yox, 750, 5 q": a number of a correction that found no place is asked about. */
+  const corrected = (item: ChatItem, text: string, read: Partial<ChatValues>): boolean => {
+    const [left] = looseNumbers(text, read, options);
+    if (!left || left === finenessNumber(item)) return false;
+    if (finenessesOf(item.values.metal, options).some((f) => f.fineness === Number(left)))
+      ask(item, "fineness", { edit: true });
+    else say("unclear");
+    return true;
+  };
+  const finenessNumber = (item: ChatItem) =>
+    String(options.finenesses.find((f) => f.value === item.values.fineness)?.fineness ?? "");
+  /** The question got no answer, but the seller goes on: the text is a piece of its own, not lost. */
+  const settleConflict = (): ChatItem | undefined => {
+    const q = s.question;
+    if (q?.kind !== "conflict") return undefined;
+    s.question = null;
+    together(q.photos ?? [], q.text);
+    return s.items.at(-1);
+  };
+  const newPiece = (last: ChatItem | undefined, text: string, photos?: string[]) => {
     if (last) {
-      s.question = { kind: "conflict", item: last.id, text };
+      s.question = { kind: "conflict", item: last.id, text, ...(photos && { photos }) };
       return say("ask.conflict", undefined, last.photos[0]);
     }
     together([], text);
@@ -431,6 +462,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       case "photo": {
         if (isKeep(raw)) return pick("keep");
         const item = s.items.find((i) => i.photos.includes(q.photo));
+        if (item && isNewPiece(item, raw, readMessage(raw, options))) return newPiece(item, raw);
         if (!item || !tell(item, raw)) return say("photo.choose");
         card(item);
         return advance();
@@ -482,6 +514,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
         if (saysAll(text)) forAll(item, answer);
         card(item);
         notes(item, text);
+        if (corrects && corrected(item, text, answer)) return;
         return advance();
       }
     }
@@ -492,6 +525,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       tell(item, text, read);
       card(item);
       notes(item, text);
+      if (corrects && corrected(item, text, read)) return;
       return advance();
     }
     const numbers =
@@ -533,8 +567,10 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       case "conflict": {
         const item = itemOf(q.item);
         s.question = null;
-        if (value === "new" || !item) together([], q.text);
+        const photos = q.photos ?? [];
+        if (value === "new" || !item) together(photos, q.text);
         else {
+          addPhotos(item, photos);
           tell(item, q.text);
           card(item);
         }
@@ -629,14 +665,21 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       }
       s.finishing = false;
       // An unanswered "one or several" question: the new photos join it.
+      // The photo of a piece that was described just before: it belongs to that text.
+      const described = settleConflict();
       const q = s.question;
-      const target = s.attachTo ?? (q?.kind === "field" && q.field === "photo" ? q.item : null);
+      const target =
+        s.attachTo ??
+        (described && !text && described.photos.length === 0 ? described.id : null) ??
+        (q?.kind === "field" && q.field === "photo" ? q.item : null);
       const item = target ? itemOf(target) : undefined;
       s.attachTo = null;
       if (item && !item.sent) {
-        const room = MAX_IMAGES - item.photos.length;
-        item.photos.push(...keys.slice(0, room));
-        if (keys.length > room) say("tooManyPhotos", { max: MAX_IMAGES });
+        if (text && isNewPiece(item, text, readMessage(text, options))) {
+          newPiece(item, text, keys);
+          break;
+        }
+        addPhotos(item, keys);
         if (text) tell(item, text);
         card(item);
       } else if (q?.kind === "restore" || s.group) {

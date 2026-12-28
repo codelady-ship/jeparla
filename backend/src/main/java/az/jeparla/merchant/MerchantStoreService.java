@@ -159,12 +159,16 @@ public class MerchantStoreService {
         return MerchantStoreDto.of(store);
     }
 
-    /** Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. */
+    /**
+     * Whether Jeparla may share videos of the store's pieces (#611); a real change is audited. An automatic report never
+     * replaces an answer: a page on another device may not know of it.
+     */
     @Transactional
-    public MerchantStoreDto answerVideoSharing(VideoSharing answer) {
+    public MerchantStoreDto answerVideoSharing(VideoSharing answer, boolean automatic) {
         Store store = merchantStores.own();
         locks.lock(store);
-        if (store.getVideoSharing() != answer) {
+        boolean keep = automatic && store.getVideoSharing() != null;
+        if (!keep && store.getVideoSharing() != answer) {
             store.answerVideoSharing(answer, clock.instant());
             audit.record("VIDEO_SHARING_ANSWERED", AuditTargetType.STORE, store.getId(), store.getName(), null,
                     "{\"answer\":\"" + answer + "\"}");

@@ -91,12 +91,18 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     private static final String NOT_PRICE_WORDS = "kohne|evvelki|old price|(?<!\\p{L})was(?!\\p{L})|стар\\p{L}*\\s+цен"
             + "|раньше|endirim|discount|скидк|(?:catdirilma|delivery|shipping|доставк)"
             + "(?!\\p{L}*\\s+(?:pulsuz|odenissiz|daxil|ile(?!\\p{L})|var(?!\\p{L}|\\s*:)|free|included|бесплатн|включен))";
+    /** A part of the price: "ayda 45 AZN", "ilkin ödəniş 100 AZN", "beh 50 AZN". */
+    private static final String INSTALMENT = "(?<!\\p{L})(?:ayda|ayliq|ilkin|avans|beh(?!\\p{L}{3})|per month|monthly"
+            + "|deposit|в месяц|ежемесячн|первонач|задаток|аванс)";
+    /** "hissə-hissə 45 AZN"; after the amount it says only how one may pay. */
+    private static final String IN_PARTS = "(?<!\\p{L})(?:hisse[\\s-]+hisse|taksit|рассрочк|instal?lment)";
     private static final String REGION = "(?<!\\p{L})(?:rayon|bolge|region|район|регион)";
-    private static final Pattern NOT_THE_PRICE = Pattern.compile(NOT_PRICE_WORDS + "|" + REGION
+    private static final Pattern NOT_THE_PRICE = Pattern.compile(NOT_PRICE_WORDS + "|" + INSTALMENT + "|"
+            + IN_PARTS + "|" + REGION
             + "(?!u(?!\\p{L}))");
     /** "10 AZN rayonlar" is a fee; "480 AZN rayonlara göndərilir" is the price. */
     private static final Pattern NOT_THE_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:" + REGION
-            + "\\p{L}*\\s*(?:$|[,;.)])|(?:" + REGION + "\\p{L}*\\s+)?(?:" + NOT_PRICE_WORDS + "))");
+            + "\\p{L}*\\s*(?:$|[,;.)])|(?:" + REGION + "\\p{L}*\\s+)?(?:" + NOT_PRICE_WORDS + "|" + INSTALMENT + "))");
     /** "Çatdırılma pulsuz 100 AZN-dən": from which amount the delivery is free. */
     private static final Pattern DELIVERY = Pattern.compile("catdirilma|delivery|shipping|доставк");
     private static final Pattern FROM_AMOUNT = Pattern.compile(

@@ -329,6 +329,30 @@ test.describe("seller chat", () => {
     await expect.poll(() => sharing).toEqual(["TOLD"]);
   });
 
+  test("a page left while sending does not report the video notice as seen", async ({ page }) => {
+    const { sharing } = await stubApi(page);
+    let answered = false;
+    await page.route("**/api/merchant/products", async (r) => {
+      await new Promise((done) => setTimeout(done, 2500));
+      await r.fulfill({ json: { id: 900 } });
+      answered = true;
+    });
+    await signIn(page);
+    const hand = new Hand(page);
+    await hand.photo(PHOTOS[3]);
+    await hand.say("Qızıl sırğa 585, 2,8 q, 520 azn");
+    await expect(page.getByText("Hamısı budursa").last()).toBeVisible();
+    await hand.tap("Bitdi");
+    // The list before sending names the values, not only the piece.
+    await expect(page.getByRole("log").getByText(/Sırğalar, Qızıl, 585.*520/)).toBeVisible();
+    await page.getByRole("button", { name: "1 məhsulu yoxlamaya göndər" }).click();
+    await page.getByRole("link", { name: "Geri", exact: true }).click();
+    await page.waitForURL("**/az/merchant");
+    await expect.poll(() => answered).toBe(true);
+    await page.waitForTimeout(1000);
+    expect(sharing).toEqual([]);
+  });
+
   test("dark theme and the other languages at 360 px", async ({ page }) => {
     test.skip(!isPhone(page));
     await page.setViewportSize({ width: 360, height: 740 });

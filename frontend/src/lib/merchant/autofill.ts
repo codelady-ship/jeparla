@@ -108,11 +108,17 @@ const NEW_PRICE_AFTER =
   /^\s*\(?\s*(?:endirimden\s+sonra|endirim\s+qiymeti|after discount|после скидки)(?!\s*[:\-–—]?\s*\d)/u;
 /** An old price, a discount or a delivery fee. */
 const NOT_THE_PRICE = String.raw`kohne|evvelki|old price|(?<!\p{L})was(?!\p{L})|стар\p{L}*\s+цен|раньше|endirim|discount|скидк|(?:catdirilma|delivery|shipping|доставк)(?!\p{L}*\s+(?:pulsuz|odenissiz|daxil|ile(?!\p{L})|var(?!\p{L}|\s*:)|free|included|бесплатн|включен))`;
+/** A part of the price: "ayda 45 AZN", "ilkin ödəniş 100 AZN", "beh 50 AZN". */
+const INSTALMENT = String.raw`(?<!\p{L})(?:ayda|ayliq|ilkin|avans|beh(?!\p{L}{3})|per month|monthly|deposit|в месяц|ежемесячн|первонач|задаток|аванс)`;
+/** "hissə-hissə 45 AZN"; after the amount it says only how one may pay. */
+const IN_PARTS = String.raw`(?<!\p{L})(?:hisse[\s-]+hisse|taksit|рассрочк|instal?lment)`;
 const REGION = String.raw`(?<!\p{L})(?:rayon|bolge|region|район|регион)`;
-const NOT_THE_PRICE_BEFORE = re(String.raw`${NOT_THE_PRICE}|${REGION}(?!u(?!\p{L}))`);
+const NOT_THE_PRICE_BEFORE = re(
+  String.raw`${NOT_THE_PRICE}|${INSTALMENT}|${IN_PARTS}|${REGION}(?!u(?!\p{L}))`,
+);
 /** "10 AZN rayonlar" is a fee; "480 AZN rayonlara göndərilir" is the price. */
 const NOT_THE_PRICE_AFTER = re(
-  String.raw`^\s*\(?\s*(?:${REGION}\p{L}*\s*(?:$|[,;.)])|(?:${REGION}\p{L}*\s+)?(?:${NOT_THE_PRICE}))`,
+  String.raw`^\s*\(?\s*(?:${REGION}\p{L}*\s*(?:$|[,;.)])|(?:${REGION}\p{L}*\s+)?(?:${NOT_THE_PRICE}|${INSTALMENT}))`,
 );
 /** "Çatdırılma pulsuz 100 AZN-dən": from which amount the delivery is free. */
 const DELIVERY = /catdirilma|delivery|shipping|доставк/u;

@@ -284,3 +284,17 @@ describe("what the store tests of #611 found", () => {
     ).toBeUndefined();
   });
 });
+
+it("a number that may be a price or a count is no fineness or weight (#622)", () => {
+  for (const text of [
+    "sırğa 3,2 q, 750",
+    "üzük 3,2 q 750-yə verirəm",
+    "sırğa 3 q, 100 azn, 750 ədəd var",
+    "üzük 750",
+  ])
+    expect(finenessSaid(text, "GOLD", options), text).toBeNull();
+  expect(finenessSaid("alyans cüt 585", "GOLD", options)).toBe("2");
+  expect(finenessSaid("alyans 585, 450 azn", "GOLD", options)).toBe("2");
+  expect(readAnswer("weight", "585", gold, options)).toBeNull();
+  expect(readAnswer("weight", "585 q", gold, options)?.weight).toBe("585");
+});
