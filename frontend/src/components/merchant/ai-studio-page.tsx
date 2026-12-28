@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { aiStudioApi } from "@/lib/api/ai";
+import { aiSourceImages } from "@/lib/merchant/backend";
 import { merchantContext } from "@/lib/merchant/server";
 import { AiStudio } from "./ai-studio";
 import { MerchantIntl } from "./merchant-shell";
@@ -64,7 +65,7 @@ export async function AiStudioPage({ id }: { id: string }) {
         <AiStudio
           productId={productId}
           status={status}
-          images={product.input.images.map((img) => ({ id: String(img.id), url: img.url }))}
+          images={aiSourceImages(product.input.images)}
           jobs={jobs}
           models={models}
         />

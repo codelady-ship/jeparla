@@ -583,7 +583,7 @@ export const az: GuideTexts = {
           {
             type: "ul",
             items: [
-              'Bijuteriya məhsulu kartda və məhsul səhifəsində "Bijuteriya" nişanı ilə göstərilir; metal və əyar əvəzinə material yazılır.',
+              'Bijuteriya məhsulu kartda və məhsul səhifəsində "Bijuteriya" və ya öz metalının adı (məsələn, "Polad") ilə göstərilir; metal və əyar əvəzinə material yazılır.',
               "Bijuteriyanın qiyməti sabitdir: onu mağaza təyin edir, metal məzənnəsinə bağlanmır.",
               'Bijuteriya satan mağazadan sənəd tələb olunmur. Satıcını Jeparla komandası yoxlayır, "Sənədlər yoxlanılıb" nişanı isə göstərilmir.',
             ],

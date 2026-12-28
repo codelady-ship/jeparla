@@ -34,10 +34,18 @@ public final class DraftDtos {
     public record PdfRequest(@NotBlank @Size(max = 255) String key) {
     }
 
-    /** A draft with a short-lived link to its photo (private bucket) and the suggestions of its PDF page. */
-    @Schema(name = "MerchantDraft", requiredProperties = {"id", "source", "imageUrl", "imageUrlExpiresAt", "width",
-            "height", "createdAt"})
-    public record DraftDto(long id, String source, String imageUrl, Instant imageUrlExpiresAt, int width, int height,
+    /** {@code PUT /merchant/drafts/{id}/text}: what the seller wrote about the photo (#611); blank clears it. */
+    public record TextRequest(@NotNull @Size(max = 4000) String text, @Positive Long noteId) {
+    }
+
+    /**
+     * A draft with a short-lived link to its photo (private bucket) and the suggestions of its PDF page. A TEXT draft
+     * has no photo: the link and the size are null.
+     */
+    @Schema(name = "MerchantDraft", requiredProperties = {"id", "source", "createdAt"})
+    public record DraftDto(long id, String source, @Schema(nullable = true) String imageUrl,
+            @Schema(nullable = true) Instant imageUrlExpiresAt, @Schema(nullable = true) Integer width,
+            @Schema(nullable = true) Integer height,
             @Schema(nullable = true) Integer pdfPage, @Schema(nullable = true) String suggestedName,
             @Schema(nullable = true, example = "1250.50") String suggestedPrice,
             @Schema(nullable = true, example = "4.200") String suggestedWeight,

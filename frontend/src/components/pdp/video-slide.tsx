@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 /** The clip of a product as the gallery shows it; `length` is already text ("0:08"). */
 export type GalleryVideo = {
@@ -44,6 +45,7 @@ export function VideoSlide({
   sizes,
   labels,
   active = true,
+  onCard = false,
 }: {
   video: GalleryVideo;
   /** The cover photo; null for a product without photos. */
@@ -53,6 +55,8 @@ export function VideoSlide({
   sizes: string;
   labels: VideoLabels;
   active?: boolean;
+  /** On a card with badges of its own at the top: these stand below the play button, then under the card's. */
+  onCard?: boolean;
 }) {
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -96,7 +100,12 @@ export function VideoSlide({
         </button>
       )}
       {/* Outside the button: its name is the aria-label, not this visible text (WCAG 2.5.3). */}
-      <div className="pointer-events-none absolute top-3 left-3 z-20 flex flex-col items-start gap-1">
+      <div
+        className={cn(
+          "pointer-events-none absolute z-20 flex flex-col items-start gap-1",
+          !onCard ? "top-3 left-3" : started ? "top-14 left-2" : "bottom-2 left-2",
+        )}
+      >
         <Badge variant="secondary">
           <Video aria-hidden />
           {labels.badge}

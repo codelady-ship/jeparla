@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { aiSourceImages, toProductInput, type BackendProduct } from "@/lib/merchant/backend";
 import type { AiJob, AiModel, AiStatus } from "@/types/ai";
 import az from "../../../messages/az.json";
 import { AiStudio } from "./ai-studio";
@@ -31,7 +32,26 @@ const MODEL: AiModel = {
   images: [{ id: 10, url: "/m1.jpg", pose: "NECK", width: 800, height: 1000 }],
 };
 
-const IMAGES = [{ id: "5", url: "/original.jpg" }];
+/** The photos as the studio page gets them: stored product, form input ("img5"), studio (#531). */
+const IMAGES = aiSourceImages(
+  toProductInput(
+    {
+      id: 7,
+      categoryId: 1,
+      name: { az: "Uzuk", en: null, ru: null },
+      images: [
+        { id: 4, url: "/ai-cover.jpg", sortOrder: 0, aiGenerated: true },
+        { id: 5, url: "/original.jpg", sortOrder: 1 },
+        { id: 12, url: "/second.jpg", sortOrder: 2 },
+      ],
+      variants: [],
+      stones: [],
+    } as unknown as BackendProduct,
+    [],
+  ).images,
+);
+
+afterEach(() => vi.unstubAllGlobals());
 
 const renderStudio = (status: AiStatus, jobs: AiJob[] = []) =>
   render(
@@ -61,6 +81,27 @@ describe("AiStudio (#315, #316)", () => {
     renderStudio(OFF);
     const samples = screen.getByRole("heading", { name: t.samples.title }).parentElement!;
     expect(within(samples).getAllByText(t.samples.badge)).toHaveLength(3);
+  });
+
+  it("starts on the first original, offers no AI photo and sends the numeric id (#531)", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      Response.json({ errors: { form: "ai.quota" } }, { status: 429 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    renderStudio(ON);
+    const photos = within(screen.getByRole("radiogroup", { name: t.sourceLegend })).getAllByRole(
+      "radio",
+    );
+    expect(photos.map((p) => p.getAttribute("value"))).toEqual(["5", "12"]);
+    expect(photos[0]).toBeChecked();
+    fireEvent.click(photos[1]);
+    fireEvent.click(screen.getByRole("button", { name: t.create }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toMatchObject({
+      productId: 7,
+      sourceImageId: 12,
+    });
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 
   it("shows the original next to a result waiting for review", () => {

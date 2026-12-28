@@ -1,6 +1,7 @@
 import { USING_MOCK } from "@/lib/api";
 import { merchantApi } from "@/lib/api/merchant";
 import { problemResponse } from "@/lib/api/problem";
+import { renewCatalog } from "@/lib/api/catalog-cache";
 import { userFetch } from "@/lib/auth/backend";
 import { readJson, requestLocale } from "@/lib/auth/server";
 import { toggledStatus } from "@/lib/merchant/filter";
@@ -9,7 +10,7 @@ import { merchantOr401 } from "@/lib/merchant/server";
 
 /**
  * PATCH /api/v1/merchant/products/{id}/status: pause a live product or put a paused one
- * back. Products are never deleted (PLAN 5.2). The backend enforces the allowed transitions.
+ * back. The public pages follow at once. The backend enforces the allowed transitions.
  */
 export async function PATCH(
   request: Request,
@@ -30,6 +31,7 @@ export async function PATCH(
         canRefresh: true,
         locale: requestLocale(request),
       });
+      renewCatalog();
       return Response.json({ id: p.id, status: p.status });
     } catch (e) {
       return problemResponse(e);

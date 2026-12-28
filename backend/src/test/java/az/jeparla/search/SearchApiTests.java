@@ -88,7 +88,8 @@ class SearchApiTests {
     @Test
     void uzukUzukAndUzkFindTheSameRings() throws Exception {
         JsonNode exact = search("üzük", "size", "96");
-        assertThat(slugs(exact.get("categories"))).containsExactly("uzukler", "nisan-uzukleri", "toy-uzukleri");
+        assertThat(slugs(exact.get("categories")))
+                .containsExactly("uzukler", "nisan-uzukleri", "toy-uzukleri", "diger-uzukler");
         assertThat(exact.get("products").get("totalElements").longValue()).isPositive();
         for (String q : List.of("uzuk", "UZUK", "Üzük", "uzk")) {
             JsonNode other = search(q, "size", "96");
@@ -233,7 +234,7 @@ class SearchApiTests {
 
         JsonNode categories = search("üzük", "type", "categories");
         assertThat(categories.get("stores")).isEmpty();
-        assertThat(categories.get("categories")).hasSize(3);
+        assertThat(categories.get("categories")).hasSize(4);
         assertThat(categories.get("products").get("totalElements").longValue()).isZero();
     }
 
@@ -243,7 +244,7 @@ class SearchApiTests {
             JsonNode result = search(q);
             assertThat(result.get("query").stringValue()).isEqualTo(q);
             assertThat(result.get("stores")).hasSize(6);
-            assertThat(result.get("categories")).hasSize(12);
+            assertThat(result.get("categories")).hasSize(17);
             assertThat(result.get("products").get("totalElements").longValue()).isEqualTo(60);
             assertThat(ids(result.get("products").get("content"))).first().isEqualTo(1L);
         }
@@ -287,14 +288,16 @@ class SearchApiTests {
             JsonNode page = json(get("/api/v1/products/" + product.get("slug").stringValue()));
             assertThat(product.get("priceFrom")).isEqualTo(page.get("priceFrom"));
             assertThat(product.get("name")).isEqualTo(page.get("name"));
-            assertThat(product.get("materialKind")).isEqualTo(page.get("materialKind"));
+            for (String made : List.of("material", "metal", "fineness")) {
+                assertThat(product.get(made)).isEqualTo(page.get(made));
+            }
             assertThat(product.propertyNames())
-                    .containsExactlyInAnyOrder("slug", "name", "priceFrom", "materialKind");
+                    .containsExactlyInAnyOrder("slug", "name", "priceFrom", "material", "metal", "fineness");
         }
-        // Bijouterie is told apart from precious pieces already in the suggestions (#466).
+        // The material is named already in the suggestions (#639).
         JsonNode steel = suggest("Paslanmaz polad").get("products").get(0);
         assertThat(steel.get("slug").stringValue()).isEqualTo("qolbaqlar-polad-60");
-        assertThat(steel.get("materialKind").stringValue()).isEqualTo("FASHION");
+        assertThat(steel.get("material").stringValue()).isEqualTo("STAINLESS_STEEL");
         // The same ranking as the search page: the suggestions are its first products.
         List<String> searched = slugs(search("qızıl").get("products").get("content")).subList(0, 5);
         assertThat(slugs(result.get("products"))).isEqualTo(searched);

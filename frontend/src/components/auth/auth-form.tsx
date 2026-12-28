@@ -8,6 +8,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
 import { postAuth } from "@/lib/auth/actions";
+import { leaveTo } from "@/lib/auth/leave";
 import {
   fieldErrors,
   forgotSchema,
@@ -125,7 +126,7 @@ export function AuthForm({
       }
       const result = await postAuth(endpoint, data);
       if (result.ok) {
-        router.replace(safeNext(next) ?? homeFor(result.session.role));
+        void leaveTo(router, safeNext(next) ?? homeFor(result.session.role));
         return;
       }
       setErrors(result.errors);

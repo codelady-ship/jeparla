@@ -11,6 +11,7 @@ import az.jeparla.auth.CurrentUser;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.i18n.Language;
+import az.jeparla.common.i18n.SearchText;
 import az.jeparla.common.storage.ImageUrls;
 import az.jeparla.merchant.ReviewRequests;
 import az.jeparla.notification.NotificationKind;
@@ -20,7 +21,9 @@ import az.jeparla.product.MaterialKind;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductFirstPublished;
 import az.jeparla.product.ProductRepository;
+import az.jeparla.product.ProductSpecifications;
 import az.jeparla.product.ProductStatus;
+import az.jeparla.sample.SampleStores;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.StoreStatus;
@@ -31,6 +34,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -57,7 +61,8 @@ public class AdminModerationService {
 
     private static final int MAX_PAGE_SIZE = 100;
     private static final int MIN_REASON = 10;
-    private static final String STORE_LINK = "/merchant/store";
+    private static final int MAX_WORDS = 8;
+    private static final String STORE_LINK = "/merchant/profile";
     private static final String PRODUCTS_LINK = "/merchant/products";
 
     private final StoreRepository stores;
@@ -71,11 +76,12 @@ public class AdminModerationService {
     private final ApplicationEventPublisher events;
     private final ReviewRequests reviewRequests;
     private final CatalogLocks locks;
+    private final SampleStores samples;
 
     public AdminModerationService(StoreRepository stores, ProductRepository products,
             SellerDeclarationRepository declarations, AuditLogRepository auditLogs, AuditService audit,
             NotificationService notifications, ImageUrls imageUrls, Clock clock, ApplicationEventPublisher events,
-            ReviewRequests reviewRequests, CatalogLocks locks) {
+            ReviewRequests reviewRequests, CatalogLocks locks, SampleStores samples) {
         this.reviewRequests = reviewRequests;
         this.stores = stores;
         this.products = products;
@@ -87,6 +93,7 @@ public class AdminModerationService {
         this.clock = clock;
         this.events = events;
         this.locks = locks;
+        this.samples = samples;
     }
 
     // ------------------------------------------------------------------ stores
@@ -137,6 +144,8 @@ public class AdminModerationService {
         String reason = null;
         if (to == StoreStatus.APPROVED) {
             store.approve(clock.instant());
+            // A link given out while this store was refused must not hand its page to somebody else now (#646).
+            samples.revokeLinks(store.getId());
         } else {
             reason = requireReason(request.reason());
             store.setStatus(to);
@@ -212,12 +221,19 @@ public class AdminModerationService {
 
     // ------------------------------------------------------------------ products
 
-    /** Products with {@code status} (default IN_REVIEW), the longest waiting first. */
+    /**
+     * Products in any of {@code statuses} (default IN_REVIEW) that are not deleted. {@code q}: every word is part of
+     * the product's names or of the store's name or city (folded, so "uzuk" finds "üzük"). The review queue comes
+     * with the longest waiting first, every other list with the newest product first.
+     */
     @Transactional(readOnly = true)
-    public PageDto<AdminProductDto> products(ProductStatus status, int page, int size) {
-        PageRequest request = pageRequest(page, size, Sort.by("submittedAt", "id"));
-        return PageDto.of(products.findByStatus(status == null ? ProductStatus.IN_REVIEW : status, request),
-                this::productDto);
+    public PageDto<AdminProductDto> products(List<ProductStatus> statuses, String q, int page, int size) {
+        Set<ProductStatus> wanted = statuses == null || statuses.isEmpty() ? Set.of(ProductStatus.IN_REVIEW)
+                : Set.copyOf(statuses);
+        Sort sort = wanted.equals(Set.of(ProductStatus.IN_REVIEW)) ? Sort.by("submittedAt", "id")
+                : Sort.by(Sort.Direction.DESC, "id");
+        return PageDto.of(products.findAllMatching(ProductSpecifications.moderation(wanted,
+                SearchText.words(q, MAX_WORDS)), pageRequest(page, size, sort)), this::productDto);
     }
 
     @Transactional
@@ -259,12 +275,14 @@ public class AdminModerationService {
                 requireStatus(from, ProductStatus.IN_REVIEW);
                 reason = requireReason(request.reason());
                 product.returnToSeller(reason);
+                samples.refuseProduct(product.getId());
                 kind = NotificationKind.PRODUCT_RETURNED;
             }
             default -> {
                 requireStatus(from, ProductStatus.APPROVED);
                 reason = requireReason(request.reason());
                 product.deactivate(reason);
+                samples.refuseProduct(product.getId());
                 kind = NotificationKind.PRODUCT_DEACTIVATED;
             }
         }
@@ -284,15 +302,21 @@ public class AdminModerationService {
 
     // ------------------------------------------------------------------ audit
 
-    /** The audit log, newest first; optionally of one target. */
+    /**
+     * The audit log, newest first; optionally of one kind of target, or of one target. {@code q} (not with a target
+     * id): every word is part of the target's name, the actor or the reason.
+     */
     @Transactional(readOnly = true)
-    public PageDto<AuditLogDto> auditLog(AuditTargetType targetType, String targetId, int page, int size) {
+    public PageDto<AuditLogDto> auditLog(AuditTargetType targetType, String targetId, String q, int page, int size) {
         PageRequest request = pageRequest(page, size, Sort.unsorted());
         if (targetType != null && targetId != null && !targetId.isBlank()) {
             return PageDto.of(auditLogs.findByTargetTypeAndTargetIdOrderByCreatedAtDesc(targetType, targetId.strip(),
                     request), AuditLogDto::of);
         }
-        return PageDto.of(auditLogs.findAllByOrderByCreatedAtDesc(request), AuditLogDto::of);
+        List<String> types = (targetType == null ? List.of(AuditTargetType.values()) : List.of(targetType)).stream()
+                .map(Enum::name).toList();
+        return PageDto.of(auditLogs.search(types, String.join(" ", SearchText.words(q, MAX_WORDS)), request),
+                AuditLogDto::of);
     }
 
     // ------------------------------------------------------------------ helpers

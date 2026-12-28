@@ -16,8 +16,10 @@ import {
 import { sendJson } from "@/lib/merchant/client";
 import { notices } from "@/lib/notice";
 import type { AdminCategory, AdminCollection, AdminFineness, SynonymPair } from "@/types/admin";
-import type { LocalizedText, MetalType } from "@/types/api";
+import type { LocalizedText, MetalType, Page } from "@/types/api";
 import { AdminDialog, Field, fieldClass, useAdminForm } from "./admin-dialog";
+import { EmptyFiltered, SearchBox } from "./list-toolbar";
+import { ListPager, useServerFilter, useServerRows } from "./server-list";
 
 const METALS: MetalType[] = ["GOLD", "SILVER", "PLATINUM", "PALLADIUM"];
 const LANGS = ["az", "en", "ru"] as const;
@@ -31,19 +33,22 @@ export function CatalogSettings({
   collections,
   finenesses,
   synonyms,
+  synonymQuery,
 }: {
   categories: AdminCategory[];
   /** Occasion collections (#115), hidden ones too, in order. */
   collections: AdminCollection[];
   finenesses: AdminFineness[];
-  synonyms: SynonymPair[];
+  /** One page of pairs, found for `synonymQuery`. */
+  synonyms: Page<SynonymPair>;
+  synonymQuery: string;
 }) {
   return (
     <div className="flex flex-col gap-10">
       <Categories initial={categories} />
       <Collections initial={collections} />
       <Finenesses initial={finenesses} />
-      <Synonyms initial={synonyms} />
+      <Synonyms data={synonyms} query={synonymQuery} />
     </div>
   );
 }
@@ -598,9 +603,10 @@ function Finenesses({ initial }: { initial: AdminFineness[] }) {
 
 // ---------------------------------------------------------------- synonyms
 
-function Synonyms({ initial }: { initial: SynonymPair[] }) {
+function Synonyms({ data, query }: { data: Page<SynonymPair>; query: string }) {
   const t = useTranslations("Admin");
-  const [rows, setRows] = useState(initial);
+  const [rows, setRows] = useServerRows(data.content);
+  const filter = useServerFilter<"ALL">(query, "ALL", "ALL");
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
   const [synonym, setSynonym] = useState("");
@@ -614,7 +620,7 @@ function Synonyms({ initial }: { initial: SynonymPair[] }) {
       { term, synonym },
     );
     if (!created) return;
-    setRows((all) => [...all, created]);
+    setRows((all) => [created, ...all]);
     setOpen(false);
     notices.show(t("catalog.added", { name: `${created.term} = ${created.synonym}` }));
   }
@@ -636,8 +642,17 @@ function Synonyms({ initial }: { initial: SynonymPair[] }) {
         />
       }
     >
+      <SearchBox label={t("catalog.searchSynonyms")} value={filter.q} onChange={filter.setQ} />
       {rows.length === 0 ? (
-        <Empty text={t("catalog.noSynonyms")} />
+        query ? (
+          <EmptyFiltered
+            text={t("emptyFiltered")}
+            clearLabel={t("clearFilters")}
+            onClear={filter.clear}
+          />
+        ) : (
+          <Empty text={t("catalog.noSynonyms")} />
+        )
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {rows.map((p) => {
@@ -663,6 +678,7 @@ function Synonyms({ initial }: { initial: SynonymPair[] }) {
           })}
         </ul>
       )}
+      <ListPager path="/admin/catalog" data={data} query={query} />
       <AdminDialog
         open={open}
         onOpenChange={setOpen}

@@ -166,6 +166,11 @@ export function StoresList({
                       </p>
                     )}
                     <MapCheck row={row} />
+                    {row.videoSharing && (
+                      <p className="text-xs text-muted-foreground">
+                        {t("videoSharing.line", { answer: t(`videoSharing.${row.videoSharing}`) })}
+                      </p>
+                    )}
                     <div className="flex items-baseline gap-2 text-xs">
                       <span className="text-muted-foreground">{t("stores.colTaxId")}</span>
                       <TaxIdState row={row} onChecked={checked} />
@@ -222,6 +227,13 @@ export function StoresList({
                             : `${row.city} · ${t("stores.products", { count: row.productCount })}`}
                         </span>
                         <MapCheck row={row} />
+                        {row.videoSharing && (
+                          <p className="text-xs text-muted-foreground">
+                            {t("videoSharing.line", {
+                              answer: t(`videoSharing.${row.videoSharing}`),
+                            })}
+                          </p>
+                        )}
                         {row.note && <Note label={t("note")} text={row.note} />}
                       </div>
                     </th>

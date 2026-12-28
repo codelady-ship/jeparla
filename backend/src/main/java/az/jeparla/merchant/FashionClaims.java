@@ -61,11 +61,11 @@ final class FashionClaims {
     /** Word starts that name a precious metal or stone. */
     private static final List<String> CLAIM_PREFIXES = List.of(
             // Azerbaijani, Turkish
-            "qizil", "gumus", "platin", "brilyant", "almaz", "pirlanta", "elmas",
+            "qizil", "gumus", "platin", "palladi", "brilyant", "almaz", "pirlanta", "elmas",
             // English and other Latin spellings
             "brilliant", "brillant", "diamond", "gold", "silver", "sterling",
             // Russian, also in Latin transliteration
-            "золот", "серебр", "платин", "бриллиант", "брилл", "алмаз", "zolot", "serebr");
+            "золот", "серебр", "платин", "паллади", "бриллиант", "брилл", "алмаз", "zolot", "serebr");
 
     /** Whole words that name a metal but whose start is also a common word: Turkish "altınlı". */
     private static final Set<String> CLAIM_WORDS = Set.of("altinli");

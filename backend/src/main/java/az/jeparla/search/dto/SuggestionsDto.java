@@ -2,7 +2,8 @@ package az.jeparla.search.dto;
 
 import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.common.dto.MoneyDto;
-import az.jeparla.product.MaterialKind;
+import az.jeparla.product.FashionMaterial;
+import az.jeparla.product.Metal;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
@@ -29,8 +30,13 @@ public record SuggestionsDto(
     public record CategorySuggestion(String slug, LocalizedTextDto name) {
     }
 
-    /** {@code Pick<ProductSummary, "slug" | "name" | "priceFrom" | "materialKind">}; priceFrom is the cheapest live variant. */
-    @Schema(name = "ProductSuggestion", requiredProperties = {"slug", "name", "priceFrom", "materialKind"})
-    public record ProductSuggestion(String slug, LocalizedTextDto name, MoneyDto priceFrom, MaterialKind materialKind) {
+    /** What a suggestion row names: the piece, its material and the price of its cheapest live variant. */
+    @Schema(name = "ProductSuggestion", requiredProperties = {"slug", "name", "priceFrom", "material", "metal",
+            "fineness"})
+    public record ProductSuggestion(String slug, LocalizedTextDto name, MoneyDto priceFrom,
+            @Schema(nullable = true, description = "FASHION only") FashionMaterial material,
+            @Schema(nullable = true, description = "Null for FASHION") Metal metal,
+            @Schema(nullable = true, description = "Fineness of the cheapest variant; null for FASHION", example = "585")
+            Integer fineness) {
     }
 }

@@ -16,8 +16,8 @@ import jakarta.validation.constraints.Size;
  *                   (#128): yes = PRECIOUS, no, bijouterie or handmade = FASHION, both = MIXED
  * @param codeAccepted the wizard checkbox "I accept the seller code of conduct" (#107); true records the
  *                   acceptance of the current version, anything else leaves it to the cabinet
- * @param taxId      the VOEN, 10 digits: required when the store sells precious jewelry (PRECIOUS, MIXED),
- *                   optional for a bijouterie or handmade seller (FASHION, #317); blank means none
+ * @param taxId      the VOEN, 10 digits, optional for every kind of store (#638); blank means none
+ * @param sampleToken the token of a take-over link (#646), or null; never logged
  */
 public record StoreRequest(
         @NotBlank @Size(min = 2, max = 80) String name,
@@ -31,7 +31,8 @@ public record StoreRequest(
         @NotNull LegalType legalType,
         @Pattern(regexp = "^([0-9]{10})?$") String taxId,
         @NotNull SellerKind sellerKind,
-        Boolean codeAccepted) {
+        Boolean codeAccepted,
+        @Size(max = 128) String sampleToken) {
 
     /** The VOEN as stored: null when the seller gave none. */
     public String taxIdOrNull() {

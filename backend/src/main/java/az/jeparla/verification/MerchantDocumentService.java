@@ -13,6 +13,8 @@ import az.jeparla.common.storage.ObjectStorage;
 import az.jeparla.common.storage.ObjectStorage.PresignedUpload;
 import az.jeparla.common.storage.ObjectStorage.StoredObject;
 import az.jeparla.common.storage.StagedUploadChangedException;
+import az.jeparla.notification.AdminNotices;
+import az.jeparla.notification.NotificationKind;
 import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.Product;
@@ -108,13 +110,15 @@ public class MerchantDocumentService {
     private final AuditService audit;
     private final DocumentProperties properties;
     private final CatalogLocks locks;
+    private final AdminNotices adminNotices;
     private final Clock clock;
 
     public MerchantDocumentService(StoreRepository stores, UserRepository users, ProductAccess productAccess,
             VerificationDocumentRepository documents, DocumentUploadSlotRepository slots,
             SellerDeclarationRepository declarations, VerificationChecks checks, DeclarationText declarationText,
             ObjectStorage storage, AuditService audit, DocumentProperties properties, CatalogLocks locks,
-            Clock clock) {
+            AdminNotices adminNotices, Clock clock) {
+        this.adminNotices = adminNotices;
         this.stores = stores;
         this.users = users;
         this.productAccess = productAccess;
@@ -277,6 +281,7 @@ public class MerchantDocumentService {
                         + ",\"checkKind\":\"" + document.getCheckKind() + "\",\"kind\":\"" + document.getKind()
                         + "\",\"sizeBytes\":" + document.getSizeBytes() + ",\"sha256\":\"" + sha256
                         + "\",\"declarationId\":" + declaration.getId() + "}");
+        adminNotices.tell(NotificationKind.ADMIN_DOCUMENT_SENT, store.getId(), store.getName());
         // Registered before the move: a move that succeeded on the server but failed in the client still removes
         // the private copy when the transaction rolls back (#158).
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {

@@ -61,20 +61,7 @@ export function ListToolbar<S extends string>({
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-      <div className="relative flex-1">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          aria-label={labels.search}
-          placeholder={labels.search}
-          value={filter.q}
-          onChange={(e) => filter.setQ(e.target.value)}
-          className="h-11 pl-9"
-        />
-      </div>
+      <SearchBox label={labels.search} value={filter.q} onChange={filter.setQ} />
       <FilterSelect
         label={labels.status}
         value={filter.status}
@@ -82,6 +69,33 @@ export function ListToolbar<S extends string>({
         onChange={filter.setStatus}
       />
       {children}
+    </div>
+  );
+}
+
+export function SearchBox({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="relative flex-1">
+      <Search
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+      />
+      <Input
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-11 pl-9"
+      />
     </div>
   );
 }

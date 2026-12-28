@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid";
+import { countSamples, isSample } from "@/lib/samples/catalog";
+import { listCatalog, preparedStores } from "@/lib/samples/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
@@ -42,25 +44,32 @@ export async function Catalog({
   // UI state (chips, links) leaves the fixed category out; the API query includes it. The
   // collection is never a URL parameter (parseFilters drops it): it is the page itself.
   const filters = category ? { ...parsed, category: undefined } : parsed;
-  const [t, tc, locale, page, categories, stores, finenesses] = await Promise.all([
+  const [t, tc, locale, real, stores, finenesses, prepared] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Common"),
     getLocale(),
-    api.listProducts({
+    api.listCategories(),
+    api.listStores(),
+    api.listFinenesses(),
+    preparedStores(),
+  ]);
+  const page = await listCatalog(
+    {
       ...filters,
       ...(category && { category }),
       ...(collection && { collection }),
       size: PAGE_SIZE,
-    }),
-    api.listCategories(),
-    api.listStores(),
-    api.listFinenesses(),
-  ]);
+    },
+    real,
+  );
+  const categories = countSamples(real, prepared);
   const data: FilterData = {
     categories,
-    stores,
+    stores: [...stores, ...prepared],
     finenesses,
-    cities: [...new Set(stores.map((s) => s.city))].sort((a, b) => a.localeCompare(b, locale)),
+    cities: [...new Set([...stores, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
+      a.localeCompare(b, locale),
+    ),
   };
   const activeCount = activeFilters(filters).length;
   const suggestions = categories
@@ -73,16 +82,18 @@ export async function Catalog({
   return (
     <FiltersProvider>
       <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
-        {/* The products on this page of results, in order (schema.org ItemList). */}
+        {/* The products on this page of results, in order (schema.org ItemList), without the prepared ones, whose
+            pages are not indexed. */}
         {!preview && (
           <JsonLd
             data={[
               itemList(
                 listName,
-                page.content.map((p) => ({
-                  name: p.name[locale],
-                  path: `/${locale}/products/${p.slug}`,
-                })),
+                page.content.flatMap((p) =>
+                  isSample(p)
+                    ? []
+                    : { name: p.name[locale], path: `/${locale}/products/${p.slug}` },
+                ),
               ),
             ]}
           />

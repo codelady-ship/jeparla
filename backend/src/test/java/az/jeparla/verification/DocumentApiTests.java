@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -576,6 +577,18 @@ class DocumentApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.decidedBy").value(second));
         assertThat(jdbc.queryForObject("SELECT status FROM stores WHERE id = ?", String.class, seller.storeId()))
                 .isEqualTo("BLOCKED");
+        // The internal note is for admins; the seller's own API answer does not carry it (#539).
+        mvc.perform(get("/api/v1/admin/stores/" + seller.storeId()).with(admin(second)))
+                .andExpect(jsonPath("$.statusNote").value("AUTHENTICITY review"));
+        MvcResult own = mvc.perform(get("/api/v1/merchant/store").with(seller.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("BLOCKED"))
+                .andExpect(jsonPath("$.statusNote").isEmpty()).andReturn();
+        assertThat(body(own)).doesNotContain("AUTHENTICITY");
+        // The reason of an ordinary block or rejection is theirs to read.
+        jdbc.update("UPDATE stores SET status_note = 'Ünvan uyğun gəlmir.' WHERE id = ?", seller.storeId());
+        mvc.perform(get("/api/v1/merchant/store").with(seller.token()))
+                .andExpect(jsonPath("$.statusNote").value("Ünvan uyğun gəlmir."));
         mvc.perform(json(post(decision), "{\"decision\": \"DISMISS\"}").with(admin(second)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("verification.suspension_decided"));
@@ -650,6 +663,31 @@ class DocumentApiTests extends MerchantApiTestBase {
                 .isEqualTo("verification.suspension_decided");
         assertThat(jdbc.queryForObject("SELECT status FROM stores WHERE id = ?", String.class, seller.storeId()))
                 .isEqualTo("APPROVED");
+    }
+
+    /** #638: a store without a VOEN never counts as document-checked, also when it had one before. */
+    @Test
+    void aStoreWithoutATaxIdIsNotDocumentChecked() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long adminId = newAdmin();
+        String id = uploadDocument(seller, taxIdUpload(PDF.length));
+        String url = "/api/v1/admin/documents/" + id + "/decision";
+        jdbc.update("UPDATE stores SET tax_id = NULL WHERE id = ?", seller.storeId());
+        mvc.perform(json(post(url), "{\"decision\": \"APPROVE\"}").with(admin(adminId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("verification.tax_id_missing"));
+        assertThat(jdbc.queryForObject("SELECT documents_status FROM stores WHERE id = ?", String.class,
+                seller.storeId())).isNotEqualTo("VERIFIED");
+
+        jdbc.update("UPDATE stores SET tax_id = '1234567802' WHERE id = ?", seller.storeId());
+        mvc.perform(json(post(url), "{\"decision\": \"APPROVE\", \"taxId\": \"1234567802\"}")
+                .with(admin(adminId))).andExpect(status().isOk());
+        mvc.perform(json(put("/api/v1/merchant/store"), """
+                {"name": "Ayzər", "whatsapp": "+994 55 765 43 21", "city": "Gəncə", "address": "Atatürk prospekti 5",
+                 "sellerKind": "PRECIOUS", "taxId": ""}""")
+                .with(seller.token())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT documents_status FROM stores WHERE id = ?", String.class,
+                seller.storeId())).isEqualTo("PENDING");
     }
 
     /** The approval is for the VOEN the admin saw, also when the seller changes it while the decision waits (#469). */

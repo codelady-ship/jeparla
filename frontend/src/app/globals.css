@@ -1291,3 +1291,15 @@
     display: none;
   }
 }
+
+/* The chat (#611) fills the screen like an app: the rest of the page is out of sight, of the tab order and of the
+   accessibility tree, but stays mounted. Toasts still show. A chat that was left stays in the document with an inline
+   "display: none" (cacheComponents): it must not hide the next page. */
+body:has([data-chat-page]:not([style*="display: none"], [style*="display: none"] *)) {
+  overflow: hidden;
+  visibility: hidden;
+}
+[data-chat-page],
+[data-notices] {
+  visibility: visible;
+}

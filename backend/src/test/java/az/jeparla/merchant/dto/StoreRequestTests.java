@@ -33,7 +33,7 @@ class StoreRequestTests {
 
     private static StoreRequest request(String taxId, SellerKind kind) {
         return new StoreRequest("Muncuq Evi", "050 123 45 67", null, "Bakı", "Nizami küçəsi 10", "", null, null,
-                LegalType.SOLE_TRADER, taxId, kind, true);
+                LegalType.SOLE_TRADER, taxId, kind, true, null);
     }
 
     private Set<String> invalidFields(StoreRequest request) {

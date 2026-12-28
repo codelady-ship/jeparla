@@ -47,18 +47,20 @@ export function StoreCard({ store }: { store: StoreSummary }) {
             {store.name}
           </Link>
         </h2>
-        <p className="flex items-center gap-1 text-sm text-muted-foreground">
-          <MapPin aria-hidden className="size-3.5" />
-          {store.city}
-          {store.distanceKm !== undefined && (
-            <span className="font-medium text-foreground">
-              {" · "}
-              {t("distance", {
-                km: format.number(Number(store.distanceKm), { maximumFractionDigits: 1 }),
-              })}
-            </span>
-          )}
-        </p>
+        {store.city && (
+          <p className="flex items-center gap-1 text-sm text-muted-foreground">
+            <MapPin aria-hidden className="size-3.5" />
+            {store.city}
+            {store.distanceKm !== undefined && (
+              <span className="font-medium text-foreground">
+                {" · "}
+                {t("distance", {
+                  km: format.number(Number(store.distanceKm), { maximumFractionDigits: 1 }),
+                })}
+              </span>
+            )}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted-foreground">
             {t("productCount", { count: store.productCount })}
@@ -69,7 +71,7 @@ export function StoreCard({ store }: { store: StoreSummary }) {
               {tp("verified")}
             </Badge>
           )}
-          <StoreKindBadge kind={store.sellerKind} />
+          <StoreKindBadge kind={store.sellerKind} materials={store.materials} />
         </div>
         {store.openingHours && (
           <StoreOpenStatus

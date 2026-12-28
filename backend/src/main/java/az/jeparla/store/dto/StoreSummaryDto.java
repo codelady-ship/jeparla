@@ -1,9 +1,11 @@
 package az.jeparla.store.dto;
 
+import az.jeparla.product.FashionMaterial;
 import az.jeparla.verification.dto.VerificationDto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import az.jeparla.store.SellerKind;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 
 /**
  * A store in lists ({@code StoreSummary} in frontend/src/types/api.ts).
@@ -32,5 +34,8 @@ public record StoreSummaryDto(
         @JsonInclude(JsonInclude.Include.NON_NULL) String distanceKm,
         @Schema(description = "What the store says it buys and repairs (V81), with the repair contact; left out "
                 + "when none", nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices,
+        @Schema(description = "Materials of the listed bijouterie, for the store's label (#639); left out when "
+                + "there is none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials) {
 }

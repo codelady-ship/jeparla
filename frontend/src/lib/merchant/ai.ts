@@ -4,7 +4,7 @@ import { AI_ERROR_CODES, AI_JOB_KINDS, type AiErrorCode, type AiJobStatus } from
 /** Body of POST /api/merchant/ai/jobs, same fields as the backend AiJobRequest. */
 export const aiJobRequest = z.object({
   productId: z.number().int().positive(),
-  sourceImageId: z.union([z.number().int().positive(), z.string().min(1).max(64)]),
+  sourceImageId: z.number().int().positive(),
   kind: z.enum(AI_JOB_KINDS),
   modelId: z.number().int().positive().optional(),
 });

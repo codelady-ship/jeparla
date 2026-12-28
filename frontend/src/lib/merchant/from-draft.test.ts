@@ -87,6 +87,22 @@ describe("product form from a draft", () => {
     ).toEqual([]);
   });
 
+  it("fills the material only for a store that sells bijouterie (#594)", () => {
+    const options = { categories: [], finenesses: [] };
+    const steel = { ...draft, suggestedName: "Titan üzük", pageText: "Titan üzük\n120 AZN" };
+    for (const sellerKind of ["FASHION", "MIXED"] as const) {
+      const input = draftInput(steel, { ...options, sellerKind });
+      expect(input).toMatchObject({ materialKind: "FASHION", material: "TITANIUM", metal: "" });
+      expect(input.notPreciousConfirmed).not.toBe(true);
+    }
+    const precious = draftInput(steel, { ...options, sellerKind: "PRECIOUS" });
+    expect(precious.material).toBeFalsy();
+    expect(precious.materialKind).not.toBe("FASHION");
+    expect(draftFilledFields(steel, { ...options, sellerKind: "PRECIOUS" })).not.toContain(
+      "material",
+    );
+  });
+
   it("starts the form of a draft at the first step, like a new product", () => {
     expect(productDraft("draft-42", draftInput(draft)).get().done).toEqual([]);
   });

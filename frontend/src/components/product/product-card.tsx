@@ -2,9 +2,10 @@ import { ShieldCheck, Sparkles, Video } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ViewTransition } from "react";
-import { FashionBadge } from "@/components/product/fashion-badge";
+import { MaterialBadge, materialLabel } from "@/components/product/material-badge";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
+import { isSample, sampleSlug, type CatalogItem, type SampleItem } from "@/lib/samples/item";
 import type { ProductSummary, Verification } from "@/types/api";
 import { ProductActions } from "./product-actions";
 import { formatPrice, formatGrams } from "@/lib/money";
@@ -38,8 +39,24 @@ export function specs(
   });
 }
 
+/** The same line of a prepared product (#646): only what is known of it. */
+export function sampleSpecs(
+  p: SampleItem["product"],
+  locale: string,
+  t: ReturnType<typeof useTranslations<"Product">>,
+): string {
+  return [
+    p.metal && [t(`metal.${p.metal}`), p.fineness].filter(Boolean).join(" "),
+    p.material && t(`material.${p.material}`),
+    p.weightGrams && formatGrams(p.weightGrams, locale),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 type Props = {
-  product: ProductSummary;
+  /** A product, or one of a page prepared before its store joined (#646): the same card. */
+  product: CatalogItem;
   /** Preload the image: only for cards in the first visible row (LCP). */
   preload?: boolean;
   /**
@@ -50,12 +67,20 @@ type Props = {
   morph?: boolean;
 };
 
-export function ProductCard({ product: p, preload = false, morph = true }: Props) {
+export function ProductCard({ product: item, preload = false, morph = true }: Props) {
   const t = useTranslations("Product");
   const locale = useLocale();
-  const [main, second] = p.images;
+  const prepared = isSample(item);
+  const p = prepared ? item.product : item;
+  const images = prepared
+    ? item.product.images.map(({ url }) => ({ url, alt: item.product.name, aiGenerated: false }))
+    : item.images;
+  const [main, second] = images;
+  const price = prepared ? item.product.price : item.priceFrom;
+  const line = prepared ? sampleSpecs(item.product, locale, t) : specs(item, locale, t);
+  const slug = prepared ? sampleSlug(item) : item.slug;
   const svg = (url: string) => url.endsWith(".svg");
-  const image = (img: (typeof p.images)[number]) => (
+  const image = (img: (typeof images)[number]) => (
     <Image
       src={img.url}
       alt={img.alt[locale]}
@@ -73,7 +98,11 @@ export function ProductCard({ product: p, preload = false, morph = true }: Props
       <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
         {main &&
           (morph ? (
-            <ViewTransition name={`product-${p.id}`} share="morph" default="none">
+            <ViewTransition
+              name={`product-${prepared ? slug : item.id}`}
+              share="morph"
+              default="none"
+            >
               {image(main)}
             </ViewTransition>
           ) : (
@@ -89,22 +118,25 @@ export function ProductCard({ product: p, preload = false, morph = true }: Props
             className="img-swap object-cover"
           />
         )}
-        <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
-          {isVerified(p.verification) && (
+        <div className="absolute top-2 left-2 flex max-w-[calc(100%-4rem)] flex-col items-start gap-1">
+          {!prepared && isVerified(item.verification) && (
             <Badge variant="gold">
               <ShieldCheck aria-hidden />
               {t("verified")}
             </Badge>
           )}
-          <FashionBadge product={p} label={t("fashionBadge")} />
+          {/* A material the store has not named is not guessed. */}
+          {(!prepared || p.metal || p.material) && (
+            <MaterialBadge product={p} label={materialLabel(p, t)} />
+          )}
           {SHOW_AI_IMAGE_LABEL && main?.aiGenerated && (
             <Badge variant="secondary">
               <Sparkles aria-hidden />
               {t("aiImage")}
             </Badge>
           )}
-          {p.stockStatus !== "IN_STOCK" && (
-            <Badge variant="secondary">{t(`stock.${p.stockStatus}`)}</Badge>
+          {!prepared && item.stockStatus !== "IN_STOCK" && (
+            <Badge variant="secondary">{t(`stock.${item.stockStatus}`)}</Badge>
           )}
         </div>
         {/* A card never plays or loads the video (#117): only this mark says there is one. */}
@@ -114,26 +146,29 @@ export function ProductCard({ product: p, preload = false, morph = true }: Props
             <span className="sr-only">{t("hasVideo")}</span>
           </span>
         )}
-        <ProductActions
-          id={p.id}
-          variantId={p.defaultVariantId}
-          price={p.priceFrom}
-          labels={{
-            favoriteAdd: t("favoriteAdd"),
-            favoriteRemove: t("favoriteRemove"),
-            compareAdd: t("compareAdd"),
-            compareRemove: t("compareRemove"),
-            compareFull: t("compareFull"),
-            compareOpen: t("compareOpen"),
-          }}
-        />
+        {/* Favourites and compare keep product numbers, which a prepared product has none of yet. */}
+        {!prepared && (
+          <ProductActions
+            id={item.id}
+            variantId={item.defaultVariantId}
+            price={item.priceFrom}
+            labels={{
+              favoriteAdd: t("favoriteAdd"),
+              favoriteRemove: t("favoriteRemove"),
+              compareAdd: t("compareAdd"),
+              compareRemove: t("compareRemove"),
+              compareFull: t("compareFull"),
+              compareOpen: t("compareOpen"),
+            }}
+          />
+        )}
       </div>
       <div className="mt-3 flex flex-1 flex-col gap-1">
-        <p className="truncate text-xs text-muted-foreground">{p.store.name}</p>
+        <p className="truncate text-xs text-muted-foreground">{item.store.name}</p>
         <h3 className="line-clamp-2 font-sans text-sm leading-snug font-medium">
           {/* The overlay makes the whole card clickable; the action buttons sit above it. */}
           <Link
-            href={`/products/${p.slug}`}
+            href={(prepared && item.href) || `/products/${slug}`}
             // No viewport prefetch: a grid of cards would fetch every product page while
             // the catalog is still loading (#160). Navigation fetches on click.
             prefetch={false}
@@ -142,9 +177,9 @@ export function ProductCard({ product: p, preload = false, morph = true }: Props
             {p.name[locale]}
           </Link>
         </h3>
-        <p className="text-xs text-muted-foreground">{specs(p, locale, t)}</p>
+        {line && <p className="text-xs text-muted-foreground">{line}</p>}
         <p className="mt-auto pt-1 font-semibold tabular-nums">
-          {formatPrice(p.priceFrom.amount, locale)}
+          {price ? formatPrice(price.amount, locale) : t("askPrice")}
         </p>
       </div>
     </article>

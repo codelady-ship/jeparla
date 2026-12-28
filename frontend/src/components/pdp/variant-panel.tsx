@@ -1,11 +1,11 @@
 "use client";
 
-import { GitCompareArrows, Heart, MessageCircle, ShoppingBag } from "lucide-react";
+import { GitCompareArrows, Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { PriceAlertButton } from "@/components/price-alerts/price-alert-button";
 import type { PriceAlertLabels } from "@/components/price-alerts/price-alert-dialog";
 import { toggleCompare, type ProductActionLabels } from "@/components/product/product-actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cart, toggleCart } from "@/lib/cart/cart";
 import { sendContactClick } from "@/lib/contact-click";
 import { notices } from "@/lib/notice";
@@ -14,8 +14,8 @@ import { compare, favorites } from "@/lib/saved-list";
 import { toggleFavorite } from "@/lib/saved-prices";
 import { useDisplayCurrency } from "@/lib/use-display-currency";
 import { useSavedIds } from "@/lib/use-saved";
-import type { ContactQuestion } from "@/lib/whatsapp";
 import { cn } from "cn";
+import { ContactLinks, type ContactLink } from "./contact-links";
 import { StoreOpenStatus, type StoreStatusLabels } from "./store-open-status";
 import type { DisplayCurrency, Money } from "@/types/api";
 
@@ -31,7 +31,7 @@ export type VariantView = {
   updatedIso: string;
   updated: string;
   /** One prefilled WhatsApp link per ready question (#111). */
-  whatsapp: { question: ContactQuestion; label: string; href: string }[];
+  whatsapp: ContactLink[];
   /** Approximate price in USD/EUR at the CBAR rate (#53), already formatted; empty without rates. */
   approx: Partial<Record<DisplayCurrency, string>>;
 };
@@ -74,7 +74,6 @@ export function VariantPanel({
   labels: Labels;
 }) {
   const [id, setId] = useState(variants[0]?.id);
-  const [question, setQuestion] = useState<ContactQuestion>("GENERAL");
   const v = variants.find((x) => x.id === id) ?? variants[0];
   const isFavorite = useSavedIds(favorites).includes(productId);
   const compared = useSavedIds(compare);
@@ -82,7 +81,6 @@ export function VariantPanel({
   // AZN is the price; USD/EUR is an extra approximate line, remembered per browser.
   const [currency, choose] = useDisplayCurrency();
   if (!v) return null;
-  const contact = v.whatsapp.find((w) => w.question === question) ?? v.whatsapp[0];
   const approx = currency === "AZN" ? undefined : v.approx[currency];
   const options = (["AZN", "USD", "EUR"] as const).filter((c) => c === "AZN" || v.approx[c]);
 
@@ -162,50 +160,14 @@ export function VariantPanel({
         </span>
       </p>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold">{labels.questionLegend}</legend>
-        <div className="flex flex-wrap gap-2">
-          {v.whatsapp.map((w) => (
-            <label
-              key={w.question}
-              className={cn(
-                "inline-flex min-h-8 cursor-pointer items-center rounded-full border px-3 text-sm has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 pointer-coarse:min-h-11",
-                w.question === contact?.question &&
-                  "border-primary bg-primary text-primary-foreground",
-              )}
-            >
-              <input
-                type="radio"
-                name="contact-question"
-                value={w.question}
-                checked={w.question === contact?.question}
-                onChange={() => setQuestion(w.question)}
-                className="sr-only"
-              />
-              {w.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <a
-        href={contact?.href ?? "#"}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-keep-clear=""
-        onClick={() => {
-          if (contact)
-            sendContactClick({
-              productId,
-              question: contact.question,
-              ref: referralSourceFor(storeSlug),
-            });
-        }}
-        className={cn(buttonVariants({ variant: "gold", size: "lg" }), "h-12 w-full text-base")}
-      >
-        <MessageCircle aria-hidden />
-        {labels.whatsapp}
-      </a>
+      <ContactLinks
+        links={v.whatsapp}
+        legend={labels.questionLegend}
+        label={labels.whatsapp}
+        onOpen={(question) =>
+          sendContactClick({ productId, question, ref: referralSourceFor(storeSlug) })
+        }
+      />
       {openingHours && (
         <StoreOpenStatus openingHours={openingHours} labels={labels.status} className="-mt-3" />
       )}

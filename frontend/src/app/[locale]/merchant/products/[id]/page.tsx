@@ -8,7 +8,13 @@ import { ProductSummary } from "@/components/merchant/product-summary";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api as publicApi } from "@/lib/api";
-import { bakuDateTime, isStoreChecking, readyBy, timeLeft } from "@/lib/merchant/intake";
+import {
+  bakuDateTime,
+  intakePromised,
+  isStoreChecking,
+  readyBy,
+  timeLeft,
+} from "@/lib/merchant/intake";
 import { merchantContext } from "@/lib/merchant/server";
 import type { MerchantProduct } from "@/types/merchant";
 
@@ -26,7 +32,7 @@ async function State({ product, checking }: { product: MerchantProduct; checking
   const t = await getTranslations("Merchant.view.state");
   const { status, submittedAt, reviewRequestedAt, publishedAt } = product;
   if (status === "IN_REVIEW") {
-    if (!submittedAt) return <p>{t("inReview")}</p>;
+    if (!submittedAt || !intakePromised()) return <p>{t("inReview")}</p>;
     const until = readyBy(submittedAt);
     const times = { since: bakuDateTime(submittedAt), until: bakuDateTime(until) };
     const { overdue } = timeLeft(until, new Date());

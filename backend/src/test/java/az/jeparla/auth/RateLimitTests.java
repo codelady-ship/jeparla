@@ -213,7 +213,8 @@ class RateLimitTests {
                 .anyMatch(key -> key.startsWith("jeparla:rl:login-account-ip:"))
                 .anyMatch(key -> key.startsWith("jeparla:rl:login-account:"))
                 .noneMatch(key -> key.contains(email) || key.contains(ip));
-        assertThat(keys).allSatisfy(key -> assertThat(redis.getExpire(key)).isPositive());
+        // -1: a counter that never ends. 0 or -2: one of another test in its last second, or gone meanwhile.
+        assertThat(keys).allSatisfy(key -> assertThat(redis.getExpire(key)).isNotEqualTo(-1L));
     }
 
     // --- #132: the client address comes from trusted proxies only ---

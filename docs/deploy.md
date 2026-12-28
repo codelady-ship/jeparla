@@ -150,6 +150,7 @@ nano deploy/.env                  # aşağıdakı cədvəl üzrə yoxlayın, Ctr
 | `COMPOSE_PROFILES` | `local-s3` (standart, şəkillər VM-də). R2-yə keçid: bölmə 13 |
 | `JEPARLA_SUPPORT_EMAIL` və ya `JEPARLA_SUPPORT_URL` | dəstək ünvanınız (məs. WhatsApp linki); saytın /help səhifəsində də görünür |
 | `JEPARLA_SUPPORT_PHONE` | kataloqu sürətləndirmək üçün WhatsApp nömrəsi (standart: boş); boş dəyər cümləni və düyməni gizlədir |
+| `JEPARLA_INTAKE_PROMISE` | satıcıya "kataloqunuz 24 saat ərzində hazır olacaq" vədi (standart: `true`). `false`: mətnlərdə vaxt yazılmır, admin növbəsində 24 saat qalır. Dəyişəndən sonra sayt yenidən qurulmalıdır |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | indi boş; bölmə 14 |
 | `JEPARLA_INDEXNOW_KEY` | istəyə bağlı: `openssl rand -hex 16`. Həm API (dəyişən məhsul və mağaza səhifələrini IndexNow-a göndərir), həm sayt (`/<açar>.txt`) oxuyur. Boş: söndürülüb. Addımlar: `docs/geo-check.md` |
 | `JEPARLA_PUSH_VAPID_PUBLIC_KEY`, `JEPARLA_PUSH_VAPID_PRIVATE_KEY` | istəyə bağlı, pulsuz brauzer push (#365): bir dəfə `npx web-push generate-vapid-keys` (base64url cüt). Gizli açar yalnız `.env`-də. `JEPARLA_PUSH_SUBJECT` boşdursa `https://<SITE_DOMAIN>` olur (və ya `mailto:` ünvanı yazın). Boş: push söndürülüb, kabinetdə düymə görünmür |
@@ -243,7 +244,7 @@ Uptime monitorinqi (UptimeRobot və ya Better Stack free): docs/operations.md, b
 - Əvvəlki versiyaya qayıtmaq: `cd /opt/jeparla && git checkout <köhnə-commit> && SKIP_PULL=1 deploy/scripts/deploy.sh`,
   sonra `git checkout main`. Miqrasiyalar geri qayıtmır: yeni miqrasiyalı versiyadan qayıtmazdan əvvəl
   backup götürün (bölmə 13).
-- GitHub Actions deploy yoxdur: Actions hazırda billing səbəbindən bloklanıb. Hər şey əl ilə işləyir.
+- GitHub Actions yalnız yoxlayır (test, build, e2e; `main`-də və hər PR-da işləyir), deploy etmir: deploy əl ilədir.
 
 ## 12. Oracle idle-reclaim riski
 

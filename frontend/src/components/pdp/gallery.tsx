@@ -81,7 +81,8 @@ export function Gallery({
   video,
   labels,
 }: {
-  productId: number;
+  /** Its number, or the address of one that has none yet (#646). */
+  productId: number | string;
   images: GalleryImage[];
   video?: GalleryVideo | null;
   labels: Labels;

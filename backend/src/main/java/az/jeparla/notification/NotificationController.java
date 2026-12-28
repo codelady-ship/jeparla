@@ -21,16 +21,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class NotificationController {
 
     private final NotificationService notifications;
+    private final AdminNotices adminNotices;
 
-    public NotificationController(NotificationService notifications) {
+    public NotificationController(NotificationService notifications, AdminNotices adminNotices) {
         this.notifications = notifications;
+        this.adminNotices = adminNotices;
     }
 
     @GetMapping
     @Operation(summary = "The user's notifications, newest first")
     public PageDto<NotificationDto> list(@RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return notifications.mine(page, size);
+        return adminNotices.withState(notifications.mine(page, size));
     }
 
     @GetMapping("/unread-count")

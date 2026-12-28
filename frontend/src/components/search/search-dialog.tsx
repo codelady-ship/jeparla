@@ -18,6 +18,7 @@ import { useRouter } from "@/i18n/navigation";
 import { addRecent, clearRecent, readRecent } from "@/lib/search/recent";
 import type { Suggestions } from "@/types/api";
 import { cn } from "cn";
+import { labelsOf, materialLabel } from "@/components/product/material-badge";
 import { formatPrice } from "@/lib/money";
 import type { PhotoSearchLabels } from "./image-search-panel";
 
@@ -183,10 +184,10 @@ export default function SearchDialog({
           id: `p-${p.slug}`,
           group: "products" as const,
           label: p.name[locale],
-          // Bijouterie is named here too: the row has no photo or badge.
+          // The row has no photo or badge: the material is named here.
           sub: [
-            p.materialKind === "FASHION" && labels.photo.fashionBadge,
-            formatPrice(p.priceFrom.amount, locale),
+            (p.metal || p.material) && materialLabel(p, labelsOf(labels.photo.material)),
+            p.priceFrom && formatPrice(p.priceFrom.amount, locale),
           ]
             .filter(Boolean)
             .join(" · "),

@@ -97,6 +97,16 @@ public enum RateLimitPolicy {
      */
     CATALOG_PDF_ACCOUNT("catalog-pdf-account", 5, Duration.ofHours(1)),
     /**
+     * Texts kept with photo drafts by one seller account (#611): the chat saves each open product after a change.
+     * Every text of up to 4000 characters is read by the suggestion patterns, so a script cannot keep the CPU busy.
+     */
+    DRAFT_TEXT_ACCOUNT("draft-text-account", 120, Duration.ofMinutes(1)),
+    /**
+     * Saves of the product chat by one seller account (#632): one goes out at most every second while the seller
+     * writes. Each may carry 50 messages; a daily limit per store applies as well.
+     */
+    CHAT_SYNC_ACCOUNT("chat-sync-account", 120, Duration.ofMinutes(1)),
+    /**
      * Product spreadsheet imports by one seller account (#109): each creates up to 200 DRAFT products, so a day
      * allows a few thousand, more than any seller moving a catalog needs, and a script cannot fill the database.
      */
@@ -142,9 +152,9 @@ public enum RateLimitPolicy {
      */
     PRODUCT_BULK_ACCOUNT("product-bulk-account", 60, Duration.ofHours(1)),
     /**
-     * Changes of the own store by one seller account (#413): profile, seller code, promo discount, posts and
-     * confirmed documents share the counter. Posts and documents hold the store's row lock and a pool connection
-     * while the files are checked, and each change writes an audit row, which is kept.
+     * Changes of the own store by one seller account (#413): profile, seller code, promo discount, AI models,
+     * posts and confirmed documents share the counter. Posts and documents hold the store's row lock and a pool
+     * connection while the files are checked, and each change writes an audit row, which is kept.
      */
     STORE_CHANGE_ACCOUNT("store-change-account", 60, Duration.ofMinutes(10)),
     /**
@@ -157,6 +167,10 @@ public enum RateLimitPolicy {
      * stops a left-open session from being used to guess it.
      */
     ACCOUNT_DELETE_ACCOUNT("account-delete-account", 5, Duration.ofHours(1)),
+    /** "This is my store" and "remove this page" from one IP address (#646): each tells the admins. */
+    SAMPLE_REQUEST_IP("sample-request-ip", 5, Duration.ofHours(1)),
+    /** Take-over links opened from one IP address (#646). A token cannot be guessed; this keeps a script off. */
+    SAMPLE_LINK_IP("sample-link-ip", 30, Duration.ofMinutes(10)),
     /** Password changes tried by one signed-in account (#491), for the same reason as the deletions. */
     PASSWORD_CHANGE_ACCOUNT("password-change-account", 5, Duration.ofHours(1));
 
