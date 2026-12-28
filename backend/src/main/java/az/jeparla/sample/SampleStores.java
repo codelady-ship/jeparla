@@ -109,6 +109,11 @@ public class SampleStores {
                 timestamp(expiresAt), id);
     }
 
+    /** The open links of the page {@code storeId} took over. */
+    public void revokeLinks(long storeId) {
+        jdbc.update("UPDATE sample_stores SET link_hash = NULL, link_expires_at = NULL WHERE store_id = ?", storeId);
+    }
+
     public Optional<StoreRow> byLink(String hash, Instant now) {
         return one(jdbc.query(SELECT_STORE + " WHERE m.link_hash = ? AND m.link_expires_at > ?", SampleStores::store,
                 hash, timestamp(now)));

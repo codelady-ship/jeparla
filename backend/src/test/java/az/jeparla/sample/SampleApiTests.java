@@ -303,7 +303,7 @@ class SampleApiTests extends MerchantApiTestBase {
                 .isNotEqualTo(token);
         mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.62")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Nümunə Zərgər"))
-                .andExpect(jsonPath("$.whatsapp").value("+994501112233"))
+                .andExpect(jsonPath("$.whatsapp").value("+994 50 *** ** 33"))
                 .andExpect(jsonPath("$.productCount").value(1));
 
         long owner = newMerchant();
@@ -371,6 +371,19 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.slug").value(slug));
         mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner))).andExpect(jsonPath("$", hasSize(1)));
         mvc.perform(get("/api/v1/merchant/drafts").with(merchant(stranger))).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void approvingTheRefusedStoreAfterAllEndsTheLinkGivenToAnother() throws Exception {
+        long id = openPage();
+        long store = id(mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token(id)))
+                .with(merchant(newMerchant()))).andExpect(status().isCreated()).andReturn());
+        jdbc.update("UPDATE stores SET status = 'REJECTED', status_note = 'Başqa adam' WHERE id = ?", store);
+        String token = token(id);
+        mvc.perform(json(post("/api/v1/admin/stores/" + store + "/status"), "{\"status\": \"APPROVED\"}")
+                .with(admin())).andExpect(status().isOk());
+        mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(newMerchant())))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.link_invalid"));
     }
 
     @Test

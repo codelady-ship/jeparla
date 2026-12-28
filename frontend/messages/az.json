@@ -4610,6 +4610,7 @@
         "hello": "Salam! {store} üçün bu səhifəni hazırlamışıq: {count} məhsul Instagram paylaşımlarınızdan.",
         "look": "<page>Səhifəyə baxın</page>. Sizindirsə, bir neçə suala cavab verin və onu öz hesabınıza keçirin. İstəmirsinizsə, həmin səhifədə \"Səhifəni silin\" düyməsi var.",
         "name": "Adınız və soyadınız?",
+        "phoneHint": "Səhifəni hazırlayanda mağazanın nömrəsi bizdə {number} idi.",
         "linkGone": "Bu link artıq işləmir. Yeni link istəyin və ya mağazanızı linksiz açın: hazırladığımız məhsullar onda gəlməyəcək."
       }
     }

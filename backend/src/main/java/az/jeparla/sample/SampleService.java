@@ -81,7 +81,12 @@ public class SampleService {
         StoreRow row = links.find(token)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "sample.link_invalid"));
         return new SampleInviteDto(row.data().slug(), row.data().name(), row.data().kind(), row.data().city(),
-                row.data().address(), row.data().whatsapp(), samples.handedByLink(row));
+                row.data().address(), masked(row.data().whatsapp()), samples.handedByLink(row));
+    }
+
+    /** "+994 50 *** ** 33": enough for the store to know its number, not for a stranger with the link to type it. */
+    private static String masked(String phone) {
+        return phone == null ? null : "+994 " + phone.substring(4, 6) + " *** ** " + phone.substring(phone.length() - 2);
     }
 
     /** In-app only: the text names the page, the numbers stay in the admin panel. */
