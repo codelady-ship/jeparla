@@ -717,6 +717,18 @@ class SampleApiTests extends MerchantApiTestBase {
         waiting(0);
     }
 
+    /** #663: deleted in the cabinet, it does not come back in the version the admin prepared. */
+    @Test
+    void aProductTheStoreDeletesIsNotShownInItsPreparedVersion() throws Exception {
+        Seller seller = claim(openPage());
+        decide(seller.storeId(), "APPROVED");
+        long product = finish(seller, onlyDraft(seller, "PHOTO"));
+        waiting(1);
+        mvc.perform(delete("/api/v1/merchant/products/" + product).with(seller.token()))
+                .andExpect(status().isNoContent());
+        waiting(0);
+    }
+
     @Test
     void deletingThePageOfAStoreThatWasNeverApprovedDeletesThePreparedPhotosToo() throws Exception {
         long id = pageWithVideo();
