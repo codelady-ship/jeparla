@@ -61,10 +61,14 @@ public class SampleStores {
         return one(jdbc.query(SELECT_STORE + PUBLIC + " AND m.slug = ?", SampleStores::store, slug));
     }
 
-    /** The page whose store is approved and has its address now. */
-    public Optional<StoreRow> approvedPage(String slug) {
-        return one(jdbc.query(SELECT_STORE + " WHERE m.status = 'OPEN' AND s.status = 'APPROVED' AND s.slug = m.slug"
-                + " AND m.slug = ?", SampleStores::store, slug));
+    /** Pages whose store is approved and has their address now. */
+    public List<StoreRow> approvedPages() {
+        return jdbc.query(SELECT_STORE + " WHERE m.status = 'OPEN' AND s.status = 'APPROVED' AND s.slug = m.slug"
+                + " ORDER BY m.id", SampleStores::store);
+    }
+
+    public String storeWhatsapp(long storeId) {
+        return jdbc.queryForObject("SELECT whatsapp FROM stores WHERE id = ?", String.class, storeId);
     }
 
     /** Locked until the transaction ends. */

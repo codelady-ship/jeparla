@@ -288,9 +288,6 @@ export const mockApi: JeparlaApi = {
   async listSampleStores() {
     return SAMPLE_STORES;
   },
-  async listWaitingProducts() {
-    return [];
-  },
   async listStores(params = {}) {
     const found = STORES.filter(
       (s) =>

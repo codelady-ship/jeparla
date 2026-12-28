@@ -1,90 +1,106 @@
-import { AtSign, MapPin } from "lucide-react";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { IntlProvider } from "@/components/i18n/intl-provider";
-import { StoreMonogram } from "@/components/stores/store-card";
-import { StoreKindBadge } from "@/components/stores/store-kind";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { ProductGrid } from "@/components/product/product-grid";
+import { ShareButton } from "@/components/share/share-button";
+import { shareLabels } from "@/components/share/share-labels";
+import {
+  StoreAddress,
+  StoreHeader,
+  StoreInstagram,
+  StoreVisitCard,
+} from "@/components/stores/store-header";
+import { StoreKindBadge, StoreKindNote } from "@/components/stores/store-kind";
+import { StoreSectionsSuspense } from "@/components/stores/store-sections";
 import type { Locale } from "@/i18n/routing";
+import type { SearchParams } from "@/lib/catalog/filters";
+import { mapHref } from "@/lib/geo/map-link";
+import { asStoreSummary } from "@/lib/samples/catalog";
 import type { SampleStore } from "@/types/sample";
-import { SampleNotice } from "./sample-notice";
-import { SampleProductCard } from "./sample-product-card";
 import { SampleRequests } from "./sample-requests";
 
 /**
- * A store page prepared before the store joins (#646): no check marks, no structured data, and the store's Instagram
- * where a real store has its WhatsApp button.
+ * A store page prepared before the store joins (#646): the page of a joined store without what only the store or a
+ * check can say (check marks, hours, facts, terms), and with one line that says where it comes from. No structured data.
  */
 export async function SampleStorePage({
   store,
-  preview = false,
+  searchParams,
+  preview,
 }: {
   store: SampleStore;
-  /** In the admin panel: without the requests of the public page. */
-  preview?: boolean;
+  searchParams: Promise<SearchParams>;
+  /** In the admin panel, before the page is on the site: every product, leading to its preview. */
+  preview?: { productHref: (ref: string) => string };
 }) {
-  const [t, ts, locale, messages] = await Promise.all([
+  const [t, ts, tp, locale, messages, share] = await Promise.all([
     getTranslations("Samples"),
     getTranslations("Stores"),
+    getTranslations("Product"),
     getLocale() as Promise<Locale>,
     getMessages(),
+    shareLabels(),
   ]);
-  const place = [store.city, store.address].filter(Boolean).join(", ");
+  const card = asStoreSummary(store);
   return (
-    <div className="container-page flex flex-col gap-8 py-8 sm:py-12">
-      <header className="flex flex-col gap-6 border-b pb-8">
-        <SampleNotice />
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-5">
-            <StoreMonogram name={store.name} size="lg" />
-            <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-3xl break-words sm:text-4xl">{store.name}</h1>
-              {place && (
-                <p className="flex items-start gap-1 text-muted-foreground">
-                  <MapPin aria-hidden className="mt-1 size-4 shrink-0" />
-                  {place}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant="secondary">{t("badge")}</Badge>
-                <StoreKindBadge kind={store.sellerKind} />
-                <span className="text-muted-foreground">
-                  {ts("productCount", { count: store.products.length })}
-                </span>
-              </div>
-              {store.description[locale] && (
-                <p className="max-w-xl leading-relaxed">{store.description[locale]}</p>
-              )}
-            </div>
-          </div>
-          <a
-            href={store.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ size: "lg", className: "h-11 self-start px-5" })}
-          >
-            <AtSign aria-hidden />
-            {t("instagram")}
-          </a>
-        </div>
+    <div className="container-page py-8 sm:py-12">
+      <StoreHeader
+        name={store.name}
+        city={store.city}
+        marks={
+          <>
+            <StoreKindBadge kind={store.sellerKind} materials={card.materials} />
+            <span className="text-muted-foreground">
+              {ts("productCount", { count: card.productCount })}
+            </span>
+          </>
+        }
+        visit={
+          <StoreVisitCard storeName={store.name} phone={store.whatsapp} whatsapp={store.whatsapp}>
+            {store.address && (
+              <StoreAddress address={store.address} map={mapHref(null, store.address)} />
+            )}
+            <StoreInstagram handle={store.instagram} />
+          </StoreVisitCard>
+        }
+      >
+        {store.description[locale] && (
+          <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
+        )}
+        <StoreKindNote kind={store.sellerKind} />
+        {!preview && <ShareButton labels={share} title={store.name} className="mt-2 self-start" />}
+      </StoreHeader>
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p className="text-xs text-muted-foreground">{t("source")}</p>
         {!preview && (
           <IntlProvider locale={locale} messages={{ Samples: messages.Samples }}>
             <SampleRequests slug={store.slug} />
           </IntlProvider>
         )}
-      </header>
-      <section aria-labelledby="sample-list" className="flex flex-col gap-5">
-        <h2 id="sample-list" className="text-2xl">
-          {ts("products")}
-        </h2>
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4">
-          {store.products.map((p) => (
-            <li key={p.ref} className="flex">
-              <SampleProductCard product={p} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      </div>
+
+      {preview ? (
+        <section aria-labelledby="sample-list" className="mt-8">
+          <h2 id="sample-list" className="mb-5 text-2xl">
+            {ts("products")}
+          </h2>
+          <ProductGrid
+            products={store.products.map((product) => ({
+              store,
+              product,
+              href: preview.productHref(product.ref),
+            }))}
+          />
+        </section>
+      ) : (
+        <StoreSectionsSuspense
+          slug={store.slug}
+          storeName={store.name}
+          sample={store}
+          searchParams={searchParams}
+          loading={{ catalog: tp("loading"), posts: ts("posts.loading") }}
+        />
+      )}
     </div>
   );
 }

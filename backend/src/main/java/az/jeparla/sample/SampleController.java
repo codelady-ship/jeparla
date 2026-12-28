@@ -37,7 +37,8 @@ public class SampleController {
 
     @GetMapping
     @Operation(summary = "Sample pages with their products",
-            description = "Never part of /stores, /products, search or any price figure.")
+            description = "Never part of /stores, /products, search or any price figure. An approved store that took its"
+                    + " page over is here with joined = true and only the products it has not finished yet.")
     public List<SampleStoreDto> list() {
         return samples.list();
     }
@@ -46,14 +47,6 @@ public class SampleController {
     @Operation(summary = "One sample page", description = "404 when it is hidden or the store's own page is public.")
     public SampleStoreDto bySlug(@PathVariable String slug) {
         return samples.bySlug(slug);
-    }
-
-    @GetMapping("/{slug}/waiting")
-    @Operation(summary = "Prepared products an approved store has not finished yet",
-            description = "Shown on the store's own page as on the sample page, until each is published. Empty for any"
-                    + " other address.")
-    public List<SampleStoreDto.Product> waiting(@PathVariable String slug) {
-        return samples.waiting(slug);
     }
 
     @PostMapping("/{slug}/requests")

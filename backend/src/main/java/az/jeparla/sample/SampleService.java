@@ -12,6 +12,7 @@ import az.jeparla.sample.dto.SamplePublicRequest;
 import az.jeparla.sample.dto.SampleStoreDto;
 import java.time.Clock;
 import java.util.List;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,18 +48,14 @@ public class SampleService {
 
     @Transactional(readOnly = true)
     public List<SampleStoreDto> list() {
-        return samples.publicPages().stream().map(views::page).toList();
+        return Stream.concat(samples.publicPages().stream().map(views::page),
+                samples.approvedPages().stream().map(views::joined).filter(page -> !page.products().isEmpty()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public SampleStoreDto bySlug(String slug) {
         return views.page(samples.publicPage(slug).orElseThrow(ApiException::notFound));
-    }
-
-    /** Prepared products an approved store has not finished yet; none for any other address. */
-    @Transactional(readOnly = true)
-    public List<SampleStoreDto.Product> waiting(String slug) {
-        return samples.approvedPage(slug).map(views::waiting).orElse(List.of());
     }
 
     /** Keeps the request for the admins and tells them. The same number asking for the same again changes nothing. */

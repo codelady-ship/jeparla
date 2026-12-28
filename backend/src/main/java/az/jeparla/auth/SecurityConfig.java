@@ -110,8 +110,7 @@ public class SecurityConfig {
                     // A store's share link /s/{code} (#100).
                     "/api/v1/share/{code}",
                     // Sample store pages (#646).
-                    "/api/v1/sample-stores", "/api/v1/sample-stores/{slug}",
-                    "/api/v1/sample-stores/{slug}/waiting"),
+                    "/api/v1/sample-stores", "/api/v1/sample-stores/{slug}"),
             // Guests may report a product or a store and are counted when they open WhatsApp (#37, #40) or
             // arrive through a shared store link (#100); all are rate limited in the controller or service.
             AccessRule.of(HttpMethod.POST, Access.PUBLIC,

@@ -35,15 +35,24 @@ class SampleViews {
     }
 
     SampleStoreDto page(StoreRow row) {
-        StoreData d = row.data();
-        return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
-                InstagramHandle.url(d.instagram()), d.kind(), LocalizedTextDto.of(d.description()),
-                products(row, p -> true));
+        return page(row, row.data().whatsapp(), false, products(row, p -> true));
     }
 
-    List<SampleStoreDto.Product> waiting(StoreRow row) {
+    /**
+     * What an approved store has not finished of the page it took over (#662): only its products are shown, beside the
+     * store's own, so buyers write to the store's own number.
+     */
+    SampleStoreDto joined(StoreRow row) {
         Set<Long> waiting = Set.copyOf(samples.waitingProducts(row.id()));
-        return waiting.isEmpty() ? List.of() : products(row, p -> waiting.contains(p.id()));
+        return page(row, samples.storeWhatsapp(row.storeId()), true, products(row, p -> waiting.contains(p.id())));
+    }
+
+    private static SampleStoreDto page(StoreRow row, String whatsapp, boolean joined,
+            List<SampleStoreDto.Product> products) {
+        StoreData d = row.data();
+        return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
+                InstagramHandle.url(d.instagram()), whatsapp, d.kind(), LocalizedTextDto.of(d.description()), joined,
+                products);
     }
 
     private List<SampleStoreDto.Product> products(StoreRow row, Predicate<ProductRow> wanted) {
