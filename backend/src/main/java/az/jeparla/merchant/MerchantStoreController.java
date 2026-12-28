@@ -7,6 +7,7 @@ import az.jeparla.merchant.dto.MerchantDashboardDto;
 import az.jeparla.merchant.dto.MerchantStoreDto;
 import az.jeparla.merchant.dto.StoreProfileRequest;
 import az.jeparla.merchant.dto.StoreRequest;
+import az.jeparla.merchant.dto.VideoSharingRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -73,6 +74,15 @@ public class MerchantStoreController {
             description = "Kept on the store, so the guide stays closed on every device. Repeating it is a no-op.")
     public MerchantStoreDto dismissGuide() {
         return stores.dismissGuide();
+    }
+
+    @PutMapping("/store/video-sharing")
+    @Operation(summary = "Whether Jeparla may share videos of the store's pieces (#611)",
+            description = "TOLD when the notice was shown, DECLINED when the seller does not want it; the admin sees "
+                    + "the answer with the store. Nothing is shared automatically.")
+    public MerchantStoreDto answerVideoSharing(@Valid @RequestBody VideoSharingRequest request) {
+        rateLimits.check(RateLimitPolicy.STORE_CHANGE_ACCOUNT, "user:" + CurrentUser.id());
+        return stores.answerVideoSharing(request.answer(), Boolean.TRUE.equals(request.onlyIfUnanswered()));
     }
 
     @GetMapping("/dashboard")

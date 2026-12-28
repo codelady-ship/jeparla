@@ -707,3 +707,14 @@ describe("the order of the metals decides (#617)", () => {
     expect(read(text)).toMatchObject({ metal: "GOLD", fineness });
   });
 });
+
+it.each([
+  ["Üzük 585 qızıl 3,2 q ayda 45 azn", null],
+  ["Üzük 585 qızıl 3,2 q ilkin ödəniş 100 azn", null],
+  ["Üzük qızıl 585 3,2 q beh 50 azn", null],
+  ["Кольцо золото 585 в месяц 45 манат", null],
+  ["Qızıl üzük 585, 450 azn, ayda 45 azn", "450"],
+  ["Qızıl üzük 585, 450 azn hissə-hissə ödəniş var", "450"],
+])("a part of the price is no price (#622): %s", (text, price) => {
+  expect(readProductText(text, { categories, finenesses }).price ?? null).toBe(price);
+});

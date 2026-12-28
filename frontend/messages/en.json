@@ -3380,6 +3380,7 @@
       "AUTHENTICITY": "Authenticity not confirmed"
     },
     "auditCode": {
+      "VIDEO_SHARING_ANSWERED": "Answered about video sharing",
       "STORE_CREATED": "Store created",
       "STORE_UPDATED": "Store edited",
       "STORE_TAX_ID_CHANGED": "Tax ID changed",
@@ -3742,6 +3743,12 @@
       "next": "Next",
       "page": "Page {page} of {total}",
       "pagination": "Pages"
+    },
+    "videoSharing": {
+      "line": "Video sharing: {answer}",
+      "TOLD": "the seller was told and did not object",
+      "DECLINED": "the seller does not want it, do not share",
+      "NONE": "the seller was not told, do not share"
     }
   },
   "MetalPrices": {
@@ -4251,6 +4258,248 @@
       "sessionExpired": "Your session has ended. Sign in again.",
       "rateLimited": "Too many attempts. Try again a little later.",
       "server": "Something went wrong. Try again."
+    }
+  },
+  "Chat": {
+    "title": "Add products",
+    "signupTitle": "Open your store",
+    "back": "Back",
+    "form": "Form",
+    "done": "Done",
+    "log": "Conversation",
+    "bot": "Jeparla",
+    "you": "You",
+    "typing": "Jeparla is typing",
+    "input": {
+      "label": "Message",
+      "placeholder": "Write a message",
+      "caption": "Write the details: fineness, weight, price",
+      "captionFashion": "Write the details: material, price",
+      "send": "Send",
+      "photos": "Choose photos",
+      "camera": "Take a photo",
+      "remove": "Remove photo {n}",
+      "preparing": "Preparing the photo",
+      "unreadable": "{count, plural, one {One photo} other {# photos}} could not be opened. Send JPEG, PNG or WebP.",
+      "tooMany": "Send up to {max} photos at a time."
+    },
+    "photo": {
+      "alt": "Photo {n}",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "The photo was not sent",
+      "retry": "Send again",
+      "again": "Choose again"
+    },
+    "card": {
+      "title": "Product",
+      "missing": "not given",
+      "edit": "{field}: {value}. Change",
+      "addPhoto": "Add a photo",
+      "remove": "Delete the product",
+      "complete": "Complete",
+      "incomplete": "Unfinished",
+      "sent": "Sent",
+      "uploading": "Sending the photo"
+    },
+    "field": {
+      "photo": "Photo",
+      "category": "Type",
+      "metal": "Metal",
+      "material": "Material",
+      "fineness": "Fineness",
+      "weight": "Weight",
+      "price": "Price",
+      "name": "Name",
+      "size": "Size"
+    },
+    "fashionKind": "Fashion jewellery",
+    "say": {
+      "hello": "Hello, {name}! Send a photo of a product and write its details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} MIXED {For example: Silver ring 925, 3.2 g, 60 AZN. Or: steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
+      "help": "Send a photo of a product and write its details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} MIXED {For example: Silver ring 925, 3.2 g, 60 AZN. Or: steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
+      "nothingYet": "There is nothing to send yet. Send a photo and write the details under it. {kind, select, FASHION {For example: Steel bracelet, 25 AZN} MIXED {For example: Silver ring 925, 3.2 g, 60 AZN. Or: steel bracelet, 25 AZN} other {For example: Gold ring 585, 3.2 g, 450 AZN}}",
+      "welcomeBack": "Your unfinished products are still here. Let us go on.",
+      "next": "Got it. Send a photo of the next product. If that is all, press “Done”.",
+      "nextTip": "Got it. Send a photo of the next product. If you like, take this one slightly from the right too and add it with “+” on the card. If that is all, press “Done”.",
+      "unclear": "I did not understand that. To change something, write it like this: price 480. For a new product, send a photo.",
+      "onlyPrecious": "Your store is registered as selling only precious metals, so I did not fill in this material. If you sell fashion jewellery too, change it in the store profile.",
+      "onlyFashion": "Your store is registered as selling fashion jewellery, so I did not fill in the precious metal. If you sell gold or silver too, change it in the store profile.",
+      "stones": "You can add the stone and its carat later in the product form.",
+      "tooManyPhotos": "A product can have up to {max} photos, so I left out the rest.",
+      "linesMismatch": "The number of products in the text is not the number of photos. I did not use the text, to avoid a mistake.",
+      "removed": "I deleted the product.",
+      "photo": {
+        "blurry": "The photo is blurry. Please hold the phone steady and take it again.",
+        "dark": "The photo is dark. Put some light on the piece and take it again.",
+        "bright": "The photo is too bright. Please take it again with a little less light.",
+        "small": "The photo is very small and the site may refuse it. Please send a larger one.",
+        "refused": "The site did not accept this photo: {reason} Please take it again.",
+        "choose": "Will you take this photo again, or keep it as it is?"
+      },
+      "ask": {
+        "photo": "Send a photo of this product.",
+        "category": "What is it?",
+        "metal": "Which metal is it?",
+        "material": "What is it mainly made of?",
+        "fineness": "What is the fineness?",
+        "weight": "How many grams does it weigh?",
+        "price": "What is the price in manat?",
+        "name": "What should the product be called?",
+        "group": "You sent {count, plural, one {# photo} other {# photos}}. Do they all show the same product?",
+        "pair": "Does each line belong to the photo in the same place?",
+        "conflict": "Is this a correction of that product, or a new one?",
+        "remove": "Shall I delete this product?",
+        "restore": "{count, plural, one {# photo is} other {# photos are}} left without a product. Go on with them?"
+      },
+      "again": {
+        "photo": "First send a photo of this product.",
+        "category": "I did not understand. Choose one below.",
+        "metal": "I did not understand. Choose the metal below.",
+        "material": "I did not understand. Choose the material below.",
+        "fineness": "I did not get the fineness. Choose one below.",
+        "weight": "Write the weight in grams as one number, for example 3.2. For a pair, write the total.",
+        "price": "I did not understand. Write the price in manat, for example 450.",
+        "name": "That does not look like a name. Write a short one, for example “Leyla ring”."
+      }
+    },
+    "chip": {
+      "same": "The same product",
+      "separate": "Different products",
+      "pairYes": "Yes, in order",
+      "fix": "A correction",
+      "new": "A new product",
+      "yes": "Yes",
+      "no": "No",
+      "retake": "Take it again",
+      "keep": "Keep it",
+      "drop": "Remove this photo",
+      "later": "I will write it later",
+      "choose": "Send a photo"
+    },
+    "piece": {
+      "nisan-uzukleri": "Engagement ring",
+      "toy-uzukleri": "Wedding ring",
+      "diger-uzukler": "Ring",
+      "sirgalar": "Earrings",
+      "zencirler": "Chain",
+      "asqilar": "Pendant",
+      "diger-boyunbagilar": "Necklace",
+      "qolbaqlar": "Bracelet",
+      "ayaq-qolbaqlari": "Anklet",
+      "destler": "Jewellery set",
+      "broslar": "Brooch",
+      "zaponkalar": "Cufflinks"
+    },
+    "nameOf": "{piece}, {material}",
+    "summary": {
+      "title": "Check before sending",
+      "complete": "{count, plural, one {# product is} other {# products are}} complete",
+      "incomplete": "{count, plural, one {# product is} other {# products are}} unfinished",
+      "needs": "Missing: {fields}",
+      "uploading": "the photo is still being sent",
+      "photoFailed": "the photo was not sent",
+      "send": "Send {count, plural, one {# product} other {# products}} for review",
+      "sending": "Sending: {done} / {total}",
+      "fill": "Add what is missing",
+      "notPrecious": "I confirm: the products I send as fashion jewellery are not made of precious metal.",
+      "notPreciousNeeded": "Tick this confirmation to send.",
+      "stay": "Unfinished products stay here and you can go on later."
+    },
+    "closing": {
+      "sent": "{count, plural, one {Your product was} other {Your # products were}} sent for review.",
+      "video": "We will make a suitable video of them and share it on Jeparla's pages. If you do not want that, press “Do not share”.",
+      "decline": "Do not share",
+      "declined": "All right, we will not share videos of your products. This is saved with your store.",
+      "allow": "You may share",
+      "failed": "Your answer was not saved. Please press again.",
+      "documents": "Products of precious metal also need a document before they can be published.",
+      "documentsLink": "Send a document",
+      "more": "We will write here when they are approved. For a new product, send a photo.",
+      "mediaOff": "AI pictures are not available now, so the products were sent with your own photos.",
+      "mediaRunning": "{count, plural, one {# AI picture is} other {# AI pictures are}} being made.",
+      "mediaReview": "{count, plural, one {# AI picture is} other {# AI pictures are}} finished. It is used only if you approve it.",
+      "mediaFailed": "{count, plural, one {# AI picture} other {# AI pictures}} did not work out, your own photo stays.",
+      "mediaLink": "See the AI pictures",
+      "left": "{count, plural, one {# product is} other {# products are}} still unfinished and stayed here. Press “Done” to see them."
+    },
+    "news": {
+      "ready": "Your catalogue is ready: {count, plural, one {# product is} other {# products are}} on the site. Send this link to your customers.",
+      "readyNoLink": "Your catalogue is ready: {count, plural, one {# product is} other {# products are}} on the site.",
+      "partly": "{approved, plural, one {# product is} other {# products are}} approved, {waiting, plural, one {# is} other {# are}} still being reviewed.",
+      "waiting": "{count, plural, one {# product is} other {# products are}} being reviewed. We will write here when they are approved.",
+      "returned": "{count, plural, one {# product was} other {# products were}} returned for a correction.",
+      "rejected": "Your store application was not accepted.",
+      "reason": "Reason: {reason}",
+      "fix": "Correct it",
+      "profile": "See the store details",
+      "open": "Open the catalogue",
+      "shareTitle": "{store} catalogue"
+    },
+    "share": {
+      "share": "Send the link",
+      "copy": "Copy the link",
+      "copied": "Link copied",
+      "copyFailed": "The link was not copied"
+    },
+    "error": {
+      "session": "You were signed out. What you wrote is still here: sign in again and go on.",
+      "login": "Sign in",
+      "notSent": "Not sent: {reason}",
+      "storage": "This browser does not keep the conversation. Finish before you close the page."
+    },
+    "entry": {
+      "sell": "Sign up in a chat",
+      "sellText": "Answer one question at a time and add products by sending photos.",
+      "cabinet": "Add in a chat"
+    },
+    "signup": {
+      "hello": "Hello! Let us open your store together. What are your first and last name?",
+      "phone": "Your mobile number? You will sign in with it.",
+      "password": "Set a password: at least {min} characters, with a letter and a digit.",
+      "passwordLabel": "Password",
+      "passwordShow": "Show the password",
+      "passwordHide": "Hide the password",
+      "passwordSet": "Password set",
+      "create": "Create the account",
+      "accountReady": "Your account is created.",
+      "kind": "What do you sell?",
+      "kinds": {
+        "PRECIOUS": "Gold, silver, diamonds",
+        "FASHION": "Fashion jewellery, handmade",
+        "MIXED": "Both"
+      },
+      "storeName": "What is your store called?",
+      "city": "Which city are you in?",
+      "address": "Write the address: street and building.",
+      "taxId": "Write your tax number (VOEN), 10 digits.",
+      "taxIdOptional": "If you have a tax number (VOEN), write it, 10 digits.",
+      "noTaxId": "I have no VOEN",
+      "legalType": "How is your business registered?",
+      "legalTypes": {
+        "COMPANY": "Company",
+        "SOLE_TRADER": "Sole trader"
+      },
+      "check": "Please check. Tap a line to change it.",
+      "whatsapp": "WhatsApp number",
+      "whatsappAsk": "Which WhatsApp number should customers write to?",
+      "fields": {
+        "kind": "Sells",
+        "storeName": "Store",
+        "city": "City",
+        "address": "Address",
+        "taxId": "VOEN",
+        "legalType": "Type"
+      },
+      "none": "none",
+      "open": "Open the store",
+      "opening": "Sending",
+      "opened": "Your store was sent for review. Now let us add the products.",
+      "haveAccount": "I have an account",
+      "change": "{field}: {value}. Change",
+      "short": "That is too short, please write it in full.",
+      "kindAgain": "Choose one below.",
+      "taxIdMissing": "A store that sells gold or silver needs a VOEN, we cannot open it without one. The State Tax Service issues it. Your account stays: once you have the VOEN, sign in with the same number and go on.",
+      "addressNeeded": "We need an address. If you have no shop, write at least the district or the metro station."
     }
   }
 }

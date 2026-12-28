@@ -5,6 +5,7 @@ import type { ApplyResult } from "@/lib/seller/apply";
 import { setSession } from "./client";
 import { syncCart } from "@/lib/cart/sync";
 import { syncFavorites } from "@/lib/saved/account-sync";
+import { forgetChats } from "@/lib/merchant/chat/forget";
 import { sellerDraft } from "@/lib/seller/draft";
 import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-session";
 
@@ -15,7 +16,7 @@ import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-sess
  * Signs out. This browser's push subscription goes too (#374): the server removes the
  * account's row for it and the browser drops the subscription, so nobody else using this
  * browser sees the account's notices. The seller form's draft holds a phone, VOEN and address, so it
- * goes as well.
+ * goes as well, and so do the seller chats (#611).
  */
 export async function signOut() {
   const push = await currentPushSubscription();
@@ -28,6 +29,7 @@ export async function signOut() {
   }).catch(() => undefined);
   await push?.unsubscribe().catch(() => false);
   sellerDraft.clear();
+  forgetChats();
   setSession(null);
 }
 

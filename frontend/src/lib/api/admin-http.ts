@@ -48,6 +48,7 @@ type BackendStore = {
   taxIdChangedAt?: string | null;
   taxIdNeedsCheck?: boolean;
   taxIdBefore?: string | null;
+  videoSharing?: AdminStore["videoSharing"];
   ownerId: number;
   ownerName: string;
   ownerContact: string | null;
@@ -228,6 +229,7 @@ export const toAdminStore = (s: BackendStore): AdminStore => ({
   plan: s.plan,
   planEndsOn: s.planEndsOn,
   planRequestedAt: s.planRequestedAt ?? null,
+  videoSharing: s.videoSharing ?? null,
 });
 
 export const toModerationItem = (p: BackendProduct): ModerationItem => ({

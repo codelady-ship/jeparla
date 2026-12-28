@@ -99,7 +99,14 @@ class DraftSuggestionsTests {
             "'Üzük\nEndirim sonrası 480 AZN\nQiymət 600 AZN' | 480 | ",
             "'Endirimdən qiymət 480 AZN\nQiymət 600 AZN' | 480 | ",
             "'Ring from 480 AZN, free delivery' | 480 | ",
-            "'Кольцо от 480 AZN, доставка бесплатно' | 480 | "
+            "'Кольцо от 480 AZN, доставка бесплатно' | 480 | ",
+            // #622: a part of the price
+            "'Qızıl üzük 585\nAyda 45 AZN' |  | ",
+            "'Qızıl üzük 585\nİlkin ödəniş 100 AZN' |  | ",
+            "'Qızıl üzük 585\nBeh 50 AZN' |  | ",
+            "'Кольцо\nВ месяц 45 манат' |  | ",
+            "'Qızıl üzük 585, 450 AZN, ayda 45 AZN' | 450 | ",
+            "'Üzük 450 AZN hissə-hissə ödəniş var' | 450 | "
     })
     void onlyThePieceItselfIsRead(String text, BigDecimal price, BigDecimal weight) {
         DraftSuggestions read = DraftSuggestions.of(text);

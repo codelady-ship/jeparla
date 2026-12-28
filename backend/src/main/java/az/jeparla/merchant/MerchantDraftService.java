@@ -218,6 +218,20 @@ public class MerchantDraftService {
                 .map(views::draft).toList();
     }
 
+    /** Keeps what the seller wrote about a photo (#611); nothing is published and nothing starts to wait. */
+    public DraftDto describe(long id, String text) {
+        long storeId = writableStoreId();
+        DraftSuggestions read = suggestions(text);
+        return tx.execute(status -> {
+            ProductDraft draft = drafts.findById(id).orElseThrow(ApiException::notFound);
+            if (!draft.getStoreId().equals(storeId)) {
+                throw new AccessDeniedException("Another store's draft");
+            }
+            draft.describe(read);
+            return views.draft(draft);
+        });
+    }
+
     /** Deletes a draft (made into a product, or not wanted) and its private photo. */
     public void delete(long id) {
         long storeId = writableStoreId();

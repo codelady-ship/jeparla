@@ -1,4 +1,4 @@
-import { Eye, MessageCircle, Plus, Sparkles, Undo2 } from "lucide-react";
+import { Eye, MessageCircle, MessagesSquare, Plus, Sparkles, Undo2 } from "lucide-react";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -39,10 +39,11 @@ async function Dashboard() {
   const context = await merchantContext({ storeRequired: false });
   if (await hasNoStore(context)) return <StoreApplication locale={locale} />;
   const { api } = context;
-  const [t, ts, tq, store, stats, rows, link, intake] = await Promise.all([
+  const [t, ts, tq, tc, store, stats, rows, link, intake] = await Promise.all([
     getTranslations("Merchant.dashboard"),
     getTranslations("Merchant.status"),
     getTranslations("Pdp.contact.questions"),
+    getTranslations("Chat.entry"),
     api.store(),
     api.dashboard(),
     api.products(),
@@ -68,10 +69,19 @@ async function Dashboard() {
         {/* One primary button per screen (#176): with no products yet, the empty state below
             carries "New product", so the header does not repeat it. */}
         {rows.length > 0 && (
-          <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
-            <Plus aria-hidden />
-            {t("newProduct")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/merchant/chat"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <MessagesSquare aria-hidden />
+              {tc("cabinet")}
+            </Link>
+            <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
+              <Plus aria-hidden />
+              {t("newProduct")}
+            </Link>
+          </div>
         )}
       </div>
 
@@ -108,10 +118,19 @@ async function Dashboard() {
         <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-14 text-center">
           <h2 className="text-2xl">{t("emptyTitle")}</h2>
           <p className="max-w-md text-muted-foreground">{t("emptyText")}</p>
-          <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
-            <Plus aria-hidden />
-            {t("newProduct")}
-          </Link>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link
+              href="/merchant/chat"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <MessagesSquare aria-hidden />
+              {tc("cabinet")}
+            </Link>
+            <Link href="/merchant/products/new" className={buttonVariants({ size: "lg" })}>
+              <Plus aria-hidden />
+              {t("newProduct")}
+            </Link>
+          </div>
         </section>
       ) : (
         <>

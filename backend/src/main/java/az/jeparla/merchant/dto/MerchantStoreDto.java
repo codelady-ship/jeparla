@@ -7,6 +7,7 @@ import az.jeparla.store.Store;
 import az.jeparla.store.StorePlan;
 import az.jeparla.store.StoreServiceKind;
 import az.jeparla.store.StoreStatus;
+import az.jeparla.store.VideoSharing;
 import az.jeparla.store.dto.MadeToOrderDto;
 import az.jeparla.store.dto.StoreDto;
 import az.jeparla.store.dto.StoreDtos;
@@ -38,6 +39,7 @@ import java.util.List;
  * @param plan            FREE or PREMIUM (#397), set by an admin
  * @param planEndsOn      the day the plan's period ends (Asia/Baku); nothing is hidden or charged then
  * @param planRequestedAt when the seller asked for PREMIUM, while the request is open, or null
+ * @param videoSharing    the seller's answer about videos on Jeparla's pages (#611), or null when never told
  */
 @Schema(name = "MerchantStore")
 public record MerchantStoreDto(
@@ -73,7 +75,8 @@ public record MerchantStoreDto(
         String contactName,
         List<StoreBranchForm> branches,
         StorePlan plan,
-        LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt) {
+        LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt,
+        @Schema(nullable = true) VideoSharing videoSharing) {
 
     public static MerchantStoreDto of(Store store) {
         Instant validUntil = SellerCode.validUntil(store);
@@ -89,7 +92,7 @@ public record MerchantStoreDto(
                 JewelerServicesForm.of(store), nullToEmpty(store.getContactName()),
                 store.getBranches().stream().map(StoreBranchForm::of).toList(),
                 store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
-                store.getPlanPeriod().getRequestedAt());
+                store.getPlanPeriod().getRequestedAt(), store.getVideoSharing());
     }
 
     private static String acceptedAt(Store store) {
