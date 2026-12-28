@@ -84,7 +84,7 @@ export function SampleProductCard({
             </div>
           )}
         </div>
-        <div className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
+        <div className="pointer-events-none absolute top-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
           <Badge variant="secondary">{t("badge")}</Badge>
           {(p.metal || p.material) && <MaterialBadge product={p} label={materialLabel(p, tp)} />}
         </div>
