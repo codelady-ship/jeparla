@@ -8,6 +8,7 @@ on:
       - "docs/brand.json"
       - "tools/**"
       - ".github/workflows/frontend.yml"
+      - "backend/src/test/resources/contract/**"
   push:
     branches: [main]
     paths:
@@ -16,6 +17,7 @@ on:
       - "docs/brand.json"
       - "tools/**"
       - ".github/workflows/frontend.yml"
+      - "backend/src/test/resources/contract/**"
 
 concurrency:
   group: frontend-${{ github.ref }}
@@ -50,6 +52,10 @@ jobs:
       - run: npm run format:check
       - run: npm run tokens:check
       - run: npm test
+      - name: Contract data of the backend is what the sample data gives (#602)
+        run: |
+          node --experimental-transform-types ../backend/src/test/resources/contract/generate.mjs
+          git diff --exit-code -- ../backend/src/test/resources/contract/catalog-cases.json
       - run: npm run build
 
   brand:
