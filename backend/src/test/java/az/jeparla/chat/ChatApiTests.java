@@ -13,6 +13,7 @@ import az.jeparla.support.AuthIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -196,6 +197,44 @@ class ChatApiTests extends MerchantApiTestBase {
                 String.class, seller.storeId())).isEqualTo("tel ***");
         assertThat(jdbc.queryForObject("SELECT written_at <= now() + interval '1 minute' FROM chat_messages"
                 + " WHERE store_id = ?", Boolean.class, seller.storeId())).isTrue();
+    }
+
+    /** Every kind of message the browser sends (frontend: toKept in log.ts), with the summary of an unfinished product. */
+    @Test
+    void aNormalChatIsSavedAndComesBackAfterAReload() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        String question = "{\"say\": \"ask.photoOf\", \"params\": {\"name\": \"Üzük\"}}";
+        String stop = "{\"at\": \"2026-12-07T06:00:00.000Z\", \"sent\": 1, \"open\": [{\"name\": \"Üzük\","
+                + " \"missing\": [\"photo\", \"price\"], \"photo\": \"p1\"}, {\"name\": \"\", \"missing\": []}],"
+                + " \"question\": " + question + "}";
+        List<String> said = List.of(question,
+                "{\"say\": \"photo.refused\", \"params\": {\"reason\": \"x\"}, \"photo\": \"p1\"}",
+                "{\"card\": \"i1\", \"values\": {\"category\": \"rings\", \"kind\": \"PRECIOUS\", \"metal\": \"GOLD\","
+                        + " \"material\": \"\", \"fineness\": \"585\", \"weight\": \"3.2\", \"price\": \"\", \"name\": \"Üzük\","
+                        + " \"size\": \"\", \"description\": \"\"}, \"photos\": [\"p1\"]}",
+                "{\"list\": {\"ready\": 1, \"rest\": 1}}",
+                "{\"closing\": {\"count\": 1, \"documents\": true, \"left\": 1}}",
+                "{\"news\": {\"state\": \"partly\", \"approved\": 1, \"waiting\": 0, \"returned\": 1}}",
+                "{\"resume\": " + stop + "}");
+        List<String> messages = new ArrayList<>(List.of(said(MONDAY, "Qızıl üzük 585, 3,2 q")));
+        for (String content : said) {
+            messages.add(bot(MONDAY.plusSeconds(messages.size()), content));
+        }
+        sync(seller, request(seller.storeId(), UUID.randomUUID(), 0, messages,
+                "{\"version\": 1, \"items\": [], \"photos\": {}}", stop)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1)).andExpect(jsonPath("$.stored").value(true));
+
+        ResultActions opened = mvc.perform(get(CHAT).with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1)).andExpect(jsonPath("$.state.version").value(1))
+                .andExpect(jsonPath("$.messages.length()").value(messages.size()))
+                .andExpect(jsonPath("$.messages[0].content.text").value("Qızıl üzük 585, 3,2 q"));
+        for (int i = 0; i < said.size(); i++) {
+            opened.andExpect(jsonPath("$.messages[" + (i + 1) + "].content")
+                    .value((Object) JsonPath.read(said.get(i), "$")));
+        }
+        mvc.perform(get(ADMIN + "/" + seller.storeId()).with(adminToken())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.chat.stop.open.length()").value(2))
+                .andExpect(jsonPath("$.chat.stop.question.say").value("ask.photoOf"));
     }
 
     @Test
