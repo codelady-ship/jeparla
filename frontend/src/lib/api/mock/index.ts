@@ -323,6 +323,9 @@ export const mockApi: JeparlaApi = {
         returnPolicy: _r,
         madeToOrder: _m,
         seller: _sl,
+        // On the store's own page only, as in the API.
+        contactName: _cn,
+        branches: _b,
         ...summary
       }) => ({ ...summary, ...madeOf(summary) }),
     );

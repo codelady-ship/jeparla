@@ -438,7 +438,7 @@ class ProductCatalogApiTests {
         Set<String> urls = new HashSet<>();
         JSON.readTree(all).get("content").forEach(card -> card.get("images")
                 .forEach(image -> urls.add(image.get("url").stringValue())));
-        assertThat(urls).isNotEmpty().allSatisfy(url -> assertThat(url).matches("/demo/[a-z]+-(gold|silver)-\\d\\.jpg"));
+        assertThat(urls).isNotEmpty().allSatisfy(url -> assertThat(url).matches("/demo/([a-z]+-(gold|silver)|models/model)-\\d\\.(jpg|webp)"));
     }
 
     /** #640: a plated piece is counted and found under its own material, never under gold. */

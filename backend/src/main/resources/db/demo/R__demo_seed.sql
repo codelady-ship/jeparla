@@ -347,9 +347,9 @@ BEGIN
 
     -- The on-model picture of the first silver necklace (#318, AI_IMAGE_PRODUCT_ID in fixtures.ts), after its photos.
     INSERT INTO product_images (product_id, storage_key, alt_az, alt_en, alt_ru, width, height, content_type,
-                                size_bytes, ai_generated, sort_order, created_at)
+                                size_bytes, ai_generated, on_model, sort_order, created_at)
     SELECT p.id, 'demo/models/model-0.webp#' || p.id, nm.name_az, nm.name_en, nm.name_ru,
-           600, 750, 'image/webp', 14474, TRUE,
+           600, 750, 'image/webp', 14474, TRUE, TRUE,
            (SELECT max(im.sort_order) + 1 FROM product_images im WHERE im.product_id = p.id), TIMESTAMPTZ '2026-09-01 09:00:00+04'
     FROM demo_product p
              JOIN demo_product_name nm ON nm.id = p.id
