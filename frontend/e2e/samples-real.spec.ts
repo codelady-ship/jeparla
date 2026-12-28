@@ -19,7 +19,7 @@ test("a hidden or deleted store leaves every list and page at once", async ({ pa
   copyFileSync("public/demo/ring-gold-1.jpg", `${root}/images/1.jpg`);
   writeFileSync(
     `${root}/stores.csv`,
-    `slug,name,instagram,whatsapp,city,kind\n${slug},${name},kes.yoxlama,+994500000000,Bakı,PRECIOUS\n`,
+    `slug,name,instagram,whatsapp,city,kind\n${slug},${name},@kes.yoxlama,+994500000000,Bakı,PRECIOUS\n`,
   );
   writeFileSync(
     `${root}/products.csv`,
