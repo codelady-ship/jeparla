@@ -79,7 +79,7 @@ describe("statuses asked by name (#524, #525)", () => {
 
 describe("admin API mapping", () => {
   it("makes every uploaded document its own request, with its product", () => {
-    const row = toVerification({
+    const document = {
       id: "0b6c3c1e-8a4e-4c55-9a43-1c0e6b0d2f11",
       storeId: 4,
       storeName: "Store",
@@ -92,10 +92,14 @@ describe("admin API mapping", () => {
       rejectReason: "UNREADABLE",
       reviewNote: "Scan again",
       createdAt: "2026-11-09T10:00:00Z",
-    });
+    } as const;
+    const row = toVerification(document);
     expect(row.id).toBe("0b6c3c1e-8a4e-4c55-9a43-1c0e6b0d2f11");
     expect(row.check).toBe("expertise");
     expect(row.product).toEqual({ id: 12, name: "Ring" });
+    // The VOEN belongs to the store documents: this row says nothing about it, not even "none" (#638).
+    expect(row.taxId).toBeUndefined();
+    expect(toVerification({ ...document, checkKind: "DOCUMENTS" }).taxId).toBeNull();
     expect(row.documents).toEqual([
       { id: row.id, kind: "LAB_REPORT", fileName: "report.pdf", pages: null },
     ]);
