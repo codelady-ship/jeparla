@@ -93,7 +93,12 @@ export type MerchantStore = {
   plan?: StorePlan;
   planEndsOn?: string;
   planRequestedAt?: IsoDate | null;
+  /** The seller's answer about videos on Jeparla's pages (#611); null when never told, absent in the sample data. */
+  videoSharing?: VideoSharing | null;
 };
+
+/** TOLD: read the notice and did not object. DECLINED: does not want it. */
+export type VideoSharing = "TOLD" | "DECLINED";
 
 export type MerchantDashboard = {
   /** Last 30 days; null while views are not counted (never an invented number). */

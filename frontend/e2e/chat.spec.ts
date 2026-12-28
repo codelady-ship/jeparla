@@ -1,0 +1,335 @@
+import type { Page } from "@playwright/test";
+import {
+  expect,
+  expectNoA11yViolations,
+  isPhone,
+  REAL_API,
+  test,
+  testPassword,
+  uniqueDigits,
+  uniqueTaxId,
+  waitForHydration,
+} from "./fixtures";
+
+/**
+ * The seller chat (#611): account, store and the first products by messages and photos. The sample data stores nothing,
+ * so uploads and saves are answered here; the rules behind them are covered by the unit and backend tests.
+ */
+const PHOTOS = [
+  "ring-gold-1",
+  "ring-silver-1",
+  "ring-silver-3",
+  "earrings-gold-1",
+  "necklace-gold-1",
+].map((name) => `public/demo/${name}.jpg`);
+
+/** Counts what the seller does: every tap and every message typed. */
+class Hand {
+  taps = 0;
+  typed = 0;
+  characters = 0;
+  constructor(readonly page: Page) {}
+  async tap(name: string | RegExp, exact = true) {
+    this.taps++;
+    await this.page.getByRole("button", { name, exact }).click();
+  }
+  async say(text: string) {
+    this.typed++;
+    this.taps++;
+    this.characters += text.length;
+    const box = this.page.getByRole("textbox", { name: "Mesaj" });
+    await box.fill(text);
+    await this.page.getByRole("button", { name: "Göndər", exact: true }).click();
+  }
+  /** Opening the camera, taking the picture and confirming it: three taps on a phone. */
+  async photo(...files: string[]) {
+    this.taps += 3;
+    await this.page.getByTestId("chat-gallery").setInputFiles(files);
+    await expect(this.page.getByRole("button", { name: /^Şəkli çıxar/ })).toHaveCount(files.length);
+  }
+}
+
+async function stubApi(page: Page) {
+  let draft = 100;
+  let product = 500;
+  const saved: Record<string, unknown>[] = [];
+  const sharing: string[] = [];
+  await page.route("**/api/merchant/drafts/uploads", (r) =>
+    r.fulfill({ json: { key: "k", url: "/e2e-storage", method: "PUT", headers: {} } }),
+  );
+  await page.route("**/e2e-storage", (r) => r.fulfill({ status: 200, body: "" }));
+  await page.route("**/api/merchant/drafts", (r) =>
+    r.fulfill({ status: 201, json: { id: ++draft, imageUrl: "" } }),
+  );
+  await page.route("**/api/merchant/drafts/*/text", (r) => r.fulfill({ json: {} }));
+  // Only the drafts themselves: "drafts/uploads" is answered above.
+  await page.route(/\/api\/merchant\/drafts\/\d+$/, (r) => r.fulfill({ status: 204 }));
+  await page.route("**/api/merchant/products", async (r) => {
+    saved.push(r.request().postDataJSON());
+    await r.fulfill({
+      status: 201,
+      json: { id: ++product, status: "DRAFT", reviewRequested: true },
+    });
+  });
+  await page.route("**/api/merchant/store/video-sharing", async (r) => {
+    sharing.push(r.request().postDataJSON().answer);
+    await r.fulfill({ json: {} });
+  });
+  return { saved, sharing };
+}
+
+const shot = async (page: Page, name: string) => {
+  const dir = process.env.CHAT_SHOTS;
+  if (!dir) return;
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${dir}/${name}-${page.viewportSize()!.width}.png` });
+};
+
+test.describe("seller chat", () => {
+  test.skip(REAL_API, "uploads and saves are stubbed");
+
+  test("from nothing to five products in review", async ({ page }) => {
+    const { saved, sharing } = await stubApi(page);
+    const hand = new Hand(page);
+    await page.goto("/az/sell/chat");
+    await waitForHydration(page.getByRole("textbox", { name: "Mesaj" }));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mağaza açın");
+    await expectNoA11yViolations(page);
+    await shot(page, "01-signup");
+
+    await hand.say("Test Satıcı");
+    await hand.say(`050${uniqueDigits(7)}`);
+    const password = page.getByLabel("Şifrə", { exact: true });
+    await expect(password).toHaveAttribute("type", "password");
+    await expect(password).toBeFocused();
+    await expectNoA11yViolations(page);
+    hand.typed++;
+    await password.fill(testPassword());
+    await hand.tap("Hesab yarat");
+    await expect(page.getByText("Hesabınız yarandı.")).toBeVisible();
+    await hand.tap("Qızıl, gümüş, brilyant");
+    await hand.say("Test zərgərlik");
+    await shot(page, "02-city");
+    await hand.say("Bakı, Test küçəsi 1");
+    await hand.say("1234567890");
+    await expect(page.getByRole("alert")).toContainText("VÖEN düzgün deyil");
+    hand.typed--;
+    hand.taps--;
+    await hand.say(uniqueTaxId());
+    const open = page.getByRole("button", { name: "Mağazanı aç" });
+    const code = page.getByRole("checkbox");
+    await expect(code).not.toBeChecked();
+    await open.click();
+    await expect(page.getByRole("alert")).toContainText("davranış kodeksini qəbul edin");
+    await expectNoA11yViolations(page);
+    await shot(page, "03-store");
+    hand.taps += 2;
+    await code.check();
+    await open.click();
+
+    await expect(page).toHaveURL(/\/merchant\/chat$/);
+    await expect(page.getByText(/Məhsulun şəklini göndərin və altına/)).toBeVisible();
+    const signup = { taps: hand.taps, typed: hand.typed };
+    await expectNoA11yViolations(page);
+
+    // One photo with its details, as the owner described it.
+    await hand.photo(PHOTOS[0]);
+    await shot(page, "04-caption");
+    await hand.say("Qızıl üzük 585, 3,2 q, 450 azn");
+    await expect(page.getByText("Bu nədir?")).toBeVisible();
+    await shot(page, "05-question");
+    await expectNoA11yViolations(page);
+    await hand.tap("Nişan üzükləri");
+    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    // A correction in plain words.
+    await page.getByRole("textbox", { name: "Mesaj" }).fill("yox, qiymət 480");
+    await page.getByRole("button", { name: "Göndər", exact: true }).click();
+    await expect(page.getByRole("article").getByText(/480/)).toBeVisible();
+
+    for (const [file, text, kind] of [
+      [PHOTOS[1], "Gümüş üzük 925, 4,1 q, 90 azn", "Toy üzükləri"],
+      [PHOTOS[2], "Gümüş üzük 925, 5 q, 120 azn", "Digər üzüklər"],
+      [PHOTOS[3], "Qızıl sırğa 585, 2,8 q, 520 azn", null],
+      [PHOTOS[4], "Qızıl zəncir 585, 6 q, 1100 azn", null],
+    ] as const) {
+      await hand.photo(file);
+      await hand.say(text);
+      if (kind) await hand.tap(kind);
+      await expect(page.getByText("Hamısı budursa").last()).toBeVisible();
+    }
+    await expect(page.getByText("Tamdır")).toHaveCount(5);
+    await shot(page, "06-cards");
+    await hand.tap("Bitdi");
+    const send = page.getByRole("button", { name: "5 məhsulu yoxlamaya göndər" });
+    await expect(send).toBeVisible();
+    await expectNoA11yViolations(page);
+    await shot(page, "07-summary");
+    hand.taps++;
+    await send.click();
+
+    await expect(page.getByText("5 məhsulunuz yoxlamaya göndərildi.")).toBeVisible();
+    // Never "ready" before an admin approved it.
+    await expect(page.getByRole("log")).not.toContainText("Kataloqunuz hazırdır");
+    await expect(page.getByText(/AI ilə şəkil hazırlanması indi işləmir/)).toBeVisible();
+    expect(saved).toHaveLength(5);
+    expect(saved[0]).toMatchObject({
+      intent: "REVIEW",
+      product: {
+        name: "Qızıl üzük",
+        category: "nisan-uzukleri",
+        metal: "GOLD",
+        fineness: "2",
+        variants: [{ weightGrams: "3.2", price: "480" }],
+        images: [{ id: "draft101" }],
+      },
+    });
+    await expect.poll(() => sharing).toEqual(["TOLD"]);
+    await shot(page, "08-closing");
+    await page.getByRole("button", { name: "Paylaşmayın" }).click();
+    await expect(page.getByText(/videolarınızı paylaşmayacağıq/)).toBeVisible();
+    expect(sharing).toEqual(["TOLD", "DECLINED"]);
+    await expectNoA11yViolations(page);
+
+    test.info().annotations.push({
+      type: "steps",
+      description: JSON.stringify({
+        signup,
+        all: { taps: hand.taps, typed: hand.typed, characters: hand.characters },
+      }),
+    });
+    console.log(
+      "STEPS",
+      JSON.stringify({ signup, taps: hand.taps, typed: hand.typed, characters: hand.characters }),
+    );
+    // A guard for the promise of a quick start: more steps than this need a reason.
+    expect(hand.typed).toBeLessThanOrEqual(11);
+  });
+
+  test("a chat goes on after a reload, and nothing private stays in the browser", async ({
+    page,
+  }) => {
+    await stubApi(page);
+    await signIn(page);
+    const hand = new Hand(page);
+    await hand.photo(PHOTOS[0]);
+    await hand.say("Qızıl sırğa 585, 450 azn, tel 050 123 45 67");
+    await expect(page.getByText("Çəkisi neçə qramdır?")).toBeVisible();
+    await expect(page.getByRole("log").getByText("Göndərilir")).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByText("Çəkisi neçə qramdır?")).toBeVisible();
+    await waitForHydration(page.getByRole("textbox", { name: "Mesaj" }));
+    await hand.say("çoxdur");
+    await expect(page.getByText(/Anlamadım. Çəkini qramla yazın/)).toBeVisible();
+    await hand.say("3,2");
+    // A line with a phone number never becomes the name: the bot offers one.
+    await hand.tap("Sırğa, qızıl 585");
+    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(
+      "123 45 67",
+    );
+  });
+
+  test("a blurry photo is told at once and may be kept", async ({ page }) => {
+    await stubApi(page);
+    await signIn(page);
+    const hand = new Hand(page);
+    const blurry = await blurred(page);
+    await page
+      .getByTestId("chat-gallery")
+      .setInputFiles({ name: "blur.jpg", mimeType: "image/jpeg", buffer: blurry });
+    await expect(page.getByRole("button", { name: /^Şəkli çıxar/ })).toHaveCount(1);
+    await hand.say("Qızıl sırğa 585, 3 q, 450 azn");
+    await expect(page.getByText(/Şəkil bulanıq çıxıb/)).toBeVisible();
+    await shot(page, "09-blurry");
+    await expect(page.getByRole("button", { name: "Yenidən çək" })).toBeVisible();
+    await hand.tap("Belə saxla");
+    await expect(page.getByText("Tamdır")).toHaveCount(1);
+  });
+
+  test("a lost connection is said clearly and the products stay", async ({ page }) => {
+    await stubApi(page);
+    await signIn(page);
+    const hand = new Hand(page);
+    await hand.photo(PHOTOS[3]);
+    await hand.say("Qızıl sırğa 585, 3 q, 450 azn");
+    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await hand.tap("Bitdi");
+    await page.unroute("**/api/merchant/products");
+    await page.route("**/api/merchant/products", (r) => r.abort());
+    test.info().annotations.push({ type: "allow-refused" });
+    await page.getByRole("button", { name: "1 məhsulu yoxlamaya göndər" }).click();
+    await expect(
+      page
+        .getByRole("log")
+        .getByText(/Bağlantı alınmadı/)
+        .first(),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "1 məhsulu yoxlamaya göndər" })).toBeVisible();
+    await expect(page.getByRole("log")).not.toContainText("yoxlamaya göndərildi");
+  });
+
+  test("fits the phone: 44 px targets, no sideways scroll, 16 px input", async ({ page }) => {
+    test.skip(!isPhone(page));
+    await page.setViewportSize({ width: 360, height: 740 });
+    await stubApi(page);
+    await signIn(page);
+    const hand = new Hand(page);
+    await hand.photo(PHOTOS[0], PHOTOS[1]);
+    await hand.say("Qızıl üzük 585, 3,2 q, 450 azn");
+    await expect(page.getByText("Bu nədir?")).toBeVisible();
+    await shot(page, "10-small");
+    const wide = await page.evaluate(() => {
+      const log = document.querySelector("[role=log]")!;
+      return [document.documentElement.scrollWidth - innerWidth, log.scrollWidth - log.clientWidth];
+    });
+    expect(Math.max(...wide)).toBeLessThanOrEqual(0);
+    const small = await page.locator("[data-chat-page] :is(button, a):visible").evaluateAll((all) =>
+      all
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.height < 43.5 || r.width < 43.5)
+        .map(({ el }) => el.getAttribute("aria-label") ?? el.textContent),
+    );
+    expect(small).toEqual([]);
+    expect(
+      await page
+        .getByRole("textbox", { name: "Mesaj" })
+        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+    ).toBeGreaterThanOrEqual(16);
+    // The site's header and footer are out of the way, also for the keyboard.
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  });
+});
+
+async function signIn(page: Page) {
+  await page.goto("/az/login?next=/merchant/chat");
+  const field = page.locator("input[name=email], input[autocomplete*=username]").first();
+  await waitForHydration(field);
+  await field.fill("merchant@example.com");
+  await page.getByLabel("Şifrə", { exact: true }).fill(testPassword());
+  await page
+    .locator("main form")
+    .getByRole("button", { name: /daxil ol/i })
+    .click();
+  await expect(page).toHaveURL(/\/merchant\/chat$/);
+  await waitForHydration(page.getByRole("textbox", { name: "Mesaj" }));
+  await expect(page.getByText(/Məhsulun şəklini göndərin və altına/)).toBeVisible();
+}
+
+/** A demo photo out of focus, made in the page. */
+async function blurred(page: Page) {
+  const data = await page.evaluate(
+    async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1000;
+      const ctx = canvas.getContext("2d")!;
+      ctx.filter = "blur(14px)";
+      ctx.drawImage(img, 0, 0, 1000, 1000);
+      return canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
+    },
+    `/${PHOTOS[0].replace("public/", "")}`,
+  );
+  return Buffer.from(data, "base64");
+}

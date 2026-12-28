@@ -215,10 +215,19 @@ describe("several photos", () => {
     c.photos(2, "Qızıl sırğa 585, 3 q, 400 azn\nGümüş zəncir 925, 8 q, 160 azn");
     expect(c.said()).toBe("ask.pair");
     expect(c.state.items).toHaveLength(0);
-    c.pick("separate");
+    c.pick("yes");
     expect(c.values(0)).toMatchObject({ metal: "GOLD", price: "400" });
     expect(c.values(1)).toMatchObject({ metal: "SILVER", price: "160" });
     expect(c.complete()).toBe(2);
+  });
+
+  it("after a no the lines are not used", () => {
+    const c = chat();
+    c.photos(2, "Qızıl sırğa 585, 3 q, 400 azn\nGümüş zəncir 925, 8 q, 160 azn");
+    c.text("xeyr");
+    expect(c.said()).toBe("ask.group");
+    c.pick("separate");
+    expect(c.state.items.every((i) => i.values.price === "")).toBe(true);
   });
 
   it("other counts are not guessed", () => {

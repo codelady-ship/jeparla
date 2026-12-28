@@ -3742,6 +3742,12 @@
       "next": "Növbəti",
       "page": "Səhifə {page} / {total}",
       "pagination": "Səhifələr"
+    },
+    "videoSharing": {
+      "line": "Video paylaşımı: {answer}",
+      "TOLD": "satıcıya deyilib, etiraz etməyib",
+      "DECLINED": "satıcı istəmir, paylaşmayın",
+      "NONE": "satıcıya deyilməyib, paylaşmayın"
     }
   },
   "MetalPrices": {
@@ -4251,6 +4257,245 @@
       "sessionExpired": "Sessiya bitib. Yenidən daxil olun.",
       "rateLimited": "Çox cəhd oldu. Bir az sonra yenidən yoxlayın.",
       "server": "Xəta baş verdi. Yenidən yoxlayın."
+    }
+  },
+  "Chat": {
+    "title": "Məhsul əlavə et",
+    "signupTitle": "Mağaza açın",
+    "back": "Geri",
+    "form": "Formla doldur",
+    "done": "Bitdi",
+    "log": "Yazışma",
+    "bot": "Jeparla",
+    "you": "Siz",
+    "typing": "Jeparla yazır",
+    "input": {
+      "label": "Mesaj",
+      "placeholder": "Mesaj yazın",
+      "caption": "Məlumatı yazın: əyar, çəki, qiymət",
+      "captionFashion": "Məlumatı yazın: material, qiymət",
+      "send": "Göndər",
+      "photos": "Şəkil seç",
+      "camera": "Şəkil çək",
+      "remove": "Şəkli çıxar: {n}",
+      "preparing": "Şəkil hazırlanır",
+      "unreadable": "{count, plural, one {Bir şəkli} other {# şəkli}} açmaq olmadı. JPEG, PNG və ya WebP göndərin.",
+      "tooMany": "Bir dəfəyə ən çox {max} şəkil göndərin."
+    },
+    "photo": {
+      "alt": "Şəkil {n}",
+      "sending": "Göndərilir",
+      "sent": "Göndərildi",
+      "failed": "Şəkil getmədi",
+      "retry": "Yenidən göndər",
+      "again": "Yenidən seç"
+    },
+    "card": {
+      "title": "Məhsul",
+      "missing": "yazılmayıb",
+      "edit": "{field}: {value}. Dəyiş",
+      "addPhoto": "Şəkil əlavə et",
+      "remove": "Məhsulu sil",
+      "complete": "Tamdır",
+      "incomplete": "Yarımçıq",
+      "sent": "Göndərilib",
+      "uploading": "Şəkil göndərilir"
+    },
+    "field": {
+      "photo": "Şəkil",
+      "category": "Növ",
+      "metal": "Metal",
+      "material": "Material",
+      "fineness": "Əyar",
+      "weight": "Çəki",
+      "price": "Qiymət",
+      "name": "Ad",
+      "size": "Ölçü"
+    },
+    "fashionKind": "Bijuteriya",
+    "say": {
+      "hello": "Salam, {name}! Məhsulun şəklini göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
+      "help": "Məhsulun şəklini göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
+      "nothingYet": "Hələ göndəriləcək məhsul yoxdur. Şəkil göndərin və altına məlumatı yazın. {kind, select, FASHION {Məsələn: Polad qolbaq, 25 azn} other {Məsələn: Qızıl üzük 585, 3,2 q, 450 azn}}",
+      "welcomeBack": "Yarımçıq məhsullarınız burada qalıb. Davam edək.",
+      "next": "Qeyd etdim. Növbəti məhsulun şəklini göndərin. Hamısı budursa, «Bitdi» düyməsini basın.",
+      "nextTip": "Qeyd etdim. Növbəti məhsulun şəklini göndərin. İstəsəniz, bu məhsulu bir az sağdan da çəkib kartdakı «+» ilə əlavə edin. Hamısı budursa, «Bitdi» düyməsini basın.",
+      "unclear": "Bunu anlamadım. Dəyişmək istədiyinizi belə yazın: qiymət 480. Yeni məhsul üçün şəkil göndərin.",
+      "onlyPrecious": "Mağazanız yalnız qiymətli metal satır kimi qeyd olunub, ona görə bu materialı yazmadım. Bijuteriya da satırsınızsa, bunu mağaza profilində dəyişin.",
+      "onlyFashion": "Mağazanız bijuteriya satır kimi qeyd olunub, ona görə qiymətli metalı yazmadım. Qızıl və ya gümüş də satırsınızsa, bunu mağaza profilində dəyişin.",
+      "stones": "Daşın növünü və karatını sonra məhsulun formasında əlavə edə bilərsiniz.",
+      "tooManyPhotos": "Bir məhsulda ən çox {max} şəkil olur, qalanlarını əlavə etmədim.",
+      "linesMismatch": "Yazılan məhsulların sayı şəkillərin sayı ilə eyni deyil. Səhv olmasın deyə mətni yazmadım.",
+      "removed": "Məhsulu sildim.",
+      "photo": {
+        "blurry": "Şəkil bulanıq çıxıb. Zəhmət olmasa telefonu sabit tutub yenidən çəkin.",
+        "dark": "Şəkil qaranlıqdır. Üzərinə işıq salıb yenidən çəkin.",
+        "bright": "Şəkil çox işıqlı çıxıb. İşığı bir az azaldıb yenidən çəkin.",
+        "small": "Şəkil çox kiçikdir, sayt onu qəbul etməyə bilər. Daha böyük şəkil göndərin.",
+        "refused": "Sayt bu şəkli qəbul etmədi: {reason} Zəhmət olmasa yenidən çəkin.",
+        "choose": "Bu şəkli yenidən çəkirsiniz, yoxsa belə saxlayırsınız?"
+      },
+      "ask": {
+        "photo": "Bu məhsulun şəklini göndərin.",
+        "category": "Bu nədir?",
+        "metal": "Hansı metaldandır?",
+        "material": "Əsas materialı nədir?",
+        "fineness": "Əyarı neçədir?",
+        "weight": "Çəkisi neçə qramdır?",
+        "price": "Qiyməti neçə manatdır?",
+        "name": "Məhsulun adı nə olsun?",
+        "group": "{count, plural, other {# şəkil göndərdiniz.}} Hamısı eyni məhsuldur?",
+        "pair": "Hər sətir öz sırasındakı şəkil üçündür?",
+        "conflict": "Bu, həmin məhsula düzəlişdir, yoxsa yeni məhsuldur?",
+        "remove": "Bu məhsulu silim?",
+        "restore": "{count, plural, other {# şəkliniz məhsulsuz qalıb.}} Onlardan davam edək?"
+      },
+      "again": {
+        "photo": "Əvvəl bu məhsulun şəklini göndərin.",
+        "category": "Anlamadım. Aşağıdan birini seçin.",
+        "metal": "Anlamadım. Metalı aşağıdan seçin.",
+        "material": "Anlamadım. Materialı aşağıdan seçin.",
+        "fineness": "Bu metalda belə əyar yoxdur. Aşağıdan birini seçin.",
+        "weight": "Anlamadım. Çəkini qramla yazın, məsələn 3,2.",
+        "price": "Anlamadım. Qiyməti manatla yazın, məsələn 450.",
+        "name": "Bu ada oxşamır. Qısa ad yazın, məsələn «Leyla üzüyü»."
+      }
+    },
+    "chip": {
+      "same": "Eyni məhsuldur",
+      "separate": "Ayrı məhsullardır",
+      "pairYes": "Bəli, sıra ilə",
+      "fix": "Düzəlişdir",
+      "new": "Yeni məhsuldur",
+      "yes": "Bəli",
+      "no": "Xeyr",
+      "retake": "Yenidən çək",
+      "keep": "Belə saxla",
+      "drop": "Bu şəkli çıxar",
+      "later": "Sonra yazaram",
+      "choose": "Şəkil göndər"
+    },
+    "piece": {
+      "nisan-uzukleri": "Nişan üzüyü",
+      "toy-uzukleri": "Toy üzüyü",
+      "diger-uzukler": "Üzük",
+      "sirgalar": "Sırğa",
+      "zencirler": "Zəncir",
+      "asqilar": "Asqı",
+      "diger-boyunbagilar": "Boyunbağı",
+      "qolbaqlar": "Qolbaq",
+      "ayaq-qolbaqlari": "Ayaq qolbağı",
+      "destler": "Dəst",
+      "broslar": "Broş",
+      "zaponkalar": "Zaponka"
+    },
+    "nameOf": "{piece}, {material}",
+    "summary": {
+      "title": "Göndərməzdən əvvəl baxın",
+      "complete": "{count, plural, other {# məhsul tamdır}}",
+      "incomplete": "{count, plural, other {# məhsul yarımçıqdır}}",
+      "needs": "Çatışmır: {fields}",
+      "uploading": "şəkil hələ göndərilir",
+      "photoFailed": "şəkil getməyib",
+      "send": "{count, plural, other {# məhsulu yoxlamaya göndər}}",
+      "sending": "Göndərilir: {done} / {total}",
+      "fill": "Çatışmayanı yaz",
+      "notPrecious": "Təsdiq edirəm: bijuteriya kimi göndərdiyim məhsullar qiymətli metaldan deyil.",
+      "notPreciousNeeded": "Göndərmək üçün bu təsdiqi işarələyin.",
+      "stay": "Yarımçıq məhsullar burada qalır, sonra davam edə bilərsiniz."
+    },
+    "closing": {
+      "sent": "{count, plural, one {Məhsulunuz} other {# məhsulunuz}} yoxlamaya göndərildi.",
+      "video": "Onlara uyğun video hazırlayıb Jeparla-nın səhifələrində paylaşacağıq. Paylaşılmasını istəmirsinizsə, «Paylaşmayın» düyməsini basın.",
+      "decline": "Paylaşmayın",
+      "declined": "Yaxşı, videolarınızı paylaşmayacağıq. Bu qərarı mağazanızla birlikdə saxladıq.",
+      "allow": "Paylaşa bilərsiniz",
+      "failed": "Cavabınız saxlanmadı. Yenidən basın.",
+      "documents": "Qiymətli metal məhsullarının dərc olunması üçün sənəd də lazımdır.",
+      "documentsLink": "Sənəd göndər",
+      "more": "Təsdiq olunanda burada yazacağıq. Yeni məhsul üçün şəkil göndərin.",
+      "mediaOff": "AI ilə şəkil hazırlanması indi işləmir, məhsullar öz şəkillərinizlə göndərildi.",
+      "mediaRunning": "{count, plural, other {# AI şəkli hazırlanır.}}",
+      "mediaReview": "{count, plural, other {# AI şəkli hazırdır.}} Yalnız siz təsdiq etsəniz istifadə olunur.",
+      "mediaFailed": "{count, plural, other {# AI şəkli alınmadı,}} öz şəkliniz qalır.",
+      "mediaLink": "AI şəkillərə bax"
+    },
+    "news": {
+      "ready": "Kataloqunuz hazırdır: {count, plural, other {# məhsul}} saytdadır. Bu linki müştərilərinizə göndərin.",
+      "readyNoLink": "Kataloqunuz hazırdır: {count, plural, other {# məhsul}} saytdadır.",
+      "partly": "{approved, plural, other {# məhsulunuz}} təsdiqləndi, {waiting, plural, other {# məhsul}} hələ yoxlanılır.",
+      "waiting": "{count, plural, other {# məhsulunuz}} yoxlanılır. Təsdiq olunanda burada yazacağıq.",
+      "returned": "{count, plural, other {# məhsul}} düzəliş üçün qaytarılıb.",
+      "rejected": "Mağaza müraciətiniz qəbul olunmadı.",
+      "reason": "Səbəb: {reason}",
+      "fix": "Düzəlt",
+      "profile": "Mağaza məlumatlarına bax",
+      "open": "Kataloqa bax",
+      "shareTitle": "{store} kataloqu"
+    },
+    "share": {
+      "share": "Linki göndər",
+      "copy": "Linki kopyala",
+      "copied": "Link kopyalandı",
+      "copyFailed": "Link kopyalanmadı"
+    },
+    "error": {
+      "session": "Giriş vaxtı bitib. Yazdıqlarınız qalıb, yenidən daxil olub davam edin.",
+      "login": "Daxil ol",
+      "notSent": "Göndərilmədi: {reason}",
+      "storage": "Bu brauzer yazışmanı saxlamır. Səhifəni bağlamadan bitirin."
+    },
+    "entry": {
+      "sell": "Yazışaraq qeydiyyatdan keçin",
+      "sellText": "Suallara bir-bir cavab verin, məhsulları şəkil göndərməklə əlavə edin.",
+      "cabinet": "Yazışaraq əlavə et"
+    },
+    "signup": {
+      "hello": "Salam! Mağazanızı birlikdə açaq. Adınız və soyadınız?",
+      "phone": "Mobil nömrəniz? Hesaba bu nömrə ilə daxil olacaqsınız.",
+      "password": "Şifrə qoyun: ən azı {min} simvol, içində hərf və rəqəm olsun.",
+      "passwordLabel": "Şifrə",
+      "passwordShow": "Şifrəni göstər",
+      "passwordHide": "Şifrəni gizlət",
+      "passwordSet": "Şifrə qoyuldu",
+      "create": "Hesab yarat",
+      "accountReady": "Hesabınız yarandı.",
+      "kind": "Nə satırsınız?",
+      "kinds": {
+        "PRECIOUS": "Qızıl, gümüş, brilyant",
+        "FASHION": "Bijuteriya, əl işi",
+        "MIXED": "Hər ikisi"
+      },
+      "storeName": "Mağazanızın adı nədir?",
+      "city": "Hansı şəhərdəsiniz?",
+      "address": "Ünvanı yazın: küçə və bina.",
+      "taxId": "VÖEN-inizi yazın, 10 rəqəm.",
+      "taxIdOptional": "VÖEN-iniz varsa yazın, 10 rəqəm.",
+      "noTaxId": "VÖEN yoxdur",
+      "legalType": "Hansı formada işləyirsiniz?",
+      "legalTypes": {
+        "COMPANY": "Hüquqi şəxs",
+        "SOLE_TRADER": "Fərdi sahibkar"
+      },
+      "check": "Yoxlayın. Dəyişmək üçün sətrə basın.",
+      "whatsapp": "WhatsApp nömrəsi",
+      "whatsappAsk": "Müştərilər hansı WhatsApp nömrəsinə yazsın?",
+      "fields": {
+        "kind": "Nə satır",
+        "storeName": "Mağaza",
+        "city": "Şəhər",
+        "address": "Ünvan",
+        "taxId": "VÖEN",
+        "legalType": "Forma"
+      },
+      "none": "yoxdur",
+      "open": "Mağazanı aç",
+      "opening": "Göndərilir",
+      "opened": "Mağazanız yoxlamaya göndərildi. İndi məhsulları əlavə edək.",
+      "haveAccount": "Hesabım var",
+      "change": "{field}: {value}. Dəyiş",
+      "short": "Çox qısadır, tam yazın.",
+      "kindAgain": "Aşağıdan birini seçin."
     }
   }
 }

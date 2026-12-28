@@ -348,7 +348,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
   const finish = () => {
     if (openItems(s).length === 0) {
       s.question = null;
-      return say("nothingYet");
+      return say("nothingYet", { kind: options.sellerKind });
     }
     s.finishing = "summary";
     advance();
@@ -374,7 +374,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     if (!known) {
       const other = last && namesOtherKind(text, options);
       if (other) say(other === "FASHION" ? "onlyPrecious" : "onlyFashion");
-      else say(last ? "unclear" : "help");
+      else say(last ? "unclear" : "help", { kind: options.sellerKind });
       return;
     }
     if (!last || (!corrects && isNewPiece(last, text, read))) return newPiece(last, text);
@@ -411,7 +411,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       }
       case "group":
       case "pair": {
-        if (q.kind === "pair" && isYes(raw)) return answerGroup(false);
+        if (q.kind === "pair" && (isYes(raw) || isNo(raw))) return pick(isYes(raw) ? "yes" : "no");
         if (isSame(raw)) return answerGroup(true);
         if (isSeparate(raw)) return answerGroup(false);
         // The description came after the photos.
@@ -496,8 +496,12 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
           }
         }
         return advance();
-      case "group":
       case "pair":
+        if (value === "yes") return answerGroup(false);
+        // The lines are not for these photos: then nothing of the text is used.
+        s.group!.text = "";
+        return advance();
+      case "group":
         return answerGroup(value === "same");
       case "conflict": {
         const item = itemOf(q.item);
@@ -524,7 +528,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
         if (value === "yes" && group) split(group.photos, []);
         if (openItems(s).length === 0) {
           s.question = null;
-          return say("help");
+          return say("help", { kind: options.sellerKind });
         }
         return advance();
       }
@@ -555,7 +559,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
   switch (event.type) {
     case "start": {
       if (s.messages.length > 0) break;
-      say("hello", { name: event.name });
+      say("hello", { name: event.name, kind: options.sellerKind });
       const restore = event.restore ?? [];
       for (const r of restore)
         s.photos[r.key] = {
