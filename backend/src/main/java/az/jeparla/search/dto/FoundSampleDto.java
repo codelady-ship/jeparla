@@ -8,6 +8,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param store address of the page
  * @param ref   the product's number there
  */
-@Schema(name = "SampleMatch", requiredProperties = {"store", "ref"})
-public record SampleMatchDto(String store, String ref) {
+@Schema(name = "FoundSample", requiredProperties = {"store", "ref"})
+public record FoundSampleDto(String store, String ref) {
 }
