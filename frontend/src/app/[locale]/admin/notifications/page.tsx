@@ -9,26 +9,41 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { adminContext } from "@/lib/admin/server";
 import { USING_MOCK } from "@/lib/api";
 import { notifications } from "@/lib/api/account";
+import { demoNotices } from "@/lib/api/mock/notices-demo";
 
 export const generateMetadata = () => adminMetadata("notifications");
 
 type SP = PageProps<"/[locale]/admin/notifications">["searchParams"];
 
-/** The signed-in admin's own notifications, plan periods and requests of stores among them (#397). */
+/** The signed-in admin's own notifications, what waits for a decision (#633) and plan periods of
+ * stores (#397) among them. */
 async function List({ searchParams }: { searchParams: SP }) {
   const [, sp] = await Promise.all([adminContext(), searchParams]);
-  const t = await getTranslations("Account.notifications");
-  const page = USING_MOCK ? null : await notifications(pageParam(sp.page));
-  if (!page || page.totalElements === 0)
+  const [t, ta] = await Promise.all([
+    getTranslations("Account.notifications"),
+    getTranslations("Admin.notifications"),
+  ]);
+  const page = USING_MOCK ? demoNotices() : await notifications(pageParam(sp.page));
+  if (page.totalElements === 0)
     return (
       <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-        {t(page ? "empty" : "sampleOnly")}
+        {t("empty")}
       </p>
     );
   return (
     <div className="flex flex-col gap-4">
       {page.content.some((n) => !n.readAt) && <ReadAllButton label={t("readAll")} />}
-      <NotificationItems items={page.content} labels={{ unread: t("unread"), open: t("open") }} />
+      <NotificationItems
+        items={page.content}
+        labels={{
+          unread: t("unread"),
+          open: t("open"),
+          handled: ta("handled"),
+          read: ta("read"),
+          readNamed: (title) => ta("readNamed", { title }),
+          count: (count, kind) => ta("count", { count, kind }),
+        }}
+      />
       <NotificationPager data={page} path="/admin/notifications" />
     </div>
   );

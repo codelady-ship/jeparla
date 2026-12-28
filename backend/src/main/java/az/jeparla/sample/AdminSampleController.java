@@ -67,6 +67,13 @@ public class AdminSampleController {
         return samples.show(id, request.open());
     }
 
+    @PutMapping("/{id}/products/{productId}/status")
+    @Operation(summary = "Show one product on the page or leave it out", description = "An import does not change it back.")
+    public AdminSampleStoreDto showProduct(@PathVariable long id, @PathVariable long productId,
+            @Valid @RequestBody SampleStatusRequest request) {
+        return samples.showProduct(id, productId, request.open());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete the page for good, photos and videos included")

@@ -16,6 +16,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           labels={{
             overview: t("overview.title"),
             intake: t("intake.title"),
+            chats: t("chats.title"),
             stores: t("stores.title"),
             products: t("products.title"),
             checks: t("checks.title"),

@@ -306,7 +306,8 @@
     "cartRemove": "Remove from cart",
     "cartFull": "The cart holds up to 100 items. Remove one to add another.",
     "cartOpen": "View cart",
-    "cartAdded": "Added to the cart."
+    "cartAdded": "Added to the cart.",
+    "askPrice": "Ask for the price"
   },
   "Catalog": {
     "title": "Catalog",
@@ -3480,11 +3481,14 @@
       "SAMPLE_STORE_CREATED": "Sample store created",
       "SAMPLE_STORE_OPENED": "Sample page opened on the site",
       "SAMPLE_STORE_HIDDEN": "Sample page hidden",
+      "SAMPLE_PRODUCT_SHOWN": "Sample product shown on its page",
+      "SAMPLE_PRODUCT_HIDDEN": "Sample product hidden",
       "SAMPLE_STORE_DELETED": "Sample store deleted",
       "SAMPLE_LINK_ISSUED": "Link for a sample page created",
       "SAMPLE_LINK_REVOKED": "Link of a sample page revoked",
       "SAMPLE_REQUEST_CLOSED": "Request about a sample page closed",
-      "SAMPLE_STORE_CLAIMED": "A store took over its sample page"
+      "SAMPLE_STORE_CLAIMED": "A store took over its sample page",
+      "CHAT_VIEWED": "Chat was read"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -3745,7 +3749,11 @@
     },
     "notifications": {
       "title": "Notifications",
-      "intro": "Notifications about store plan periods and premium requests."
+      "intro": "New work that waits for a decision, and plan notices of stores. What you mark as read is only yours.",
+      "handled": "Done",
+      "read": "Mark as read",
+      "readNamed": "Mark as read: {title}",
+      "count": "{kind, select, ADMIN_DOCUMENT_SENT {{count, plural, one {# document} other {# documents}}} other {{count, plural, one {# product} other {# products}}}}"
     },
     "pager": {
       "prev": "Previous",
@@ -3761,7 +3769,7 @@
     },
     "samples": {
       "title": "Sample stores",
-      "intro": "Pages we prepare for a store before it joins. Every page is marked as a sample and kept out of search engines.",
+      "intro": "Pages we prepare for stores before they join. On the site they look like any other store page, say that the store has not confirmed them yet and are kept out of search engines.",
       "open": "Open on the site",
       "hide": "Hide",
       "remove": "Delete forever",
@@ -3842,7 +3850,7 @@
         },
         "counts": "{products} products: {created} new, {changed} changed. To upload: photos {photos}, videos {videos}.",
         "gaps": "Unknown: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
-        "waiting": "Products waiting for a photo: {count}. They are not uploaded; those uploaded earlier stay as they are.",
+        "waiting": "Products waiting for a photo: {count}. They are not uploaded.",
         "problem": "{ref} {field}: {what}",
         "codes": {
           "required": "is empty",
@@ -3858,8 +3866,42 @@
           "noStores": "stores.csv is empty.",
           "unknownStore": "products.csv names a store that is not in stores.csv.",
           "unreadable": "The package could not be read."
-        }
+        },
+        "hidden": "{count, plural, one {# product that was on the page is hidden.} other {# products that were on the page are hidden.}}"
+      },
+      "products": "Products: {count}{hidden, plural, =0 {} other {, hidden: #}}",
+      "showProduct": "Show",
+      "hideProduct": "Hide",
+      "productShown": "The product is on the page.",
+      "productHidden": "The product is off the page. A new package does not bring it back.",
+      "productState": {
+        "ADMIN": "Hidden by an admin",
+        "WAITING": "Waits for a new photo, not on the page",
+        "NO_PHOTO": "No photo, not on the page"
       }
+    },
+    "chats": {
+      "title": "Chats",
+      "intro": "Sellers who add products by chat. Every chat you open is written to the audit log.",
+      "stores": "Stores",
+      "search": "Store, seller or a word they wrote",
+      "find": "Search",
+      "empty": "No store has written yet.",
+      "notFound": "No matching chat was found.",
+      "last": "Last message: {at}",
+      "counts": "sent: {sent}, unfinished: {unfinished}",
+      "messages": "{count, plural, one {# message} other {# messages}}",
+      "open": "Read",
+      "openNamed": "{store}: read the chat",
+      "back": "Back to chats",
+      "withoutStore": "Accounts without a store",
+      "withoutStoreText": "These sellers signed up but have not opened a store. The sign-up chat is not kept on the server.",
+      "withoutStoreEmpty": "There are no such accounts.",
+      "joined": "Signed up: {at}",
+      "pagination": "Pages",
+      "page": "Page {page} / {total}",
+      "prev": "Previous",
+      "next": "Next"
     }
   },
   "MetalPrices": {
@@ -4400,7 +4442,8 @@
       "sent": "Sent",
       "failed": "The photo was not sent",
       "retry": "Send again",
-      "again": "Choose again"
+      "again": "Choose again",
+      "gone": "Photo {n}, no longer kept in this chat"
     },
     "card": {
       "title": "Product",
@@ -4472,7 +4515,8 @@
         "weight": "Write the weight in grams as one number, for example 3.2. For a pair, write the total.",
         "price": "I did not understand. Write the price in manat, for example 450.",
         "name": "That does not look like a name. Write a short one, for example “Leyla ring”."
-      }
+      },
+      "otherDevice": "The chat went on on another device. I added those changes here too, please check the products."
     },
     "chip": {
       "same": "The same product",
@@ -4617,29 +4661,34 @@
         "phoneHint": "The store's number we had when we prepared the page: {number}.",
         "linkGone": "This link no longer works. Ask us for a new one, or open your store without it: the products we prepared will not come with it."
       }
+    },
+    "readBy": "The Jeparla team can read this chat too.",
+    "privacy": "Privacy policy",
+    "older": {
+      "show": "Earlier messages",
+      "loading": "Loading",
+      "failed": "Earlier messages could not be opened. Try again."
+    },
+    "stop": {
+      "title": "This is where we stopped",
+      "sent": "{count, plural, one {# product was} other {# products were}} sent for review.",
+      "open": "{count, plural, one {# product is} other {# products are}} unfinished:",
+      "ready": "Complete, not sent yet",
+      "nothing": "No unfinished products.",
+      "question": "Unanswered question:",
+      "goOn": "Continue",
+      "noted": "Noted",
+      "list": "Before sending: {ready, plural, one {# product} other {# products}} complete, {rest, plural, other {#}} unfinished."
     }
   },
   "Samples": {
-    "badge": "Sample",
-    "notice": "Sample: Jeparla made this page from the store's Instagram posts. The store has not joined yet.",
-    "notJoined": "The store has not joined yet",
-    "storesTitle": "Sample pages",
-    "productsTitle": "Products from sample pages",
-    "allStores": "All sample pages",
+    "source": "The store has not confirmed this yet. The information comes from its Instagram page.",
+    "message": "Hello! I am interested in this item on Jeparla: {product}",
+    "piece": "{name}. {url}",
     "instagram": "Instagram page",
-    "photosOf": "{name}: photos",
     "photo": "{name}, photo {number}",
-    "size": "size {size}",
     "priceSource": "Price from an Instagram post, {date}",
-    "askStore": "To be confirmed with the store: {what}",
-    "gap": {
-      "material": "material",
-      "fineness": "fineness",
-      "weight": "weight",
-      "price": "price"
-    },
     "post": "Instagram post",
-    "postOf": "Instagram post: {name}",
     "request": {
       "OWNER": {
         "button": "This is my store",

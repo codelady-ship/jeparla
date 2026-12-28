@@ -643,3 +643,24 @@ it("no phone number stays in the browser (#624)", () => {
   expect(d.values().name).toBe("Leyla");
   expect(JSON.stringify(forStorage(d.state))).not.toContain("123 45 67");
 });
+
+describe("where the chat stopped (#632)", () => {
+  it("goes on with the open question", () => {
+    const c = chat();
+    c.text("Qızıl zəncir 585, 3,2 q");
+    const asked = c.said();
+    c.run({ type: "resume" });
+    c.run({ type: "goOn", label: "Davam et" });
+    expect(c.said()).toBe(asked);
+  });
+
+  it("asks again for what was put off", () => {
+    const c = chat();
+    c.photos(1, "Qızıl zəncir 585, 3,2 q");
+    expect(c.said()).toBe("ask.price");
+    c.pick("later");
+    c.run({ type: "resume" });
+    c.run({ type: "goOn", label: "Davam et" });
+    expect(c.said()).toBe("ask.price");
+  });
+});

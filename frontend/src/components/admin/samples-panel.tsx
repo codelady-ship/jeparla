@@ -1,7 +1,20 @@
 "use client";
 
-import { Check, Copy, ExternalLink, Eye, EyeOff, Link2, Plus, Trash2, Unlink } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  ImageOff,
+  Link2,
+  Plus,
+  Trash2,
+  Unlink,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import { useState } from "react";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
@@ -102,6 +115,14 @@ export function SamplesPanel({ samples }: { samples: AdminSampleStore[] }) {
               onStatus={(open) =>
                 void call("PUT", `${s.id}/status`, { open }, t(open ? "opened" : "hidden"))
               }
+              onProduct={(id, open) =>
+                void call(
+                  "PUT",
+                  `${s.id}/products/${id}/status`,
+                  { open },
+                  t(open ? "productShown" : "productHidden"),
+                )
+              }
               onRemove={() => {
                 remove.setErrors({});
                 setRemoving(s);
@@ -133,6 +154,7 @@ function SampleItem({
   sample: s,
   busy,
   onStatus,
+  onProduct,
   onRemove,
   onLink,
   onRevoke,
@@ -141,6 +163,7 @@ function SampleItem({
   sample: AdminSampleStore;
   busy: boolean;
   onStatus: (open: boolean) => void;
+  onProduct: (id: number, open: boolean) => void;
   onRemove: () => void;
   onLink: () => void;
   onRevoke: () => void;
@@ -225,6 +248,9 @@ function SampleItem({
           </Button>
         </div>
       ))}
+      {s.products.length > 0 && (
+        <ProductList products={s.products} store={name} busy={busy} onShow={onProduct} />
+      )}
       <div className="mt-auto flex flex-wrap gap-2">
         <Link
           href={s.status === "OPEN" ? `/stores/${s.page.slug}` : `/admin/stores/samples/${s.id}`}
@@ -285,6 +311,77 @@ function SampleItem({
         </Button>
       </div>
     </li>
+  );
+}
+
+/** Each product of the page, to leave one out without touching the package. */
+function ProductList({
+  products,
+  store,
+  busy,
+  onShow,
+}: {
+  products: AdminSampleStore["products"];
+  store: string;
+  busy: boolean;
+  onShow: (id: number, open: boolean) => void;
+}) {
+  const t = useTranslations("Admin.samples");
+  const locale = useLocale() as keyof AdminSampleStore["products"][number]["name"];
+  const hidden = products.filter((p) => p.hiddenBy).length;
+  return (
+    <details className="group rounded-md border">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <ChevronDown
+          aria-hidden
+          className="size-4 shrink-0 transition-transform group-open:rotate-180"
+        />
+        {t("products", { count: products.length, hidden })}
+        <span className="sr-only">: {store}</span>
+      </summary>
+      <ul className="divide-y border-t">
+        {products.map((p) => {
+          const title = p.name[locale] || p.name.az;
+          const action = t(p.hiddenBy ? "showProduct" : "hideProduct");
+          return (
+            <li key={p.id} className="flex items-center gap-3 p-3 text-sm">
+              {p.image ? (
+                <Image
+                  src={p.image}
+                  alt=""
+                  width={44}
+                  height={44}
+                  className="size-11 shrink-0 rounded-md object-cover"
+                />
+              ) : (
+                <ImageOff aria-hidden className="size-11 shrink-0 p-2.5 text-muted-foreground" />
+              )}
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="break-words">
+                  <span className="text-muted-foreground tabular-nums">{p.ref}</span> {title}
+                </span>
+                {(p.hiddenBy || !p.image) && (
+                  <span className="text-muted-foreground">
+                    {t(`productState.${p.hiddenBy ?? "NO_PHOTO"}`)}
+                  </span>
+                )}
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={busy}
+                aria-label={t("named", { action, name: title })}
+                onClick={() => onShow(p.id, p.hiddenBy !== null)}
+              >
+                {p.hiddenBy ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
+                {action}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
 

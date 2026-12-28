@@ -186,9 +186,11 @@ export default function SearchDialog({
           label: p.name[locale],
           // The row has no photo or badge: the material is named here.
           sub: [
-            materialLabel(p, labelsOf(labels.photo.material)),
-            formatPrice(p.priceFrom.amount, locale),
-          ].join(" · "),
+            (p.metal || p.material) && materialLabel(p, labelsOf(labels.photo.material)),
+            p.priceFrom && formatPrice(p.priceFrom.amount, locale),
+          ]
+            .filter(Boolean)
+            .join(" · "),
           href: `/products/${p.slug}`,
         })),
       },

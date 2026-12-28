@@ -306,7 +306,8 @@
     "cartRemove": "Səbətdən çıxar",
     "cartFull": "Səbətdə ən çox 100 məhsul ola bilər. Yenisini əlavə etmək üçün birini çıxarın.",
     "cartOpen": "Səbətə bax",
-    "cartAdded": "Səbətə əlavə olundu."
+    "cartAdded": "Səbətə əlavə olundu.",
+    "askPrice": "Qiyməti soruşun"
   },
   "Catalog": {
     "title": "Kataloq",
@@ -3480,11 +3481,14 @@
       "SAMPLE_STORE_CREATED": "Nümunə mağaza yaradıldı",
       "SAMPLE_STORE_OPENED": "Nümunə səhifə saytda açıldı",
       "SAMPLE_STORE_HIDDEN": "Nümunə səhifə gizlədildi",
+      "SAMPLE_PRODUCT_SHOWN": "Nümunə məhsul səhifədə göstərildi",
+      "SAMPLE_PRODUCT_HIDDEN": "Nümunə məhsul gizlədildi",
       "SAMPLE_STORE_DELETED": "Nümunə mağaza silindi",
       "SAMPLE_LINK_ISSUED": "Nümunə səhifə üçün link yaradıldı",
       "SAMPLE_LINK_REVOKED": "Nümunə səhifənin linki ləğv edildi",
       "SAMPLE_REQUEST_CLOSED": "Nümunə səhifə sorğusu bağlandı",
-      "SAMPLE_STORE_CLAIMED": "Mağaza nümunə səhifəni öz hesabına keçirdi"
+      "SAMPLE_STORE_CLAIMED": "Mağaza nümunə səhifəni öz hesabına keçirdi",
+      "CHAT_VIEWED": "Yazışma oxundu"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -3745,7 +3749,11 @@
     },
     "notifications": {
       "title": "Bildirişlər",
-      "intro": "Mağazaların plan müddəti və premium sorğuları haqqında bildirişlər."
+      "intro": "Təsdiq gözləyən yeni işlər və mağazaların plan bildirişləri. Oxunma işarəsi yalnız sizin üçündür.",
+      "handled": "Həll olunub",
+      "read": "Oxunmuş et",
+      "readNamed": "Oxunmuş et: {title}",
+      "count": "{kind, select, ADMIN_DOCUMENT_SENT {{count, plural, other {# sənəd}}} other {{count, plural, other {# məhsul}}}}"
     },
     "pager": {
       "prev": "Əvvəlki",
@@ -3761,7 +3769,7 @@
     },
     "samples": {
       "title": "Nümunə mağazalar",
-      "intro": "Mağaza qoşulmamışdan əvvəl onun üçün hazırladığımız səhifələr. Hər səhifə \"Nümunə\" kimi işarələnir və axtarış sistemlərinə verilmir.",
+      "intro": "Mağaza qoşulmamışdan əvvəl onun üçün hazırladığımız səhifələr. Onlar saytda adi mağaza kimi görünür, mağazanın hələ təsdiqləmədiyi yazılır və səhifə axtarış sistemlərinə verilmir.",
       "open": "Saytda aç",
       "hide": "Gizlət",
       "remove": "Həmişəlik sil",
@@ -3842,7 +3850,7 @@
         },
         "counts": "{products} məhsul: {created} yeni, {changed} dəyişən. Yüklənəcək şəkil: {photos}, video: {videos}.",
         "gaps": "Bilinməyən: material {metal}, əyar {fineness}, çəki {weight}, qiymət {price}.",
-        "waiting": "Şəkil gözləyən məhsul: {count}. Yüklənmir; əvvəl yüklənibsə, olduğu kimi qalır.",
+        "waiting": "Şəkil gözləyən məhsul: {count}. Yüklənmir.",
         "problem": "{ref} {field}: {what}",
         "codes": {
           "required": "boşdur",
@@ -3858,8 +3866,42 @@
           "noStores": "stores.csv boşdur.",
           "unknownStore": "products.csv-də stores.csv-də olmayan mağaza var.",
           "unreadable": "Paketi oxumaq alınmadı."
-        }
+        },
+        "hidden": "Səhifədə olub indi şəkil gözləyən {count} məhsul gizlədilir."
+      },
+      "products": "Məhsullar: {count}{hidden, plural, =0 {} other {, gizli: #}}",
+      "showProduct": "Göstər",
+      "hideProduct": "Gizlət",
+      "productShown": "Məhsul səhifədə görünür.",
+      "productHidden": "Məhsul səhifədən gizlədildi. Yeni paket onu özü açmır.",
+      "productState": {
+        "ADMIN": "Admin gizlədib",
+        "WAITING": "Yeni şəkil gözləyir, səhifədə görünmür",
+        "NO_PHOTO": "Şəkli yoxdur, səhifədə görünmür"
       }
+    },
+    "chats": {
+      "title": "Söhbətlər",
+      "intro": "Məhsulları yazışaraq əlavə edən satıcılar. Açdığınız hər yazışma audit jurnalına yazılır.",
+      "stores": "Mağazalar",
+      "search": "Mağaza, satıcı və ya yazılan söz",
+      "find": "Axtar",
+      "empty": "Hələ heç bir mağaza yazmayıb.",
+      "notFound": "Uyğun yazışma tapılmadı.",
+      "last": "Son mesaj: {at}",
+      "counts": "göndərilib: {sent}, yarımçıq: {unfinished}",
+      "messages": "{count, plural, other {# mesaj}}",
+      "open": "Oxu",
+      "openNamed": "{store}: yazışmanı oxu",
+      "back": "Söhbətlərə qayıt",
+      "withoutStore": "Mağaza açmayan hesablar",
+      "withoutStoreText": "Bu satıcılar qeydiyyatdan keçib, amma mağaza açmayıb. Qeydiyyat yazışması serverdə saxlanmır.",
+      "withoutStoreEmpty": "Belə hesab yoxdur.",
+      "joined": "Qeydiyyat: {at}",
+      "pagination": "Səhifələr",
+      "page": "Səhifə {page} / {total}",
+      "prev": "Əvvəlki",
+      "next": "Növbəti"
     }
   },
   "MetalPrices": {
@@ -4400,7 +4442,8 @@
       "sent": "Göndərildi",
       "failed": "Şəkil getmədi",
       "retry": "Yenidən göndər",
-      "again": "Yenidən seç"
+      "again": "Yenidən seç",
+      "gone": "Şəkil {n}, artıq bu yazışmada saxlanmır"
     },
     "card": {
       "title": "Məhsul",
@@ -4472,7 +4515,8 @@
         "weight": "Çəkini qramla, bir rəqəmlə yazın, məsələn 3,2. Cütdürsə, ikisinin cəmini yazın.",
         "price": "Anlamadım. Qiyməti manatla yazın, məsələn 450.",
         "name": "Bu ada oxşamır. Qısa ad yazın, məsələn «Leyla üzüyü»."
-      }
+      },
+      "otherDevice": "Yazışma başqa cihazda davam edib. Oradakı dəyişiklikləri buraya da əlavə etdim, məhsulları yoxlayın."
     },
     "chip": {
       "same": "Eyni məhsuldur",
@@ -4617,29 +4661,34 @@
         "phoneHint": "Səhifəni hazırlayanda mağazanın nömrəsi bizdə {number} idi.",
         "linkGone": "Bu link artıq işləmir. Yeni link istəyin və ya mağazanızı linksiz açın: hazırladığımız məhsullar onda gəlməyəcək."
       }
+    },
+    "readBy": "Bu yazışmanı Jeparla komandası da oxuya bilər.",
+    "privacy": "Məxfilik siyasəti",
+    "older": {
+      "show": "Əvvəlki yazışmalar",
+      "loading": "Yüklənir",
+      "failed": "Əvvəlki yazışmalar açılmadı. Yenidən cəhd edin."
+    },
+    "stop": {
+      "title": "Sonuncu burada qalmışdıq",
+      "sent": "{count, plural, other {# məhsul}} yoxlamaya göndərilib.",
+      "open": "{count, plural, other {# məhsul}} yarımçıq qalıb:",
+      "ready": "Tamdır, göndərilməyib",
+      "nothing": "Yarımçıq məhsul yoxdur.",
+      "question": "Cavabsız sual:",
+      "goOn": "Davam et",
+      "noted": "Qeyd edildi",
+      "list": "Göndərməzdən əvvəl: {ready, plural, other {# məhsul tam}}, {rest, plural, other {# yarımçıq}}."
     }
   },
   "Samples": {
-    "badge": "Nümunə",
-    "notice": "Nümunə: bu səhifəni Jeparla mağazanın Instagram paylaşımları əsasında hazırlayıb. Mağaza hələ qoşulmayıb.",
-    "notJoined": "Mağaza hələ qoşulmayıb",
-    "storesTitle": "Nümunə səhifələr",
-    "productsTitle": "Nümunə səhifələrdəki məhsullar",
-    "allStores": "Bütün nümunə səhifələr",
+    "source": "Mağaza hələ təsdiqləməyib. Məlumat onun Instagram səhifəsindəndir.",
+    "message": "Salam! Jeparla-da bu məhsulla maraqlanıram: {product}",
+    "piece": "{name}. {url}",
     "instagram": "Instagram səhifəsi",
-    "photosOf": "{name}: şəkillər",
     "photo": "{name}, şəkil {number}",
-    "size": "ölçü {size}",
     "priceSource": "Instagram paylaşımındakı qiymət, {date}",
-    "askStore": "Mağazadan dəqiqləşdirilir: {what}",
-    "gap": {
-      "material": "material",
-      "fineness": "əyar",
-      "weight": "çəki",
-      "price": "qiymət"
-    },
     "post": "Instagram paylaşımı",
-    "postOf": "Instagram paylaşımı: {name}",
     "request": {
       "OWNER": {
         "button": "Bu mənim mağazamdır",

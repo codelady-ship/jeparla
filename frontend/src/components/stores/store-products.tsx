@@ -6,31 +6,45 @@ import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { sampleItems, withSamples } from "@/lib/samples/catalog";
 import { PAGE_SIZE, parseFilters, type SearchParams } from "@/lib/catalog/filters";
+import type { SampleStore } from "@/types/sample";
 
 const field =
   "h-10 pointer-coarse:h-11 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
-/** Products of one store with in-store search and a category filter. */
+/** Products of one store with in-store search and a category filter; `sample`: of a prepared page (#646). */
 export async function StoreProducts({
   slug,
+  sample,
   searchParams,
 }: {
   slug: string;
+  sample?: SampleStore;
   searchParams: Promise<SearchParams>;
 }) {
   const { q, category, page } = parseFilters(await searchParams);
   const filters = { q, category, page };
   const action = `/stores/${slug}`;
-  const [t, locale, result, all, categories] = await Promise.all([
+  const [t, locale, categories] = await Promise.all([
     getTranslations("Stores"),
     getLocale(),
-    api.listStoreProducts(slug, { ...filters, size: PAGE_SIZE }),
-    api.listStoreProducts(slug, { size: 96 }),
     api.listCategories(),
   ]);
+  const none = { content: [], page: page ?? 0, size: PAGE_SIZE, totalElements: 0, totalPages: 0 };
+  const [result, has] = sample
+    ? [
+        withSamples(none, sampleItems([sample], { q, category }, categories)),
+        categories
+          .filter((c) => sample.products.some((p) => p.categorySlug === c.slug))
+          .map((c) => c.id),
+      ]
+    : await Promise.all([
+        api.listStoreProducts(slug, { ...filters, size: PAGE_SIZE }),
+        api.listStoreProducts(slug, { size: 96 }).then((p) => p.content.map((x) => x.categoryId)),
+      ]);
   // Only categories this store actually has, parents included.
-  const used = new Set(all.content.map((p) => p.categoryId));
+  const used = new Set(has);
   for (const c of categories) if (used.has(c.id) && c.parentId) used.add(c.parentId);
   const options = categories.filter((c) => used.has(c.id));
 

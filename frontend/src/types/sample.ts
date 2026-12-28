@@ -36,6 +36,8 @@ export type SampleStore = {
   address: string | null;
   instagram: string;
   instagramUrl: string;
+  /** The number of its public Instagram page, E.164; null when the page has none. */
+  whatsapp: string | null;
   sellerKind: SellerKind;
   description: LocalizedText;
   products: SampleProduct[];
@@ -60,6 +62,14 @@ export type AdminSampleStore = {
   status: "DRAFT" | "OPEN" | "HIDDEN";
   whatsapp: string | null;
   page: SampleStore;
+  /** Every product, also those the page leaves out. */
+  products: {
+    id: number;
+    ref: string;
+    name: LocalizedText;
+    image: string | null;
+    hiddenBy: "ADMIN" | "WAITING" | null;
+  }[];
   linkExpiresAt: string | null;
   claim: {
     storeId: number | null;
@@ -90,6 +100,8 @@ export type SampleImportResult = {
     products: number;
     productsNew: number;
     productsChanged: number;
+    /** On the page already, and waiting for a photo again. */
+    productsHidden: number;
     photosToUpload: number;
     videosToUpload: number;
     gaps: { metal: number; fineness: number; weight: number; price: number };
