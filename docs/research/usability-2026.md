@@ -42,10 +42,13 @@ Addımların özü:
   Telefonda "Mağazalar" linki ana səhifənin ilk ekranındakı "Mağazalara bax" düyməsidir. Menyudan
   getdikdə bir toxunuş artıqdır (menyu, "Mağazalar", şəhər: 3); bu, aşağıda "Açıq qalan problemlər"
   siyahısındadır.
-- **Satıcı sihirbazı** (4 ekran, 4 əsas düymə basışı): Hesab; Mağaza; Sənədlər; İlk məhsul. Hər
+- **Satıcı sihirbazı**, audit vaxtı; #562-dən bəri iki addımdır: Hesab, Mağaza (4 ekran, 4 əsas düymə basışı): Hesab; Mağaza; Sənədlər; İlk məhsul. Hər
   ekranda "Addım N / 4" yazısı və nə etməli olduğunu deyən bir cümlə var; test bunu da yoxlayır.
 
 ### Satıcı: qeydiyyatdan ilk məhsula qədər, addım-addım
+
+Bu cədvəl audit vaxtındakı axındır. #562-dən bəri qeydiyyat iki addımdır (Hesab, Mağaza); sənəd son
+ekrandan və ya kabinetdən, məhsul kabinetdən göndərilir.
 
 | Addım | Ekran         | Bir cümləlik yönləndirmə                                                                                  | Doldurulan sahələr                                                                                   |
 | ----- | ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -158,11 +161,11 @@ Bunlar audit zamanı tapılıb, bu işdə düzəldilməyib:
 
 ### Satıcı tapşırıqları
 
-| Kod | Tapşırıq (iştirakçıya oxunur)                                 | Uğur meyarı                                             |
-| --- | ------------------------------------------------------------- | ------------------------------------------------------- |
-| T5  | "Mağazanızı Jeparla-da açın."                                 | Sihirbazın iki addımını bitirir, təbrik ekranını görür  |
-| T6  | "Kabinetə keçin və bir məhsul əlavə edib yoxlamaya göndərin." | Məhsul "Yoxlamada" statusuna keçir                      |
-| T7  | "Mağazanızın linkini müştəriyə göndərmək üçün tapın."         | Paylaşma səhifəsində linki kopyalayır                   |
+| Kod | Tapşırıq (iştirakçıya oxunur)                                 | Uğur meyarı                                            |
+| --- | ------------------------------------------------------------- | ------------------------------------------------------ |
+| T5  | "Mağazanızı Jeparla-da açın."                                 | Sihirbazın iki addımını bitirir, təbrik ekranını görür |
+| T6  | "Kabinetə keçin və bir məhsul əlavə edib yoxlamaya göndərin." | Məhsul "Yoxlamada" statusuna keçir                     |
+| T7  | "Mağazanızın linkini müştəriyə göndərmək üçün tapın."         | Paylaşma səhifəsində linki kopyalayır                  |
 
 ### Nə qeyd olunur
 

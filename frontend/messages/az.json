@@ -886,11 +886,11 @@
       },
       "sell": {
         "q": "Mağazamın kataloqunu necə əlavə edim?",
-        "a": "\"Mağaza aç\" bölməsindən müraciət edin: hesab, mağaza məlumatları, sənədlər və istəyə görə ilk məhsul. Mağaza yoxlanıldıqdan sonra məhsulları kabinetdən əlavə edirsiniz; hər məhsul kataloqda görünməzdən əvvəl moderasiyadan keçir."
+        "a": "\"Mağaza aç\" bölməsindən müraciət edin: əvvəl hesab, sonra mağaza məlumatları. Sənədləri qeydiyyatın son ekranından və ya sonra kabinetdən göndərirsiniz. Mağaza yoxlanıldıqdan sonra məhsulları kabinetdən əlavə edirsiniz; hər məhsul kataloqda görünməzdən əvvəl moderasiyadan keçir."
       },
       "documents": {
         "q": "Sənədləri necə yükləyim?",
-        "a": "Qeydiyyatın \"Sənədlər\" addımında və ya sonra kabinetdən PDF, JPG və ya PNG kimi yükləyin. Sənədlər qapalı yaddaşda saxlanılır və yalnız yoxlama komandası onlara baxır. Qızıl, gümüş və brilyant satıcıları üçün sənəd yoxlaması aparılır; bijuteriya satıcılarından sertifikat tələb olunmur."
+        "a": "Qeydiyyatın son ekranında və ya sonra kabinetdən PDF, JPG və ya PNG kimi yükləyin. Sənədlər qapalı yaddaşda saxlanılır və yalnız yoxlama komandası onlara baxır. Qızıl, gümüş və brilyant satıcıları üçün sənəd yoxlaması aparılır; bijuteriya satıcılarından sertifikat tələb olunmur."
       },
       "verified": {
         "q": "Yoxlama nə deməkdir?",
@@ -1386,7 +1386,6 @@
       "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
       "tooMany": "Ən çox {max} fayl əlavə etmək olar.",
       "later": "Faylı seçəndən sonra bəyanatı təsdiqləyib göndərirsiniz. Sənədləri sonra kabinetdən də yükləyə bilərsiniz, amma yoxlama onlarsız başlamır.",
-      "fashion": "Bijuteriya və əl işi satan mağazadan sənəd tələb olunmur. Mağazanı yalnız Jeparla komandası yoxlayır; \"Sənədlər yoxlanılıb\" nişanı göstərilmir.",
       "mixed": "Sənədlər yalnız qiymətli metal və daş məhsulları üçün lazımdır.",
       "demo": "Demo rejimində fayllar heç yerə göndərilmir."
     },
@@ -1458,7 +1457,7 @@
     },
     "models": {
       "title": "Modellərinizi seçin",
-      "hint": "Məhsul şəkilləriniz seçdiyiniz modellərin üzərində hazırlanır. İstədiyiniz qədər seçə bilərsiniz, sonra kabinetdən dəyişmək olar.",
+      "hint": "Modellər AI ilə yaradılıb. Məhsul şəkilləriniz seçdiyiniz modellərin üzərində AI ilə hazırlanır. İstədiyiniz qədər seçin, sonra kabinetdən dəyişmək olar.",
       "optional": "İstəyə bağlı"
     }
   },
@@ -2269,14 +2268,18 @@
       },
       "storeModels": {
         "title": "Mağazanın modelləri",
-        "hint": "Məhsul şəkilləriniz seçdiyiniz modellərin üzərində hazırlanır. İstədiyiniz qədər seçin: bir neçə model məhsullar arasında növbə ilə istifadə olunur.",
+        "hint": "Modellər AI ilə yaradılıb. Məhsul şəkilləriniz seçdiyiniz modellərin üzərində AI ilə hazırlanır; AI Studio-da hazırlanan şəkil yalnız siz təsdiqləyəndən sonra məhsula əlavə olunur. İstədiyiniz qədər seçin: bir neçə model məhsullar arasında növbə ilə istifadə olunur.",
         "save": "Modelləri yadda saxla",
         "saved": "Mağazanın modelləri yadda saxlandı.",
         "errors": {
           "store_models": "Hər modeli yalnız bir dəfə seçin.",
           "model_inactive": "Seçilən model artıq təklif olunmur. Başqa model seçin.",
           "server": "Alınmadı. Bir az sonra yenidən cəhd edin.",
-          "unsaved": "Seçdiyiniz modellər yadda saxlanmadı. Yenidən yadda saxlayın."
+          "unsaved": "Seçdiyiniz modellər yadda saxlanmadı. Yenidən yadda saxlayın.",
+          "sessionExpired": "Sessiyanın vaxtı bitib. Yenidən daxil olun.",
+          "rateLimited": "Qısa müddətdə çox cəhd edilib. Bir az sonra yenidən cəhd edin.",
+          "unavailable": "Server indi cavab vermir. Bir az sonra yenidən cəhd edin.",
+          "network": "Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin."
         },
         "picker": {
           "count": "Seçilib: {count} / {total}",
