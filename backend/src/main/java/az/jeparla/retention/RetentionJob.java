@@ -41,10 +41,10 @@ public class RetentionJob {
     private static final Logger log = LoggerFactory.getLogger(RetentionJob.class);
 
     /** What one run did. */
-    public record Result(int documents, int documentsFailed, int reports, long auditRows) {
+    public record Result(int documents, int documentsFailed, int reports, int promoPhones, long auditRows) {
 
         boolean changedSomething() {
-            return documents + reports + auditRows > 0;
+            return documents + reports + promoPhones + auditRows > 0;
         }
     }
 
@@ -71,8 +71,9 @@ public class RetentionJob {
             TaskResult<Result> result = locks.executeWithLock(this::run, lock);
             Result done = result.wasExecuted() ? result.getResult() : null;
             if (done != null && (done.changedSomething() || done.documentsFailed() > 0)) {
-                log.info("Retention: {} documents deleted ({} failed), {} complaints, {} audit rows", done.documents(),
-                        done.documentsFailed(), done.reports(), done.auditRows());
+                log.info("Retention: {} documents deleted ({} failed), {} complaints, {} promo phone hashes,"
+                        + " {} audit rows", done.documents(), done.documentsFailed(), done.reports(),
+                        done.promoPhones(), done.auditRows());
             }
         } catch (RuntimeException | Error e) {
             throw e;
@@ -109,13 +110,15 @@ public class RetentionJob {
             }
         }
         Integer reports = tx.execute(status -> store.deleteReports());
+        Integer promoPhones = tx.execute(status -> store.deletePromoPhones());
         Long auditRows = tx.execute(status -> store.purgeAuditLogs());
         Result result = new Result(documents, failed, reports == null ? 0 : reports,
+                promoPhones == null ? 0 : promoPhones,
                 auditRows == null ? 0 : auditRows);
         if (result.changedSomething()) {
             tx.executeWithoutResult(status -> audit.record("RETENTION_APPLIED", AuditTargetType.STORE, null, null,
                     null, "{\"documents\":" + result.documents() + ",\"reports\":" + result.reports()
-                            + ",\"auditRows\":" + result.auditRows() + "}"));
+                            + ",\"promoPhones\":" + result.promoPhones() + ",\"auditRows\":" + result.auditRows() + "}"));
         }
         return result;
     }

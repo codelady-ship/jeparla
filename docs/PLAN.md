@@ -230,6 +230,14 @@ https://www.cbar.az/currencies/DD.MM.YYYY.xml, "Bank metalları" (XAU, XAG, XPT,
 Qonaq: localStorage; hesablı: DB; girişdən sonra birləşdirmə. Müqayisə 2–4 məhsul
 (çəki, əyar, qiymət, mağaza, daş) — məhsul/variant səviyyəsi qərarı issue-da.
 
+### 5.11a Promo kodlar (#399)
+Hər müştəriyə və nömrəyə bir kod, bir mağazada bir dəfə keçir; endirimi qoşulmuş mağaza təyin edir və ödəyir.
+Satışı hər iki tərəf ayrıca təsdiqləyir, yalnız ikitərəfli təsdiq "müştəri" sayılır. Mağaza alıcının adını və
+nömrəsini görmür. Admin hesabatı (son 3 ay): təsdiqlənmiş müştəri (ikinci təsdiqin tarixi ilə), birtərəfli
+təsdiqlər, influenserlə gələnlər, müraciət (məhsulların WhatsApp klikləri, müştəri adlandırılmır) və paylaşılan
+linklərin mənbəyi. Zənglər və mağaza səhifəsindəki WhatsApp düyməsi sayılmır. Hesab silinəndə ad və nömrə
+silinir; kod istifadə olunubsa, nömrənin açarlı heşi 3 il qalır ki, eyni nömrə ikinci endirim almasın (#441).
+
 ### 5.12 AI Studio (P2, MVP-dən sonra)
 /merchant/products/[id]/ai-studio: AI_PHOTOSHOOT və VIRTUAL_TRY_ON (əvvəl boyunbağı, sırğa).
 Asinxron job API (create, status, result, approve, retry, delete), statuslar

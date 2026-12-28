@@ -4414,6 +4414,7 @@
     "admin": {
       "report": "Last 3 months",
       "reportHint": "A customer counts only when both the store and the buyer confirmed. One-sided confirmations are shown separately.",
+      "contactsHint": "Contacts are clicks on the WhatsApp button on the store's product pages and in the cart. They are not customers. The WhatsApp button on the store page and calls are not counted. The source is counted from visits through the store's shared links.",
       "period": "{from} - {to}",
       "noStores": "No store takes promo codes yet.",
       "store": "Store",
@@ -4421,6 +4422,9 @@
       "storeOnly": "Store only",
       "customerOnly": "Customer only",
       "viaInfluencer": "Via influencer",
+      "contacts": "Contacts",
+      "sources": "Came from",
+      "sourceValue": "{source}: {count}",
       "uses": "Sales",
       "noUses": "No promo code sales yet.",
       "customer": "Customer",

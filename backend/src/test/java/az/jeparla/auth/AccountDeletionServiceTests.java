@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -15,11 +16,13 @@ import az.jeparla.auth.dto.DeleteAccountRequest;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
+import az.jeparla.promo.PromoPhoneTraces;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import jakarta.persistence.EntityManager;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -32,8 +35,9 @@ class AccountDeletionServiceTests {
     private final StoreRepository stores = mock(StoreRepository.class);
     private final AuditService audit = mock(AuditService.class);
     private final RateLimitService rateLimits = mock(RateLimitService.class);
+    private final PromoPhoneTraces promoPhones = mock(PromoPhoneTraces.class);
     private final AccountDeletionService service = new AccountDeletionService(users, stores, encoder, audit,
-            rateLimits, mock(EntityManager.class));
+            rateLimits, mock(EntityManager.class), promoPhones);
 
     private User user(RoleName roleName) {
         User user = new User("buyer@jeparla.test", null, encoder.encode("parol123"), "Alıcı");
@@ -52,7 +56,9 @@ class AccountDeletionServiceTests {
         service.delete(ID, new DeleteAccountRequest("parol123"));
 
         verify(rateLimits).check(RateLimitPolicy.ACCOUNT_DELETE_ACCOUNT, String.valueOf(ID));
-        verify(users).delete(user);
+        InOrder order = inOrder(promoPhones, users);
+        order.verify(promoPhones).keepUsedPhoneOf(ID);
+        order.verify(users).delete(user);
         verify(audit).recordAccountDeletion(ID, ActorRole.USER);
     }
 

@@ -44,6 +44,7 @@ class JpaMappingTests {
             "product_image_embeddings", "seller_code_versions", "store_code_acceptances", "seller_terms_versions",
             "price_drop_notices", "price_drop_waiting", "job_watermarks", "store_news_notices", "push_subscriptions", "stock_changes",
             "stock_notices", "store_intakes", "promo_stores", "promo_codes", "promo_influencers", "promo_uses",
+            "promo_used_phones",
             "store_try_on_models", "store_news_queue", "sample_stores", "sample_products", "sample_images",
             "sample_requests", "sample_videos", "chat_messages", "chat_states");
 
