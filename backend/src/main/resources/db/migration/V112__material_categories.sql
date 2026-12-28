@@ -12,7 +12,8 @@ ALTER TABLE products
         'OTHER'));
 
 -- Words a buyer may type for a material, folded (jeparla_fold) and in az, en and ru. A plated piece has no word for
--- gold or silver here: a search for gold must not bring it because of its coating.
+-- gold or silver here, nor one so close that a typo match takes it ("позолота" for "золота"): a search for gold must
+-- not bring it because of its coating.
 CREATE FUNCTION jeparla_material_words(material TEXT) RETURNS TEXT
     LANGUAGE sql
     IMMUTABLE
@@ -27,7 +28,7 @@ RETURN CASE material
     WHEN 'BRASS' THEN 'latun brass латунь'
     WHEN 'METAL_ALLOY' THEN 'erinti alloy сплав'
     WHEN 'SILVER_PLATED' THEN 'ortuklu plated покрытие'
-    WHEN 'GOLD_PLATED' THEN 'ortuklu plated позолота'
+    WHEN 'GOLD_PLATED' THEN 'ortuklu plated позолоченный'
     WHEN 'LEATHER' THEN 'deri leather кожа'
     WHEN 'TEXTILE' THEN 'parca textile fabric текстиль ткань'
     WHEN 'WOOD' THEN 'agac wood дерево'
@@ -39,7 +40,7 @@ RETURN CASE material
     WHEN 'CUPRONICKEL' THEN 'melxior cupronickel мельхиор'
     WHEN 'COBALT_CHROME' THEN 'kobalt xrom cobalt chrome кобальт хром'
     WHEN 'IRON' THEN 'demir iron железо'
-    WHEN 'ROSE_GOLD_PLATED' THEN 'cehrayi ortuklu rose plated розовая позолота'
+    WHEN 'ROSE_GOLD_PLATED' THEN 'cehrayi ortuklu rose plated розовый позолоченный'
     WHEN 'RHODIUM_PLATED' THEN 'rodium ortuk rhodium plated родиевое покрытие'
     WHEN 'AGATE' THEN 'eqiq agate агат'
     WHEN 'AMETHYST' THEN 'ametist amethyst аметист'

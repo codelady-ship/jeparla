@@ -467,7 +467,7 @@ class ProductCatalogApiTests {
         mvc.perform(get("/api/v1/products?material=PLASTIC_GOLD")).andExpect(status().isBadRequest());
     }
 
-    /** The database and the application know the same materials (V108). */
+    /** The database and the application know the same materials (V109). */
     @ParameterizedTest
     @EnumSource(FashionMaterial.class)
     void everyMaterialCanBeStoredAndSearched(FashionMaterial material) {
@@ -477,6 +477,17 @@ class ProductCatalogApiTests {
         String words = jdbc.queryForObject("SELECT jeparla_material_words(material) FROM products WHERE id = ?",
                 String.class, piece.getId());
         assertThat(words.isEmpty()).isEqualTo(material == FashionMaterial.OTHER);
+    }
+
+    /** No material is a typo match (0.5 in SearchSql) for a precious metal, a plated one least of all. */
+    @ParameterizedTest
+    @ValueSource(strings = {"qizil", "gold", "золото", "золота", "gumus", "silver", "серебро", "серебра"})
+    void aSearchForAPreciousMetalFindsNoMaterial(String word) {
+        for (FashionMaterial material : FashionMaterial.values()) {
+            assertThat(jdbc.queryForObject(
+                    "SELECT word_similarity(?, jeparla_fold(jeparla_material_words(?))) < 0.5", Boolean.class, word,
+                    material.name())).as(material.name()).isTrue();
+        }
     }
 
     private long materialCount(String key, String value) throws Exception {

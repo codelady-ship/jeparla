@@ -451,7 +451,6 @@ export type Page<T> = {
 
 export type ProductSort = "relevance" | "newest" | "price_asc" | "price_desc" | "weight_asc";
 
-/** Query params of GET /api/v1/products (PLAN 5.5). */
 /** Listed products of one metal or one bijouterie material (#640); the other one is null. */
 export type MaterialCount = {
   metal: MetalType | null;
@@ -459,6 +458,7 @@ export type MaterialCount = {
   productCount: number;
 };
 
+/** Query params of GET /api/v1/products (PLAN 5.5). */
 export type ProductFilters = {
   q?: string;
   category?: string;
