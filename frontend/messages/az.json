@@ -3475,7 +3475,8 @@
       "DECLARATIONS_PSEUDONYMISED": "Köhnə bəyannamələr psevdonimləşdirildi",
       "CATALOG_PDF_IMPORTED": "PDF kataloqdan şəkillər yükləndi",
       "METAL_SIBLING_SET": "Başqa metaldakı eyni məhsul bağlandı",
-      "METAL_SIBLING_REMOVED": "Başqa metaldakı məhsulun bağlantısı silindi"
+      "METAL_SIBLING_REMOVED": "Başqa metaldakı məhsulun bağlantısı silindi",
+      "CHAT_VIEWED": "Yazışma oxundu"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -3749,6 +3750,29 @@
       "TOLD": "satıcıya deyilib, etiraz etməyib",
       "DECLINED": "satıcı istəmir, paylaşmayın",
       "NONE": "satıcıya deyilməyib, paylaşmayın"
+    },
+    "chats": {
+      "title": "Söhbətlər",
+      "intro": "Məhsulları yazışaraq əlavə edən satıcılar. Açdığınız hər yazışma audit jurnalına yazılır.",
+      "stores": "Mağazalar",
+      "search": "Mağaza, satıcı və ya yazılan söz",
+      "find": "Axtar",
+      "empty": "Hələ heç bir mağaza yazmayıb.",
+      "notFound": "Uyğun yazışma tapılmadı.",
+      "last": "Son mesaj: {at}",
+      "counts": "göndərilib: {sent}, yarımçıq: {unfinished}",
+      "messages": "{count, plural, other {# mesaj}}",
+      "open": "Oxu",
+      "openNamed": "{store}: yazışmanı oxu",
+      "back": "Söhbətlərə qayıt",
+      "withoutStore": "Mağaza açmayan hesablar",
+      "withoutStoreText": "Bu satıcılar qeydiyyatdan keçib, amma mağaza açmayıb. Qeydiyyat yazışması serverdə saxlanmır.",
+      "withoutStoreEmpty": "Belə hesab yoxdur.",
+      "joined": "Qeydiyyat: {at}",
+      "pagination": "Səhifələr",
+      "page": "Səhifə {page} / {total}",
+      "prev": "Əvvəlki",
+      "next": "Növbəti"
     }
   },
   "MetalPrices": {
@@ -4289,7 +4313,8 @@
       "sent": "Göndərildi",
       "failed": "Şəkil getmədi",
       "retry": "Yenidən göndər",
-      "again": "Yenidən seç"
+      "again": "Yenidən seç",
+      "gone": "Şəkil {n}, artıq bu yazışmada saxlanmır"
     },
     "card": {
       "title": "Məhsul",
@@ -4360,7 +4385,8 @@
         "weight": "Çəkini qramla, bir rəqəmlə yazın, məsələn 3,2. Cütdürsə, ikisinin cəmini yazın.",
         "price": "Anlamadım. Qiyməti manatla yazın, məsələn 450.",
         "name": "Bu ada oxşamır. Qısa ad yazın, məsələn «Leyla üzüyü»."
-      }
+      },
+      "otherDevice": "Yazışma başqa cihazda davam edib. Oradakı dəyişiklikləri buraya da əlavə etdim, məhsulları yoxlayın."
     },
     "chip": {
       "same": "Eyni məhsuldur",
@@ -4500,6 +4526,24 @@
       "kindAgain": "Aşağıdan birini seçin.",
       "taxIdMissing": "Qızıl və gümüş satan mağaza üçün VÖEN lazımdır, onsuz mağazanı aça bilmirik. VÖEN-i Dövlət Vergi Xidməti verir. Hesabınız qalır: VÖEN alandan sonra eyni nömrə ilə daxil olub davam edin.",
       "addressNeeded": "Ünvan lazımdır. Mağazanız yoxdursa, heç olmasa rayonu və ya metronu yazın."
+    },
+    "readBy": "Bu yazışmanı Jeparla komandası da oxuya bilər.",
+    "privacy": "Məxfilik siyasəti",
+    "older": {
+      "show": "Əvvəlki yazışmalar",
+      "loading": "Yüklənir",
+      "failed": "Əvvəlki yazışmalar açılmadı. Yenidən cəhd edin."
+    },
+    "stop": {
+      "title": "Sonuncu burada qalmışdıq",
+      "sent": "{count, plural, other {# məhsul}} yoxlamaya göndərilib.",
+      "open": "{count, plural, other {# məhsul}} yarımçıq qalıb:",
+      "ready": "Tamdır, göndərilməyib",
+      "nothing": "Yarımçıq məhsul yoxdur.",
+      "question": "Cavabsız sual:",
+      "goOn": "Davam et",
+      "noted": "Qeyd edildi",
+      "list": "Göndərməzdən əvvəl: {ready, plural, other {# məhsul tam}}, {rest, plural, other {# yarımçıq}}."
     }
   }
 }

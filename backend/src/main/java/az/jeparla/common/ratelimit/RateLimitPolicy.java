@@ -102,6 +102,11 @@ public enum RateLimitPolicy {
      */
     DRAFT_TEXT_ACCOUNT("draft-text-account", 120, Duration.ofMinutes(1)),
     /**
+     * Saves of the product chat by one seller account (#632): one goes out at most every second while the seller
+     * writes. Each may carry 50 messages; a daily limit per store applies as well.
+     */
+    CHAT_SYNC_ACCOUNT("chat-sync-account", 120, Duration.ofMinutes(1)),
+    /**
      * Product spreadsheet imports by one seller account (#109): each creates up to 200 DRAFT products, so a day
      * allows a few thousand, more than any seller moving a catalog needs, and a script cannot fill the database.
      */
