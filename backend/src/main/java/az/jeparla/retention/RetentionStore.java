@@ -75,6 +75,9 @@ public class RetentionStore {
               AND r.resolved_at < now() - make_interval(years => %d)
             """.formatted(REPORT_YEARS);
 
+    /** Years a guest's conversation with the team is kept after its last message (#641). */
+    public static final int GUEST_CHAT_YEARS = 1;
+
     private final JdbcTemplate jdbc;
 
     public RetentionStore(JdbcTemplate jdbc) {
@@ -101,6 +104,12 @@ public class RetentionStore {
     /** Deletes the closed complaints older than {@link #REPORT_YEARS}; the number deleted. */
     public int deleteReports() {
         return jdbc.update(DELETE_REPORTS);
+    }
+
+    /** Deletes the guests' conversations older than {@link #GUEST_CHAT_YEARS}; the number deleted. */
+    public int deleteGuestChats() {
+        return jdbc.update("DELETE FROM team_chats WHERE user_id IS NULL AND last_at < now() - make_interval(years => ?)",
+                GUEST_CHAT_YEARS);
     }
 
     /** Purges the audit log older than {@link #AUDIT_YEARS} (V57); the number of rows deleted. */

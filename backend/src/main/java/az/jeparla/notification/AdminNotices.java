@@ -24,18 +24,27 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminNotices {
 
     /** One row of {@code kind} for the store; a second event before it is read counts up instead. */
-    private static final String ADD = """
-            INSERT INTO notifications (user_id, kind, language, title, body, link, store_id, created_at)
+    private static final String ADD = add("store_id", "user_id, kind, store_id");
+
+    /** The same for a conversation with the team (#641). */
+    private static final String ADD_CHAT = add("team_chat_id", "user_id, team_chat_id");
+
+    private static String add(String subject, String once) {
+        return """
+            INSERT INTO notifications (user_id, kind, language, title, body, link, %1$s, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT (user_id, kind, store_id) WHERE read_at IS NULL AND store_id IS NOT NULL
+            ON CONFLICT (%2$s) WHERE read_at IS NULL AND %1$s IS NOT NULL
             DO UPDATE SET item_count = notifications.item_count + 1, created_at = EXCLUDED.created_at
             RETURNING item_count
-            """;
+            """.formatted(subject, once);
+    }
 
     /** Of the given notices, those whose work still waits; only what came before the notice counts. */
     private static final String WAITING = """
-            SELECT n.id FROM notifications n JOIN stores s ON s.id = n.store_id
+            SELECT n.id FROM notifications n LEFT JOIN stores s ON s.id = n.store_id
             WHERE n.id = ANY (?) AND CASE n.kind
+                WHEN 'ADMIN_TEAM_CHAT' THEN EXISTS (
+                    SELECT 1 FROM team_chats t WHERE t.id = n.team_chat_id AND t.waiting)
                 WHEN 'ADMIN_STORE_APPLIED' THEN s.status = 'PENDING'
                 WHEN 'ADMIN_DOCUMENT_SENT' THEN EXISTS (
                     SELECT 1 FROM verification_documents d
@@ -68,16 +77,26 @@ public class AdminNotices {
     /** Call after the change was written, in its transaction: a rolled back change tells nobody anything. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void tell(NotificationKind kind, long storeId, String storeName) {
-        String link = kind.adminLink(storeId);
+        tell(ADD, kind, storeId, storeName);
+    }
+
+    /** Somebody wrote to the team (#641): who, never what. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void tellChat(long chatId, String name) {
+        tell(ADD_CHAT, NotificationKind.ADMIN_TEAM_CHAT, chatId, name);
+    }
+
+    private void tell(String add, NotificationKind kind, long id, String who) {
+        String link = kind.adminLink(id);
         for (User admin : users.findActiveAdmins()) {
             String language = admin.getPreferredLocale().code();
             Locale locale = Locale.forLanguageTag(language);
-            // One line: the name is what the seller typed.
-            Object[] name = {storeName.replaceAll("\\s+", " ").strip()};
+            // One line: the name is what somebody typed.
+            Object[] name = {who.replaceAll("\\s+", " ").strip()};
             String title = messages.getMessage(kind.messageKey() + ".title", name, locale);
             String body = messages.getMessage(kind.messageKey() + ".body", name, locale);
-            Integer count = jdbc.queryForObject(ADD, Integer.class, admin.getId(), kind.name(), language, title, body,
-                    link, storeId, Timestamp.from(clock.instant()));
+            Integer count = jdbc.queryForObject(add, Integer.class, admin.getId(), kind.name(), language, title, body,
+                    link, id, Timestamp.from(clock.instant()));
             if (count != null && count == 1) {
                 push.sendAfterCommit(admin.getId(), title, body, support.siteUrl() + "/" + language + link);
             }
