@@ -397,6 +397,7 @@ Redis-də deyil (#151).
 | `draft-text-account` | 120 / dəq. | şəkil qaralamasının hər mətni | user id (#611): `PUT /merchant/drafts/{id}/text` |
 | `product-create-account` | 120 / saat | tək-tək yaradılan hər məhsul, təkrarı da | user id (#460): `POST /merchant/products`. Cədvəl idxalı `product-import-account` ilə sayılır |
 | `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
+| `sample-page-ip` | 600 / dəq. | qoşulmamış mağaza səhifələrinin hər oxunuşu | IP: `GET /sample-stores`, `GET /sample-stores/{slug}` (#657) |
 | `store-change-account` | 60 / 10 dəq. | öz mağazasının hər dəyişikliyi | user id (#413): `PUT /merchant/store`, `/store/code-acceptance`, `PUT /merchant/promo`, `PUT /merchant/ai/store-models`, mağaza paylaşımı yaratma, sıralama, silmə, `POST /merchant/documents`; sayğac ortaqdır. Presign sorğuları öz limitləri ilə sayılır |
 | `plan-request-account` | 10 / saat | hər premium plan sorğusu, təkrarı da | user id: `POST /merchant/store/plan-request` (#397) |
 

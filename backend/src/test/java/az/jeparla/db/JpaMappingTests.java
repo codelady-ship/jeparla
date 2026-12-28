@@ -45,7 +45,7 @@ class JpaMappingTests {
             "price_drop_notices", "price_drop_waiting", "job_watermarks", "store_news_notices", "push_subscriptions", "stock_changes",
             "stock_notices", "store_intakes", "promo_stores", "promo_codes", "promo_influencers", "promo_uses",
             "store_try_on_models", "store_news_queue", "sample_stores", "sample_products", "sample_images",
-            "sample_requests", "sample_videos", "chat_messages", "chat_states");
+            "sample_requests", "sample_videos", "sample_file_deletions", "chat_messages", "chat_states");
 
     @Autowired
     private EntityManagerFactory emf;

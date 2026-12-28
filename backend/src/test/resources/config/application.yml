@@ -21,6 +21,9 @@ jeparla:
   merchant:
     images:
       cleanup-cron: "-"
+  # SampleCleanupTests run the cleanup of the sample pages themselves.
+  samples:
+    cleanup-cron: "-"
   # RetentionJobTests and RetentionDatabaseTests run the retention themselves.
   retention:
     cron: "-"
