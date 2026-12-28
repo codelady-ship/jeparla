@@ -175,7 +175,7 @@ AI deyil: Jeparla üçün SVG ilə çəkilib (sharp ilə JPEG-ə çevrilib), 800
 
 Model üzərində şəkillər üçün AI modellər (real şəxs deyil). Hər model admin paneldə yüklənir və burada
 qeyd olunur: ad, auditoriya, dəri tonu, üslub, yaradıldığı alət və tarix (API-dəki `origin` sahəsi ilə eyni).
-Modellər pullu generasiya ilə yaradıldığı üçün xərc sahibin təsdiqi ilə.
+İndiyə qədər hamısı pulsuz Vheer ilə yaradılıb, xərc yoxdur. Pullu generasiya yalnız sahibin təsdiqi ilə.
 
 | Model | Auditoriya | Dəri tonu | Üslub | Mənşə (alət, tarix) |
 | --- | --- | --- | --- | --- |
@@ -191,9 +191,11 @@ Modellər pullu generasiya ilə yaradıldığı üçün xərc sahibin təsdiqi i
 | Aysu (`starter-kids-medium.jpg`) | Uşaq (qız) | Orta | Gündəlik | Vheer, "Text to Image", 2026-12-21 |
 
 İkinci dəst (#498, sahibin qərarı 2026-12-21: hero-dakı 3 xanımla cəmi 10 model). Vheer "Text to Image" (pulsuz,
-qonaq rejimi, 2:3, 680x1024), zinətsiz, krem fonda bel hissəsindən yuxarı portret; sharp ilə 832x1248-ə böyüdülüb
+qonaq rejimi, 2:3, 680x1024), krem fonda bel hissəsindən yuxarı portret; sharp ilə 832x1248-ə böyüdülüb
 (lanczos3, JPEG). Real insan deyil. API onları bir dəfə əlavə edir: bu mənşəli model yoxdursa (boş olmayan
 kitabxanaya da); adminin dəyişiklikləri geri qaytarılmır, artıq əsas modeli olan auditoriyanın əsas modeli dəyişmir.
+Üç qadının istinad şəklində sırğa var (#500): Gülnar metal halqa, Lalə kiçik daş, Zəhra kiçik sırğa (zəif görünür).
+Qalan dördündə zinət görünmür. Prompt sırğaları nəticəyə köçürməməyi tələb edir (`docs/ai-providers.md`).
 
 Nümunə data (yalnız `NEXT_PUBLIC_USE_MOCK=true`, #318): admin kitabxanası hero-dakı üç AI modelini
 göstərir (Aylin, Nərmin, Səbinə; Vheer, "Text to Image", 2026-11-08; mənbə `video/source/models/m0..2.jpg`,
