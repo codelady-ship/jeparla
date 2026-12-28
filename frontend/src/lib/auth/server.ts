@@ -73,8 +73,13 @@ export function unavailable() {
   return Response.json({ error: "unavailable" }, { status: 503 });
 }
 
-/** JSON body or null; bad JSON is a client error, not a crash. */
+/**
+ * JSON body or null; bad JSON is a client error, not a crash. Only `application/json`: a form on another site can
+ * send JSON as text/plain without asking first, for example to sign a visitor in to an account that is not theirs.
+ */
 export async function readJson(request: Request): Promise<unknown> {
+  const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (type !== "application/json") return null;
   try {
     return await request.json();
   } catch {
