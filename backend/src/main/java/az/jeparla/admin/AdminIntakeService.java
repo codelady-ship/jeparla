@@ -74,6 +74,7 @@ public class AdminIntakeService {
         return new AdminIntakeDetailDto(store.getId(), store.getName(), store.getStatus(), store.getSellerStatus(),
                 intake.waiting(store.getId()).map(waiting -> AdminIntakeDto.of(waiting, now)).orElse(null),
                 uploads.products(intake.waitingProducts(store.getId(), MAX_PRODUCTS)),
-                uploads.photos(store.getId(), intake.photosDoneAt(store.getId()).orElse(null)));
+                uploads.photos(store.getId(), intake.photosDoneAt(store.getId()).orElse(null)),
+                store.getVideoSharing());
     }
 }

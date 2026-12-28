@@ -1,26 +1,37 @@
+import type { AdminSampleStore } from "@/types/sample";
+import { ADMIN_SAMPLES } from "./mock/samples";
 import Big from "big.js";
+import type { PRODUCT_FILTERS } from "@/lib/admin/filter";
+import type { Role } from "@/lib/auth/session";
 import { gramPrice, percentChange } from "@/lib/pricing";
+import { matchesQuery } from "@/lib/search/normalize";
 import { addDays, addMonths, bakuDay, freeEnd, type PlanPeriod } from "@/lib/store-plan";
 import type { Category, MetalType, Page, Product, ProductStatus } from "@/types/api";
 import type { AdminInterestRow, InterestDays } from "@/types/interest";
 import type {
   AdminCategory,
+  AdminChat,
+  AdminChatDetail,
   AdminCollection,
   AdminFineness,
   AdminIntake,
   AdminIntakeDetail,
   AdminMetalPrice,
   AdminOverview,
+  AdminSellerWithoutStore,
   AdminStore,
   AdminUser,
   AuditEntry,
+  AuditTarget,
   ModerationItem,
   ProductReport,
   SynonymPair,
   VerificationRequest,
 } from "@/types/admin";
 import { httpAdminApi } from "./admin-http";
+import { ADMIN_PAGE_SIZE } from "./admin-page";
 import { toInput } from "./merchant";
+import { demoChat, demoWithoutStore } from "./mock/chat-demo";
 import { byInterest, demoInterest } from "./mock/interest";
 import { DEMO_STORE, demoProducts } from "./mock/merchant-demo";
 import { readyBy } from "@/lib/merchant/intake";
@@ -44,30 +55,44 @@ export interface AdminApi {
   overview(): Promise<AdminOverview>;
   stores(): Promise<AdminStore[]>;
   store(id: number): Promise<AdminStore | null>;
+  /** GET /admin/sample-stores (#646): pages prepared for stores that have not joined. */
+  sampleStores(): Promise<AdminSampleStore[]>;
   /** GET /admin/stores/tax-id-checks (#478): how many changed VOENs no admin has confirmed. */
   taxIdChecks(): Promise<number>;
-  products(): Promise<ModerationItem[]>;
-  product(id: number): Promise<ModerationItem | null>;
+  /** GET /admin/products?status=&q=&page= (#524): one status, or every one the panel lists. */
+  products(
+    query: ListQuery & { status: (typeof PRODUCT_FILTERS)[number] },
+  ): Promise<Page<ModerationItem>>;
+  /** Seller checks and documents of every status, the waiting ones first. */
   verifications(): Promise<VerificationRequest[]>;
   verification(id: string): Promise<VerificationRequest | null>;
   categories(): Promise<AdminCategory[]>;
   /** Occasion collections (#115), hidden ones too, in order. */
   collections(): Promise<AdminCollection[]>;
   finenesses(): Promise<AdminFineness[]>;
-  synonyms(): Promise<SynonymPair[]>;
-  users(): Promise<AdminUser[]>;
+  synonyms(query?: ListQuery): Promise<Page<SynonymPair>>;
+  users(query?: ListQuery & { role?: Role }): Promise<Page<AdminUser>>;
   user(id: number): Promise<AdminUser | null>;
   reports(): Promise<ProductReport[]>;
   report(id: number): Promise<ProductReport | null>;
-  audit(): Promise<AuditEntry[]>;
+  audit(query: ListQuery & { target?: AuditTarget }): Promise<Page<AuditEntry>>;
   metalPrices(): Promise<AdminMetalPrice[]>;
   /** GET /api/v1/admin/interest?days=&storeId=&page=&size= (#359): counts, never buyer names. */
   interest(query: AdminInterestQuery): Promise<Page<AdminInterestRow>>;
+  /** GET /admin/chats?q=&page= (#632): stores that wrote in the product chat, the last one first. */
+  chats(query: ListQuery): Promise<Page<AdminChat>>;
+  /** GET /admin/chats/{storeId}?page=: 200 messages a page from the first one; null when the store never wrote. */
+  chat(storeId: number, page: number): Promise<AdminChatDetail | null>;
+  /** GET /admin/chats/without-store: seller accounts that have not opened a store. */
+  sellersWithoutStore(query: ListQuery): Promise<Page<AdminSellerWithoutStore>>;
   /** GET /admin/intake (V79): stores whose uploads wait, the longest waiting first. */
   intake(query: { page: number; size: number }): Promise<Page<AdminIntake>>;
   /** GET /admin/intake/{storeId}; null for an unknown store. */
   intakeStore(storeId: number, categories: Category[]): Promise<AdminIntakeDetail | null>;
 }
+
+/** Search words and the page (from 0) of a list the API searches and pages (#532). */
+export type ListQuery = { q?: string; page?: number };
 
 export type AdminInterestQuery = {
   days: InterestDays;
@@ -512,7 +537,37 @@ async function demoIntake(): Promise<AdminIntake> {
   };
 }
 
+/** A page of the sample rows that match the words, like the API's. */
+function samplePage<T>(
+  rows: readonly T[],
+  { q = "", page = 0 }: ListQuery,
+  text: (row: T) => string,
+): Page<T> {
+  const found = rows.filter((r) => matchesQuery(text(r), q));
+  const size = ADMIN_PAGE_SIZE;
+  return {
+    content: found.slice(page * size, page * size + size),
+    page,
+    size,
+    totalElements: found.length,
+    totalPages: Math.ceil(found.length / size),
+  };
+}
+
+/** One product of the sample data; on the real API only the decision itself is sent. */
+export const sampleProduct = (id: number) => MODERATION.find((p) => p.id === id) ?? null;
+
 const mockAdminApi: AdminApi = {
+  async chats(query) {
+    return samplePage([demoChat().chat], query, (c) => `${c.storeName} ${c.lastText}`);
+  },
+  async chat(storeId) {
+    const detail = demoChat();
+    return storeId === detail.chat.storeId ? detail : null;
+  },
+  async sellersWithoutStore(query) {
+    return samplePage(demoWithoutStore(), query, (u) => u.name);
+  },
   async intake({ page, size }) {
     const all = [await demoIntake()];
     const content = all.slice(page * size, page * size + size);
@@ -549,6 +604,9 @@ const mockAdminApi: AdminApi = {
   async stores() {
     return APPLICATIONS.map(withPlan);
   },
+  async sampleStores() {
+    return ADMIN_SAMPLES;
+  },
   async taxIdChecks() {
     return APPLICATIONS.filter((s) => s.taxIdNeedsCheck).length;
   },
@@ -556,11 +614,12 @@ const mockAdminApi: AdminApi = {
     const store = APPLICATIONS.find((s) => s.id === id);
     return store ? withPlan(store) : null;
   },
-  async products() {
-    return MODERATION;
-  },
-  async product(id) {
-    return MODERATION.find((p) => p.id === id) ?? null;
+  async products({ status, ...query }) {
+    return samplePage(
+      MODERATION.filter((p) => status === "ALL" || p.status === status),
+      query,
+      (p) => `${p.name.az} ${p.name.en} ${p.name.ru} ${p.store.name}`,
+    );
   },
   async verifications() {
     return VERIFICATIONS;
@@ -578,11 +637,15 @@ const mockAdminApi: AdminApi = {
   async finenesses() {
     return ADMIN_FINENESSES;
   },
-  async synonyms() {
-    return SYNONYMS;
+  async synonyms(query = {}) {
+    return samplePage(SYNONYMS, query, (p) => `${p.term} ${p.synonym}`);
   },
-  async users() {
-    return USERS;
+  async users({ role, ...query } = {}) {
+    return samplePage(
+      USERS.filter((u) => !role || u.role === role),
+      query,
+      (u) => `${u.name} ${u.email ?? ""} ${u.phone ?? ""} ${u.storeName ?? ""}`,
+    );
   },
   async user(id) {
     return USERS.find((u) => u.id === id) ?? null;
@@ -593,8 +656,12 @@ const mockAdminApi: AdminApi = {
   async report(id) {
     return REPORTS.find((r) => r.id === id) ?? null;
   },
-  async audit() {
-    return AUDIT;
+  async audit({ target, ...query }) {
+    return samplePage(
+      AUDIT.filter((a) => !target || a.target === target),
+      query,
+      (a) => `${a.targetName} ${a.actor} ${a.reason ?? ""}`,
+    );
   },
   async metalPrices() {
     return METAL_PRICES;

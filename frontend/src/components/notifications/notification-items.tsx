@@ -2,6 +2,9 @@ import {
   ArrowRight,
   BadgePercent,
   Bell,
+  Check,
+  FileText,
+  MessagesSquare,
   PackageCheck,
   PackageX,
   Store,
@@ -12,6 +15,8 @@ import { Badge } from "@/components/ui/badge";
 import { SITE_URL } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import type { Notification, PriceNotificationKind } from "@/lib/api/account";
+import { bakuStamp } from "@/lib/baku-time";
+import { ReadButton } from "./read-button";
 import { notificationHref } from "@/lib/price-alerts";
 
 /** Price (#359) and stock notifications (#360) and store news (#365) get their own mark; the rest keep the bell. */
@@ -22,11 +27,11 @@ const ICONS: Partial<Record<PriceNotificationKind | (string & {}), typeof Bell>>
   PRODUCT_OUT_OF_STOCK: PackageX,
   PRODUCT_BACK_IN_STOCK: PackageCheck,
   STORE_NEW_PRODUCT: Store,
-};
-
-const when = (iso: string) => {
-  const [date, time] = iso.split("T");
-  return `${date.split("-").reverse().join(".")} ${time?.slice(0, 5) ?? ""}`.trim();
+  ADMIN_STORE_APPLIED: Store,
+  ADMIN_PRODUCTS_SENT: PackageCheck,
+  ADMIN_PRODUCTS_RESENT: PackageCheck,
+  ADMIN_DOCUMENT_SENT: FileText,
+  ADMIN_CHAT_WRITTEN: MessagesSquare,
 };
 
 /**
@@ -38,7 +43,15 @@ export function NotificationItems({
   labels,
 }: {
   items: Notification[];
-  labels: { unread: string; open: string };
+  labels: {
+    unread: string;
+    open: string;
+    /** Admin list (#633): the decision was made, and a row read by itself. */
+    handled?: string;
+    read?: string;
+    readNamed?: (title: string) => string;
+    count?: (count: number, kind: string) => string;
+  };
 }) {
   return (
     <ul className="flex flex-col gap-3">
@@ -52,11 +65,22 @@ export function NotificationItems({
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium">{n.title}</p>
                 {!n.readAt && <Badge variant="gold">{labels.unread}</Badge>}
+                {n.handled && labels.handled && (
+                  <Badge variant="outline">
+                    <Check aria-hidden />
+                    {labels.handled}
+                  </Badge>
+                )}
+                {(n.count ?? 1) > 1 && labels.count && (
+                  <span className="text-sm text-muted-foreground tabular-nums">
+                    {labels.count(n.count!, n.kind)}
+                  </span>
+                )}
               </div>
               <p className="text-sm whitespace-pre-line text-muted-foreground">{n.body}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <time dateTime={n.createdAt} className="text-xs text-muted-foreground tabular-nums">
-                  {when(n.createdAt)}
+                  {bakuStamp(n.createdAt)}
                 </time>
                 {href && (
                   <Link
@@ -67,6 +91,13 @@ export function NotificationItems({
                     {labels.open}
                     <ArrowRight aria-hidden className="size-4" />
                   </Link>
+                )}
+                {!n.readAt && labels.read && (
+                  <ReadButton
+                    id={n.id}
+                    label={labels.read}
+                    name={labels.readNamed?.(n.title) ?? labels.read}
+                  />
                 )}
               </div>
             </div>

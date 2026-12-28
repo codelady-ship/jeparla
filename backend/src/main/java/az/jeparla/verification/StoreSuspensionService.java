@@ -108,7 +108,7 @@ public class StoreSuspensionService {
         if (confirm && from != StoreStatus.BLOCKED) {
             store.setStatus(StoreStatus.BLOCKED);
             // Internal wording only; the seller reads the notice of section 2d, never this note.
-            store.setStatusNote("AUTHENTICITY review");
+            store.setStatusNote(Store.SUSPENSION_NOTE);
         }
         requests.flush();
         audit.record(confirm ? "STORE_SUSPENDED" : "STORE_SUSPENSION_DISMISSED", AuditTargetType.STORE,

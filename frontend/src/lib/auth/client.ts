@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { SIGNED_IN_COOKIE, type Session } from "./session";
+import { onSignedOut } from "./tabs";
 
 /**
  * Current session for client UI. Fetched once from /api/auth/me on first use
@@ -21,6 +22,8 @@ function set(next: State) {
 function load() {
   if (started) return;
   started = true;
+  // Another tab signed out (#648): what this one shows and remembers was the account's.
+  onSignedOut(() => window.location.reload());
   // Guests (most visitors, and Lighthouse) skip the request entirely.
   if (!document.cookie.split("; ").includes(`${SIGNED_IN_COOKIE}=1`)) {
     queueMicrotask(() => set({ status: "ready", session: null }));

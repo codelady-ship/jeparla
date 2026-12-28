@@ -1,6 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/money";
+import { isSample, type CatalogItem } from "@/lib/samples/catalog";
+import { listCatalog } from "@/lib/samples/server";
 import { isRealPrice } from "@/lib/seo/json-ld";
 import type { Category } from "@/types/api";
 
@@ -10,15 +12,19 @@ import type { Category } from "@/types/api";
  * initial HTML. Nothing is estimated: a row without data is left out.
  */
 export async function CategoryFacts({ category }: { category: Category }) {
-  const [t, locale, cheapest, dearest] = await Promise.all([
+  const [t, locale, categories] = await Promise.all([
     getTranslations("Categories"),
     getLocale(),
-    api.listProducts({ category: category.slug, sort: "price_asc", size: 1 }),
-    api.listProducts({ category: category.slug, sort: "price_desc", size: 1 }),
+    api.listCategories(),
   ]);
+  const [cheapest, dearest] = await Promise.all([
+    listCatalog({ category: category.slug, sort: "price_asc", size: 1 }, categories),
+    listCatalog({ category: category.slug, sort: "price_desc", size: 1 }, categories),
+  ]);
+  const price = (p?: CatalogItem) => p && (isSample(p) ? p.product.price : p.priceFrom);
   const name = category.name[locale];
-  const low = cheapest.content[0]?.priceFrom;
-  const high = dearest.content[0]?.priceFrom;
+  const low = price(cheapest.content[0]);
+  const high = price(dearest.content[0]);
   const rows: [string, string][] = [
     [t("facts.products"), String(cheapest.totalElements)],
     ...(isRealPrice(low)

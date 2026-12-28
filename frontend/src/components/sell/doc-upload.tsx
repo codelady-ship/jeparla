@@ -8,16 +8,18 @@ import { DOC_MAX_BYTES, DOC_MAX_COUNT, DOC_TYPES, type DocMeta } from "@/lib/sel
 import { cn } from "cn";
 
 /**
- * Drag and drop or pick files (phone camera works through the picker). Only
- * name, size and type are kept in the draft; uploading to private storage comes
- * with the backend (PLAN 5.9).
+ * Drag and drop or pick files (phone camera works through the picker). The list holds only
+ * name, size and type; `onFile` hands over the file itself, which nothing here stores or sends.
  */
 export function DocUpload({
   docs,
   onChange,
+  onFile,
 }: {
   docs: DocMeta[];
   onChange: (docs: DocMeta[]) => void;
+  /** Each accepted file with its list id, for the caller that sends it later (#535). */
+  onFile?: (id: string, file: File) => void;
 }) {
   const t = useTranslations("Sell.docs");
   const locale = useLocale();
@@ -38,8 +40,10 @@ export function DocUpload({
         problems.push(t("tooMany", { max: DOC_MAX_COUNT }));
         break;
       } else if (!next.some((d) => d.name === f.name && d.size === f.size)) {
+        const id = `${Date.now().toString(36)}-${next.length}`;
+        onFile?.(id, f);
         next.push({
-          id: `${Date.now().toString(36)}-${next.length}`,
+          id,
           name: f.name.slice(0, 200),
           size: f.size,
           type: f.type as DocMeta["type"],

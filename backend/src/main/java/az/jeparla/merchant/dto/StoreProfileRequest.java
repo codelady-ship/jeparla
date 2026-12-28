@@ -22,7 +22,7 @@ import java.util.Set;
  * Store profile ({@code PUT /api/v1/merchant/store}), {@code profileSchema} in
  * frontend/src/lib/merchant/schemas.ts. The slug stays, so shared links keep working.
  *
- * <p>{@code taxId} (#469): the VOEN; absent keeps it, empty removes it (bijouterie only). A wrong number is 400
+ * <p>{@code taxId} (#469): the VOEN; absent keeps it, empty removes it (#638). A wrong number is 400
  * {@code merchant.tax_id_invalid} ({@link az.jeparla.store.TaxId}). The legal form follows a new number, and documents
  * approved for the old one go back to review.
  *

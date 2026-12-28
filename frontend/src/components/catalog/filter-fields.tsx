@@ -7,7 +7,7 @@ import { StoreOptions } from "./store-options";
 
 export type FilterData = {
   categories: Category[];
-  stores: StoreSummary[];
+  stores: Pick<StoreSummary, "slug" | "name">[];
   finenesses: Fineness[];
   cities: string[];
 };

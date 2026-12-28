@@ -50,9 +50,11 @@ describe("catalog schemas", () => {
 
 describe("role change and price override", () => {
   it("needs a reason for a role change", () => {
-    const r = roleSchema.safeParse({ role: "ADMIN", reason: "short" });
+    const r = roleSchema.safeParse({ role: "MERCHANT", reason: "short" });
     expect(fieldErrors(r.error!).reason).toBe("reasonRequired");
     expect(roleSchema.safeParse({ role: "OWNER", reason: "x".repeat(20) }).success).toBe(false);
+    // The API never grants ADMIN (#539).
+    expect(roleSchema.safeParse({ role: "ADMIN", reason: "x".repeat(20) }).success).toBe(false);
   });
 
   it("reads a decimal price with a comma or a dot and refuses the rest", () => {
@@ -91,6 +93,6 @@ describe("complaints and held quotes", () => {
     const palladium = (await adminApi.metalPrices()).find((m) => m.metal === "PALLADIUM");
     expect(palladium?.held?.change).toBe("12.4");
     const users = await adminApi.users();
-    expect(users.filter((u) => u.role === "ADMIN")).toHaveLength(1);
+    expect(users.content.filter((u) => u.role === "ADMIN")).toHaveLength(1);
   });
 });

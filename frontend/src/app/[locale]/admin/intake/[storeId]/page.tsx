@@ -26,7 +26,7 @@ async function Uploads({ params }: { params: Params }) {
   const [{ api }, { storeId }] = await Promise.all([adminContext(), params]);
   const id = Number(storeId);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const [categories, finenesses, collections, t, ts, tc, tm] = await Promise.all([
+  const [categories, finenesses, collections, t, ts, tc, tm, tv] = await Promise.all([
     publicApi.listCategories(),
     publicApi.listFinenesses(),
     publicApi.listCollections().catch(() => []),
@@ -34,6 +34,7 @@ async function Uploads({ params }: { params: Params }) {
     getTranslations("Admin.storeStatus"),
     getTranslations("Admin.checkStatus"),
     getTranslations("Merchant.status"),
+    getTranslations("Admin.videoSharing"),
   ]);
   const detail = await api.intakeStore(id, categories);
   if (!detail) notFound();
@@ -64,6 +65,9 @@ async function Uploads({ params }: { params: Params }) {
           {", "}
           {t("sellerState", { status: tc(detail.sellerStatus) })}
         </p>
+        {detail.videoSharing !== undefined && (
+          <p className="text-sm">{tv("line", { answer: tv(detail.videoSharing ?? "NONE") })}</p>
+        )}
         {!ready && <p className="text-sm text-muted-foreground">{t("checkFirst")}</p>}
         <div className="flex flex-wrap gap-2">
           {!ready && (

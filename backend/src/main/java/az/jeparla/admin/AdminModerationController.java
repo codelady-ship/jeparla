@@ -12,8 +12,11 @@ import az.jeparla.product.ProductStatus;
 import az.jeparla.store.StoreStatus;
 import az.jeparla.verification.CheckStatus;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
+import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -80,12 +83,16 @@ public class AdminModerationController {
     }
 
     @GetMapping("/products")
-    @Operation(summary = "Products by status (default IN_REVIEW), the longest waiting first",
-            description = "Each card has the cheapest live variant's price, fineness and weight and the first photo; "
+    @Operation(summary = "Products by status (default IN_REVIEW); search by product or store name",
+            description = "Several statuses may be given. The review queue comes with the longest waiting first, other "
+                    + "lists with the newest product first. Deleted products are left out. Each card has the cheapest "
+                    + "live variant's price, fineness and weight and the first photo; "
                     + "missing values are null (no live variant, a FASHION product, no photo), never zero.")
-    public PageDto<AdminProductDto> products(@RequestParam(required = false) ProductStatus status,
+    public PageDto<AdminProductDto> products(@RequestParam(required = false) List<ProductStatus> status,
+            @Parameter(description = "Words of the product's or the store's name")
+            @RequestParam(required = false) @Size(max = 100) String q,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return moderation.products(status, page, size);
+        return moderation.products(status, q, page, size);
     }
 
     @PostMapping("/products/{id}/decision")
@@ -97,10 +104,12 @@ public class AdminModerationController {
     }
 
     @GetMapping("/audit")
-    @Operation(summary = "Audit log, newest first; filter by targetType and targetId")
+    @Operation(summary = "Audit log, newest first; filter by targetType (and targetId), search by target, actor or reason")
     public PageDto<AuditLogDto> audit(@RequestParam(required = false) AuditTargetType targetType,
-            @RequestParam(required = false) String targetId, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String targetId,
+            @Parameter(description = "Words of the target's name, the actor or the reason; ignored with targetId")
+            @RequestParam(required = false) @Size(max = 100) String q, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
-        return moderation.auditLog(targetType, targetId, page, size);
+        return moderation.auditLog(targetType, targetId, q, page, size);
     }
 }

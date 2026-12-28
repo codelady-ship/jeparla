@@ -11,7 +11,7 @@ export async function DELETE(request: Request, ctx: RouteContext<"/api/admin/syn
   const id = readId((await ctx.params).id);
   if (id === null) return notFound();
   if (!USING_MOCK) return adminCall(request, `/admin/synonyms/${id}`, { method: "DELETE" });
-  const item = (await adminApi.synonyms()).find((p) => p.id === id);
+  const item = (await adminApi.synonyms()).content.find((p) => p.id === id);
   if (!item) return notFound();
   return Response.json({ id: item.id });
 }

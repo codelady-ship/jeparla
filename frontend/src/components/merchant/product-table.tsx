@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, Pause, Pencil, Play, Search, Send, Sparkles, TableProperties } from "lucide-react";
+import { Coins, Eye, EyeOff, Pencil, Search, Send, Sparkles, TableProperties } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -14,6 +14,7 @@ import {
   type QuickSaved,
 } from "./draft-quick-edit";
 import { AiReviewBadge } from "./ai-review-badge";
+import { ProductDeleteButton } from "./product-delete-button";
 import { StatusBadge } from "./status-badge";
 import type { Locale } from "@/i18n/routing";
 import type { BulkStatusResult } from "@/lib/merchant/bulk";
@@ -102,6 +103,8 @@ export function ProductTable({
     }
     setRows((all) => all.map((r) => (r.id === row.id ? { ...r, status: next } : r)));
     notices.show(t(`toggled.${next}`, { name }));
+    // Also drops the public pages this browser keeps.
+    router.refresh();
   }
 
   /** Sends the drafts in view to review (#109); each one succeeds or fails on its own. */
@@ -299,10 +302,15 @@ export function ProductTable({
             })}
             onClick={() => void toggle(row)}
           >
-            {next === "INACTIVE" ? <Pause aria-hidden /> : <Play aria-hidden />}
+            {next === "INACTIVE" ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
             {next === "INACTIVE" ? t("deactivate") : t("activate")}
           </Button>
         )}
+        <ProductDeleteButton
+          id={row.id}
+          name={name}
+          onDeleted={() => setRows((all) => all.filter((r) => r.id !== row.id))}
+        />
       </div>
     );
   }

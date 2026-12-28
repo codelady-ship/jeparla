@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -169,7 +170,7 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
     }
 
     @Test
-    void aStorePicksUpToTwoOfferedModels() throws Exception {
+    void aStorePicksAnyNumberOfOfferedModels() throws Exception {
         JwtRequestPostProcessor admin = admin();
         long first = createModel(admin, "Lalə");
         long second = createModel(admin, "Fidan");
@@ -190,7 +191,8 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$[*].id", Matchers.contains((int) second, (int) first)));
         mvc.perform(json(put("/api/v1/merchant/ai/store-models"),
                         pick.formatted("[" + first + ", " + second + ", " + third + "]")).with(seller.token()))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", Matchers.contains((int) first, (int) second, (int) third)));
         mvc.perform(json(put("/api/v1/merchant/ai/store-models"), pick.formatted("[" + first + ", " + first + "]"))
                         .with(seller.token()))
                 .andExpect(status().isBadRequest())
@@ -200,6 +202,14 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("ai.model_inactive"));
 
+        // The public list of the sign-up page (#582): no sign-in, and no admin data.
+        mvc.perform(get("/api/v1/ai-models"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", Matchers.containsString("public")))
+                .andExpect(jsonPath("$[*].id", Matchers.hasItems((int) first, (int) second, (int) third)))
+                .andExpect(jsonPath("$[*].id", Matchers.not(Matchers.hasItem((int) empty))))
+                .andExpect(jsonPath("$[0].keys()", Matchers.containsInAnyOrder("id", "name", "imageUrl")));
+
         // Another store has its own choice; a deactivated model leaves the store's list.
         Seller other = seller(SellerKind.FASHION, false);
         mvc.perform(get("/api/v1/merchant/ai/store-models").with(other.token()))
@@ -207,7 +217,9 @@ class AiModelLibraryApiTests extends MerchantApiTestBase {
         mvc.perform(json(put("/api/v1/admin/ai-models/" + second), modelJson("Fidan", "WOMEN", false)).with(admin))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/v1/merchant/ai/store-models").with(seller.token()))
-                .andExpect(jsonPath("$[*].id", Matchers.contains((int) first)));
+                .andExpect(jsonPath("$[*].id", Matchers.contains((int) first, (int) third)));
+        mvc.perform(get("/api/v1/ai-models"))
+                .andExpect(jsonPath("$[*].id", Matchers.not(Matchers.hasItem((int) second))));
         mvc.perform(get("/api/v1/merchant/ai/store-models").with(admin)).andExpect(status().isForbidden());
     }
 }

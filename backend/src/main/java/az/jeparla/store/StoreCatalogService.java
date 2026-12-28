@@ -4,6 +4,7 @@ import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.i18n.SearchText;
 import az.jeparla.common.storage.ImageUrls;
+import az.jeparla.product.FashionMaterial;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.dto.ProductQuery;
 import az.jeparla.product.dto.ProductSummaryDto;
@@ -11,6 +12,7 @@ import az.jeparla.store.dto.StoreDto;
 import az.jeparla.store.dto.StoreDtos;
 import az.jeparla.store.dto.StoreSummaryDto;
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -60,9 +62,10 @@ public class StoreCatalogService {
                 .filter(store -> service == null || service.matches(store))
                 .filter(store -> SearchText.matches(SearchText.fold(store.getName() + " " + store.getCity()), words))
                 .toList();
+        Map<Long, List<FashionMaterial>> materials = materials(found);
         if (near == null) {
             return found.stream().map(store -> StoreDtos.summary(store, imageUrls.url(store.getLogoKey()),
-                    counts.getOrDefault(store.getId(), 0L))).toList();
+                    counts.getOrDefault(store.getId(), 0L), materials.getOrDefault(store.getId(), List.of()))).toList();
         }
         Map<Long, BigDecimal> distances = new HashMap<>();
         for (Store store : found) {
@@ -74,7 +77,8 @@ public class StoreCatalogService {
                 .thenComparing(store -> distances.getOrDefault(store.getId(), BigDecimal.ZERO));
         return found.stream().sorted(nearest)
                 .map(store -> StoreDtos.summary(store, imageUrls.url(store.getLogoKey()),
-                        counts.getOrDefault(store.getId(), 0L), distances.get(store.getId())))
+                        counts.getOrDefault(store.getId(), 0L), materials.getOrDefault(store.getId(), List.of()),
+                        distances.get(store.getId())))
                 .toList();
     }
 
@@ -87,9 +91,10 @@ public class StoreCatalogService {
         Map<Long, Store> byId = stores.findAllById(ids).stream()
                 .filter(store -> store.getStatus() == StoreStatus.APPROVED)
                 .collect(Collectors.toMap(Store::getId, Function.identity()));
+        Map<Long, List<FashionMaterial>> materials = materials(byId.values());
         return ids.stream().map(byId::get).filter(Objects::nonNull)
                 .map(store -> StoreDtos.summary(store, imageUrls.url(store.getLogoKey()),
-                        counts.getOrDefault(store.getId(), 0L)))
+                        counts.getOrDefault(store.getId(), 0L), materials.getOrDefault(store.getId(), List.of())))
                 .toList();
     }
 
@@ -97,13 +102,21 @@ public class StoreCatalogService {
     public StoreDto bySlug(String slug) {
         Store store = requirePublic(slug);
         long count = products.listedCountsByStore().getOrDefault(store.getId(), 0L);
-        return StoreDtos.detail(store, imageUrls.url(store.getLogoKey()), count);
+        return StoreDtos.detail(store, imageUrls.url(store.getLogoKey()), count,
+                materials(List.of(store)).getOrDefault(store.getId(), List.of()));
     }
 
     /** {@code GET /stores/{slug}/products}: the catalog query limited to this store; 404 for a hidden store. */
     public PageDto<ProductSummaryDto> products(String slug, ProductQuery query) {
         requirePublic(slug);
         return products.list(query.inStore(slug));
+    }
+
+    /** What the bijouterie of these stores is made of (#639); a store of precious jewelry only has none. */
+    private Map<Long, List<FashionMaterial>> materials(Collection<Store> candidates) {
+        return products.listedMaterialsByStore(candidates.stream()
+                .filter(store -> store.getSellerKind() != SellerKind.PRECIOUS)
+                .map(Store::getId).toList());
     }
 
     private Store requirePublic(String slug) {

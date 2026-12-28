@@ -16,10 +16,13 @@ export async function POST(request: Request) {
   if (session instanceof Response) return session;
   const parsed = productSubmit.safeParse(await readJson(request));
   if (!parsed.success) return Response.json({ errors: fieldErrors(parsed.error) }, { status: 400 });
-  const { intent, product } = parsed.data;
+  const { intent, product, idempotencyKey, retry } = parsed.data;
   if (!USING_MOCK) {
     try {
-      const saved = await saveProduct(intent, product, null, requestLocale(request));
+      const saved = await saveProduct(intent, product, null, requestLocale(request), {
+        idempotencyKey,
+        retry,
+      });
       return Response.json(saved, { status: 201 });
     } catch (e) {
       return saveProblem(e);

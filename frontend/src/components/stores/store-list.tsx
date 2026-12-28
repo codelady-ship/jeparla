@@ -12,6 +12,8 @@ import { api } from "@/lib/api";
 import type { SearchParams } from "@/lib/catalog/filters";
 import { normalizeNear } from "@/lib/geo/near";
 import { offersService, parseService, REPAIR_PATH } from "@/lib/stores/services";
+import { asStoreSummary, sampleStoresFor } from "@/lib/samples/catalog";
+import { preparedStores } from "@/lib/samples/server";
 import { JewelerCard } from "./jeweler-card";
 import { NearMeButton } from "./near-me-button";
 import { StoreCard } from "./store-card";
@@ -39,19 +41,26 @@ export async function StoreList({
   const service = repairPage ? "repair" : parseService(one(sp.service));
   const filter = service && ({ repair: "REPAIR", buy: "BUY", make: "MAKE" } as const)[service];
   const path = repairPage ? REPAIR_PATH : "/stores";
-  const [t, locale, messages, every, found] = await Promise.all([
+  const [t, locale, messages, every, found, prepared] = await Promise.all([
     getTranslations("Stores"),
     getLocale(),
     getMessages(),
     api.listStores(),
     api.listStores({ q, city, near, service: filter }),
+    repairPage ? [] : preparedStores(),
   ]);
   // Checked here as well: an API without this filter yet would answer with every store.
   const offering = filter ? every.filter((s) => offersService(s, filter)) : every;
-  const stores = filter ? found.filter((s) => offersService(s, filter)) : found;
+  const joined = filter ? found.filter((s) => offersService(s, filter)) : found;
   const all = repairPage ? offering : every;
   const none = service && offering.length === 0 ? service : null;
-  const cities = [...new Set(all.map((s) => s.city))].sort((a, b) => a.localeCompare(b, locale));
+  const stores = [
+    ...joined,
+    ...sampleStoresFor(prepared, { q, city, service }).map(asStoreSummary),
+  ];
+  const cities = [...new Set([...all, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
+    a.localeCompare(b, locale),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,7 +68,8 @@ export async function StoreList({
         data={[
           itemList(
             repairPage ? t("repairPage.title") : t("title"),
-            stores.map((s) => ({ name: s.name, path: `/${locale}/stores/${s.slug}` })),
+            // Pages of stores that have not joined are not indexed (#646).
+            joined.map((s) => ({ name: s.name, path: `/${locale}/stores/${s.slug}` })),
           ),
         ]}
       />
@@ -177,15 +187,15 @@ export async function StoreList({
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stores.map((s, i) =>
             service ? (
-              <li key={s.id}>
+              <li key={s.slug}>
                 <JewelerCard store={s} />
               </li>
             ) : i < 6 ? (
-              <li key={s.id}>
+              <li key={s.slug}>
                 <StoreCard store={s} />
               </li>
             ) : (
-              <Reveal key={s.id} as="li" index={i % 3}>
+              <Reveal key={s.slug} as="li" index={i % 3}>
                 <StoreCard store={s} />
               </Reveal>
             ),

@@ -105,7 +105,8 @@ public class AdminDocumentService {
 
     /**
      * Approves, rejects or sends back a PENDING document (409 {@code verification.already_reviewed} otherwise).
-     * A store document is approved only for the VOEN the admin saw: 409 {@code verification.tax_id_changed}.
+     * A store document is approved only for the VOEN the admin saw: 409 {@code verification.tax_id_changed}, and only
+     * when the store has one: 409 {@code verification.tax_id_missing} (#638).
      */
     @Transactional
     public AdminDocumentDto decide(UUID id, DocumentDecisionRequest request) {
@@ -131,6 +132,10 @@ public class AdminDocumentService {
         }
         if (!approve && request.reason() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "verification.reason_required", "reason");
+        }
+        if (approve && product == null && store.getTaxId() == null) {
+            // Its papers cannot be compared with anything, so such a store never counts as document-checked.
+            throw new ApiException(HttpStatus.CONFLICT, "verification.tax_id_missing");
         }
         if (approve && product == null && !sawCurrentTaxId(request.taxId(), store, document)) {
             throw new ApiException(HttpStatus.CONFLICT, "verification.tax_id_changed");

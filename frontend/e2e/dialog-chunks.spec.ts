@@ -33,7 +33,11 @@ for (const [name, button] of [
     await expect(page.getByRole("link", { name: /WhatsApp/ }).first()).toBeAttached();
 
     await page.unroute(/\.js(\?|$)/);
-    await opener.click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    // A second try still on its way opens the dialog by itself and hides the button; otherwise the next press does.
+    const dialog = page.getByRole("dialog");
+    await expect(async () => {
+      if (!(await dialog.isVisible())) await opener.click({ timeout: 2000 });
+      await expect(dialog).toBeVisible({ timeout: 3000 });
+    }).toPass({ timeout: 20_000 });
   });
 }

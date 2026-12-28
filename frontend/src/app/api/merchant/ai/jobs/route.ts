@@ -6,6 +6,7 @@ import { userFetch } from "@/lib/auth/backend";
 import { readJson, requestLocale } from "@/lib/auth/server";
 import { aiJobRequest } from "@/lib/merchant/ai";
 import { aiForward } from "@/lib/merchant/ai-forward";
+import { aiSourceImages } from "@/lib/merchant/backend";
 import { merchantOr401 } from "@/lib/merchant/server";
 import type { AiJob } from "@/types/ai";
 
@@ -46,8 +47,7 @@ export async function POST(request: Request) {
     return aiForward(request, "/merchant/ai/jobs", { body: parsed.data, status: 201 });
   const product = await merchantApi(session).product(parsed.data.productId);
   if (!product) return Response.json({ error: "not_found" }, { status: 404 });
-  const source = String(parsed.data.sourceImageId);
-  if (!product.input.images.some((img) => String(img.id) === source))
+  if (!aiSourceImages(product.input.images).some((i) => i.id === parsed.data.sourceImageId))
     return Response.json({ errors: { form: "ai.source_image" } }, { status: 400 });
   const status = await aiStudioApi(session).status();
   if (!status.configured)

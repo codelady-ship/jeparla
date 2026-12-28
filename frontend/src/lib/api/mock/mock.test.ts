@@ -10,7 +10,7 @@ const DECIMAL = /^\d+(\.\d+)?$/;
 describe("fixtures", () => {
   it("has the agreed size: 6 stores, 12 categories, 60 products", () => {
     expect(STORES).toHaveLength(6);
-    expect(CATEGORIES).toHaveLength(12);
+    expect(CATEGORIES).toHaveLength(17);
     expect(PRODUCTS).toHaveLength(60);
   });
 

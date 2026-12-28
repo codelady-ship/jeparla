@@ -4,6 +4,7 @@ import { renderToReadableStream } from "react-dom/server.browser";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formats } from "@/i18n/formats";
 import { api } from "@/lib/api";
+import { listCatalog } from "@/lib/samples/server";
 import az from "../../../messages/az.json";
 import { SearchResults } from "../search/search-results";
 import { StoreProducts } from "../stores/store-products";
@@ -51,7 +52,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("a page number past the end shows the last page (#548)", () => {
   it("in the catalog", async () => {
-    const { totalPages } = await api.listProducts({ size: 12 });
+    const { totalPages } = await listCatalog({ size: 12 }, await api.listCategories());
     const root = await html(<Catalog searchParams={query({ page: "99" })} />);
     expect(cards(root)).toBeGreaterThan(0);
     expect(root.textContent).not.toContain(az.Catalog.emptyTitle);
@@ -81,6 +82,8 @@ describe("suggested categories of an empty list (#545)", () => {
       .filter((href) => href.includes("categor"));
 
   it("open the other category's page from a category page, never an empty one", async () => {
+    // A prepared product would keep the emptied category filled.
+    vi.spyOn(api, "listSampleStores").mockResolvedValue([]);
     const categories = await api.listCategories();
     const emptied = categories.find((c) => c.slug === "sirgalar")!;
     vi.spyOn(api, "listCategories").mockResolvedValue(

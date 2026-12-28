@@ -92,42 +92,36 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
         mvc.perform(get("/api/v1/merchant/store").with(merchant(userId))).andExpect(status().isNotFound());
     }
 
+    /** #638: the VOEN is optional for every kind of store, also when it changes its kind or makes jewelry to order. */
     @Test
-    void onlyABijouterieStoreMayApplyWithoutATaxId() throws Exception {
-        for (SellerKind kind : new SellerKind[] {SellerKind.PRECIOUS, SellerKind.MIXED}) {
+    void everyKindOfStoreMayApplyWithoutATaxId() throws Exception {
+        for (SellerKind kind : SellerKind.values()) {
             long userId = newMerchant();
             mvc.perform(json(post(STORES), storeJson("Ayzər", kind).replace("1234567802", "")).with(merchant(userId)))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("merchant.tax_id_required"));
-            mvc.perform(get("/api/v1/merchant/store").with(merchant(userId))).andExpect(status().isNotFound());
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.sellerKind").value(kind.name()))
+                    .andExpect(jsonPath("$.status").value("PENDING"))
+                    .andExpect(jsonPath("$.documentsStatus").value("NONE"))
+                    .andExpect(jsonPath("$.taxId").doesNotExist());
         }
 
         long userId = newMerchant();
         String noTaxId = storeJson("Muncuq Evi", SellerKind.FASHION).replace(", \"taxId\": \"1234567802\"", "");
-        mvc.perform(json(post(STORES), noTaxId).with(merchant(userId)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.sellerKind").value("FASHION"))
-                .andExpect(jsonPath("$.taxId").doesNotExist());
-        String blankTaxId = storeJson("Əl İşi", SellerKind.FASHION).replace("1234567802", "");
-        mvc.perform(json(post(STORES), blankTaxId).with(merchant(newMerchant())))
-                .andExpect(status().isCreated());
-        // A wrong VOEN is still wrong, also for bijouterie.
-        String badTaxId = storeJson("Əl İşi", SellerKind.FASHION).replace("1234567802", "12345");
-        mvc.perform(json(post(STORES), badTaxId).with(merchant(newMerchant())))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field", Matchers.contains("taxId")));
+        mvc.perform(json(post(STORES), noTaxId).with(merchant(userId))).andExpect(status().isCreated());
+        // A wrong VOEN is still wrong.
+        for (SellerKind kind : SellerKind.values()) {
+            String badTaxId = storeJson("Əl İşi", kind).replace("1234567802", "12345");
+            mvc.perform(json(post(STORES), badTaxId).with(merchant(newMerchant())))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[*].field", Matchers.contains("taxId")));
+        }
 
-        // Without a VOEN the store cannot turn itself into a precious-metal seller.
-        mvc.perform(json(put("/api/v1/merchant/store"), profileJson("Muncuq Evi", SellerKind.MIXED))
-                        .with(merchant(userId)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("merchant.tax_id_required"));
-        // Nor say that it makes gold jewelry to order (#464).
-        String makes = profileJson("Muncuq Evi", SellerKind.FASHION).replace("\"sellerKind\"",
+        String makes = profileJson("Muncuq Evi", SellerKind.MIXED).replace("\"sellerKind\"",
                 "\"jewelerServices\": {\"makes\": [\"GOLD\"]}, \"sellerKind\"");
         mvc.perform(json(put("/api/v1/merchant/store"), makes).with(merchant(userId)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("merchant.makes_tax_id"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sellerKind").value("MIXED"))
+                .andExpect(jsonPath("$.jewelerServices.makes", Matchers.contains("GOLD")));
         assertThat(jdbc.queryForObject("SELECT tax_id FROM stores WHERE owner_id = ?",
                 String.class, userId)).isNull();
     }
@@ -174,11 +168,8 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                 + " ON s.id::text = a.target_id AND a.target_type = 'STORE' WHERE s.owner_id = ?"
                 + " AND a.action = 'STORE_TAX_ID_CHANGED'", String.class, userId)).isEqualTo("1234567801");
 
-        // A precious-metal seller cannot drop it, a bijouterie seller can.
+        // It may be given up again (#638).
         mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.MIXED, "")).with(merchant(userId)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("merchant.tax_id_required"));
-        mvc.perform(json(put("/api/v1/merchant/store"), withTaxId(SellerKind.FASHION, "")).with(merchant(userId)))
                 .andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT tax_id FROM stores WHERE owner_id = ?", String.class, userId)).isNull();
     }
@@ -279,6 +270,38 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                 java.sql.Timestamp.class, seller.storeId())).isEqualTo(first);
         mvc.perform(get("/api/v1/merchant/store").with(seller.token()))
                 .andExpect(jsonPath("$.guideDismissed").value(true));
+    }
+
+    @Test
+    void theAnswerAboutSharingVideosIsKeptForTheAdmin() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, false);
+        String path = "/api/v1/merchant/store/video-sharing";
+        mvc.perform(get("/api/v1/merchant/store").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoSharing").doesNotExist());
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoSharing").value("TOLD"));
+        mvc.perform(json(put(path), "{\"answer\": \"DECLINED\"}").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoSharing").value("DECLINED"));
+        var at = jdbc.queryForObject("SELECT video_sharing_at FROM stores WHERE id = ?",
+                java.sql.Timestamp.class, seller.storeId());
+        // The same answer again keeps its time and is not audited twice.
+        mvc.perform(json(put(path), "{\"answer\": \"DECLINED\"}").with(seller.token())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT video_sharing_at FROM stores WHERE id = ?",
+                java.sql.Timestamp.class, seller.storeId())).isEqualTo(at);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'VIDEO_SHARING_ANSWERED'"
+                + " AND target_id = ?", Long.class, String.valueOf(seller.storeId()))).isEqualTo(2);
+
+        // A page that only reports the notice as shown never undoes a refusal given elsewhere.
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\", \"onlyIfUnanswered\": true}").with(seller.token()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.videoSharing").value("DECLINED"));
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}").with(seller.token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.videoSharing").value("TOLD"));
+
+        mvc.perform(json(put(path), "{\"answer\": \"MAYBE\"}").with(seller.token())).andExpect(status().isBadRequest());
+        mvc.perform(json(put(path), "{}").with(seller.token())).andExpect(status().isBadRequest());
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}")).andExpect(status().isUnauthorized());
+        mvc.perform(json(put(path), "{\"answer\": \"TOLD\"}").with(buyer(newBuyer())))
+                .andExpect(status().isForbidden());
     }
 
     @Test

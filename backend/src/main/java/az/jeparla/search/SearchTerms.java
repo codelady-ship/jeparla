@@ -20,7 +20,7 @@ record SearchTerms(List<Word> words, String phrase) {
     static final int MAX_WORDS = 8;
     /** Shorter words only match as a word start: a 2-letter typo matches almost everything. */
     static final int MIN_FUZZY_LENGTH = 3;
-    /** The folded word for the FASHION kind (#544); other languages reach it through V97 {@code search_synonyms}. */
+    /** The folded word for the FASHION kind (#544); other languages reach it through V108 {@code search_synonyms}. */
     static final String BIJOUTERIE = "bijuteriya";
     /** Letters a word needs before it counts as the start of {@link #BIJOUTERIE}: "biju", not "bi". */
     static final int MIN_BIJOUTERIE_LENGTH = 4;
