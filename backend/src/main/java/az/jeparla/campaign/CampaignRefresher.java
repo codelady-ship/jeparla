@@ -3,17 +3,20 @@ package az.jeparla.campaign;
 import az.jeparla.pricing.MetalPriceProperties;
 import az.jeparla.pricing.PriceHistory;
 import az.jeparla.pricing.PriceHistoryRepository;
+import az.jeparla.product.Fineness;
+import az.jeparla.product.Metal;
 import az.jeparla.product.ProductVariant;
 import az.jeparla.product.ProductVariantRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -100,14 +103,20 @@ public class CampaignRefresher {
 
     private Result refresh(List<ProductVariant> locked) {
         Instant now = clock.instant();
-        Map<Long, Optional<Campaign>> running = new HashMap<>();
+        // One query for the campaigns and one per metal, however many variants there are (#382).
+        Map<Long, Campaign> running = prices.running(
+                locked.stream().map(variant -> variant.getProduct().getId()).collect(Collectors.toSet()), now);
+        Map<Metal, Optional<BigDecimal>> gramPrices = new EnumMap<>(Metal.class);
         int changed = 0;
         for (ProductVariant variant : locked) {
             Campaign before = variant.getCampaign();
             BigDecimal previous = variant.getPrice();
-            Optional<Campaign> campaign = running.computeIfAbsent(variant.getProduct().getId(),
-                    id -> prices.running(id, now));
-            prices.apply(variant, campaign, now);
+            Optional<Campaign> campaign = Optional.ofNullable(running.get(variant.getProduct().getId()));
+            Fineness fineness = variant.getFineness();
+            BigDecimal gramPrice = campaign.isEmpty() || fineness == null ? null
+                    : gramPrices.computeIfAbsent(fineness.getMetal(),
+                            metal -> Optional.ofNullable(prices.gramPrice(fineness))).orElse(null);
+            prices.apply(variant, campaign, gramPrice, now);
             if (previous.compareTo(variant.getPrice()) != 0) {
                 history.save(PriceHistory.ofCampaign(variant, previous, campaign.orElse(before)));
                 changed++;

@@ -10,6 +10,10 @@ import az.jeparla.product.ProductVariant;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -37,19 +41,38 @@ public class CampaignPrices {
         return LocalDate.ofInstant(now, properties.zone());
     }
 
-    /** The campaign that applies to the product now. */
-    public Optional<Campaign> running(Long productId, Instant now) {
-        return campaigns.findRunning(productId, day(now)).stream().findFirst();
+    /** The campaigns that apply to the products now, by product; read in one query (#382). */
+    public Map<Long, Campaign> running(Collection<Long> productIds, Instant now) {
+        Map<Long, Campaign> running = new HashMap<>();
+        if (!productIds.isEmpty()) {
+            campaigns.findRunning(productIds, day(now))
+                    .forEach(row -> running.putIfAbsent((Long) row[0], (Campaign) row[1]));
+        }
+        return running;
     }
 
-    /** Puts the running campaign on the variant's current seller price, or takes a finished one off. */
+    /** The campaign that applies to one product now. */
+    public Optional<Campaign> running(Long productId, Instant now) {
+        return Optional.ofNullable(running(List.of(productId), now).get(productId));
+    }
+
+    /** {@link #apply(ProductVariant, Optional, BigDecimal, Instant)} at the metal price in use. */
     public void apply(ProductVariant variant, Optional<Campaign> running, Instant now) {
+        apply(variant, running, running.isEmpty() ? null : gramPrice(variant.getFineness()), now);
+    }
+
+    /**
+     * Puts the running campaign on the variant's current seller price, or takes a finished one off.
+     *
+     * @param gramPrice {@link #gramPrice} of the variant's metal
+     */
+    public void apply(ProductVariant variant, Optional<Campaign> running, BigDecimal gramPrice, Instant now) {
         if (running.isEmpty()) {
             variant.endCampaign(now);
             return;
         }
         Campaign campaign = running.get();
-        BigDecimal price = price(campaign, variant, variant.getSellerPrice(), gramPrice(variant.getFineness()), now);
+        BigDecimal price = price(campaign, variant, variant.getSellerPrice(), gramPrice, now);
         variant.applyCampaignPrice(campaign, price, now);
     }
 
