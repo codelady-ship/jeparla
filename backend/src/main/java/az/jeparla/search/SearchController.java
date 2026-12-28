@@ -5,7 +5,7 @@ import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
 import az.jeparla.common.web.CachePolicy;
 import az.jeparla.product.dto.ProductQuery;
-import az.jeparla.search.dto.SampleMatchDto;
+import az.jeparla.search.dto.FoundSampleDto;
 import az.jeparla.search.dto.SearchResultDto;
 import az.jeparla.search.dto.SuggestionsDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -97,7 +97,7 @@ public class SearchController {
     @ApiResponse(responseCode = "200", description = "Store and number of each match, best first")
     @ApiResponse(responseCode = "400", description = "Query too long (ProblemDetail with errors)")
     @ApiResponse(responseCode = "429", description = "Too many searches from this address")
-    public List<SampleMatchDto> samples(
+    public List<FoundSampleDto> samples(
             @Parameter(description = Q_DESCRIPTION)
             @RequestParam(required = false) @Size(max = ProductQuery.MAX_QUERY_LENGTH) String q,
             HttpServletRequest request) {

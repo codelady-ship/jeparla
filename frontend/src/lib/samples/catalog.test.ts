@@ -4,7 +4,7 @@ import { mockApi } from "@/lib/api/mock";
 import { CATEGORIES } from "@/lib/api/mock/fixtures";
 import { SAMPLE_STORES } from "@/lib/api/mock/samples";
 import type { ProductFilters } from "@/types/api";
-import type { SampleMatch } from "@/types/sample";
+import type { FoundSample } from "@/types/sample";
 import {
   countSamples,
   findSample,
@@ -42,7 +42,7 @@ describe("prepared products in the catalog (#646)", () => {
   });
 
   it("takes what the API's search finds instead of the names (#675)", () => {
-    const byApi = (matches: SampleMatch[] | null, f: ProductFilters = { q: "yuzuk" }) =>
+    const byApi = (matches: FoundSample[] | null, f: ProductFilters = { q: "yuzuk" }) =>
       sampleItems(SAMPLE_STORES, f, CATEGORIES, matches).map((i) => i.product.ref);
     const second = [{ store: "uydurma-zergerlik", ref: "02" }];
     expect(byApi(second)).toEqual(["02"]);

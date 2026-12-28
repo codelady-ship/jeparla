@@ -9,7 +9,7 @@ import type {
   ProductSummary,
   StoreSummary,
 } from "@/types/api";
-import type { SampleMatch, SampleStore } from "@/types/sample";
+import type { FoundSample, SampleStore } from "@/types/sample";
 import { isSample, sampleSlug, type CatalogItem, type SampleItem } from "./item";
 
 export * from "./item";
@@ -69,7 +69,7 @@ export function sampleItems(
   stores: SampleStore[],
   filters: ProductFilters,
   categories: Category[],
-  matches?: SampleMatch[] | null,
+  matches?: FoundSample[] | null,
 ): SampleItem[] {
   const found = matches && new Set(matches.map((m) => `${m.store} ${m.ref}`));
   if (filters.collection || activeFilters(filters).some((f) => !ANSWERED.includes(f.key)))

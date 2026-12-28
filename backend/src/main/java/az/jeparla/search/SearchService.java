@@ -9,7 +9,7 @@ import az.jeparla.product.Metal;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.dto.CategoryDto;
 import az.jeparla.product.dto.ProductSummaryDto;
-import az.jeparla.search.dto.SampleMatchDto;
+import az.jeparla.search.dto.FoundSampleDto;
 import az.jeparla.search.dto.SearchResultDto;
 import az.jeparla.search.dto.SuggestionsDto;
 import az.jeparla.search.dto.SuggestionsDto.CategorySuggestion;
@@ -94,13 +94,13 @@ public class SearchService {
     }
 
     /** {@code GET /search/samples}: the products of the prepared pages (#646) the words find, best first. */
-    public List<SampleMatchDto> samples(String q) {
+    public List<FoundSampleDto> samples(String q) {
         List<String> words = SearchTerms.foldedWords(q);
         if (words.isEmpty()) {
             return List.of();
         }
         return rows(new SearchSql(terms(words)), sql -> sql.sampleProducts(MAX_SAMPLES)).stream()
-                .map(r -> new SampleMatchDto((String) r[0], (String) r[1]))
+                .map(r -> new FoundSampleDto((String) r[0], (String) r[1]))
                 .toList();
     }
 
