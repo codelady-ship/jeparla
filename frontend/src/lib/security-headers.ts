@@ -1,5 +1,5 @@
 /**
- * Response headers of every page and route (next.config.ts). The policy holds only the directives that need no
+ * Response headers of every page and route (next.config.ts), not of the built script and style files. The policy holds only the directives that need no
  * list of script sources: no other site may frame Jeparla, and injected markup cannot load a plugin, move relative
  * links to another host or post a form elsewhere. Scripts are not limited: Next.js writes inline ones without a
  * nonce on prerendered pages.
@@ -19,10 +19,20 @@ export const SECURITY_HEADERS = [
 /** Pages opened from a link with a one-time token (#131): the URL never leaves in a Referer. */
 export const TOKEN_PAGES = ["reset-password", "verify-email"];
 
+/**
+ * The built files only get `nosniff`: the other headers mean nothing on a script or a style, and repeated on every
+ * file of a product page they took it over the 250 KB script budget.
+ */
+const STATIC_FILES = "_next/static/";
+
 /** All rules. Next.js lets a later rule replace the same header, so the token pages come last. */
 export function securityHeaderRules() {
   return [
-    { source: "/:path*", headers: SECURITY_HEADERS },
+    { source: `/((?!${STATIC_FILES}).*)`, headers: SECURITY_HEADERS },
+    {
+      source: `/${STATIC_FILES}:path*`,
+      headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
+    },
     ...TOKEN_PAGES.map((page) => ({
       source: `/:locale(az|en|ru)/${page}`,
       headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
