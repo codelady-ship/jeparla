@@ -10,7 +10,13 @@ import type { PackageProduct } from "./package";
 export type StoreFacts = Record<"name" | "instagram" | "whatsapp" | "city" | "address", string>;
 export type ProductCells = Omit<PackageProduct, "ref" | "images" | "video">;
 
-export const NO_FACTS: StoreFacts = { name: "", instagram: "", whatsapp: "", city: "", address: "" };
+export const NO_FACTS: StoreFacts = {
+  name: "",
+  instagram: "",
+  whatsapp: "",
+  city: "",
+  address: "",
+};
 export const NO_CELLS: ProductCells = {
   nameAz: "",
   nameEn: "",

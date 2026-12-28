@@ -6,7 +6,6 @@ import { heading, NO_CELLS, NO_FACTS, productCells, storeFacts, type ProductCell
 /** The admin's own files of a store in any usual shape (#646): photos and clips by name, a table, captions. */
 
 export const pathOf = (f: File) => (f.webkitRelativePath || f.name).replaceAll("\\", "/");
-const nameOf = (path: string) => path.split("/").pop()!;
 const extension = (path: string) => /\.([a-z0-9]{2,5})$/i.exec(path)?.[1].toLowerCase() ?? "";
 
 const kinds: Record<string, "photo" | "video" | "pdf" | "table" | "text"> = {
@@ -45,7 +44,10 @@ export function storeFolders(all: File[]): FolderPart[] {
       byFolder.set(parts[1], [...(byFolder.get(parts[1]) ?? []), f]);
   }
   const stores = [...byFolder].filter(([, list]) => list.some(media));
-  const parts = files.some((f) => media(f) && PART.test(fold(pathOf(f).split("/")[1] ?? "")) && pathOf(f).split("/").length > 2);
+  const parts = files.some(
+    (f) =>
+      media(f) && PART.test(fold(pathOf(f).split("/")[1] ?? "")) && pathOf(f).split("/").length > 2,
+  );
   if (stores.length > 1 || (stores.length === 1 && direct.length === 0 && !parts))
     return stores.map(([name, list]) => ({ name, files: list }));
   const pdfs = direct.filter((f) => kindOf(f) === "pdf");
@@ -72,10 +74,18 @@ export function spotOf(path: string) {
   // Studio and model photos are made with AI unless the store says otherwise: it must not get them as its own.
   const ai = AI.test(words) || AI.test(folder.replaceAll("_", " ")) || role < 2;
   const core = words
-    .replace(/(?<!\p{L})(?:model|studiya|studio|orijinal|original|ai|kesik|video|foto|photo|sekil)(?!\p{L})/gu, " ")
+    .replace(
+      /(?<!\p{L})(?:model|studiya|studio|orijinal|original|ai|kesik|video|foto|photo|sekil)(?!\p{L})/gu,
+      " ",
+    )
     .replace(/^[\s-]+|[\s-]+$/g, "");
   const number = NUMBER.exec(core)?.[1] ?? (/^\d{1,3}$/.test(folder) ? folder : null);
-  return { key: number ? number.padStart(2, "0") : core || words, numbered: number !== null, role, ai };
+  return {
+    key: number ? number.padStart(2, "0") : core || words,
+    numbered: number !== null,
+    role,
+    ai,
+  };
 }
 
 const DELIMITERS = [";", "\t", ","];
@@ -138,9 +148,14 @@ export function tableProducts(
       return "";
     };
     const number = (value: string) => {
-      const plain = value.replace(/\s?(?:azn|manat|₼|qram|qr|q|g)\.?$/iu, "").replace(/[\s\u00a0]/g, "");
+      const plain = value
+        .replace(/\s?(?:azn|manat|₼|qram|qr|q|g)\.?$/iu, "")
+        .replace(/[\s\u00a0]/g, "");
       return /^\d{1,8}([.,]\d{1,3})?$/.test(plain) && !/^0*[.,]?0*$/.test(plain)
-        ? plain.replace(",", ".").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")
+        ? plain
+            .replace(",", ".")
+            .replace(/(\.\d*?)0+$/, "$1")
+            .replace(/\.$/, "")
         : bad(value);
     };
     const said = productCells(`${cell("metal")} ${cell("material")}`, options);
@@ -151,7 +166,9 @@ export function tableProducts(
       ? cell("material")
       : said.material;
     const stamp = cell("fineness").replace(/\D/g, "");
-    const fineness = options.finenesses.some((f) => f.metal === metal && String(f.fineness) === stamp)
+    const fineness = options.finenesses.some(
+      (f) => f.metal === metal && String(f.fineness) === stamp,
+    )
       ? stamp
       : bad(cell("fineness"));
     const wanted = cell("category");
@@ -205,10 +222,19 @@ export function filled<T extends ProductCells>(row: T, other: ProductCells): T {
 function folderName(raw: string): string {
   const name = raw.replaceAll("_", " ").trim();
   const plain = fold(name);
-  if (/^(?:downloads?|desktop|dcim|camera|documents|yeni qovluq|new folder|magaza\p{L}*|stores?)(?!\p{L})/u.test(plain) || PART.test(plain) || !/\p{L}{2}/u.test(name))
+  if (
+    /^(?:downloads?|desktop|dcim|camera|documents|yeni qovluq|new folder|magaza\p{L}*|stores?)(?!\p{L})/u.test(
+      plain,
+    ) ||
+    PART.test(plain) ||
+    !/\p{L}{2}/u.test(name)
+  )
     return "";
   const words = name === name.toLowerCase() ? name.split(/[\s-]+/).filter(Boolean) : [name];
-  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ").slice(0, 80);
+  return words
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ")
+    .slice(0, 80);
 }
 
 export type FolderReaders = {
@@ -229,7 +255,10 @@ export async function readFolder(
   );
   const of = (kind: string) => sorted.filter((f) => kindOf(f) === kind);
 
-  const groups = new Map<string, { numbered: boolean; images: (FoundPhoto & { role: number })[]; video: File | null }>();
+  const groups = new Map<
+    string,
+    { numbered: boolean; images: (FoundPhoto & { role: number })[]; video: File | null }
+  >();
   const group = (file: File) => {
     const spot = spotOf(pathOf(file));
     // A phone may name every photo "image.jpg": two of the same kind are two pieces.
@@ -248,7 +277,8 @@ export async function readFolder(
       continue;
     }
     const { g, role, ai } = group(file);
-    if (!g.images.some((i) => i.sha256 === sha256)) g.images.push({ sha256, aiGenerated: ai, role });
+    if (!g.images.some((i) => i.sha256 === sha256))
+      g.images.push({ sha256, aiGenerated: ai, role });
   }
   for (const file of of("video")) {
     const { g } = group(file);
@@ -280,7 +310,8 @@ export async function readFolder(
   const tables: (ProductCells & { ref: string })[][] = [];
   for (const file of of("table")) {
     try {
-      const rows = extension(file.name) === "xlsx" ? await read.sheet(file) : csvRows(await file.text());
+      const rows =
+        extension(file.name) === "xlsx" ? await read.sheet(file) : csvRows(await file.text());
       const found = tableProducts(rows, options, notes);
       if (found) tables.push(found);
     } catch {
@@ -289,7 +320,9 @@ export async function readFolder(
   }
   let rows = joined(tables);
   // Rows without numbers are the numbered photos in order only when both count the same, 1 to n.
-  const numbers = [...groups].filter(([, g]) => g.numbered && g.images.length > 0).map(([key]) => key);
+  const numbers = [...groups]
+    .filter(([, g]) => g.numbered && g.images.length > 0)
+    .map(([key]) => key);
   if (rows.length > 0 && rows.every((r) => !r.ref)) {
     const inOrder =
       numbers.length === rows.length && [...numbers].sort().every((n, i) => Number(n) === i + 1);
@@ -318,7 +351,10 @@ export async function readFolder(
       images: kept,
       // A clip is made of the product's photos: with an AI photo among them it is labelled as AI.
       video: clip
-        ? { sha256: clip, aiGenerated: kept.some((i) => i.aiGenerated) || spotOf(pathOf(g.video!)).ai }
+        ? {
+            sha256: clip,
+            aiGenerated: kept.some((i) => i.aiGenerated) || spotOf(pathOf(g.video!)).ai,
+          }
         : null,
     });
   }

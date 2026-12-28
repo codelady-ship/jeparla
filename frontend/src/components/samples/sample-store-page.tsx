@@ -71,7 +71,9 @@ export async function SampleStorePage({
       </StoreHeader>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">{t(store.instagram ? "source" : "sourceOwn")}</p>
+        <p className="text-xs text-muted-foreground">
+          {t(store.instagram ? "source" : "sourceOwn")}
+        </p>
         {!preview && (
           <IntlProvider locale={locale} messages={{ Samples: messages.Samples }}>
             <SampleRequests slug={store.slug} />

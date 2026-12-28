@@ -3860,7 +3860,6 @@
         "text": "Choose the store's PDF catalog, its folder or its photos. The details and products are read automatically and the page opens on the site at once. You can choose a folder with several stores.",
         "files": "Choose a PDF or photos",
         "folder": "Choose a folder",
-        "another": "Another store",
         "reading": "Reading: {name}",
         "saving": "{name}: uploading files, {done} / {total}",
         "stay": "Keep this page open until it is done.",

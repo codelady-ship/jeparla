@@ -1,8 +1,19 @@
 import { fold } from "@/lib/merchant/autofill";
 import type { ChatOptions } from "@/lib/merchant/chat/understand";
 import { sendJson } from "@/lib/merchant/client";
-import type { AdminSampleStore, SampleImportResult, SampleMatch, SampleStoreCells } from "@/types/sample";
-import { readCatalog, type Found, type FoundProduct, type IntakeNote, type PdfCatalog } from "./catalog-pdf";
+import type {
+  AdminSampleStore,
+  SampleImportResult,
+  SampleMatch,
+  SampleStoreCells,
+} from "@/types/sample";
+import {
+  readCatalog,
+  type Found,
+  type FoundProduct,
+  type IntakeNote,
+  type PdfCatalog,
+} from "./catalog-pdf";
 import type { StoreFacts } from "./facts";
 import { filled, kindOf, pathOf, readFolder, storeFolders, type FolderPart } from "./folder";
 import { readPackage, sha256Of, type PackageProduct, type PackageStore } from "./package";
@@ -62,14 +73,17 @@ async function readPdf(file: File, options: ChatOptions, files: Files): Promise<
   if (!put?.ok) throw new IntakeError("network");
   const pdf = await post<PdfCatalog>("intake/pdf", { key: slot.key });
   for (const page of pdf.pages)
-    for (const p of page.photos) if (p.key && !files.has(p.sha256)) files.set(p.sha256, { key: p.key });
+    for (const p of page.photos)
+      if (p.key && !files.has(p.sha256)) files.set(p.sha256, { key: p.key });
   return readCatalog(pdf, options);
 }
 
 /** Stores one after another, each with a name for the progress line. */
-export async function planFiles(
-  all: File[],
-): Promise<{ parts: (FolderPart | ReadStore)[]; files: Files; broken: { name: string; problem: string }[] }> {
+export async function planFiles(all: File[]): Promise<{
+  parts: (FolderPart | ReadStore)[];
+  files: Files;
+  broken: { name: string; problem: string }[];
+}> {
   if (!all.some((f) => pathOf(f).split("/").pop() === "stores.csv"))
     return { parts: storeFolders(all), files: new Map(), broken: [] };
   const pack = await readPackage(all);
@@ -119,7 +133,11 @@ export async function readPart(
   });
   const hint = part.name || (pdfs[0]?.name.replace(/\.pdf$/i, "") ?? "");
   if (pdfs.length === 0 || found.products.length > 0)
-    return { ...found, hint, notes: [...found.notes, ...pdfs.map((f) => ({ code: "otherPdf" as const, what: f.name }))] };
+    return {
+      ...found,
+      hint,
+      notes: [...found.notes, ...pdfs.map((f) => ({ code: "otherPdf" as const, what: f.name }))],
+    };
   // The newest catalog of the folder; its words about the store lead, the folder completes them.
   const pdf = await readPdf(pdfs[0], options, files);
   const facts = { ...pdf.facts };
@@ -128,7 +146,10 @@ export async function readPart(
     ...pdf,
     facts,
     hint,
-    notes: [...pdf.notes, ...pdfs.slice(1).map((f) => ({ code: "otherPdf" as const, what: f.name }))],
+    notes: [
+      ...pdf.notes,
+      ...pdfs.slice(1).map((f) => ({ code: "otherPdf" as const, what: f.name })),
+    ],
   };
 }
 
@@ -146,7 +167,9 @@ export function cellsOf(page: SampleStoreCells): PackageStore {
     products: page.products.map(
       (p) =>
         ({
-          ...Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v === null && k !== "video" ? "" : v])),
+          ...Object.fromEntries(
+            Object.entries(p).map(([k, v]) => [k, v === null && k !== "video" ? "" : v]),
+          ),
           video: p.video ?? null,
         }) as unknown as PackageProduct,
     ),
@@ -308,11 +331,15 @@ export async function saveStore(
   const now = await pageOf(store.slug);
   const before = match?.page ? cellsOf(match.page) : null;
   const refs = new Set(before?.products.map((p) => p.ref));
-  const added = now.page!.products.flatMap((p, i) => (refs.has(text(p.ref)) ? [] : [now.products[i]]));
+  const added = now.page!.products.flatMap((p, i) =>
+    refs.has(text(p.ref)) ? [] : [now.products[i]],
+  );
   let status = now.status;
   // A page somebody hid stays hidden: the store may have asked for it.
   if (status === "DRAFT") {
-    const opened = await sendJson<AdminSampleStore>("PUT", `${API}/${now.id}/status`, { open: true });
+    const opened = await sendJson<AdminSampleStore>("PUT", `${API}/${now.id}/status`, {
+      open: true,
+    });
     if (opened.ok) status = "OPEN";
   }
   return {
@@ -342,7 +369,14 @@ export async function undoImport(done: Imported): Promise<boolean> {
     // A product that never had a photo is not on the page and was not touched.
     stores: [{ ...done.before, products: done.before.products.filter((p) => p.images.length > 0) }],
   });
-  return back.ok && back.data.stores[0].state !== "FAILED";
+  if (!back.ok) return false;
+  const [store] = back.data.stores;
+  // A photo that a strict package replaced is gone from the server and cannot be put back.
+  return (
+    store.state !== "FAILED" &&
+    store.state !== "CLAIMED" &&
+    store.missing.length + store.missingVideos.length === 0
+  );
 }
 
 /** "4,2" as a person types it. */

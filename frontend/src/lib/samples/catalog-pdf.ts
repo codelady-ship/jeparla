@@ -48,7 +48,8 @@ export type FoundProduct = ProductCells & {
 };
 export type Found = { facts: StoreFacts; products: FoundProduct[]; notes: IntakeNote[] };
 
-const AI = /(?<!\p{L})ai(?!\p{L})|suni intellekt|искусственн\p{L}* интеллект|(?<!\p{L})ии(?!\p{L})/u;
+const AI =
+  /(?<!\p{L})ai(?!\p{L})|suni intellekt|искусственн\p{L}* интеллект|(?<!\p{L})ии(?!\p{L})/u;
 const saysAi = (text: string) => AI.test(fold(text));
 /** "Sizdən lazımdır: çəki": a note to the store, never about the piece. */
 const TO_STORE = /^(?:sizden lazimdir|lazimdir|needed)/u;
@@ -59,7 +60,8 @@ const linesOf = (text: string) => text.split("\n").filter(Boolean);
 export function readCatalog(pdf: PdfCatalog, options: ChatOptions): Found {
   const { pages } = pdf;
   const seen = new Map<string, number>();
-  for (const p of pages) for (const l of new Set(linesOf(p.text))) seen.set(l, (seen.get(l) ?? 0) + 1);
+  for (const p of pages)
+    for (const l of new Set(linesOf(p.text))) seen.set(l, (seen.get(l) ?? 0) + 1);
   /** Headers, footers, labels and contacts: on several pages, and nothing about a piece. */
   const about = (text: string) =>
     linesOf(text)
@@ -80,7 +82,8 @@ export function readCatalog(pdf: PdfCatalog, options: ChatOptions): Found {
   const skipped: { page: number; photo: PdfPhoto }[] = [];
   const add = (page: PdfPage, photos: PdfPhoto[], text: string, clear: boolean) => {
     const large = photos.filter((p) => p.key);
-    for (const p of photos) if (!p.key) notes.push({ code: "smallPhoto", what: String(page.number) });
+    for (const p of photos)
+      if (!p.key) notes.push({ code: "smallPhoto", what: String(page.number) });
     const cells = clear ? productCells(text, options) : { ...NO_CELLS, ref: "" };
     if (clear && !cells.nameAz) {
       // The first short line of the page that is no value is its heading.
@@ -88,7 +91,8 @@ export function readCatalog(pdf: PdfCatalog, options: ChatOptions): Found {
       if (first.length >= 3 && first.length <= 60 && !/[\d.!?]$/.test(first)) cells.nameAz = first;
     }
     if (large.length === 0) {
-      if (photos.length === 0) notes.push({ code: "noPhoto", what: cells.nameAz || String(page.number) });
+      if (photos.length === 0)
+        notes.push({ code: "noPhoto", what: cells.nameAz || String(page.number) });
       return;
     }
     // The page says that something on it is made with AI, but not on which photo: all of them count.
@@ -141,9 +145,12 @@ function storeName(pdf: PdfCatalog, seen: Map<string, number>): string {
   const cover = linesOf(pdf.pages[0]?.text ?? "");
   const title = fold(pdf.title ?? "");
   const name = cover.find(
-    (l) => !isContact(l) && l.length >= 2 && l.length <= 60 && !GENERIC.test(fold(l)) && !heading(l),
+    (l) =>
+      !isContact(l) && l.length >= 2 && l.length <= 60 && !GENERIC.test(fold(l)) && !heading(l),
   );
   if (!name) return "";
   const known = (seen.get(name) ?? 0) > 1 || title.includes(fold(name));
-  return known || (!namesPiece(name) && cover.indexOf(name) === 0 && cover.some(isContact)) ? name : "";
+  return known || (!namesPiece(name) && cover.indexOf(name) === 0 && cover.some(isContact))
+    ? name
+    : "";
 }

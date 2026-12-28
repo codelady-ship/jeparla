@@ -180,12 +180,7 @@ export function StoreIntake({ options }: { options: ChatOptions }) {
         onChange={pick}
       />
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <Button
-          type="button"
-          size="lg"
-          disabled={busy}
-          onClick={() => filesInput.current?.click()}
-        >
+        <Button type="button" size="lg" disabled={busy} onClick={() => filesInput.current?.click()}>
           <FileUp aria-hidden />
           {t("files")}
         </Button>
@@ -344,9 +339,7 @@ function Result({
         </Badge>
       </div>
       <p>{t("added", { count: d.added.length, all: store.products.length })}</p>
-      {!store.whatsapp && !store.instagram && (
-        <p className="text-destructive">{t("noContact")}</p>
-      )}
+      {!store.whatsapp && !store.instagram && <p className="text-destructive">{t("noContact")}</p>}
       {Object.values(d.gaps).some(Boolean) && (
         <p className="text-muted-foreground">{t("gaps", d.gaps)}</p>
       )}

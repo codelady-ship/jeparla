@@ -3860,7 +3860,6 @@
         "text": "Mağazanın PDF kataloqunu, qovluğunu və ya şəkillərini seçin. Məlumat və məhsullar özü oxunur, səhifə dərhal saytda açılır. Bir neçə mağazanın qovluğunu birlikdə seçmək olar.",
         "files": "PDF və ya şəkillər seç",
         "folder": "Qovluq seç",
-        "another": "Daha bir mağaza",
         "reading": "Oxunur: {name}",
         "saving": "{name}: fayllar yüklənir, {done} / {total}",
         "stay": "Bitənə qədər səhifəni bağlamayın.",
