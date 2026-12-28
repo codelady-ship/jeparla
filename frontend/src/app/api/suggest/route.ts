@@ -13,12 +13,16 @@ const PER_GROUP = 5;
 export async function GET(request: Request) {
   await connection();
   const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 100) ?? "";
-  const [result, prepared] = await Promise.all([api.suggest(q), q ? preparedStores() : []]);
+  const [result, prepared, matches] = await Promise.all([
+    api.suggest(q),
+    q ? preparedStores() : [],
+    q ? api.searchSamples(q) : null,
+  ]);
   // The prepared pages (#646) fill the places the joined stores leave.
   const stores = sampleStoresFor(prepared, { q })
     .slice(0, Math.max(0, PER_GROUP - result.stores.length))
     .map(({ slug, name, city }) => ({ slug, name, city: city ?? "" }));
-  const products = sampleItems(prepared, { q }, [])
+  const products = sampleItems(prepared, { q }, [], matches)
     .slice(0, Math.max(0, PER_GROUP - result.products.length))
     .map((item) => {
       const { name, material, metal, fineness, price } = item.product;

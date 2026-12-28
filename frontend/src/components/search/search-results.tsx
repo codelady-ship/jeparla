@@ -61,6 +61,7 @@ export async function SearchResults({
   // The products tab pages through the same ranked search the counts come from (#41 review:
   // the catalog's word-start filter found fewer products than "Products N" promised).
   const page = tab === "products" ? (parseFilters(sp).page ?? 0) : 0;
+  const sampleMatches = q ? api.searchSamples(q) : null;
   const listed = Promise.all([api.listCategories(), preparedStores()]);
   const [t, answer, [tree, prepared]] = await Promise.all([
     getTranslations("SearchPage"),
@@ -69,10 +70,14 @@ export async function SearchResults({
           page,
           // Paged as one list with the prepared products: the last page may hold only those.
           async (n) => {
-            const [found, [all, samples]] = await Promise.all([api.search(q, "all", n), listed]);
+            const [found, [all, samples], matches] = await Promise.all([
+              api.search(q, "all", n),
+              listed,
+              sampleMatches,
+            ]);
             return {
               ...found,
-              products: withSamples(found.products, sampleItems(samples, { q }, all)),
+              products: withSamples(found.products, sampleItems(samples, { q }, all, matches)),
             };
           },
           (r) => r.products,

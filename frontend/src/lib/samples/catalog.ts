@@ -9,7 +9,7 @@ import type {
   ProductSummary,
   StoreSummary,
 } from "@/types/api";
-import type { SampleStore } from "@/types/sample";
+import type { SampleMatch, SampleStore } from "@/types/sample";
 import { isSample, sampleSlug, type CatalogItem, type SampleItem } from "./item";
 
 export * from "./item";
@@ -61,12 +61,17 @@ const within = (value: Decimal | undefined | null, min?: Decimal, max?: Decimal)
     (min === undefined || compareDecimal(value, min) >= 0) &&
     (max === undefined || compareDecimal(value, max) <= 0));
 
-/** The prepared products a catalog query finds, one of each store in turn. */
+/**
+ * The prepared products a catalog query finds, one of each store in turn. `matches` is what the API's search finds
+ * for the words (`api.searchSamples`: synonyms and typos too); without it the words are looked up in the names.
+ */
 export function sampleItems(
   stores: SampleStore[],
   filters: ProductFilters,
   categories: Category[],
+  matches?: SampleMatch[] | null,
 ): SampleItem[] {
+  const found = matches && new Set(matches.map((m) => `${m.store} ${m.ref}`));
   if (filters.collection || activeFilters(filters).some((f) => !ANSWERED.includes(f.key)))
     return [];
   const wanted = filters.category ? branch(categories, filters.category) : null;
@@ -86,7 +91,9 @@ export function sampleItems(
             (!filters.fineness || (p.fineness !== null && filters.fineness.includes(p.fineness))) &&
             within(p.weightGrams, filters.minWeight, filters.maxWeight) &&
             within(p.price?.amount, filters.minPrice, filters.maxPrice) &&
-            matchesQuery(`${Object.values(p.name).join(" ")} ${store.name}`, filters.q ?? ""),
+            (found
+              ? found.has(`${store.slug} ${p.ref}`)
+              : matchesQuery(`${Object.values(p.name).join(" ")} ${store.name}`, filters.q ?? "")),
         )
         .map((product, turn) => ({ store, product, turn })),
     )

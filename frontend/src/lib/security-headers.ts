@@ -33,6 +33,16 @@ export function securityHeaderRules() {
       source: `/${STATIC_FILES}:path*`,
       headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
     },
+    // An SVG file: its route sets this policy too, but a header from here wins over the route's own.
+    {
+      source: "/api/merchant/share/qr",
+      headers: [
+        {
+          key: "Content-Security-Policy",
+          value: "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+        },
+      ],
+    },
     ...TOKEN_PAGES.map((page) => ({
       source: `/:locale(az|en|ru)/${page}`,
       headers: [{ key: "Referrer-Policy", value: "no-referrer" }],

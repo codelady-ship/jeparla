@@ -45,6 +45,9 @@ export type SampleStore = {
   products: SampleProduct[];
 };
 
+/** GET /search/samples: a product of a prepared page that a search finds. */
+export type SampleMatch = { store: string; ref: string };
+
 /** What a take-over link opens in the chat. */
 export type SampleInvite = {
   slug: string;
