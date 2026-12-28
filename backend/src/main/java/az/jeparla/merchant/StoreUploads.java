@@ -59,14 +59,14 @@ public class StoreUploads {
         return waiting.subList(0, shown).stream().map(draftViews::draft).toList();
     }
 
-    /** 15-minute links of these drafts, by id; an id that is not a draft of this store is left out. */
+    /** 15-minute links of these drafts, by id; an id that is not a photo of this store is left out. */
     public Map<Long, String> photoUrls(long storeId, Collection<Long> draftIds) {
         if (draftIds.isEmpty()) {
             return Map.of();
         }
         Set<Long> wanted = Set.copyOf(draftIds);
         return drafts.findByStoreIdOrderByCreatedAtAscIdAsc(storeId).stream()
-                .filter(draft -> wanted.contains(draft.getId()))
+                .filter(draft -> draft.getImageKey() != null && wanted.contains(draft.getId()))
                 .collect(Collectors.toMap(ProductDraft::getId, draft -> draftViews.draft(draft).imageUrl()));
     }
 }

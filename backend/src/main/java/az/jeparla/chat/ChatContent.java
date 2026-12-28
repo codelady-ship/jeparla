@@ -1,6 +1,8 @@
 package az.jeparla.chat;
 
 import az.jeparla.common.error.ApiException;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -11,7 +13,8 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * What may be kept of a chat (#632). The browser writes the JSON, so its shape and size are checked here: only known
  * fields, bot lines as keys and never as text, and long numbers (phones, tax and card numbers) in what the seller
- * wrote are masked again. The chat has no password field; the sign-up chat, which has one, is never sent.
+ * wrote are masked again. What is drawn has the shape the pages expect: one seller's JSON must not break the list of
+ * all chats for the admins. The chat has no password field; the sign-up chat, which has one, is never sent.
  */
 final class ChatContent {
 
@@ -31,6 +34,10 @@ final class ChatContent {
     private static final Pattern KEY = Pattern.compile("[A-Za-z][A-Za-z.]{0,59}");
     private static final Pattern LONG_NUMBER = Pattern.compile("\\+?\\d(?:[\\s()-]{0,3}\\d){8,}");
 
+    private static final Pattern NUMBER = Pattern.compile("\\d{1,12}(?:\\.\\d{1,6})?");
+    private static final Instant FIRST = Instant.parse("1970-01-01T00:00:00Z");
+    private static final Instant LAST = Instant.parse("9999-01-01T00:00:00Z");
+
     private ChatContent() {
     }
 
@@ -47,8 +54,9 @@ final class ChatContent {
             }
         }
         JsonNode photos = given.path("photos");
-        if (!photos.isMissingNode() && (!photos.isArray() || photos.size() > MAX_PHOTOS)) {
-            throw invalid();
+        if (!photos.isMissingNode()) {
+            require(photos.isArray() && photos.size() <= MAX_PHOTOS);
+            photos.forEach(photo -> require(photo.isString()));
         }
         if (seller) {
             JsonNode text = given.path("text");
@@ -63,11 +71,8 @@ final class ChatContent {
                 kept.put("text", LONG_NUMBER.matcher(said).replaceAll("***"));
             }
         } else {
-            JsonNode say = given.path("say");
-            if (BOT_KINDS.stream().filter(given::has).count() != 1
-                    || given.has("say") && !(say.isString() && KEY.matcher(say.stringValue()).matches())) {
-                throw invalid();
-            }
+            require(BOT_KINDS.stream().filter(given::has).count() == 1);
+            requireBot(given);
         }
         return checked(kept, MAX_MESSAGE);
     }
@@ -92,14 +97,89 @@ final class ChatContent {
     /** The summary of where the chat stopped, or null. */
     static String stop(JsonNode stop) {
         String kept = optional(stop, MAX_STOP);
-        if (kept != null && (!stop.path("open").isArray() || stop.path("open").size() > MAX_OPEN)) {
-            throw invalid();
+        if (kept != null) {
+            requireStop(stop);
         }
         return kept;
     }
 
     static int unfinished(JsonNode stop) {
         return stop == null ? 0 : stop.path("open").size();
+    }
+
+    private static void requireBot(JsonNode content) {
+        if (content.has("say")) {
+            requireLine(content);
+        }
+        if (content.has("card")) {
+            require(content.path("card").isString());
+        }
+        JsonNode values = content.path("values");
+        if (!values.isMissingNode()) {
+            require(values.isObject());
+            values.forEach(value -> require(value.isString()));
+            for (String number : Set.of("price", "weight")) {
+                String value = values.path(number).asString("");
+                require(value.isEmpty() || NUMBER.matcher(value).matches());
+            }
+        }
+        for (String kind : Set.of("list", "closing", "news")) {
+            if (content.has(kind)) {
+                requireFlat(content.path(kind));
+            }
+        }
+        if (content.has("resume")) {
+            requireStop(content.path("resume"));
+        }
+    }
+
+    /** The key of a text, its parameters and maybe a photo. */
+    private static void requireLine(JsonNode line) {
+        JsonNode say = line.path("say");
+        require(say.isString() && KEY.matcher(say.stringValue()).matches());
+        if (line.has("params")) {
+            requireFlat(line.path("params"));
+        }
+        require(!line.has("photo") || line.path("photo").isString());
+    }
+
+    private static void requireStop(JsonNode stop) {
+        require(stop.isObject() && isTime(stop.path("at")) && stop.path("sent").isInt());
+        JsonNode open = stop.path("open");
+        require(open.isArray() && open.size() <= MAX_OPEN);
+        for (JsonNode item : open) {
+            JsonNode missing = item.path("missing");
+            require(item.path("name").isString() && missing.isArray());
+            missing.forEach(field -> require(field.isString() && KEY.matcher(field.stringValue()).matches()));
+        }
+        JsonNode question = stop.path("question");
+        if (!question.isMissingNode() && !question.isNull()) {
+            requireLine(question);
+        }
+    }
+
+    private static void requireFlat(JsonNode node) {
+        require(node.isObject());
+        node.forEach(value -> require(value.isValueNode()));
+    }
+
+    /** A time every browser can read: outside these years its text has another form. */
+    private static boolean isTime(JsonNode node) {
+        try {
+            return node.isString() && inRange(Instant.parse(node.stringValue()));
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+
+    static boolean inRange(Instant at) {
+        return !at.isBefore(FIRST) && at.isBefore(LAST);
+    }
+
+    private static void require(boolean valid) {
+        if (!valid) {
+            throw invalid();
+        }
     }
 
     private static String optional(JsonNode node, int max) {

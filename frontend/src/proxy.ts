@@ -70,6 +70,11 @@ export default async function proxy(request: NextRequest, event?: NextFetchEvent
     // Without a language in the address: the chosen one, else the device's (as for public pages).
     const base = `/${locale ?? requestedLocale(request)}`;
     if (!session) {
+      // A link read ahead while the session ended: the login page has no such part and would answer 404
+      // in the console. Nothing to read ahead; a real click then loads the page and is sent to the login.
+      // Next hides its own prefetch headers from this file, so the browser's header tells them apart.
+      if (request.headers.get("sec-fetch-dest") === "empty")
+        return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
       const url = new URL(`${base}/login`, request.url);
       url.searchParams.set("next", rest + search);
       return NextResponse.redirect(url);
