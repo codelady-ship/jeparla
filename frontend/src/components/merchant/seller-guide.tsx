@@ -1,11 +1,12 @@
 "use client";
 
-import { lazy, Suspense, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { dismissGuide, isGuideDismissed } from "@/lib/merchant/guide";
 import { storage } from "@/lib/pwa/install";
+import { useOwnChunk } from "@/lib/use-chunk";
 
 // The card (icons, copy, links) is its own chunk: a seller who closed the guide never loads it.
-const SellerGuideCard = lazy(() => import("./seller-guide-card"));
+const load = () => import("./seller-guide-card");
 
 // Closed in this page even when the browser refuses to remember it.
 let closed = false;
@@ -24,20 +25,20 @@ const hidden = () => false;
  */
 export function SellerGuide({ dismissed = false }: { dismissed?: boolean }) {
   const show = useSyncExternalStore(subscribe, visible, hidden);
-  if (dismissed || !show) return null;
+  const wanted = show && !dismissed;
+  const chunk = useOwnChunk(load, wanted);
+  if (!wanted || !chunk) return null;
   return (
-    <Suspense fallback={null}>
-      <SellerGuideCard
-        onDismiss={() => {
-          dismissGuide(storage("localStorage"));
-          closed = true;
-          // Best effort: without the backend (sample data) the route answers 503.
-          void fetch("/api/merchant/profile/guide", { method: "POST" }).catch(() => undefined);
-          // Focus inside the card would be lost when it unmounts: hand it to the page.
-          document.getElementById("main")?.focus({ preventScroll: true });
-          listeners.forEach((l) => l());
-        }}
-      />
-    </Suspense>
+    <chunk.default
+      onDismiss={() => {
+        dismissGuide(storage("localStorage"));
+        closed = true;
+        // Best effort: without the backend (sample data) the route answers 503.
+        void fetch("/api/merchant/profile/guide", { method: "POST" }).catch(() => undefined);
+        // Focus inside the card would be lost when it unmounts: hand it to the page.
+        document.getElementById("main")?.focus({ preventScroll: true });
+        listeners.forEach((l) => l());
+      }}
+    />
   );
 }
