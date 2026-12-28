@@ -164,14 +164,12 @@ export function SkinToneSlider({
           {/* The middle: the photo itself. */}
           <span
             aria-hidden
-            className="absolute top-1/2 left-1/2 h-0.5 w-4 -translate-1/2 rounded-full bg-foreground/60"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-0.5 w-4 -translate-1/2 rounded-full bg-foreground/60"
           />
           <Slider
-            orientation="vertical"
             min={-TONE_MAX}
             max={TONE_MAX}
             step={STEP}
-            largeStep={25}
             value={tone}
             onValueChange={onChange}
             label={labels.label}

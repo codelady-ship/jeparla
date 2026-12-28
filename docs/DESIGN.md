@@ -125,7 +125,7 @@ Card, Dialog, Sheet. Dialog və Sheet-in bağla düyməsinin adı `closeLabel` p
 
 ### Modelin dəri tonu (#672)
 
-AI modelin şəklinin sağ tərəfində dairəvi düyməli şaquli çubuq (`ui/slider`, `pdp/skin-tone.tsx`): yuxarı açıq, aşağı
+AI modelin şəklinin sağ tərəfində dairəvi düyməli şaquli çubuq (`ui/slider`, brauzerin öz range elementi, `pdp/skin-tone.tsx`): yuxarı açıq, aşağı
 tünd, orta şəklin özüdür, altındakı düymə bir toxunuşla ora qaytarır. Ton böyüdülmüş görünüşdə də qalır.
 
 - Yalnız `aiGenerated` və `skinMask` olan şəkildə. Real insanın şəklində heç vaxt.

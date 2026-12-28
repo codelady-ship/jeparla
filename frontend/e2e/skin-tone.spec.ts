@@ -66,7 +66,8 @@ test("the slider at the right of the model photo changes the skin only", async (
   }
 
   // A drag down: darker, still on the same photo, and the full view stays closed.
-  const thumb = (await control.locator("[data-slot=slider-thumb]").boundingBox())!;
+  // The knob starts in the middle.
+  const thumb = (await slider.boundingBox())!;
   const x = thumb.x + thumb.width / 2;
   await page.mouse.move(x, thumb.y + thumb.height / 2);
   await page.mouse.down();
@@ -94,6 +95,11 @@ test("the slider at the right of the model photo changes the skin only", async (
 test("the keyboard moves the slider and the full view keeps the tone", async ({ page }) => {
   const slider = await open(page);
   await slider.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(slider).toHaveAttribute("aria-valuetext", "5% açıq");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(slider).toHaveAttribute("aria-valuetext", "5% tünd");
   await page.keyboard.press("End");
   await expect(slider).toHaveAttribute("aria-valuetext", "100% açıq");
 

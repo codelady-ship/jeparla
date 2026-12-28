@@ -1,44 +1,49 @@
-"use client";
-
-import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "cn";
 
-/** One-value slider; the thumb is 28px and its touch area, like the whole control, 44px wide. */
+/**
+ * Vertical one-value slider: up is more. The browser's own range input, so keyboard, touch and screen readers are
+ * built in; Base UI's slider put 1.5 KB more into the first load of the product page, over its script budget. The
+ * knob is 28px, the touch area 44px wide.
+ */
 function Slider({
   className,
   label,
   valueText,
+  value,
+  onValueChange,
   ...props
-}: Omit<SliderPrimitive.Root.Props<number>, "children" | "className"> & {
+}: {
   className?: string;
   label: string;
   /** What a screen reader says for the value. */
   valueText: (value: number) => string;
+  value: number;
+  onValueChange: (value: number) => void;
+  min: number;
+  max: number;
+  step: number;
 }) {
   return (
-    <SliderPrimitive.Root
+    <input
+      type="range"
       data-slot="slider"
-      thumbAlignment="edge"
-      className={cn("data-[orientation=vertical]:h-full", className)}
+      aria-label={label}
+      aria-orientation="vertical"
+      aria-valuetext={valueText(value)}
+      value={value}
+      onChange={(e) => onValueChange(Number(e.target.value))}
+      className={cn(
+        "m-0 block h-full w-11 cursor-grab touch-none appearance-none bg-transparent outline-none [direction:rtl] [writing-mode:vertical-lr] active:cursor-grabbing",
+        // The line, behind the knob.
+        "bg-linear-to-b from-foreground/40 to-foreground/40 bg-size-[4px_100%] bg-center bg-no-repeat",
+        "[&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:w-11",
+        "[&::-webkit-slider-thumb]:ml-2 [&::-webkit-slider-thumb]:size-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-background [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-md",
+        "[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-background [&::-moz-range-thumb]:bg-primary",
+        "focus-visible:[&::-moz-range-thumb]:ring-[3px] focus-visible:[&::-moz-range-thumb]:ring-ring focus-visible:[&::-webkit-slider-thumb]:ring-[3px] focus-visible:[&::-webkit-slider-thumb]:ring-ring",
+        className,
+      )}
       {...props}
-    >
-      <SliderPrimitive.Control
-        data-slot="slider-control"
-        className="flex touch-none items-center select-none data-[orientation=horizontal]:h-11 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-11 data-[orientation=vertical]:justify-center"
-      >
-        <SliderPrimitive.Track
-          data-slot="slider-track"
-          className="relative rounded-full bg-foreground/40 data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1"
-        >
-          <SliderPrimitive.Thumb
-            data-slot="slider-thumb"
-            aria-label={label}
-            getAriaValueText={(_, value) => valueText(value)}
-            className="block size-7 cursor-grab rounded-full border-2 border-background bg-primary shadow-md outline-none after:absolute after:-inset-2 after:content-[''] has-focus-visible:ring-[3px] has-focus-visible:ring-ring data-dragging:cursor-grabbing"
-          />
-        </SliderPrimitive.Track>
-      </SliderPrimitive.Control>
-    </SliderPrimitive.Root>
+    />
   );
 }
 

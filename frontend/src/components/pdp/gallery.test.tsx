@@ -75,21 +75,23 @@ describe("Gallery", () => {
       n === 1 ? { ...img, skinMask: "/demo/b-skin.png" } : img,
     );
     const model = [masked[1], masked[0]];
-    // hidden: the knob is invisible until the browser has measured it, which jsdom does not do.
+    // The browser itself moves a range input by keyboard; jsdom does not, so the tests change its value.
+    const move = (slider: HTMLElement, value: number) =>
+      fireEvent.change(slider, { target: { value: String(value) } });
     const grid = (container: HTMLElement) => within(container.querySelector("ul")!);
 
-    it("is on the AI model photo: the middle is the photo, the keyboard moves it, one tap goes back", async () => {
+    it("is on the AI model photo: the middle is the photo, it moves both ways, one tap goes back", async () => {
       const { container } = render(<Gallery productId={1} images={model} labels={withTone} />);
-      const slider = await grid(container).findByRole("slider", { hidden: true });
+      const slider = await grid(container).findByRole("slider");
       expect(slider).toHaveAttribute("aria-label", "Modelin dəri tonu");
       expect(slider).toHaveAttribute("aria-orientation", "vertical");
       expect(slider).toHaveAttribute("aria-valuetext", "Şəkildəki ton");
       expect(container.querySelectorAll("canvas")).toHaveLength(0);
 
-      fireEvent.keyDown(slider, { key: "ArrowUp" });
+      move(slider, 5);
       expect(slider).toHaveAttribute("aria-valuetext", "5% açıq");
       expect(container.querySelector("ul canvas")).toHaveStyle({ opacity: "0.05" });
-      fireEvent.keyDown(slider, { key: "Home" });
+      move(slider, -100);
       expect(slider).toHaveAttribute("aria-valuetext", "100% tünd");
       expect(container.querySelector("ul [data-skin=darker]")).toHaveStyle({ opacity: "1" });
       expect(container.querySelector("ul [data-skin=lighter]")).toHaveStyle({ opacity: "0" });
@@ -100,14 +102,15 @@ describe("Gallery", () => {
 
     it("keeps the tone in the full view, where its arrow keys do not turn the photos", async () => {
       const { container } = render(<Gallery productId={1} images={model} labels={withTone} />);
-      const slider = await grid(container).findByRole("slider", { hidden: true });
-      fireEvent.keyDown(slider, { key: "End" });
+      const slider = await grid(container).findByRole("slider");
+      move(slider, 100);
       fireEvent.click(screen.getByRole("button", { name: "Şəkli böyüt: Şəkil 1 / 2" }));
       const dialog = await screen.findByRole("dialog");
-      const inside = within(dialog).getByRole("slider", { hidden: true });
+      const inside = within(dialog).getByRole("slider");
       expect(inside).toHaveAttribute("aria-valuetext", "100% açıq");
       expect(dialog.querySelector("canvas")).toHaveStyle({ opacity: "1" });
       fireEvent.keyDown(inside, { key: "ArrowLeft" });
+      move(inside, 95);
       expect(inside).toHaveAttribute("aria-valuetext", "95% açıq");
       expect(within(dialog).getByText("Şəkil 1 / 2")).toBeInTheDocument();
     });
@@ -115,7 +118,7 @@ describe("Gallery", () => {
     it("a drag on it is not a swipe of the carousel", async () => {
       const { container } = render(<Gallery productId={1} images={model} labels={withTone} />);
       const carousel = container.querySelector<HTMLElement>("[aria-roledescription=carousel]")!;
-      await within(carousel).findByRole("slider", { hidden: true });
+      await within(carousel).findByRole("slider");
       const control = carousel.querySelector("[data-skin-tone]")!;
       fireEvent.pointerDown(control, { pointerType: "touch", clientX: 300, clientY: 100 });
       fireEvent.pointerUp(control, { pointerType: "touch", clientX: 200, clientY: 300 });
@@ -126,7 +129,7 @@ describe("Gallery", () => {
       const real = [{ ...images[0], skinMask: "/demo/a-skin.png" }, images[1]];
       render(<Gallery productId={1} images={real} labels={withTone} />);
       await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(screen.queryByRole("slider", { hidden: true })).not.toBeInTheDocument();
+      expect(screen.queryByRole("slider")).not.toBeInTheDocument();
     });
   });
 
