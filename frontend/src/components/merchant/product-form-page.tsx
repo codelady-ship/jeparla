@@ -11,6 +11,7 @@ import { api as publicApi, USING_MOCK } from "@/lib/api";
 import { aiStudioApi, NOT_CONFIGURED } from "@/lib/api/ai";
 import { merchantDrafts } from "@/lib/api/drafts";
 import { suggestAudience } from "@/lib/merchant/audience";
+import { newDraftKey } from "@/lib/merchant/draft";
 import { draftFilledFields, draftInput, type DraftOptions } from "@/lib/merchant/from-draft";
 import { isStoreChecking } from "@/lib/merchant/intake";
 import { metalSiblings } from "@/lib/merchant/metal-sibling";
@@ -140,7 +141,13 @@ export async function ProductFormPage({
       )}
       <MerchantIntl>
         <ProductForm
-          draftKey={product ? String(product.id) : fromDraft ? `draft-${fromDraft.id}` : "new"}
+          draftKey={
+            product
+              ? String(product.id)
+              : fromDraft
+                ? `draft-${fromDraft.id}`
+                : newDraftKey(store.id)
+          }
           initial={initial}
           productStatus={product?.status}
           productId={product?.id}

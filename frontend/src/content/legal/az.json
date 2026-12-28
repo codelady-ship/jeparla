@@ -32,6 +32,7 @@
           "WhatsApp düyməsinin basılması: yalnız məhsul üzrə gündəlik say. Kimin basdığı saxlanılmır.",
           "Sui-istifadədən qorunma: IP ünvanı və ya hesab üzrə sayğaclar (məsələn, giriş cəhdləri). Hər sayğac öz müddəti bitəndə silinir, ən uzunu 30 gündür.",
           "Satıcının yüklədiyi məhsul şəkilləri və PDF kataloqlar: şəkillər qaralama və ya məhsul şəkli kimi saxlanılır, PDF bir dəfə oxunur və silinir.",
+          "Satıcının məhsul əlavə etdiyi yazışma (Jeparla-dakı söhbət): yazılan mətnlər, göndərilən şəkillər, botun cavabları və yarımçıq məhsullar. Məqsəd: yazışmanın çıxışdan sonra və başqa cihazda qalması, satıcıya kömək. Yazışmanı satıcının özü və Jeparla komandası oxuya bilər; komandanın hər baxışı audit jurnalına yazılır. Telefon, VÖEN və kart nömrəsi kimi uzun nömrələr saxlanmazdan əvvəl gizlədilir, şifrə yazışmada saxlanılmır.",
           "Promo kod: yalnız siz kod istəyəndə yazdığınız ad, soyad və mobil nömrə, kodun hansı mağazada və nə vaxt istifadə olunduğu. Məqsəd: hər müştəriyə bir kod vermək və Jeparla-dan mağazaya gələn müştəriləri saymaq. Mağaza adınızı və nömrənizi görmür. Hesabı siləndə ad və nömrə silinir, satış qeydi adsız qalır."
         ]
       },
@@ -83,6 +84,7 @@
           "Sessiya: sessiya cookie-si 7 gün, yeniləmə tokeni 30 gün (bir giriş ən çox 90 gün yenilənir). Təsdiq və bərpa linkləri müddəti bitəndə silinir.",
           "Bildirişlər və məktub növbəsi: hesab silinənə qədər.",
           "Təmir əlaqəsinin və menecerlərin adı, təmir əlaqəsinin və filialların nömrəsi: satıcı profildən silənə və ya mağaza ilə əməkdaşlıq bitənə qədər.",
+          "Satıcının məhsul yazışması: mağaza silinənə qədər, mağaza ilə birlikdə silinir.",
           "Təsdiqlənmiş yoxlama sənədləri: mağaza ilə əməkdaşlıq bitdikdən sonra 3 il.",
           "Rədd edilmiş adi sənəd (oxunmur, müddəti bitib və s.): qərardan sonra 90 gün.",
           "Satıcı bəyanatı: sübut kimi silinmir. Onun IP ünvanı və təsdiq edənin adı ilə əlaqəsi mağazanın son bəyanatından və əməkdaşlığın bitməsindən (hansı gecdirsə) 7 il sonra psevdonimləşdirilir: IP silinir, ad və əlaqə geri qaytarıla bilməyən açarlı heşlə əvəz olunur.",

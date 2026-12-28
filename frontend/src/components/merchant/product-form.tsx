@@ -23,6 +23,7 @@ import { sendJson } from "@/lib/merchant/client";
 import type { MerchantVideo } from "@/lib/merchant/video";
 import {
   afterFailedSave,
+  createsProduct,
   firstOpenStep,
   productDraft,
   STEPS,
@@ -133,7 +134,7 @@ export function ProductForm({
   occasions?: Option[];
   /** What the store sells (#128): FASHION stores add bijouterie, MIXED stores choose per new product. */
   sellerKind?: SellerKind;
-  /** "new" or the product id. */
+  /** "new:<store>", "draft-<id>" or the product id. */
   draftKey: string;
   initial?: ProductInput;
   productStatus?: ProductStatus;
@@ -162,8 +163,7 @@ export function ProductForm({
   const ts = useTranslations("Sell");
   const ta = useTranslations("Auth");
   const store = productDraft(draftKey, initial);
-  // "new" or "draft-<id>" (a photo draft, #109) create a product; a number edits one.
-  const creating = draftKey === "new" || draftKey.startsWith("draft-");
+  const creating = createsProduct(draftKey);
   const hydrated = useSyncExternalStore(
     noop,
     () => true,

@@ -3,11 +3,14 @@ import type { Role } from "@/lib/auth/session";
 import type { CheckStatus, LocalizedText, MetalType, Money, ProductStatus } from "@/types/api";
 import type {
   AdminCategory,
+  AdminChat,
+  AdminChatDetail,
   AdminCollection,
   AdminFineness,
   AdminIntake,
   AdminIntakeDetail,
   AdminMetalPrice,
+  AdminSellerWithoutStore,
   AdminStore,
   AdminUser,
   AuditEntry,
@@ -417,6 +420,16 @@ export const httpAdminApi: AdminApi = {
     const r = await orNull(userFetch<BackendReport>(`/admin/reports/${id}`));
     return r && toReport(r);
   },
+  chats: ({ q, page = 0 }) =>
+    userFetch<ApiPage<AdminChat>>("/admin/chats", {
+      query: { page, size: ADMIN_PAGE_SIZE, ...(q ? { q } : {}) },
+    }),
+  chat: (storeId, page) =>
+    orNull(userFetch<AdminChatDetail>(`/admin/chats/${storeId}`, { query: { page } })),
+  sellersWithoutStore: ({ page = 0 }) =>
+    userFetch<ApiPage<AdminSellerWithoutStore>>("/admin/chats/without-store", {
+      query: { page, size: ADMIN_PAGE_SIZE },
+    }),
   intake: ({ page, size }) =>
     userFetch<ApiPage<AdminIntake>>("/admin/intake", { query: { page, size } }),
   async intakeStore(storeId, categories) {

@@ -1,6 +1,7 @@
 import { MAX_IMAGES } from "@/lib/merchant/schemas";
 import type { FashionMaterial, MetalType } from "@/types/api";
 import type { PhotoFault } from "./quality";
+import { questionLine, stopOf, type Stop } from "./stop";
 import {
   cleanMessage,
   correction,
@@ -92,13 +93,18 @@ export type CatalogNews = {
   returned: number;
 };
 
+/** After products went to review. */
+export type Closed = { count: number; documents: boolean; left?: number };
+
 export type Message = { id: string; at: string } & (
   | { from: "me"; text?: string; photos?: string[] }
   | { from: "bot"; say: string; params?: Record<string, string | number>; photo?: string }
   | { from: "bot"; card: string }
   | { from: "bot"; summary: true }
-  | { from: "bot"; closing: { count: number; documents: boolean; left?: number } }
+  | { from: "bot"; closing: Closed }
   | { from: "bot"; news: CatalogNews }
+  /** "This is where we stopped", at the start of a later visit. */
+  | { from: "bot"; resume: Stop }
 );
 
 type NewMessage = Message extends infer M
@@ -171,6 +177,12 @@ export type ChatEvent =
     }
   | { type: "sentAll"; count: number; documents: boolean }
   | { type: "news"; news: CatalogNews }
+  /** The seller came back: says where the chat stopped. */
+  | { type: "resume" }
+  /** The button of that summary. */
+  | { type: "goOn"; label: string }
+  /** Before the chat of another device is taken: nothing that waits for an answer gets lost. */
+  | { type: "settle" }
   | { type: "say"; say: string; params?: Record<string, string | number> };
 
 export type ChatEnv = { options: ChatOptions; now: () => string; newId: () => string };
@@ -812,10 +824,49 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       if (last && "news" in last && JSON.stringify(last.news) === JSON.stringify(event.news)) break;
       push({ from: "bot", news: event.news });
       // The open question stays the last thing said.
-      if (s.question) {
+      const stopped = s.messages.findLastIndex((m) => "resume" in m);
+      const paused = stopped > s.messages.findLastIndex((m) => m.from === "me");
+      if (s.question && !paused) {
         const at = s.messages.findLastIndex((m) => "say" in m);
-        if (at >= 0) s.messages.push(...s.messages.splice(at, 1));
+        const [asked] = at >= 0 ? s.messages.splice(at, 1) : [];
+        if (asked) s.messages.push({ ...asked, at: env.now() });
       }
+      break;
+    }
+    case "resume": {
+      const stop = stopOf(s, options);
+      if (!stop) break;
+      const last = s.messages.findLast((m) => "resume" in m);
+      if (last && "resume" in last) {
+        if (JSON.stringify(last.resume) === JSON.stringify(stop) && s.messages.at(-1) === last)
+          break;
+        s.messages = s.messages.filter((m) => m !== last);
+      }
+      push({ from: "bot", resume: stop });
+      break;
+    }
+    case "goOn": {
+      push({ from: "me", text: event.label });
+      const line = questionLine(s);
+      if (line) {
+        say(line.say, line.params, line.photo);
+        break;
+      }
+      if (openItems(s).length === 0 && !s.group) {
+        say("help", { kind: options.sellerKind });
+        break;
+      }
+      s.finishing = "fill";
+      openItems(s).forEach((i) => (i.skipped = []));
+      advance();
+      break;
+    }
+    case "settle": {
+      settleConflict();
+      const group = s.group;
+      s.group = null;
+      if (group) split(group.photos, []);
+      s.question = null;
       break;
     }
     case "say":

@@ -2,7 +2,7 @@ import type { PricingInput, ProductInput } from "@/types/merchant";
 import { rebaseDraft } from "./rebase";
 
 /**
- * Product form drafts in localStorage: one for a new product ("new") and one per
+ * Product form drafts in localStorage: one for a new product of each store ("new:<store>") and one per
  * edited product id, so a refresh or a closed tab loses nothing. Images are kept
  * as downscaled data URLs until the backend upload exists; if the browser runs
  * out of space the draft still lives for this page view.
@@ -103,6 +103,21 @@ export function afterFailedSave(
 export const STEPS = 5;
 const PREFIX = "jeparla-product-draft:";
 
+/** The draft of a new product: another seller in the same browser has another store and does not see it (#632). */
+export const newDraftKey = (storeId: number) => `new:${storeId}`;
+
+/** "new:<store>" and "draft-<id>" (a photo draft, #109) create a product; a number edits one. */
+export const createsProduct = (key: string) => /^(?:new|draft-)/.test(key);
+
+/** The draft of before #632 does not say whose it is, so nobody gets it. */
+export function dropSharedDraft() {
+  try {
+    globalThis.localStorage?.removeItem(`${PREFIX}new`);
+  } catch {
+    // ignore
+  }
+}
+
 type Store = {
   subscribe(cb: () => void): () => void;
   get(): ProductDraft;
@@ -121,7 +136,7 @@ const stores = new Map<string, Entry>();
 type Entry = { store: Store; refresh(initial: ProductInput): void };
 
 /**
- * Draft store for "new" or a product id; the same object for the same key. `initial` is what the
+ * Draft store for "new:<store>" or a product id; the same object for the same key. `initial` is what the
  * server sent for this page view: a newer one replaces the start of the form, and an unsaved
  * edit of a product goes on top of it (#528).
  */
@@ -132,12 +147,12 @@ export function productDraft(key: string, initial: ProductInput = EMPTY_INPUT): 
     return existing.store;
   }
   const storageKey = PREFIX + key;
-  // A number is a product on the server; "new" and "draft-<id>" are not there yet.
+  // A number is a product on the server; "new:<store>" and "draft-<id>" are not there yet.
   const edits = /^\d+$/.test(key);
   let first: ProductDraft = {
     input: initial,
-    // A new product ("new", or "draft-<id>" from a photo draft, #109) starts at step 1.
-    done: key === "new" || key.startsWith("draft-") ? [] : [1, 2, 3, 4],
+    // A new product ("new:<store>", or "draft-<id>" from a photo draft, #109) starts at step 1.
+    done: createsProduct(key) ? [] : [1, 2, 3, 4],
     savedAt: null,
   };
   let cache: ProductDraft | null = null;

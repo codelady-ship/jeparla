@@ -39,6 +39,7 @@ export function ChatFrame({
   children,
   composer,
   scrollKey,
+  topKey,
 }: {
   title: string;
   backHref: string;
@@ -49,6 +50,8 @@ export function ChatFrame({
   composer?: ReactNode;
   /** The newest message comes into view whenever this changes. */
   scrollKey?: string;
+  /** Changes when messages come in above: what is being read stays where it is. */
+  topKey?: string | number;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -57,6 +60,14 @@ export function ChatFrame({
     const el = log.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [scrollKey]);
+  const height = useRef(0);
+  useLayoutEffect(() => {
+    const el = log.current;
+    if (el) el.scrollTop += el.scrollHeight - height.current;
+  }, [topKey]);
+  useLayoutEffect(() => {
+    height.current = log.current?.scrollHeight ?? 0;
+  });
   // Photos that load, the keyboard and a growing input change the height: stay at the end if the seller was there.
   useEffect(() => {
     const el = log.current;
@@ -67,6 +78,7 @@ export function ChatFrame({
       atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
     };
     const observer = new ResizeObserver(() => {
+      height.current = el.scrollHeight;
       if (atEnd) el.scrollTop = el.scrollHeight;
     });
     observer.observe(el);
@@ -103,7 +115,7 @@ export function ChatFrame({
         aria-label={logLabel}
         aria-live="polite"
         tabIndex={0}
-        className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-muted/60 outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring/50"
+        className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-muted/60 outline-none [overflow-anchor:none] focus-visible:inset-ring-2 focus-visible:inset-ring-ring/50"
       >
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-2 px-3 py-4 sm:px-4">
           {children}

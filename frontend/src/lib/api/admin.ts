@@ -8,12 +8,15 @@ import type { Category, MetalType, Page, Product, ProductStatus } from "@/types/
 import type { AdminInterestRow, InterestDays } from "@/types/interest";
 import type {
   AdminCategory,
+  AdminChat,
+  AdminChatDetail,
   AdminCollection,
   AdminFineness,
   AdminIntake,
   AdminIntakeDetail,
   AdminMetalPrice,
   AdminOverview,
+  AdminSellerWithoutStore,
   AdminStore,
   AdminUser,
   AuditEntry,
@@ -26,6 +29,7 @@ import type {
 import { httpAdminApi } from "./admin-http";
 import { ADMIN_PAGE_SIZE } from "./admin-page";
 import { toInput } from "./merchant";
+import { demoChat, demoWithoutStore } from "./mock/chat-demo";
 import { byInterest, demoInterest } from "./mock/interest";
 import { DEMO_STORE, demoProducts } from "./mock/merchant-demo";
 import { readyBy } from "@/lib/merchant/intake";
@@ -71,6 +75,12 @@ export interface AdminApi {
   metalPrices(): Promise<AdminMetalPrice[]>;
   /** GET /api/v1/admin/interest?days=&storeId=&page=&size= (#359): counts, never buyer names. */
   interest(query: AdminInterestQuery): Promise<Page<AdminInterestRow>>;
+  /** GET /admin/chats?q=&page= (#632): stores that wrote in the product chat, the last one first. */
+  chats(query: ListQuery): Promise<Page<AdminChat>>;
+  /** GET /admin/chats/{storeId}?page=: 200 messages a page from the first one; null when the store never wrote. */
+  chat(storeId: number, page: number): Promise<AdminChatDetail | null>;
+  /** GET /admin/chats/without-store: seller accounts that have not opened a store. */
+  sellersWithoutStore(query: ListQuery): Promise<Page<AdminSellerWithoutStore>>;
   /** GET /admin/intake (V79): stores whose uploads wait, the longest waiting first. */
   intake(query: { page: number; size: number }): Promise<Page<AdminIntake>>;
   /** GET /admin/intake/{storeId}; null for an unknown store. */
@@ -544,6 +554,16 @@ function samplePage<T>(
 export const sampleProduct = (id: number) => MODERATION.find((p) => p.id === id) ?? null;
 
 const mockAdminApi: AdminApi = {
+  async chats(query) {
+    return samplePage([demoChat().chat], query, (c) => `${c.storeName} ${c.lastText}`);
+  },
+  async chat(storeId) {
+    const detail = demoChat();
+    return storeId === detail.chat.storeId ? detail : null;
+  },
+  async sellersWithoutStore(query) {
+    return samplePage(demoWithoutStore(), query, (u) => u.name);
+  },
   async intake({ page, size }) {
     const all = [await demoIntake()];
     const content = all.slice(page * size, page * size + size);
