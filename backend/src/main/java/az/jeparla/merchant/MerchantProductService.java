@@ -18,6 +18,8 @@ import az.jeparla.merchant.dto.MerchantVariantDto;
 import az.jeparla.merchant.dto.ProductRequest;
 import az.jeparla.merchant.dto.StoneRequest;
 import az.jeparla.merchant.dto.VariantRequest;
+import az.jeparla.notification.AdminNotices;
+import az.jeparla.notification.NotificationKind;
 import az.jeparla.pricing.MetalPriceSnapshot;
 import az.jeparla.pricing.MetalPriceSnapshotRepository;
 import az.jeparla.pricing.PriceChangeReason;
@@ -89,13 +91,16 @@ public class MerchantProductService {
     private final MerchantMetalSiblings metalSiblings;
     private final CampaignPrices campaigns;
     private final IntakeService intake;
+    private final AdminNotices adminNotices;
     private final Clock clock;
 
     public MerchantProductService(MerchantStores merchantStores, MerchantProducts merchantProducts,
             ProductRepository products, ProductVariantRepository variants, MetalPriceSnapshotRepository snapshots,
             PriceHistoryRepository history, UserRepository users, ProductRequestChecks checks, MerchantViews views,
             AuditService audit, CollectionService collections, AiReviewCounts aiReviews,
-            MerchantMetalSiblings metalSiblings, CampaignPrices campaigns, IntakeService intake, Clock clock) {
+            MerchantMetalSiblings metalSiblings, CampaignPrices campaigns, IntakeService intake,
+            AdminNotices adminNotices, Clock clock) {
+        this.adminNotices = adminNotices;
         this.intake = intake;
         this.campaigns = campaigns;
         this.metalSiblings = metalSiblings;
@@ -293,6 +298,7 @@ public class MerchantProductService {
                     throw transition();
                 }
                 Store store = product.getStore();
+                boolean asked = product.getReviewRequestedAt() != null;
                 boolean waited = intake.lockAndCheck(store.getId());
                 if (MerchantProducts.isBeingChecked(store)) {
                     MerchantProducts.requireCodeAccepted(store, now);
@@ -304,6 +310,10 @@ public class MerchantProductService {
                     product.submitForReview(now);
                 }
                 intake.changed(store, waited, now);
+                if (!asked) {
+                    adminNotices.tell(current == ProductStatus.RETURNED ? NotificationKind.ADMIN_PRODUCTS_RESENT
+                            : NotificationKind.ADMIN_PRODUCTS_SENT, store.getId(), store.getName());
+                }
             }
             case DRAFT -> {
                 if (current != ProductStatus.IN_REVIEW && current != ProductStatus.DRAFT) {

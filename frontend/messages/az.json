@@ -3746,7 +3746,11 @@
     },
     "notifications": {
       "title": "Bildirişlər",
-      "intro": "Mağazaların plan müddəti və premium sorğuları haqqında bildirişlər."
+      "intro": "Təsdiq gözləyən yeni işlər və mağazaların plan bildirişləri. Oxunma işarəsi yalnız sizin üçündür.",
+      "handled": "Həll olunub",
+      "read": "Oxunmuş et",
+      "readNamed": "Oxunmuş et: {title}",
+      "count": "{kind, select, ADMIN_DOCUMENT_SENT {{count, plural, other {# sənəd}}} other {{count, plural, other {# məhsul}}}}"
     },
     "pager": {
       "prev": "Əvvəlki",

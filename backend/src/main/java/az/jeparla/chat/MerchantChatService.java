@@ -7,6 +7,8 @@ import az.jeparla.chat.dto.ChatMessageDto;
 import az.jeparla.chat.dto.ChatSyncDto;
 import az.jeparla.chat.dto.ChatSyncRequest;
 import az.jeparla.common.error.ApiException;
+import az.jeparla.notification.AdminNotices;
+import az.jeparla.notification.NotificationKind;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import az.jeparla.store.StoreStatus;
@@ -40,9 +42,12 @@ public class MerchantChatService {
 
     private final StoreRepository stores;
     private final ChatStore chats;
+    private final AdminNotices adminNotices;
     private final Clock clock;
 
-    public MerchantChatService(StoreRepository stores, ChatStore chats, Clock clock) {
+    public MerchantChatService(StoreRepository stores, ChatStore chats,
+            AdminNotices adminNotices, Clock clock) {
+        this.adminNotices = adminNotices;
         this.stores = stores;
         this.chats = chats;
         this.clock = clock;
@@ -88,6 +93,10 @@ public class MerchantChatService {
         if (!request.messages().isEmpty() && chats.receivedSince(storeId, now.minus(Duration.ofDays(1)))
                 + request.messages().size() > DAILY_MESSAGES) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "chat.daily_limit");
+        }
+        if (request.messages().stream().anyMatch(message -> message.from() == ChatSender.SELLER)
+                && !chats.sellerWrote(storeId)) {
+            adminNotices.tell(NotificationKind.ADMIN_CHAT_WRITTEN, storeId, store.getName());
         }
         for (ChatSyncRequest.Message message : request.messages()) {
             chats.add(storeId, message.id(), message.from(), ChatContent.message(message.from(), message.content()),

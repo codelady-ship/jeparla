@@ -86,6 +86,12 @@ public class ChatStore {
                 """, storeId, clientId, sender.name(), content, sentCount, Timestamp.from(writtenAt));
     }
 
+    public boolean sellerWrote(long storeId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM chat_messages WHERE store_id = ? AND sender = 'SELLER')", Boolean.class,
+                storeId));
+    }
+
     public long receivedSince(long storeId, Instant since) {
         return jdbc.queryForObject("SELECT count(*) FROM chat_messages WHERE store_id = ? AND created_at > ?",
                 Long.class, storeId, Timestamp.from(since));

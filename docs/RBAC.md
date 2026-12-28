@@ -91,6 +91,8 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   Bütün yazışmaları (`/api/v1/admin/chats/**`) yalnız `ADMIN` oxuyur, heç nə dəyişə bilmir, hər açılış `CHAT_VIEWED` kimi
   audit jurnalına yazılır. Uzun nömrələr gizlədilir, şifrə olan qeydiyyat yazışması serverə göndərilmir. Test:
   `ChatApiTests`.
+- Admin bildirişləri (#633, `AdminNotices`): hər aktiv admin öz sətrini alır və yalnız özü üçün oxunmuş edir
+  (`/api/v1/notifications/**` yalnız token sahibinindir, başqasınınkı `404`). Test: `AdminNoticesApiTests`.
 - Məhsulu yoxlamaya yalnız `APPROVED` mağaza və `VERIFIED` satıcı göndərir (`409 merchant.seller_not_verified`);
   `APPROVED` statusunu satıcı yalnız özü gizlətdiyi məhsula qaytarır, təsdiq admindədir (#40).
 - Testlər: `MerchantProductApiTests.anotherMerchantsProductIsForbiddenEverywhere` (11 endpoint),

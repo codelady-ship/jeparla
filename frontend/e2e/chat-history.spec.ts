@@ -219,4 +219,30 @@ test.describe("chat history", () => {
         if (locale === "az") await shot(page, `04-admin-yazisma-${theme}`);
       }
     });
+
+  for (const theme of ["light", "dark"] as const)
+    test(`the admin sees what waits for a decision (${theme})`, async ({ page }) => {
+      if (theme === "dark") {
+        await dark(page);
+        if (isPhone(page)) await page.setViewportSize({ width: 360, height: 740 });
+      }
+      await signIn(page, "admin@example.com", "/admin");
+      for (const locale of theme === "dark" ? ["az", "en", "ru"] : ["az"]) {
+        await page.goto(`/${locale}/admin/notifications`);
+        await expect(page.locator("main li, li").filter({ has: page.locator("time") })).toHaveCount(
+          5,
+        );
+        await expectNoA11yViolations(page);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        ).toBeLessThanOrEqual(0);
+        if (locale !== "az") continue;
+        await expect(page.getByText("4 məhsul")).toBeVisible();
+        await expect(page.getByText("Həll olunub")).toHaveCount(1);
+        await shot(page, `05-admin-bildirisler-${theme}`);
+      }
+      // The chat notice leads to that chat.
+      await page.locator("a[href*='/admin/chats/']").first().click();
+      await page.waitForURL(/\/admin\/chats\/\d+$/);
+    });
 });

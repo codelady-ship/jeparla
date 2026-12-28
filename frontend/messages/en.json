@@ -3746,7 +3746,11 @@
     },
     "notifications": {
       "title": "Notifications",
-      "intro": "Notifications about store plan periods and premium requests."
+      "intro": "New work that waits for a decision, and plan notices of stores. What you mark as read is only yours.",
+      "handled": "Done",
+      "read": "Mark as read",
+      "readNamed": "Mark as read: {title}",
+      "count": "{kind, select, ADMIN_DOCUMENT_SENT {{count, plural, one {# document} other {# documents}}} other {{count, plural, one {# product} other {# products}}}}"
     },
     "pager": {
       "prev": "Previous",
