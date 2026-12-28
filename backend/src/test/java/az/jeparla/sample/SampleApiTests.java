@@ -1,0 +1,347 @@
+package az.jeparla.sample;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import az.jeparla.merchant.MerchantApiTestBase;
+import az.jeparla.store.SellerKind;
+import az.jeparla.support.AuthIntegrationTest;
+import com.jayway.jsonpath.JsonPath;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+/** Sample store pages (#646): import, the public page, requests, and the link that hands the page over. */
+@AuthIntegrationTest
+class SampleApiTests extends MerchantApiTestBase {
+
+    private static final String ADMIN = "/api/v1/admin/sample-stores";
+    private static final String PUBLIC = "/api/v1/sample-stores";
+
+    private long admin;
+    private String slug;
+    private byte[] original;
+    private byte[] studio;
+
+    @BeforeEach
+    void aPackage() throws Exception {
+        admin = tx.execute(status -> data.admin().getId());
+        slug = "sample-" + UUID.randomUUID().toString().substring(0, 8);
+        original = png(600, 750);
+        studio = png(800, 1000);
+    }
+
+    /** Other tests of this database count the active admins, and the public list is shared. */
+    @AfterEach
+    void nothingLeft() {
+        jdbc.update("DELETE FROM user_roles WHERE user_id = ?", admin);
+        jdbc.update("DELETE FROM sample_stores WHERE slug = ?", slug);
+    }
+
+    private JwtRequestPostProcessor admin() {
+        return jwt().jwt(token -> token.subject(String.valueOf(admin)))
+                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+    }
+
+    /** Requests of one test come from their own address: the public limits are per IP. */
+    private static RequestPostProcessor from(String ip) {
+        return request -> {
+            request.setRemoteAddr(ip);
+            return request;
+        };
+    }
+
+    private static String sha256(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+
+    private String packageJson(boolean dryRun, String weight) throws Exception {
+        return """
+                {"dryRun": %b, "stores": [{"slug": "%s", "name": "Nümunə Zərgər", "instagram": "@numune.zerger",
+                  "whatsapp": "+994501112233", "city": "", "address": "", "kind": "PRECIOUS",
+                  "descriptionAz": "Qızıl zərgərlik mağazası.", "products": [
+                    {"ref": "01", "nameAz": "Kulonlu sep", "category": "boyunbagilar", "metal": "GOLD",
+                     "fineness": "", "weightGrams": "%s", "price": "185", "postDate": "2026-12-26",
+                     "postUrl": "https://www.instagram.com/p/DhbJAh3oBqa/",
+                     "images": [{"sha256": "%s", "aiGenerated": true}, {"sha256": "%s", "aiGenerated": false}]}]}]}
+                """.formatted(dryRun, slug, weight, sha256(studio), sha256(original));
+    }
+
+    private MvcResult runImport(String json) throws Exception {
+        return mvc.perform(json(post(ADMIN + "/import"), json).with(admin())).andExpect(status().isOk()).andReturn();
+    }
+
+    private String state(MvcResult result) throws Exception {
+        return JsonPath.read(body(result), "$.stores[0].state");
+    }
+
+    private void upload(MvcResult imported) throws Exception {
+        List<Map<String, Object>> missing = JsonPath.read(body(imported), "$.stores[0].missing");
+        for (Map<String, Object> image : missing) {
+            byte[] bytes = (Boolean) image.get("aiGenerated") ? studio : original;
+            assertThat(image.get("sha256")).isEqualTo(sha256(bytes));
+            String url = ADMIN + "/products/" + image.get("productId") + "/images";
+            String key = JsonPath.read(body(mvc.perform(json(post(url + "/uploads"),
+                    "{\"contentType\": \"image/png\", \"sizeBytes\": %d}".formatted(bytes.length)).with(admin()))
+                    .andExpect(status().isOk()).andReturn()), "$.key");
+            storage.put(key, bytes, "image/png");
+            mvc.perform(json(post(url), """
+                    {"key": "%s", "sha256": "%s", "position": %s, "aiGenerated": %s}
+                    """.formatted(key, image.get("sha256"), image.get("position"), image.get("aiGenerated")))
+                    .with(admin())).andExpect(status().isNoContent());
+        }
+    }
+
+    private long sampleId() {
+        return jdbc.queryForObject("SELECT id FROM sample_stores WHERE slug = ?", Long.class, slug);
+    }
+
+    /** An imported page with both photos, shown on the site. */
+    private long openPage() throws Exception {
+        upload(runImport(packageJson(false, "")));
+        long id = sampleId();
+        mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": true}").with(admin()))
+                .andExpect(status().isOk());
+        return id;
+    }
+
+    private String token(long id) throws Exception {
+        String url = JsonPath.read(body(mvc.perform(post(ADMIN + "/" + id + "/link").with(admin()))
+                .andExpect(status().isOk()).andReturn()), "$.url");
+        assertThat(url).contains("/az/sell/chat#token=");
+        return url.substring(url.indexOf("#token=") + 7);
+    }
+
+    private static String claimJson(String token) {
+        return storeJson("Nümunə Zərgər", SellerKind.PRECIOUS).strip().replaceAll("}$",
+                ", \"sampleToken\": \"" + token + "\"}");
+    }
+
+    private long notices(String kind) {
+        return jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id = ? AND kind = ?", Long.class,
+                admin, kind);
+    }
+
+    @Test
+    void thePreviewChangesNothingAndTheSamePackageTwiceMakesNoDuplicates() throws Exception {
+        MvcResult preview = runImport(packageJson(true, ""));
+        assertThat(state(preview)).isEqualTo("NEW");
+        assertThat((Integer) JsonPath.read(body(preview), "$.stores[0].photosToUpload")).isEqualTo(2);
+        assertThat((Integer) JsonPath.read(body(preview), "$.stores[0].gaps.weight")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM sample_stores WHERE slug = ?", Long.class, slug)).isZero();
+
+        upload(runImport(packageJson(false, "")));
+        MvcResult again = runImport(packageJson(false, ""));
+        assertThat(state(again)).isEqualTo("SAME");
+        assertThat((List<?>) JsonPath.read(body(again), "$.stores[0].missing")).isEmpty();
+        assertThat(state(runImport(packageJson(false, "3.46")))).isEqualTo("CHANGED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM sample_products WHERE sample_store_id = ?", Long.class,
+                sampleId())).isEqualTo(1);
+    }
+
+    @Test
+    void aBadCellFailsItsStoreOnly() throws Exception {
+        MvcResult result = runImport(packageJson(false, "abc"));
+        assertThat(state(result)).isEqualTo("FAILED");
+        assertThat((String) JsonPath.read(body(result), "$.stores[0].errors[0].field")).isEqualTo("weight_g");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM sample_stores WHERE slug = ?", Long.class, slug)).isZero();
+    }
+
+    @Test
+    void aPageIsPublicOnlyWhileTheAdminShowsIt() throws Exception {
+        MvcResult imported = runImport(packageJson(false, ""));
+        long id = sampleId();
+        mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": true}").with(admin()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.empty"));
+        upload(imported);
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+
+        mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": true}").with(admin()))
+                .andExpect(status().isOk());
+        MvcResult page = mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.products", hasSize(1)))
+                .andExpect(jsonPath("$.products[0].weightGrams").isEmpty())
+                .andExpect(jsonPath("$.products[0].fineness").isEmpty())
+                .andExpect(jsonPath("$.products[0].price.amount").value("185.00"))
+                .andExpect(jsonPath("$.products[0].postDate").value("2026-12-26"))
+                .andExpect(jsonPath("$.products[0].images[*].width", contains(800, 600)))
+                .andReturn();
+        assertThat(body(page)).as("the number is the admin's").doesNotContain("501112233");
+
+        // Never in the ordinary catalog.
+        mvc.perform(get("/api/v1/stores")).andExpect(jsonPath("$[*].slug", not(hasItem(slug))));
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isNotFound());
+
+        mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": false}").with(admin()))
+                .andExpect(status().isOk());
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+
+        List<String> files = storage.publicKeys("samples/" + id + "/");
+        assertThat(files).hasSize(2);
+        mvc.perform(delete(ADMIN + "/" + id).with(admin())).andExpect(status().isNoContent());
+        assertThat(storage.publicKeys("samples/" + id + "/")).isEmpty();
+        assertThat(files).noneMatch(storage::isPrivate);
+        assertThat(jdbc.queryForList("SELECT action FROM audit_logs WHERE target_type = 'SAMPLE_STORE' AND target_id = ?"
+                + " ORDER BY id", String.class, String.valueOf(id))).containsExactly("SAMPLE_STORE_IMPORTED",
+                "SAMPLE_STORE_OPENED", "SAMPLE_STORE_HIDDEN", "SAMPLE_STORE_DELETED");
+    }
+
+    @Test
+    void onlyAnAdminMayTouchThePages() throws Exception {
+        long seller = newMerchant();
+        mvc.perform(get(ADMIN)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ADMIN).with(merchant(seller))).andExpect(status().isForbidden());
+        mvc.perform(json(post(ADMIN + "/import"), packageJson(false, "")).with(merchant(seller)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anUploadedFileMustBeThePhotoOfThePackage() throws Exception {
+        MvcResult imported = runImport(packageJson(false, ""));
+        int product = JsonPath.read(body(imported), "$.stores[0].missing[0].productId");
+        String url = ADMIN + "/products/" + product + "/images";
+        String key = JsonPath.read(body(mvc.perform(json(post(url + "/uploads"),
+                "{\"contentType\": \"image/png\", \"sizeBytes\": 100}").with(admin())).andReturn()), "$.key");
+        storage.put(key, original, "image/png");
+        mvc.perform(json(post(url), "{\"key\": \"%s\", \"sha256\": \"%s\", \"position\": 0, \"aiGenerated\": true}"
+                .formatted(key, sha256(studio))).with(admin())).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("sample.image_changed"));
+        assertThat(storage.contains(key)).isFalse();
+        assertThat(storage.isStaged(key)).isFalse();
+        mvc.perform(json(post(url + "/uploads"), "{\"contentType\": \"text/html\", \"sizeBytes\": 100}").with(admin()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aRequestReachesTheAdminsOnce() throws Exception {
+        long id = openPage();
+        String request = "{\"kind\": \"REMOVE\", \"phone\": \"050 765 43 21\", \"note\": \"Silin\"}";
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(json(post(PUBLIC + "/" + slug + "/requests"), request).with(from("203.0.113.61")))
+                    .andExpect(status().isNoContent());
+        }
+        assertThat(notices("SAMPLE_REMOVAL_REQUESTED")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT body FROM notifications WHERE user_id = ? AND kind = ?", String.class,
+                admin, "SAMPLE_REMOVAL_REQUESTED")).doesNotContain("7654321");
+        long requestId = jdbc.queryForObject("SELECT id FROM sample_requests WHERE sample_store_id = ?", Long.class, id);
+        mvc.perform(delete(ADMIN + "/" + id + "/requests/" + requestId).with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.requests", hasSize(0)));
+    }
+
+    @Test
+    void theLinkHandsThePageOverOnceAndTheStoreWaitsForApproval() throws Exception {
+        long id = openPage();
+        String token = token(id);
+        assertThat(jdbc.queryForObject("SELECT link_hash FROM sample_stores WHERE id = ?", String.class, id))
+                .isNotEqualTo(token);
+        mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.62")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Nümunə Zərgər"))
+                .andExpect(jsonPath("$.whatsapp").value("+994501112233"))
+                .andExpect(jsonPath("$.productCount").value(1));
+
+        long owner = newMerchant();
+        long storeId = id(mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(owner)))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.slug").value(slug))
+                .andExpect(jsonPath("$.status").value("PENDING")).andReturn());
+
+        mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner))).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].suggestedName").value("Kulonlu sep"))
+                .andExpect(jsonPath("$[0].suggestedPrice").value("185.00"))
+                .andExpect(jsonPath("$[0].suggestedWeight").isEmpty());
+        assertThat(jdbc.queryForObject("SELECT width FROM product_drafts WHERE store_id = ?", Integer.class, storeId))
+                .as("the store's own photo, not the AI one").isEqualTo(600);
+        assertThat(notices("SAMPLE_STORE_CLAIMED")).isEqualTo(1);
+
+        // Once only, and nothing of the store is public before an admin approves it; the sample stays meanwhile.
+        mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(newMerchant())))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.link_invalid"));
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isNotFound());
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk());
+        assertThat(state(runImport(packageJson(false, "9")))).isEqualTo("CLAIMED");
+        mvc.perform(get(ADMIN).with(admin()))
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].claim.samePhone", contains(false)))
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].claim.whatsapp", contains("+994501234567")));
+
+        jdbc.update("UPDATE stores SET status = 'APPROVED', approved_at = now() WHERE id = ?", storeId);
+        mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk());
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+
+        // The draft photo is the store's now: deleting the old page leaves it.
+        String key = jdbc.queryForObject("SELECT image_key FROM product_drafts WHERE store_id = ?", String.class,
+                storeId);
+        mvc.perform(delete(ADMIN + "/" + id).with(admin())).andExpect(status().isNoContent());
+        assertThat(storage.isPrivate(key)).isTrue();
+    }
+
+    @Test
+    void aRefusedStoreGivesThePageBack() throws Exception {
+        long id = openPage();
+        long stranger = newMerchant();
+        long first = id(mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token(id)))
+                .with(merchant(stranger))).andExpect(status().isCreated()).andReturn());
+        mvc.perform(post(ADMIN + "/" + id + "/link").with(admin())).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("sample.claimed"));
+
+        jdbc.update("UPDATE stores SET status = 'REJECTED', status_note = 'Başqa adam' WHERE id = ?", first);
+        long owner = newMerchant();
+        mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token(id))).with(merchant(owner)))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.slug").value(slug));
+        mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner))).andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/v1/merchant/drafts").with(merchant(stranger))).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void aRevokedReplacedOrExpiredLinkDoesNotWork() throws Exception {
+        long id = openPage();
+        String replaced = token(id);
+        String expired = token(id);
+        jdbc.update("UPDATE sample_stores SET link_expires_at = now() - interval '1 minute' WHERE id = ?", id);
+        String[] dead = {replaced, expired, "nothing"};
+        for (String token : dead) {
+            mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.63")))
+                    .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("sample.link_invalid"));
+        }
+        String revoked = token(id);
+        mvc.perform(delete(ADMIN + "/" + id + "/link").with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkExpiresAt").isEmpty());
+        mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(revoked)).with(merchant(newMerchant())))
+                .andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE details::text LIKE ?", Long.class,
+                "%" + revoked + "%")).isZero();
+    }
+
+    @Test
+    void aStoreByHandGetsItsAddressAndNobodyElseTakesIt() throws Exception {
+        String name = "Əl ilə " + slug;
+        MvcResult created = mvc.perform(json(post(ADMIN), """
+                {"name": "%s", "instagram": "@el.ile", "whatsapp": "", "city": "Bakı", "address": "", "kind": "FASHION"}
+                """.formatted(name)).with(admin())).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("DRAFT")).andReturn();
+        String address = JsonPath.read(body(created), "$.page.slug");
+        mvc.perform(json(post("/api/v1/merchant/stores"), storeJson(name, SellerKind.PRECIOUS))
+                .with(merchant(newMerchant()))).andExpect(status().isCreated())
+                .andExpect(content().string(not(org.hamcrest.Matchers.containsString("\"" + address + "\""))));
+        jdbc.update("DELETE FROM sample_stores WHERE slug = ?", address);
+    }
+}

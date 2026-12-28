@@ -3214,7 +3214,8 @@
       "CATALOG": "Catalog",
       "PRICE": "Metal price",
       "REPORT": "Complaint",
-      "DOCUMENT": "Document"
+      "DOCUMENT": "Document",
+      "SAMPLE_STORE": "Sample store"
     },
     "auditAction": {
       "approve": "Approved",
@@ -3471,7 +3472,16 @@
       "DECLARATIONS_PSEUDONYMISED": "Old declarations pseudonymised",
       "CATALOG_PDF_IMPORTED": "Photos imported from a PDF catalog",
       "METAL_SIBLING_SET": "Same piece in another metal linked",
-      "METAL_SIBLING_REMOVED": "Link to the piece in another metal removed"
+      "METAL_SIBLING_REMOVED": "Link to the piece in another metal removed",
+      "SAMPLE_STORE_IMPORTED": "Sample store imported from a package",
+      "SAMPLE_STORE_CREATED": "Sample store created",
+      "SAMPLE_STORE_OPENED": "Sample page opened on the site",
+      "SAMPLE_STORE_HIDDEN": "Sample page hidden",
+      "SAMPLE_STORE_DELETED": "Sample store deleted",
+      "SAMPLE_LINK_ISSUED": "Link for a sample page created",
+      "SAMPLE_LINK_REVOKED": "Link of a sample page revoked",
+      "SAMPLE_REQUEST_CLOSED": "Request about a sample page closed",
+      "SAMPLE_STORE_CLAIMED": "A store took over its sample page"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -3745,6 +3755,107 @@
       "TOLD": "the seller was told and did not object",
       "DECLINED": "the seller does not want it, do not share",
       "NONE": "the seller was not told, do not share"
+    },
+    "samples": {
+      "title": "Sample stores",
+      "intro": "Pages we prepare for a store before it joins. Every page is marked as a sample and kept out of search engines.",
+      "open": "Open on the site",
+      "hide": "Hide",
+      "remove": "Delete forever",
+      "view": "View page",
+      "opened": "The page is on the site.",
+      "hidden": "The page is hidden.",
+      "removed": "The page and its photos were deleted.",
+      "removeTitle": "Delete {name}?",
+      "removeText": "The page, its products, photos and requests are deleted forever. This cannot be undone.",
+      "named": "{action}: {name}",
+      "none": "none",
+      "failed": "It did not work. Try again.",
+      "status": {
+        "DRAFT": "Draft",
+        "OPEN": "On the site",
+        "HIDDEN": "Hidden"
+      },
+      "contents": "Contents",
+      "contentsValue": "{products} products, {photos} photos",
+      "link": "Link for the store",
+      "linkUntil": "works until {date}",
+      "noLink": "none",
+      "newLink": "Create link",
+      "renewLink": "New link",
+      "revokeLink": "Revoke link",
+      "linkRevoked": "The link was revoked.",
+      "linkAll": "Create links for open pages ({count})",
+      "linksTitle": "Ready links",
+      "linksText": "For each store: name, WhatsApp, page, chat link. The chat link works once, until {date}, and is shown only now. Send it only to the store's own number.",
+      "copy": "Copy all",
+      "copied": "Copied",
+      "claimed": "Joined: {store}, {date}",
+      "claimPhone": "Account number: {phone}.",
+      "samePhone": "Same as the number of the page.",
+      "otherPhone": "Different from the number of the page: check before you approve.",
+      "toApproval": "Go to approval",
+      "request": {
+        "OWNER": "\"This is my store\" request",
+        "REMOVE": "Removal request"
+      },
+      "requestDone": "Done",
+      "requestClosed": "The request is closed.",
+      "empty": "No sample stores yet. Choose a package above.",
+      "add": "Create a sample store",
+      "addText": "Products and photos are added later with a package.",
+      "save": "Save",
+      "added": "The sample store was created.",
+      "fields": {
+        "name": "Store name",
+        "instagram": "Instagram",
+        "whatsapp": "WhatsApp number",
+        "city": "City",
+        "address": "Address",
+        "kind": "What it sells"
+      },
+      "kinds": {
+        "PRECIOUS": "Gold, silver, diamonds",
+        "FASHION": "Bijouterie, handmade",
+        "MIXED": "Both"
+      },
+      "import": {
+        "title": "Import a package",
+        "text": "Choose the folder with stores.csv, products.csv and images. You see what would change first. The same package again makes no duplicates.",
+        "choose": "Choose folder",
+        "reading": "Reading the package",
+        "preview": "Stores in the package",
+        "save": "Import",
+        "progress": "Uploading photos: {done} / {total}",
+        "done": "The package is imported. Check the pages and open them on the site.",
+        "nothing": "No changes: this package is already imported.",
+        "photosFailed": "{count} photos were not uploaded. Choose the same folder again: only the missing ones are sent.",
+        "state": {
+          "NEW": "New",
+          "CHANGED": "Changed",
+          "SAME": "Same",
+          "CLAIMED": "The store has joined, left as is",
+          "FAILED": "Has errors"
+        },
+        "counts": "{products} products: {created} new, {changed} changed. Photos to upload: {photos}.",
+        "gaps": "Unknown: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
+        "problem": "{ref} {field}: {what}",
+        "codes": {
+          "required": "is empty",
+          "tooLong": "is too long",
+          "invalid": "cannot be read",
+          "unknown": "is not a known value",
+          "taken": "a store already has this address",
+          "duplicate": "is repeated",
+          "missing": "the photo is not in the folder"
+        },
+        "errors": {
+          "noFiles": "stores.csv and products.csv are not in the folder.",
+          "noStores": "stores.csv is empty.",
+          "unknownStore": "products.csv names a store that is not in stores.csv.",
+          "unreadable": "The package could not be read."
+        }
+      }
     }
   },
   "MetalPrices": {
@@ -4493,7 +4604,56 @@
       "change": "{field}: {value}. Change",
       "short": "That is too short, please write it in full.",
       "kindAgain": "Choose one below.",
-      "addressNeeded": "We need an address. If you have no shop, write at least the district or the metro station."
+      "addressNeeded": "We need an address. If you have no shop, write at least the district or the metro station.",
+      "sample": {
+        "hello": "Hello! We have prepared this page for {store}: {count, plural, one {# product} other {# products}} from your Instagram posts.",
+        "look": "<page>See the page</page>. If it is yours, answer a few questions and move it to your own account. If you do not want it, that page has a \"Remove this page\" button.",
+        "name": "Your first and last name?",
+        "linkGone": "This link no longer works. Ask us for a new one, or open your store without it: the products we prepared will not come with it."
+      }
+    }
+  },
+  "Samples": {
+    "badge": "Sample",
+    "notice": "Sample: Jeparla made this page from the store's Instagram posts. The store has not joined yet.",
+    "notJoined": "The store has not joined yet",
+    "storesTitle": "Sample pages",
+    "productsTitle": "Products from sample pages",
+    "allStores": "All sample pages",
+    "instagram": "Instagram page",
+    "photosOf": "{name}: photos",
+    "photo": "{name}, photo {number}",
+    "size": "size {size}",
+    "priceSource": "Price from an Instagram post, {date}",
+    "askStore": "To be confirmed with the store: {what}",
+    "gap": {
+      "material": "material",
+      "fineness": "fineness",
+      "weight": "weight",
+      "price": "price"
+    },
+    "post": "Instagram post",
+    "postOf": "Instagram post: {name}",
+    "request": {
+      "OWNER": {
+        "button": "This is my store",
+        "text": "Leave your number. We will contact you to hand the page over.",
+        "sent": "Your request was sent. We will contact you."
+      },
+      "REMOVE": {
+        "button": "Remove this page",
+        "text": "Leave the store's number. We will check it and remove the page and its photos.",
+        "sent": "Your removal request was sent."
+      },
+      "phone": "Phone number",
+      "note": "Note (optional)",
+      "send": "Send",
+      "cancel": "Close",
+      "errors": {
+        "phoneInvalid": "Enter the full mobile number, for example 050 000 00 00.",
+        "network": "No internet connection. Try again.",
+        "server": "It could not be sent. Try again in a moment."
+      }
     }
   }
 }
