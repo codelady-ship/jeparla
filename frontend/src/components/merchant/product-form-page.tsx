@@ -141,6 +141,7 @@ export async function ProductFormPage({
       <MerchantIntl>
         <ProductForm
           draftKey={product ? String(product.id) : fromDraft ? `draft-${fromDraft.id}` : "new"}
+          storeId={store.id}
           initial={initial}
           productStatus={product?.status}
           productId={product?.id}

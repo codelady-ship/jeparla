@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signOut } from "@/lib/auth/actions";
+import { productDraft, type ProductDraft } from "@/lib/merchant/draft";
 import { openChat } from "./session";
 import { TEST_OPTIONS } from "./test-options";
 import { localPhotos, upload } from "./uploads";
@@ -21,6 +22,40 @@ describe("sign-out", () => {
     expect(kept()).toHaveLength(4);
     await signOut();
     expect(kept()).toEqual(["jeparla-theme"]);
+  });
+
+  it("removes the unfinished product forms, and an open one writes nothing back (#648)", async () => {
+    const name = (n: string) => (d: ProductDraft) => ({ ...d, input: { ...d.input, name: n } });
+    localStorage.setItem("jeparla-product-draft:new", "{}");
+    const form = productDraft("new", undefined, 1);
+    form.update(name("Üzük"));
+    // Another store does not see it, nor a draft that does not say whose it is.
+    expect(productDraft("new", undefined, 2).get().input.name).toBe("");
+    expect(kept()).toEqual(["jeparla-product-draft:1:new"]);
+    const seen = vi.fn();
+    form.subscribe(seen);
+    await signOut();
+    expect(kept()).toEqual([]);
+    expect(seen).toHaveBeenCalled();
+    expect(form.get().input.name).toBe("");
+    form.update(name("Gec gələn"));
+    expect(kept()).toEqual([]);
+    expect(productDraft("new", undefined, 1).get().input.name).toBe("");
+  });
+
+  it("tells the other tabs, and does the same when another tab signs out (#648)", async () => {
+    const set = vi.spyOn(localStorage, "setItem");
+    await signOut();
+    const told = set.mock.calls.map(([key]) => key);
+    set.mockRestore();
+    expect(told).toEqual(["jeparla-signed-out"]);
+    const chat = openChat(1, "Ayzer", TEST_OPTIONS, []);
+    productDraft("new", undefined, 1).update((d) => ({ ...d, done: [1] }));
+    expect(kept()).toHaveLength(2);
+    window.dispatchEvent(new StorageEvent("storage", { key: "jeparla-signed-out", newValue: "1" }));
+    expect(kept()).toEqual([]);
+    chat.dispatch({ type: "send", text: "Qızıl üzük 585, 3,2 q, 450 azn", photos: [] });
+    expect(kept()).toEqual([]);
   });
 
   it("a closed chat does not write itself back", () => {
