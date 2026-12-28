@@ -4,7 +4,7 @@ import { BellRing, Check, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
-import { FashionBadge, fashionLabel } from "@/components/product/fashion-badge";
+import { MaterialBadge, materialLabel } from "@/components/product/material-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -259,7 +259,7 @@ function AlertRow({
           {name}
         </Link>
         <p className="text-xs text-muted-foreground">{p.store.name}</p>
-        <FashionBadge product={p} label={fashionLabel(p, tp)} />
+        <MaterialBadge product={p} label={materialLabel(p, tp)} />
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">
           <span className="font-semibold">
             {t("target", { price: formatPrice(a.target.amount, locale) })}

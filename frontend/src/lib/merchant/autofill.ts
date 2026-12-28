@@ -1,4 +1,4 @@
-import type { MetalMaterial, MetalType } from "@/types/api";
+import type { FashionMaterial, MetalType } from "@/types/api";
 
 /**
  * Reads a product's text (a catalog PDF page, later also the text of a photo) and suggests the
@@ -20,7 +20,7 @@ export type Autofill = {
   category: string | null;
   metal: MetalType | null;
   /** The metal of a bijouterie piece (steel, titanium ...), when the text names exactly one. */
-  material: MetalMaterial | null;
+  material: FashionMaterial | null;
   /** A fineness option value (id); always one of the chosen metal. */
   fineness: string | null;
   /** Grams as a decimal string with a dot, e.g. "4.2". */
@@ -366,7 +366,7 @@ function mentions<T>(text: string, words: [T, RegExp][]): T[] {
 }
 
 /** Bijouterie metals (backend `FashionMaterial`), as whole words where they are short. */
-const MATERIAL_WORDS: [MetalMaterial, RegExp][] = [
+const MATERIAL_WORDS: [FashionMaterial, RegExp][] = [
   ["STAINLESS_STEEL", /(?<!\p{L})polad|stainless|\bsteel\b|(?<!\p{L})сталь|из стали|нержав/gu],
   ["TITANIUM", /(?<!\p{L})titan(?!ik)|титан(?!ик)/gu],
   ["TUNGSTEN", /volfram|tungsten|вольфрам/gu],
@@ -375,7 +375,7 @@ const MATERIAL_WORDS: [MetalMaterial, RegExp][] = [
   ["BRASS", /(?<!\p{L})latun|\bbrass\b|латун/gu],
   ["METAL_ALLOY", /(?<!\p{L})erinti|\balloy|(?<!\p{L})сплав/gu],
 ];
-const PLATED_WORDS: [MetalMaterial, RegExp][] = [
+const PLATED_WORDS: [FashionMaterial, RegExp][] = [
   [
     "GOLD_PLATED",
     /qizil(?:la|a|le|e)?\s*(?:suy|ortu|ile\s+ortul|kaplama|cekil|salin)|gold[\s-]*(?:plat|electroplat|filled|layer|coat|dipp|over(?!\p{L})|pvd)|(?:(?:plated|coated|dipped|covered)\s(?:with|in)|pvd|(?<!gold\s|silver\s)plating)\s(?:\S{1,6}\s)?gold|vermeil|позоло[тч]|золот\p{L}{0,4}\s+(?:покрыт|напылен)|покрыт\p{L}{0,4}\s(?:\S{1,6}\s)?золот|напылен\p{L}{0,4}\s(?:\S{1,6}\s)?золот|(?<![\d.,])\d{1,2}\s?(?:k|kt|karat|карат)\s*(?:gp(?!\p{L})|plat(?!in(?!g))|ortu|suy|filled|layer|coat)/gu,
@@ -396,7 +396,7 @@ const baseMetals = (text: string) => [...new Set(mentions(text, MATERIAL_WORDS))
  * The one metal of a bijouterie piece. Two metals ("polad, qızıl suyuna"), another material or a
  * precious metal next to it leave the choice to the seller.
  */
-function material(text: string): MetalMaterial | null {
+function material(text: string): FashionMaterial | null {
   // "Gold over silver" is gilded silver, no bijouterie metal.
   if (IMITATION.test(text) || /over\s+(?:sterling\s+|925\s+)?silver/u.test(text)) return null;
   const plated = PLATED_WORDS.filter(([, pattern]) => text.search(pattern) >= 0).map(([m]) => m);

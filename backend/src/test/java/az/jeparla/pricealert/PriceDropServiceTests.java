@@ -70,7 +70,7 @@ class PriceDropServiceTests {
     private static ProductSummaryDto product(String price) {
         return new ProductSummaryDto(PRODUCT, "uzuk-7", new LocalizedTextDto("Qızıl üzük", "Gold ring", "Кольцо"), 1L,
                 null, MaterialKind.PRECIOUS, null, null, new MoneyDto(price, "AZN"), VARIANT, PricingMode.FIXED, 585,
-                "2.000", List.of(), false, null, StockStatus.IN_STOCK, "2026-12-01T00:00:00Z", null, false);
+                "2.000", List.of(), false, null, StockStatus.IN_STOCK, "2026-12-01T00:00:00Z", null);
     }
 
     private static User user(long id, UserStatus status) {

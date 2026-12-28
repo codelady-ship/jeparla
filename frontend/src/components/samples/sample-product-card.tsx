@@ -1,6 +1,7 @@
 import { ImageIcon } from "lucide-react";
 import Image from "next/image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { MaterialBadge, materialLabel } from "@/components/product/material-badge";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { formatGrams, formatPrice } from "@/lib/money";
@@ -59,9 +60,10 @@ export function SampleProductCard({
             </div>
           ))}
         </div>
-        <Badge variant="secondary" className="absolute top-2 left-2">
-          {t("badge")}
-        </Badge>
+        <div className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
+          <Badge variant="secondary">{t("badge")}</Badge>
+          {(p.metal || p.material) && <MaterialBadge product={p} label={materialLabel(p, tp)} />}
+        </div>
         {images.length > 1 && (
           <span
             aria-hidden

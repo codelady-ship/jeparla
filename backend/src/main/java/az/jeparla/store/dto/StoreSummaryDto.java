@@ -35,7 +35,7 @@ public record StoreSummaryDto(
         @Schema(description = "What the store says it buys and repairs (V81), with the repair contact; left out "
                 + "when none", nullable = true)
         @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices,
-        @Schema(description = "Metals of the listed bijouterie, for the store's label instead of \"bijouterie\" "
-                + "(#592); left out when the usual label applies", nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> metals) {
+        @Schema(description = "Materials of the listed bijouterie, for the store's label (#639); left out when "
+                + "there is none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials) {
 }

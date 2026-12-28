@@ -65,7 +65,7 @@ test.describe("v1 pages: axe and 390px", () => {
     await check(page, "/az/products?kind=FASHION");
     const card = page.getByRole("article").filter({ hasText: "Paslanmaz polad qolbaq" });
     await expect(card).toBeVisible();
-    await expect(card.getByText("Bijuteriya")).toBeVisible();
+    await expect(card.getByText("Polad", { exact: true })).toBeVisible();
   });
 
   test("product page with hallmark and label photos, and the catalog filter", async ({ page }) => {

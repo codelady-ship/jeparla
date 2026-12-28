@@ -1,5 +1,6 @@
 package az.jeparla.store;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
@@ -106,42 +107,40 @@ class StoreCatalogApiTests {
         mvc.perform(get("/api/v1/stores/no-such-store/products")).andExpect(status().isNotFound());
     }
 
-    /** #592: without a VOEN a metal piece is labelled with its metal; with one, and for other materials, nothing changes. */
+    /** #639: a store and its pieces are labelled with their materials, whether it has a VOEN or not. */
     @Test
-    void aBijouterieStoreWithoutAVoenIsLabelledWithItsMetals() throws Exception {
+    void aBijouterieStoreIsLabelledWithItsMaterials() throws Exception {
         Object[] steel = (Object[]) em.createNativeQuery("SELECT p.id, p.store_id, s.slug FROM products p"
                 + " JOIN stores s ON s.id = p.store_id WHERE p.material = 'STAINLESS_STEEL' AND p.status = 'APPROVED'"
                 + " ORDER BY p.id LIMIT 1").getSingleResult();
-        String product = "/api/v1/products?ids=" + steel[0];
         String store = "/api/v1/stores/" + steel[2];
-        voen(steel[1], "1234567891");
-        mvc.perform(get(product)).andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].materialLabel").doesNotExist());
-        mvc.perform(get(store)).andExpect(jsonPath("$.metals").doesNotExist());
+        for (String taxId : new String[] {"1234567891", null}) {
+            voen(steel[1], taxId);
+            em.clear();
+            mvc.perform(get("/api/v1/products?ids=" + steel[0]))
+                    .andExpect(jsonPath("$[0].material").value("STAINLESS_STEEL"));
+            mvc.perform(get(store)).andExpect(jsonPath("$.materials", hasItem("STAINLESS_STEEL")));
+            mvc.perform(get("/api/v1/stores"))
+                    .andExpect(jsonPath("$[?(@.slug == '" + steel[2] + "')].materials[*]", hasItem("STAINLESS_STEEL")));
+        }
 
-        voen(steel[1], null);
-        mvc.perform(get(product))
-                .andExpect(jsonPath("$[0].material").value("STAINLESS_STEEL"))
-                .andExpect(jsonPath("$[0].materialLabel").value(true));
-        mvc.perform(get(store))
-                .andExpect(jsonPath("$.metals[0]").value("STAINLESS_STEEL"))
-                .andExpect(jsonPath("$.seller.taxId").doesNotExist());
-        mvc.perform(get("/api/v1/stores"))
-                .andExpect(jsonPath("$[?(@.slug == '" + steel[2] + "')].metals[0]").value("STAINLESS_STEEL"));
-
-        // A name of its own: the suggestions are cached by their words.
+        // Names of their own: the suggestions are cached by their words.
         em.createNativeQuery("UPDATE products SET name_az = 'Metaladsinagi' WHERE id = ?1").setParameter(1, steel[0])
                 .executeUpdate();
         mvc.perform(get("/api/v1/search/suggest?q=metaladsinagi"))
                 .andExpect(jsonPath("$.products", hasSize(1)))
-                .andExpect(jsonPath("$.products[0].labelMaterial").value("STAINLESS_STEEL"));
+                .andExpect(jsonPath("$.products[0].material").value("STAINLESS_STEEL"))
+                .andExpect(jsonPath("$.products[0].metal").isEmpty());
+        em.createNativeQuery("UPDATE products SET name_az = 'Qizilsinagi' WHERE id = (SELECT min(p.id) FROM products p"
+                + " WHERE p.metal = 'GOLD' AND p.status = 'APPROVED')").executeUpdate();
+        mvc.perform(get("/api/v1/search/suggest?q=qizilsinagi"))
+                .andExpect(jsonPath("$.products[0].metal").value("GOLD"))
+                .andExpect(jsonPath("$.products[0].fineness").isNumber());
 
-        em.createNativeQuery("UPDATE products SET material = 'BEADS' WHERE store_id = ?1 AND material IS NOT NULL")
-                .setParameter(1, steel[1]).executeUpdate();
+        em.createNativeQuery("UPDATE stores SET seller_kind = 'PRECIOUS' WHERE id = ?1").setParameter(1, steel[1])
+                .executeUpdate();
         em.clear();
-        mvc.perform(get(product)).andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].materialLabel").doesNotExist());
-        mvc.perform(get(store)).andExpect(jsonPath("$.metals").doesNotExist());
+        mvc.perform(get(store)).andExpect(jsonPath("$.materials").doesNotExist());
     }
 
     private void voen(Object storeId, String taxId) {

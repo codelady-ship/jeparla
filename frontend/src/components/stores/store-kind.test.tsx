@@ -50,23 +50,23 @@ describe("what a store sells (#128)", () => {
     expect(screen.getByText(az.Stores.kind.MIXED.note)).toBeInTheDocument();
   });
 
-  it("names the metals and never says bijouterie when the API sends them (#592)", () => {
+  it("names the materials instead of bijouterie (#639)", () => {
     for (const locale of ["az", "en", "ru"] as const) {
+      const { materialBadge } = messages[locale].Product;
+      const named = `${materialBadge.STAINLESS_STEEL}, ${materialBadge.BEADS}`;
       const { container, unmount } = renderIn(
-        <>
-          <StoreKindBadge kind="FASHION" metals={["STAINLESS_STEEL", "BRASS"]} />
-          <StoreKindNote kind="FASHION" metals={["STAINLESS_STEEL", "BRASS"]} />
-        </>,
+        <StoreKindBadge kind="FASHION" materials={["STAINLESS_STEEL", "BEADS"]} />,
         locale,
       );
-      const { metalLabel } = messages[locale].Product;
-      expect(
-        screen.getByText(`${metalLabel.STAINLESS_STEEL}, ${metalLabel.BRASS}`),
-      ).toBeInTheDocument();
-      expect(screen.getByText(messages[locale].Stores.kind.metalsNote)).toBeInTheDocument();
+      expect(screen.getByText(named)).toBeInTheDocument();
       expect(container.textContent).not.toMatch(/bijuter|bijou|fashion|бижутер/i);
       unmount();
     }
+  });
+
+  it("keeps a long list short and says a mixed store sells jewelry too", () => {
+    renderIn(<StoreKindBadge kind="MIXED" materials={["BEADS", "BRASS", "LEATHER", "GLASS"]} />);
+    expect(screen.getByText("Zərgərlik, Muncuq, Latun, Dəri +1")).toBeInTheDocument();
   });
 
   it("never sounds like a warning about the store", () => {

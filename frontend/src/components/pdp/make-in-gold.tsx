@@ -17,13 +17,10 @@ export async function MakeInGold({
   store,
   product,
   url,
-  materialLabel = false,
 }: {
   store: Pick<Store, "id" | "city">;
   product: string;
   url: string;
-  /** The texts do not say "bijouterie" (#592). */
-  materialLabel?: boolean;
 }) {
   const makers = goldMakers(await api.listStores().catch(() => []), store, SHOWN);
   if (makers.length === 0) return null;
@@ -34,7 +31,7 @@ export async function MakeInGold({
         <Gem aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-text" />
         {t("title")}
       </h2>
-      <p className="mt-1 text-muted-foreground">{t(materialLabel ? "metalText" : "text")}</p>
+      <p className="mt-1 text-muted-foreground">{t("text")}</p>
       <ul className="mt-3 divide-y">
         {makers.map((s) => (
           <li key={s.id} className="flex flex-col gap-1 py-3">
@@ -54,7 +51,7 @@ export async function MakeInGold({
             <JewelerContact
               contact={s.jewelerServices!.repairContact!}
               storeName={s.name}
-              message={t(materialLabel ? "metalMessage" : "message", { product, url })}
+              message={t("message", { product, url })}
             />
           </li>
         ))}
