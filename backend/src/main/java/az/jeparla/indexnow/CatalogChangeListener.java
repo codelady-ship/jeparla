@@ -58,6 +58,11 @@ public class CatalogChangeListener {
         }
     }
 
+    /** The branches of a store changed: only a collection, so Hibernate sends no update of the store (#485). */
+    public void branchesChanged(Store store) {
+        changed(store);
+    }
+
     @SuppressWarnings("unchecked")
     private static void record(IndexNowService service, CatalogChange change) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {

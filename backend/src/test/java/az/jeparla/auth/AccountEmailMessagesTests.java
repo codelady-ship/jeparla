@@ -39,6 +39,10 @@ class AccountEmailMessagesTests {
                 assertThat(properties.getProperty(key)).as(file + ": " + key).isNotBlank();
             }
             assertThat(properties.getProperty("email.account.footer")).as(file).isNotBlank();
+            assertThat(properties.getProperty("error.auth.same_password")).as(file).isNotBlank();
+            assertThat(properties.getProperty("email.password_changed.subject")).as(file).startsWith("Jeparla: ");
+            assertThat(new MessageFormat(properties.getProperty("email.password_changed.body"), Locale.ROOT)
+                    .format(new Object[0])).as(file).contains("Jeparla").doesNotContain("{");
             for (String kind : List.of("verify_email", "reset_password")) {
                 assertThat(properties.getProperty("email." + kind + ".subject")).as(file + ": " + kind)
                         .startsWith("Jeparla: ");

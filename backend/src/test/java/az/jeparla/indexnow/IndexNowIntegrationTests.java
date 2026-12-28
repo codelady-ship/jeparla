@@ -53,6 +53,9 @@ class IndexNowIntegrationTests {
     @Autowired
     private EntityManager em;
 
+    @Autowired
+    private CatalogChangeListener listener;
+
     @BeforeEach
     void on() {
         reset(indexNow);
@@ -82,6 +85,18 @@ class IndexNowIntegrationTests {
         assertThat(reported()).contains(CatalogChange.product(product.getId(), false));
         assertThat(urls.of(List.of(CatalogChange.product(product.getId(), false))))
                 .containsExactlyElementsOf(pages("/products/" + product.getSlug()));
+    }
+
+    /** #485: Hibernate sends no update of the store when only its list of branches changed. */
+    @Test
+    void newBranchesOfAPublicStoreAreReported() {
+        long id = tx.execute(status -> data.approvedStore(data.merchant()).getId());
+        reset(indexNow);
+        when(indexNow.enabled()).thenReturn(true);
+
+        tx.executeWithoutResult(status -> listener.branchesChanged(em.find(Store.class, id)));
+
+        assertThat(reported()).contains(CatalogChange.store(id, true, false));
     }
 
     @Test

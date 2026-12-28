@@ -601,12 +601,18 @@ public class Store extends TimestampedEntity {
         return List.copyOf(branches);
     }
 
-    /** Replaces the whole list; the same list is left alone, so saving the rest of the profile rewrites nothing. */
-    public void setBranches(List<StoreBranch> branches) {
-        if (!List.copyOf(this.branches).equals(branches)) {
-            this.branches.clear();
-            this.branches.addAll(branches);
+    /**
+     * Replaces the whole list; the same list is left alone, so saving the rest of the profile rewrites nothing.
+     *
+     * @return whether it changed: Hibernate updates the store's own row only for its columns
+     */
+    public boolean setBranches(List<StoreBranch> branches) {
+        if (List.copyOf(this.branches).equals(branches)) {
+            return false;
         }
+        this.branches.clear();
+        this.branches.addAll(branches);
+        return true;
     }
 
     public void setReturnPolicy(String returnPolicy) {

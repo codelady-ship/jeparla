@@ -58,6 +58,9 @@ export function ProfileForm({
     formRef.current?.querySelector<HTMLElement>("[aria-invalid=true], [role=alert]")?.focus();
   }, [errors]);
   const badDays = invalidDays(week);
+  const now = JSON.stringify([form, week]);
+  // What the server has; the password window next to the form warns about anything newer (#493).
+  const [stored, setStored] = useState(now);
 
   const err = (key: string | undefined) => {
     if (!key) return undefined;
@@ -112,20 +115,28 @@ export function ProfileForm({
       return fail(result.errors.form ? result.errors : { ...result.errors, form: "check" });
     setErrors({});
     const { geo: savedGeo, ...profile } = result.data.profile;
-    setForm({
+    const next = {
       ...profile,
       mapLink: "",
       instagram: instagramField(profile.instagram),
       // The API answers null for a store without a number; the form keeps text (#477).
       taxId: profile.taxId ?? "",
-    });
+    };
+    setForm(next);
+    setStored(JSON.stringify([next, week]));
     setSavedTaxId(profile.taxId ?? "");
     if (savedGeo !== undefined) setGeo(savedGeo);
     notices.show(t("saved"));
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={onSubmit}
+      data-unsaved={now === stored ? undefined : ""}
+      className="flex flex-col gap-6"
+    >
       {errors.form && (
         <p
           role="alert"
