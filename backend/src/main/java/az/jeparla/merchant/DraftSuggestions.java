@@ -69,7 +69,7 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
             "^\\s*(?:usd|dollar|\\$|eur|€|руб|р\\.|₽|rub|tl|₺|try|доллар|евро)");
     private static final Pattern NEW_PRICE = Pattern.compile("yeni\\s+qiymet|yeni\\s*:?\\s*$|endiriml[ie]|new price"
             + "|(?<!\\p{L})now(?!\\p{L})|нов\\p{L}*\\s+цен|со скидкой|endirim(?:den\\s+sonra"
-            + "|\\s+qiymet(?:i(?:ne)?)?(?!\\p{L}))|after discount"
+            + "|\\s+qiymet(?:i(?:ne|miz)?)?(?!\\p{L}))|after discount"
             + "|sale price|после скидк");
     /** "500 AZN, 350 AZN endirimdən sonra"; not "500 AZN endirimdən sonra 350 AZN". */
     private static final Pattern NEW_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:endirimden\\s+sonra"
@@ -90,15 +90,19 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     /** An old price, a discount or a delivery fee. */
     private static final String NOT_PRICE_WORDS = "kohne|evvelki|old price|(?<!\\p{L})was(?!\\p{L})|стар\\p{L}*\\s+цен"
             + "|раньше|endirim|discount|скидк|(?:catdirilma|delivery|shipping|доставк)"
-            + "(?!\\p{L}*\\s+(?:pulsuz|odenissiz|daxil|var(?!\\p{L}|\\s*:)|free|included|бесплатн|включен))";
+            + "(?!\\p{L}*\\s+(?:pulsuz|odenissiz|daxil|ile(?!\\p{L})|var(?!\\p{L}|\\s*:)|free|included|бесплатн|включен))";
     private static final String REGION = "(?<!\\p{L})(?:rayon|bolge|region|район|регион)";
-    private static final Pattern NOT_THE_PRICE = Pattern.compile(NOT_PRICE_WORDS + "|" + REGION);
+    private static final Pattern NOT_THE_PRICE = Pattern.compile(NOT_PRICE_WORDS + "|" + REGION
+            + "(?!u(?!\\p{L}))");
     /** "10 AZN rayonlar" is a fee; "480 AZN rayonlara göndərilir" is the price. */
     private static final Pattern NOT_THE_PRICE_AFTER = Pattern.compile("^\\s*\\(?\\s*(?:" + REGION
             + "\\p{L}*\\s*(?:$|[,;.)])|(?:" + REGION + "\\p{L}*\\s+)?(?:" + NOT_PRICE_WORDS + "))");
     /** "Çatdırılma pulsuz 100 AZN-dən": from which amount the delivery is free. */
     private static final Pattern DELIVERY = Pattern.compile("catdirilma|delivery|shipping|доставк");
-    private static final Pattern FROM_AMOUNT = Pattern.compile("^\\s*-?\\s*d[ea]n(?!\\p{L})");
+    private static final Pattern FROM_AMOUNT = Pattern.compile(
+            "^\\s*-?\\s*d[ea]n(?!\\p{L})|^\\s*ve\\s+(?:yuxari|artiq|cox)");
+    private static final Pattern FROM_BEFORE = Pattern.compile(
+            "(?<!\\p{L})(?:от|свыше|from|over|above)\\s*$");
     /** "ölçü 17 450 AZN": a size or a model number run into the price. */
     private static final Pattern NUMBERED_BEFORE = Pattern.compile(
             "(?:olcu\\p{L}*|size|размер\\p{L}*|№|model|модель|kod|код)\\s*[.:#№]?\\s*$");
@@ -116,9 +120,10 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
     /** "Daşlar: 5 ədəd, 0,3 q": a line about the stones. */
     private static final Pattern STONE_LINE = Pattern.compile("^\\s*(?:" + STONE
             + "\\s*:|(?:das(?:lar)?|stones?|камни|камень)\\s*[-–—]\\s)");
-    /** "Daş: sapfir, çəki: 3,2 q", "Камень: сапфир, вес изделия 3,2 г": the piece's own weight on such a line. */
+    /** "Daş: sapfir, çəki: 3,2 q", "Камень: сапфир, вес изделия 3,2 г": the piece's own weight; under a gram the stone's. */
     private static final Pattern PIECE_WEIGHT = Pattern.compile("(?:вес|масса)\\s+изделия\\s*[:\\-–—]?\\s*$"
-            + "|(?:mehsulun|memulatin)\\s+(?:umumi\\s+)?cekisi\\s*[:\\-–—]?\\s*$");
+            + "|(?:mehsulun|memulatin|uzuyun|sirganin|zencirin|qolbagin|asqinin|boyunbaginin)"
+            + "\\s+(?:umumi\\s+)?cekisi\\s*[:\\-–—]?\\s*$");
     private static final Pattern NEW_PART = Pattern.compile("[,;]\\s*$");
     /** A lone "0,3 q" with only "brilyant" on the next line. */
     private static final Pattern STONE_BELOW = Pattern.compile("^[^\\S\\n]*\\n\\s*" + STONE + "\\s*(?:\\n|$)");
@@ -201,7 +206,7 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
                 if (PER_GRAM_BEFORE.matcher(words).find() || PER_GRAM_AFTER.matcher(after).find()) {
                     continue;
                 }
-                if (FROM_AMOUNT.matcher(after).find()
+                if ((FROM_AMOUNT.matcher(after).find() || FROM_BEFORE.matcher(words).find())
                         && DELIVERY.matcher(lineBefore(text, m.start()) + after).find()) {
                     continue;
                 }
@@ -237,9 +242,9 @@ record DraftSuggestions(String name, BigDecimal price, BigDecimal weight, String
                 String after = after(text, m.end());
                 String line = lineBefore(text, m.start());
                 boolean ownWeight = PIECE_WEIGHT.matcher(words).find()
-                        || pattern == WEIGHT_LABEL && NEW_PART.matcher(line).find();
+                        || pattern == WEIGHT_LABEL && !"0".equals(m.group(1)) && NEW_PART.matcher(line).find();
                 if (STONE_LINE.matcher(line).find() && !ownWeight
-                        || pattern == WEIGHT && line.isBlank()
+                        || pattern == WEIGHT && "0".equals(m.group(1)) && line.isBlank()
                                 && STONE_BELOW.matcher(text.substring(m.end())).find()
                         || STONE_BEFORE.matcher(words).find() || STONE_AFTER.matcher(after).find()
                         || NOT_GRAMS.matcher(after).find()) {

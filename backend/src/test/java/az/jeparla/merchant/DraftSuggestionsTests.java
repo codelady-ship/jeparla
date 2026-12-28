@@ -78,7 +78,19 @@ class DraftSuggestionsTests {
             "'Qızıl üzük 585\nDaşlar - 5 ədəd, 0,3 q' |  | ",
             "'Üzük 120 AZN, 10 AZN rayonlar' | 120 | ",
             "'Üzük 120 AZN, 5 AZN rayonlara çatdırılma' | 120 | ",
-            "'Daşlar: 5 ədəd çəki: 0,3 q\nQızıl üzük 585' |  | "
+            "'Daşlar: 5 ədəd çəki: 0,3 q\nQızıl üzük 585' |  | ",
+            // #616, second check
+            "'Üzük\nДоставка бесплатная от 100 манат' |  | ",
+            "'Ring\nShipping free from 100 AZN' |  | ",
+            "'Üzük\nEndirim qiymətimiz 480 AZN\n600 AZN' | 480 | ",
+            "'Üzük\nÜnvan: Nəsimi rayonu 480 AZN' | 480 | ",
+            "'Qızıl üzük 585\nDaş: sapfir, üzüyün çəkisi 3,2 q' |  | 3.2",
+            "'Ring 480 AZN\nDelivery free over 100 AZN' | 480 | ",
+            "'Üzük 480 AZN çatdırılma ilə' | 480 | ",
+            "'Üzük 480 AZN\n100 AZN və yuxarı çatdırılma pulsuz' | 480 | ",
+            "'Qızıl üzük 585\n3,2 q\nBrilyant' |  | 3.2",
+            "'Gold ring\nStones: diamonds, weight 0.3 g\nWeight 3.2 g' |  | 3.2",
+            "'Gold ring\nStones: diamonds, weight 0.3 g' |  | "
     })
     void onlyThePieceItselfIsRead(String text, BigDecimal price, BigDecimal weight) {
         DraftSuggestions read = DraftSuggestions.of(text);

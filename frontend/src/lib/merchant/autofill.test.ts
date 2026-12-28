@@ -583,3 +583,56 @@ describe("phrases cut by a line break and lines of their own (#615, #616)", () =
     expect(read(text)).toMatchObject({ price, weight });
   });
 });
+
+describe("lines that stay apart (#617)", () => {
+  it.each<[string, string | null, string | null]>([
+    ["Metal: gümüş\nKaplama: 18K qızıl\nƏyar: 925", "SILVER", "5"],
+    ["Qızıl üzük\nQiymət\nƏyar\n750\n585", "GOLD", null],
+    ["Metal: gümüş\nKaplama: rodium\nƏyar: 925", "SILVER", "5"],
+    ["Metal: gümüş\nSuya davamlı\nƏyar: 925", "SILVER", "5"],
+    ["Zərif üzük, 14K qızıl\nSuya və tərə davamlıdır", "GOLD", "2"],
+    ["Metal: qızıl\nRəngli sirkonlar\nƏyar: 585", "GOLD", "2"],
+    ["Metal: gold\nColored gemstones\nFineness: 585", "GOLD", "2"],
+    ["Necklace, 14K gold\nLayered look", "GOLD", "2"],
+    ["Metal: 14K gold\nOver 20 diamonds", "GOLD", "2"],
+    ["Кольцо, родиевое покрытие\nЗолото 585", "GOLD", "2"],
+    ["Кольцо с чёрным покрытием\nСеребро 925", "SILVER", "5"],
+    ["Metal\nÖrtük\nGümüş 925\nRodium", "SILVER", "5"],
+    ["Metal\nWeight\nFinish\nGold 585\n3.2 g\nPolished", "GOLD", "2"],
+    ["Metal: gold\nTone: yellow\nFineness: 585", "GOLD", "2"],
+    ["Metal: gümüş\nÖrtüklü: rodium\nƏyar: 925", "SILVER", "5"],
+    ["Qızıl üzük 585, 14K qızıl\nÖrtülü qutuda", "GOLD", "2"],
+    ["Золото 585\nПокрыто родием", "GOLD", "2"],
+    ["Finish gold ring 14K", "GOLD", "2"],
+    ["Silver ring with 18K gold\nplating, 90 AZN", "SILVER", null],
+    ["Ring, plating 18K gold, stainless steel", null, null],
+    ["Ring, plating 18K gold", null, null],
+    ["Ring with PVD plating 18K gold", null, null],
+    ["Ring\nPlating thickness: 18K gold 1 micron\nBrass", null, null],
+    ["Кольцо\nВид покрытия: золото 585\nМатериал: сталь", null, null],
+    ["Necklace, 18K gold\nlayered necklace, 40 AZN", null, null],
+    ["Pendant, 18K gold\nover sterling silver", "SILVER", null],
+  ])("reads the metal of the piece: %s", (text, metal, fineness) => {
+    expect(read(text)).toMatchObject({ metal, fineness });
+  });
+
+  it("does not take the first metal of a table for the piece's when two are named", () => {
+    expect(read("Metal\nÖrtük\nGümüş 925\nQızıl 18K").fineness).toBeNull();
+  });
+
+  it.each<[string, string | null, string | null]>([
+    ["Üzük\nДоставка бесплатная от 100 манат", null, null],
+    ["Ring\nShipping free from 100 AZN", null, null],
+    ["Üzük\nEndirim qiymətimiz 480 AZN\n600 AZN", "480", null],
+    ["Üzük\nÜnvan: Nəsimi rayonu 480 AZN", "480", null],
+    ["Qızıl üzük 585\nDaş: sapfir, üzüyün çəkisi 3,2 q", null, "3.2"],
+    ["Ring 480 AZN\nDelivery free over 100 AZN", "480", null],
+    ["Üzük 480 AZN çatdırılma ilə", "480", null],
+    ["Üzük 480 AZN\n100 AZN və yuxarı çatdırılma pulsuz", "480", null],
+    ["Qızıl üzük 585\n3,2 q\nBrilyant", null, "3.2"],
+    ["Gold ring\nStones: diamonds, weight 0.3 g\nWeight 3.2 g", null, "3.2"],
+    ["Gold ring\nStones: diamonds, weight 0.3 g", null, null],
+  ])("reads the piece's own price and weight: %s", (text, price, weight) => {
+    expect(read(text)).toMatchObject({ price, weight });
+  });
+});
