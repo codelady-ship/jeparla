@@ -54,6 +54,7 @@ const form = (draftKey: string, initial: ProductInput, mode: "visible" | "hidden
     <Activity mode={mode}>
       <ProductForm
         draftKey={draftKey}
+        storeId={1}
         initial={initial}
         productId={Number(draftKey)}
         productStatus="APPROVED"

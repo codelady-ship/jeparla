@@ -5,6 +5,7 @@ import { Heart, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth/actions";
+import { leaveTo } from "@/lib/auth/leave";
 import { homeFor, type Session } from "@/lib/auth/session";
 import { cn } from "cn";
 import type { AccountLabels } from "./account-menu";
@@ -59,13 +60,7 @@ export default function SignedInMenu({
               className={item}
               onClick={async () => {
                 await signOut();
-                const from = window.location.pathname;
-                router.replace("/");
-                // The Back button must not bring back a private page from the router's memory. Only once this page
-                // is left: its links would be read again for a guest.
-                for (let i = 0; i < 50 && window.location.pathname === from; i++)
-                  await new Promise((r) => setTimeout(r, 100));
-                router.refresh();
+                await leaveTo(router, "/");
               }}
             >
               <LogOut aria-hidden />

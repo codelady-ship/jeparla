@@ -1,9 +1,10 @@
 import type { PricingInput, ProductInput } from "@/types/merchant";
+import { onForget, PRODUCT_DRAFT_KEY as PREFIX } from "./chat/forget";
 import { rebaseDraft } from "./rebase";
 
 /**
  * Product form drafts in localStorage: one for a new product ("new") and one per
- * edited product id, so a refresh or a closed tab loses nothing. Images are kept
+ * edited product id, under the id of the store and gone at sign-out (#648), so a refresh or a closed tab loses nothing. Images are kept
  * as downscaled data URLs until the backend upload exists; if the browser runs
  * out of space the draft still lives for this page view.
  */
@@ -101,8 +102,6 @@ export function afterFailedSave(
 }
 
 export const STEPS = 5;
-const PREFIX = "jeparla-product-draft:";
-
 type Store = {
   subscribe(cb: () => void): () => void;
   get(): ProductDraft;
@@ -118,20 +117,32 @@ type Store = {
 const stores = new Map<string, Entry>();
 
 /** Stores by key with their way to take a newer product from the server. */
-type Entry = { store: Store; refresh(initial: ProductInput): void };
+type Entry = { store: Store; refresh(initial: ProductInput): void; end(): void };
+
+/** Sign-out: a form that is still open starts empty and can write nothing back. */
+onForget(() => {
+  const open = [...stores.values()];
+  stores.clear();
+  open.forEach((entry) => entry.end());
+});
 
 /**
  * Draft store for "new" or a product id; the same object for the same key. `initial` is what the
  * server sent for this page view: a newer one replaces the start of the form, and an unsaved
  * edit of a product goes on top of it (#528).
  */
-export function productDraft(key: string, initial: ProductInput = EMPTY_INPUT): Store {
-  const existing = stores.get(key);
+export function productDraft(
+  key: string,
+  initial: ProductInput = EMPTY_INPUT,
+  /** The store of the signed-in seller. */
+  owner?: number,
+): Store {
+  const storageKey = PREFIX + (owner === undefined ? key : `${owner}:${key}`);
+  const existing = stores.get(storageKey);
   if (existing) {
     if (initial !== EMPTY_INPUT) existing.refresh(initial);
     return existing.store;
   }
-  const storageKey = PREFIX + key;
   // A number is a product on the server; "new" and "draft-<id>" are not there yet.
   const edits = /^\d+$/.test(key);
   let first: ProductDraft = {
@@ -142,6 +153,7 @@ export function productDraft(key: string, initial: ProductInput = EMPTY_INPUT): 
   };
   let cache: ProductDraft | null = null;
   let ok = true;
+  let ended = false;
   const listeners = new Set<() => void>();
 
   const forget = () => {
@@ -152,6 +164,7 @@ export function productDraft(key: string, initial: ProductInput = EMPTY_INPUT): 
     }
   };
   const persist = (d: ProductDraft) => {
+    if (ended) return;
     try {
       globalThis.localStorage?.setItem(storageKey, JSON.stringify(d));
       ok = true;
@@ -160,6 +173,13 @@ export function productDraft(key: string, initial: ProductInput = EMPTY_INPUT): 
       ok = false;
     }
   };
+  // A draft from before #648 does not say whose it is: it is shown to nobody.
+  if (owner !== undefined)
+    try {
+      globalThis.localStorage?.removeItem(PREFIX + key);
+    } catch {
+      // ignore
+    }
   /** The saved edit on top of the product as it is now. */
   const rebased = (d: ProductDraft): ProductDraft => {
     const { input, outdated, clean } = rebaseDraft(d.base, d.input, first.input);
@@ -232,8 +252,13 @@ export function productDraft(key: string, initial: ProductInput = EMPTY_INPUT): 
     persisted: () => ok,
   };
   let seen = initial;
-  stores.set(key, {
+  stores.set(storageKey, {
     store,
+    end() {
+      ended = true;
+      cache = first;
+      listeners.forEach((l) => l());
+    },
     // Called while the form renders: it reads the new state right after, so nobody is notified.
     refresh(next) {
       if (next === seen) return;

@@ -104,7 +104,7 @@ async function Dashboard() {
       )}
       <MerchantIntl>
         <SellerGuide dismissed={store.guideDismissed === true} />
-        <DraftResume />
+        <DraftResume storeId={store.id} />
       </MerchantIntl>
 
       <PlanCard
