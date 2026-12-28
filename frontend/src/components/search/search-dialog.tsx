@@ -2,16 +2,7 @@
 
 import { Camera, Clock, Loader2, Search, Store, Tag, Gem, X } from "lucide-react";
 import { useLocale } from "next-intl";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SEARCH_TRIGGER, SearchTriggerContent } from "./search-trigger";
 import { useRouter } from "@/i18n/navigation";
@@ -20,10 +11,11 @@ import type { Suggestions } from "@/types/api";
 import { cn } from "cn";
 import { labelsOf, materialLabel } from "@/components/product/material-badge";
 import { formatPrice } from "@/lib/money";
+import { useChunk } from "@/lib/use-chunk";
 import type { PhotoSearchLabels } from "./image-search-panel";
 
 // Search by photo (#163) is its own chunk: loaded only when the camera button is pressed.
-const ImageSearchPanel = lazy(() => import("./image-search-panel"));
+const loadPhoto = () => import("./image-search-panel");
 
 export type SearchLabels = {
   open: string;
@@ -80,6 +72,7 @@ export default function SearchDialog({
   const [recent, setRecent] = useState<string[]>(() => (defaultOpen ? readRecent() : []));
   const [active, setActive] = useState(-1);
   const [mode, setMode] = useState<"text" | "photo">("text");
+  const { chunk: photo, request: requestPhoto } = useChunk(loadPhoto);
   const router = useRouter();
   const locale = useLocale();
   const listId = useId();
@@ -103,6 +96,12 @@ export default function SearchDialog({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  async function openPhoto() {
+    setMode("photo");
+    // Without its code the text search stays, and the camera can be pressed again (#555).
+    if (!(await requestPhoto())) setMode("text");
+  }
 
   function changeOpen(next: boolean) {
     if (next) setRecent(readRecent());
@@ -274,7 +273,7 @@ export default function SearchDialog({
           )}
           <button
             type="button"
-            onClick={() => setMode(mode === "photo" ? "text" : "photo")}
+            onClick={() => (mode === "photo" ? setMode("text") : void openPhoto())}
             aria-label={mode === "photo" ? labels.photo.back : labels.photo.open}
             aria-pressed={mode === "photo"}
             className="inline-flex size-11 items-center justify-center rounded-md hover:bg-muted aria-pressed:bg-muted"
@@ -301,15 +300,13 @@ export default function SearchDialog({
 
         {mode === "photo" ? (
           <div className="max-h-[70vh] overflow-y-auto">
-            <Suspense
-              fallback={
-                <div className="flex justify-center p-8">
-                  <Loader2 aria-hidden className="size-5 animate-spin text-muted-foreground" />
-                </div>
-              }
-            >
-              <ImageSearchPanel labels={labels.photo} onNavigate={() => changeOpen(false)} />
-            </Suspense>
+            {photo ? (
+              <photo.default labels={labels.photo} onNavigate={() => changeOpen(false)} />
+            ) : (
+              <div className="flex justify-center p-8">
+                <Loader2 aria-hidden className="size-5 animate-spin text-muted-foreground" />
+              </div>
+            )}
           </div>
         ) : (
           <div className="max-h-[60vh] overflow-y-auto p-2">

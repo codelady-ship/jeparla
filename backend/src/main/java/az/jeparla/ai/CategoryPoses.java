@@ -21,6 +21,11 @@ final class CategoryPoses {
             "destler", ModelPose.HALF_PORTRAIT,
             "broslar", ModelPose.HALF_PORTRAIT);
 
+    /** Pieces worn where no reference pose shows them: their words go to the prompt as they are (#600). */
+    private static final Map<String, String> OWN_TEXTS = Map.of(
+            "ayaq-qolbaqlari", "ankle and bare foot",
+            "zaponkalar", "shirt cuff and wrist");
+
     private CategoryPoses() {
     }
 
@@ -33,6 +38,17 @@ final class CategoryPoses {
             }
         }
         return ModelPose.HALF_PORTRAIT;
+    }
+
+    /** Words for the prompt: where the piece of this category is worn. */
+    static String text(Category category) {
+        for (Category c = category; c != null; c = c.getParent()) {
+            String own = OWN_TEXTS.get(c.getSlug());
+            if (own != null) {
+                return own;
+            }
+        }
+        return text(of(category));
     }
 
     /** Words of the pose for the prompt. */

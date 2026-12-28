@@ -50,7 +50,7 @@ public class AdminPromoService {
     public PromoReportDto report() {
         LocalDate to = LocalDate.now(clock.withZone(BAKU));
         LocalDate from = to.minusMonths(REPORT_MONTHS);
-        return new PromoReportDto(from, to, promo.report(from.atStartOfDay(BAKU).toInstant()));
+        return new PromoReportDto(from, to, promo.report(from, to, from.atStartOfDay(BAKU).toInstant()));
     }
 
     @Transactional(readOnly = true)

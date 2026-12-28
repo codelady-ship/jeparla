@@ -811,6 +811,12 @@
         "GOLD": "gold",
         "SILVER": "silver",
         "DIAMOND": "diamond"
+      },
+      "sell": {
+        "contact": "To sell to the store, contact:",
+        "callOf": "Call {store}",
+        "whatsappOf": "WhatsApp {store}",
+        "message": "Hello! I found {store} on Jeparla. I would like to sell jewelry. Do you buy it?"
       }
     },
     "repairPage": {
@@ -886,11 +892,11 @@
       },
       "sell": {
         "q": "How do I list my store's catalog?",
-        "a": "Apply through Open a store: account, store details, documents and an optional first product. After the store is checked you add products from your dashboard; each product is reviewed before it appears in the catalog."
+        "a": "Apply through Open a store: first the account, then the store details. You send documents from the last screen of the sign-up or later from your dashboard. After the store is checked you add products from your dashboard; each product is reviewed before it appears in the catalog."
       },
       "documents": {
         "q": "How do I upload documents?",
-        "a": "Upload them as PDF, JPG or PNG in the Documents step of the sign-up, or later from your dashboard. Documents are kept in private storage and only the checking team looks at them. Gold, silver and diamond sellers go through a document check; bijouterie sellers are not asked for certificates."
+        "a": "Upload them as PDF, JPG or PNG on the last screen of the sign-up, or later from your dashboard. Documents are kept in private storage and only the checking team looks at them. Gold, silver and diamond sellers go through a document check; bijouterie sellers are not asked for certificates."
       },
       "verified": {
         "q": "What does verification mean?",
@@ -1386,7 +1392,6 @@
       "tooBig": "{name}: the file is larger than {max} MB.",
       "tooMany": "You can add at most {max} files.",
       "later": "After you choose a file, you confirm the declaration and send it. You can also upload documents later from your dashboard, but the check does not start without them.",
-      "fashion": "A store that sells bijouterie and handmade pieces needs no documents. Only the Jeparla team checks the store; the \"Documents checked\" badge is not shown.",
       "mixed": "Documents are needed only for precious metal and stone products.",
       "demo": "In demo mode files are not sent anywhere."
     },
@@ -1458,7 +1463,7 @@
     },
     "models": {
       "title": "Choose your models",
-      "hint": "Your product photos are prepared on the models you choose. Pick as many as you like; you can change them later in your cabinet.",
+      "hint": "The models are made with AI. Your product photos are prepared with AI on the models you choose. Pick as many as you like; you can change them later in your cabinet.",
       "optional": "Optional"
     }
   },
@@ -2269,14 +2274,18 @@
       },
       "storeModels": {
         "title": "Your store's models",
-        "hint": "Your product photos are prepared on the models you choose. Pick as many as you like: several models take turns across your products.",
+        "hint": "The models are made with AI. Your product photos are prepared with AI on the models you choose; a photo made in AI Studio is added to a product only after you approve it. Pick as many as you like: several models take turns across your products.",
         "save": "Save models",
         "saved": "Your store's models were saved.",
         "errors": {
           "store_models": "Pick each model only once.",
           "model_inactive": "A picked model is no longer offered. Choose another model.",
           "server": "That did not work. Try again in a moment.",
-          "unsaved": "The models you picked were not saved. Save them again."
+          "unsaved": "The models you picked were not saved. Save them again.",
+          "sessionExpired": "Your session has expired. Sign in again.",
+          "rateLimited": "Too many attempts in a short time. Try again a little later.",
+          "unavailable": "The server is not answering right now. Try again a little later.",
+          "network": "Could not connect. Check your internet and try again."
         },
         "picker": {
           "count": "Picked: {count} / {total}",
@@ -4414,6 +4423,7 @@
     "admin": {
       "report": "Last 3 months",
       "reportHint": "A customer counts only when both the store and the buyer confirmed. One-sided confirmations are shown separately.",
+      "contactsHint": "Contacts are clicks on the WhatsApp button on the store's product pages and in the cart. They are not customers. The WhatsApp button on the store page and calls are not counted. The source is counted from visits through the store's shared links.",
       "period": "{from} - {to}",
       "noStores": "No store takes promo codes yet.",
       "store": "Store",
@@ -4421,6 +4431,9 @@
       "storeOnly": "Store only",
       "customerOnly": "Customer only",
       "viaInfluencer": "Via influencer",
+      "contacts": "Contacts",
+      "sources": "Came from",
+      "sourceValue": "{source}: {count}",
       "uses": "Sales",
       "noUses": "No promo code sales yet.",
       "customer": "Customer",

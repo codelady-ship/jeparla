@@ -12,7 +12,7 @@ import { cn } from "cn";
 
 export const generateMetadata = () => adminMetadata("promo");
 
-const COUNTS = ["confirmed", "storeOnly", "customerOnly", "viaInfluencer"] as const;
+const COUNTS = ["confirmed", "storeOnly", "customerOnly", "viaInfluencer", "contacts"] as const;
 const empty = "rounded-lg border border-dashed p-6 text-sm text-muted-foreground";
 const scroll = "-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0";
 
@@ -22,8 +22,9 @@ async function Promo({ searchParams }: { searchParams: SP }) {
   await adminContext();
   const raw = Number(first((await searchParams).page));
   const page = Number.isInteger(raw) && raw > 0 ? raw : 0;
-  const [t, format, { report, influencers, uses }] = await Promise.all([
+  const [t, source, format, { report, influencers, uses }] = await Promise.all([
     getTranslations("Promo.admin"),
+    getTranslations("Merchant.share.sources"),
     getFormatter(),
     adminPromo(page),
   ]);
@@ -44,6 +45,7 @@ async function Promo({ searchParams }: { searchParams: SP }) {
           {t("report")}
         </h2>
         <p className="max-w-2xl text-sm text-muted-foreground">{t("reportHint")}</p>
+        <p className="max-w-2xl text-sm text-muted-foreground">{t("contactsHint")}</p>
         {report && (
           <p className="text-sm">{t("period", { from: day(report.from), to: day(report.to) })}</p>
         )}
@@ -51,7 +53,7 @@ async function Promo({ searchParams }: { searchParams: SP }) {
           <p className={empty}>{t("noStores")}</p>
         ) : (
           <div className={scroll} tabIndex={0} role="region" aria-labelledby="report">
-            <table className="w-full min-w-[40rem] text-sm">
+            <table className="w-full min-w-[56rem] text-sm">
               <thead className="text-muted-foreground">
                 <tr className="border-b">
                   <th scope="col" className="py-2 pr-3 text-left font-normal">
@@ -62,6 +64,9 @@ async function Promo({ searchParams }: { searchParams: SP }) {
                       {t(key)}
                     </th>
                   ))}
+                  <th scope="col" className="py-2 pl-4 text-left font-normal">
+                    {t("sources")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -81,6 +86,18 @@ async function Promo({ searchParams }: { searchParams: SP }) {
                         {s[key]}
                       </td>
                     ))}
+                    <td className="py-3 pl-4">
+                      {s.sources.length === 0
+                        ? t("none")
+                        : s.sources
+                            .map((r) =>
+                              t("sourceValue", {
+                                source: source(r.source as "INSTAGRAM"),
+                                count: r.visits,
+                              }),
+                            )
+                            .join(", ")}
+                    </td>
                   </tr>
                 ))}
               </tbody>

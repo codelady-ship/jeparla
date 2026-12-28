@@ -3,7 +3,7 @@
 import { BellRing, Check, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { MaterialBadge, materialLabel } from "@/components/product/material-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,12 @@ import {
   type PriceAlert,
   type PriceAlertSettings,
 } from "@/lib/price-alerts";
+import { useOwnChunk } from "@/lib/use-chunk";
 
 type Load = { status: "loading" } | { status: "error" } | { status: "done"; rows: PriceAlert[] };
 
 /** Browser push (#365): its own chunk, loaded only on the account page. */
-const PushToggle = lazy(() => import("./push-toggle"));
+const loadPush = () => import("./push-toggle");
 
 /**
  * The buyer's price targets on the account page (#359): each with the price now, whether it
@@ -36,6 +37,7 @@ export function PriceAlertsManager() {
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [settings, setSettings] = useState<PriceAlertSettings | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const push = useOwnChunk(loadPush);
   const switchId = useId();
   const newsId = useId();
 
@@ -135,9 +137,7 @@ export function PriceAlertsManager() {
           onCheckedChange={(on) => settings && void save({ ...settings, storeNewsEnabled: on })}
         />
       </div>
-      <Suspense fallback={null}>
-        <PushToggle />
-      </Suspense>
+      {push && <push.default />}
 
       {load.status === "loading" ? (
         <div className="flex flex-col gap-3" aria-busy="true">

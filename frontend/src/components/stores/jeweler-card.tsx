@@ -8,7 +8,7 @@ import { StoreJewelerServices } from "./jeweler-services";
 import { StoreMonogram } from "./store-card";
 
 /** A store in a list filtered by service (#401): what it repairs or buys and whom to call. */
-export function JewelerCard({ store }: { store: StoreSummary }) {
+export function JewelerCard({ store, sellTo }: { store: StoreSummary; sellTo?: string | null }) {
   const t = useTranslations("Stores");
   const tp = useTranslations("Product");
   const format = useFormatter();
@@ -43,7 +43,11 @@ export function JewelerCard({ store }: { store: StoreSummary }) {
         </div>
       </div>
       {store.jewelerServices && (
-        <StoreJewelerServices storeName={store.name} services={store.jewelerServices} />
+        <StoreJewelerServices
+          storeName={store.name}
+          services={store.jewelerServices}
+          sellTo={sellTo}
+        />
       )}
     </article>
   );

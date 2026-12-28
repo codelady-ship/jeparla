@@ -1,10 +1,10 @@
 "use client";
 
 import { Play, Sparkles, Video } from "lucide-react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { useChunk } from "@/lib/use-chunk";
 import { cn } from "@/lib/utils";
 
 /** The clip of a product as the gallery shows it; `length` is already text ("0:08"). */
@@ -28,9 +28,7 @@ export type VideoLabels = {
   fromPhotos: string;
 };
 
-const VideoPlayer = dynamic(() => import("./video-player").then((m) => m.VideoPlayer), {
-  ssr: false,
-});
+const loadPlayer = () => import("./video-player");
 
 /**
  * The video frame of the product gallery (#117): the cover photo as the poster and a play
@@ -60,6 +58,13 @@ export function VideoSlide({
 }) {
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const { chunk, request } = useChunk(loadPlayer);
+
+  async function start() {
+    setStarted(true);
+    // The player's file did not come: the button is there for another try (#555).
+    if (!(await request())) setStarted(false);
+  }
 
   return (
     <div className="absolute inset-0 bg-muted">
@@ -75,13 +80,15 @@ export function VideoSlide({
       )}
       {started ? (
         <>
-          <VideoPlayer
-            url={video.url}
-            contentType={video.contentType}
-            label={labels.label}
-            active={active}
-            onPlaying={() => setPlaying(true)}
-          />
+          {chunk && (
+            <chunk.VideoPlayer
+              url={video.url}
+              contentType={video.contentType}
+              label={labels.label}
+              active={active}
+              onPlaying={() => setPlaying(true)}
+            />
+          )}
           <p className="sr-only" role="status" hidden={playing}>
             {labels.loading}
           </p>
@@ -89,7 +96,7 @@ export function VideoSlide({
       ) : (
         <button
           type="button"
-          onClick={() => setStarted(true)}
+          onClick={() => void start()}
           aria-label={labels.play}
           tabIndex={active ? undefined : -1}
           className="group/play absolute inset-0 grid cursor-pointer place-items-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"

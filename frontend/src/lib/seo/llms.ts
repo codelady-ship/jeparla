@@ -3,7 +3,7 @@ import en from "../../../messages/en.json";
 import ru from "../../../messages/ru.json";
 import { GUIDES_PATH, guidePath, listGuides } from "@/lib/guides";
 import { FOUNDER } from "@/lib/seo/json-ld";
-import { REPAIR_PATH } from "@/lib/stores/services";
+import { offersService, REPAIR_PATH } from "@/lib/stores/services";
 import type { Category, StoreSummary } from "@/types/api";
 
 const FAQ = ["what", "buy", "price", "verified", "sell"] as const;
@@ -18,14 +18,24 @@ const LANGS = [
 const FOUNDER_LINE = `Built and run by ${FOUNDER.name} (${FOUNDER.url}).`;
 
 /** Key pages of one language as llms.txt link lines. */
-function keyPages(site: string, code: string, m: (typeof LANGS)[number][2]): string[] {
+function keyPages(
+  site: string,
+  code: string,
+  m: (typeof LANGS)[number][2],
+  repairs: boolean,
+): string[] {
   return [
     `- [${m.Nav.home}](${site}/${code}): ${m.Metadata.description}`,
     `- [${m.Catalog.title}](${site}/${code}/products): ${m.Catalog.description}`,
     `- [${m.Categories.title}](${site}/${code}/categories): ${m.Categories.description}`,
     `- [${m.Collections.title}](${site}/${code}/collections): ${m.Collections.description}`,
     `- [${m.Stores.title}](${site}/${code}/stores): ${m.Stores.description}`,
-    `- [${m.Stores.repairPage.title}](${site}/${code}${REPAIR_PATH}): ${m.Stores.repairPage.description}`,
+    // As in the sitemap: listed once a store offers repairs (#443).
+    ...(repairs
+      ? [
+          `- [${m.Stores.repairPage.title}](${site}/${code}${REPAIR_PATH}): ${m.Stores.repairPage.description}`,
+        ]
+      : []),
     `- [${m.PricesPage.title}](${site}/${code}/prices): ${m.PricesPage.description}`,
     `- [${m.PricesMonthly.title}](${site}/${code}/prices/monthly): ${m.PricesMonthly.description}`,
     `- [${m.Guides.title}](${site}/${code}${GUIDES_PATH}): ${m.Guides.description}`,
@@ -47,7 +57,8 @@ function guideLines(site: string, code: (typeof LANGS)[number][0], answers: bool
  * /llms.txt content (llmstxt.org), built from the same messages the site shows, so AI
  * assistants read exactly what visitors read. No figures that are not on the site.
  */
-export function buildLlmsTxt(site: string): string {
+export function buildLlmsTxt(site: string, stores: StoreSummary[]): string {
+  const repairs = stores.some((s) => offersService(s, "REPAIR"));
   const out: string[] = [
     "# Jeparla",
     "",
@@ -59,7 +70,7 @@ export function buildLlmsTxt(site: string): string {
     "",
   ];
   for (const [code, label, m] of LANGS) {
-    out.push(`## ${label} (${code})`, "", ...keyPages(site, code, m), "");
+    out.push(`## ${label} (${code})`, "", ...keyPages(site, code, m, repairs), "");
     out.push(`### ${m.Guides.title}`, "", ...guideLines(site, code, false), "");
     for (const k of FAQ) out.push(`### ${m.About.faq[k].q}`, "", m.About.faq[k].a, "");
   }
@@ -92,10 +103,11 @@ export function buildLlmsFullTxt(
     FOUNDER_LINE,
     "",
   ];
+  const repairs = data.stores.some((s) => offersService(s, "REPAIR"));
   const roots = data.categories.filter((c) => c.parentId === null);
   for (const [code, label, m] of LANGS) {
     out.push(`## ${label} (${code})`, "", m.About.lead, "", m.About.how, "");
-    out.push(`### ${m.Nav.home}`, "", ...keyPages(site, code, m), "");
+    out.push(`### ${m.Nav.home}`, "", ...keyPages(site, code, m, repairs), "");
     out.push(`### ${m.About.faqTitle}`, "");
     for (const k of FAQ) out.push(`#### ${m.About.faq[k].q}`, "", m.About.faq[k].a, "");
     out.push(`### ${m.PricesPage.methodTitle}`, "");

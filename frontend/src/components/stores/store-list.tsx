@@ -58,6 +58,18 @@ export async function StoreList({
     ...joined,
     ...sampleStoresFor(prepared, { q, city, service }).map(asStoreSummary),
   ];
+  // Who buys gold is asked by the store's own number, which is on its page, not in the list (#443).
+  const numbers =
+    service === "buy"
+      ? new Map(
+          await Promise.all(
+            joined.map(async ({ slug }) => {
+              const store = await api.getStore(slug).catch(() => null);
+              return [slug, store?.whatsapp] as const;
+            }),
+          ),
+        )
+      : undefined;
   const cities = [...new Set([...all, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
     a.localeCompare(b, locale),
   );
@@ -188,7 +200,7 @@ export async function StoreList({
           {stores.map((s, i) =>
             service ? (
               <li key={s.slug}>
-                <JewelerCard store={s} />
+                <JewelerCard store={s} sellTo={numbers && (numbers.get(s.slug) ?? null)} />
               </li>
             ) : i < 6 ? (
               <li key={s.slug}>

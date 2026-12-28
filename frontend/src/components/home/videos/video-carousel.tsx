@@ -44,6 +44,7 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
   const [held, setHeld] = useState(false);
   const [inView, setInView] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const hover = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // The feed can shrink between two visits of the same page.
@@ -113,6 +114,8 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
     setMuted(false);
     setMounted(true);
     setWatching("pinned");
+    // The pressed button goes away: a keyboard stays at the player (#570).
+    frame.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -135,8 +138,10 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
         >
           {/* One height for all videos, so the page does not jump when a wide one comes. */}
           <div
+            ref={frame}
+            tabIndex={-1}
             className={cn(
-              "flex w-full items-center justify-center",
+              "flex w-full items-center justify-center outline-none",
               anyShort && "h-[calc(min(100vw-2*var(--gutter-page),20rem)*16/9)]",
             )}
           >
@@ -166,7 +171,7 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
                 sizes={POSTER_SIZES}
                 className="object-cover"
               />
-              {mounted ? (
+              {mounted && (
                 <YouTubePlayer
                   id={video.id}
                   title={video.title}
@@ -175,14 +180,21 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
                   rate={rate}
                   onEnded={() => show(at + 1, many)}
                 />
-              ) : (
+              )}
+              {/* Over a player that only the resting mouse started too: a click there turns the sound on. */}
+              {!(mounted && watching === "pinned") && (
                 <button
                   type="button"
                   onClick={play}
                   aria-label={t("play", { title: video.title })}
                   className="group absolute inset-0 flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
                 >
-                  <span className="flex size-16 items-center justify-center rounded-full bg-scene-deep/75 text-scene-ivory transition-transform duration-200 group-hover:scale-105">
+                  <span
+                    className={cn(
+                      "flex size-16 items-center justify-center rounded-full bg-scene-deep/75 text-scene-ivory transition-transform duration-200 group-hover:scale-105",
+                      mounted && watching && "invisible",
+                    )}
+                  >
                     <Play aria-hidden className="ml-1 size-7 fill-current" />
                   </span>
                 </button>

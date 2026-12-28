@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+import az from "../messages/az.json";
 import { allowRefusedFiles, expect, test, waitForHydration } from "./fixtures";
 
 /**
@@ -41,3 +43,33 @@ for (const [name, button] of [
     }).toPass({ timeout: 20_000 });
   });
 }
+
+/** Refuses every script asked for from now on; returns how many were. */
+async function refuseScripts(page: Page) {
+  let refused = 0;
+  await page.route(/\.js(\?|$)/, (route) => {
+    refused++;
+    return route.abort();
+  });
+  return () => refused;
+}
+
+test("the search window survives a missing photo search (#555)", async ({ page }) => {
+  allowRefusedFiles();
+  await page.goto("/az", { waitUntil: "networkidle" });
+  const opener = page
+    .getByRole("button", { name: /^Axtarış/ })
+    .filter({ visible: true })
+    .first();
+  await waitForHydration(opener);
+  await opener.click();
+  const dialog = page.getByRole("dialog");
+  const camera = dialog.getByRole("button", { name: az.Search.photo.open });
+  await expect(camera).toBeVisible();
+  const refused = await refuseScripts(page);
+  await camera.click();
+  await page.waitForTimeout(1500);
+  expect(refused()).toBeGreaterThan(0);
+  await expect(camera).toHaveAttribute("aria-pressed", "false");
+  await expect(dialog.getByRole("combobox")).toBeVisible();
+});

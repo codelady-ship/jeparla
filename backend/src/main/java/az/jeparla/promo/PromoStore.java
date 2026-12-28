@@ -4,12 +4,17 @@ import az.jeparla.promo.dto.AdminPromoUseDto;
 import az.jeparla.promo.dto.InfluencerDto;
 import az.jeparla.promo.dto.MerchantPromoUseDto;
 import az.jeparla.promo.dto.PromoReportRowDto;
+import az.jeparla.promo.dto.PromoSourceDto;
 import az.jeparla.promo.dto.PromoStoreDto;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -145,22 +150,44 @@ class PromoStore {
                 instant(rs, "customer_confirmed_at"), instant(rs, "created_at")), limit, offset);
     }
 
-    /** Every store that takes codes or had one used since {@code since}. */
-    List<PromoReportRowDto> report(Instant since) {
+    /**
+     * Every store that takes codes, had one used or was contacted from {@code from} to {@code to} (both included). A sale
+     * belongs to the day it reached its present state: a confirmed one to its second confirmation (#442).
+     */
+    List<PromoReportRowDto> report(LocalDate from, LocalDate to, Instant since) {
+        Map<Long, List<PromoSourceDto>> sources = new HashMap<>();
+        jdbc.query("""
+                SELECT store_id, source, sum(visits) AS visits FROM store_referral_counts
+                WHERE day BETWEEN ? AND ? GROUP BY store_id, source HAVING sum(visits) > 0
+                ORDER BY visits DESC, source
+                """, rs -> {
+            sources.computeIfAbsent(rs.getLong("store_id"), id -> new ArrayList<>())
+                    .add(new PromoSourceDto(rs.getString("source"), rs.getLong("visits")));
+        }, from, to);
         return jdbc.query("""
-                SELECT s.id, s.name,
+                WITH contacts AS (
+                    SELECT p.store_id, sum(c.clicks) AS clicks
+                    FROM product_contact_clicks c JOIN products p ON p.id = c.product_id
+                    WHERE c.day BETWEEN ? AND ? GROUP BY p.store_id)
+                SELECT s.id, s.name, COALESCE(max(k.clicks), 0) AS contacts,
                        count(u.id) FILTER (WHERE u.store_confirmed_at IS NOT NULL
                            AND u.customer_confirmed_at IS NOT NULL) AS confirmed,
                        count(u.id) FILTER (WHERE u.customer_confirmed_at IS NULL) AS store_only,
                        count(u.id) FILTER (WHERE u.store_confirmed_at IS NULL) AS customer_only,
                        count(u.id) FILTER (WHERE u.store_confirmed_at IS NOT NULL
                            AND u.customer_confirmed_at IS NOT NULL AND u.influencer_id IS NOT NULL) AS via_influencer
-                FROM stores s LEFT JOIN promo_uses u ON u.store_id = s.id AND u.created_at >= ?
-                WHERE u.id IS NOT NULL OR EXISTS (SELECT 1 FROM promo_stores p WHERE p.store_id = s.id AND p.enabled)
-                GROUP BY s.id, s.name ORDER BY confirmed DESC, s.name, s.id
+                FROM stores s LEFT JOIN contacts k ON k.store_id = s.id
+                LEFT JOIN promo_uses u ON u.store_id = s.id
+                    AND GREATEST(u.store_confirmed_at, u.customer_confirmed_at) >= ?
+                WHERE u.id IS NOT NULL OR k.clicks > 0
+                   OR EXISTS (SELECT 1 FROM promo_stores p WHERE p.store_id = s.id AND p.enabled)
+                   OR EXISTS (SELECT 1 FROM store_referral_counts r
+                              WHERE r.store_id = s.id AND r.visits > 0 AND r.day BETWEEN ? AND ?)
+                GROUP BY s.id, s.name ORDER BY confirmed DESC, contacts DESC, s.name, s.id
                 """, (rs, n) -> new PromoReportRowDto(rs.getLong("id"), rs.getString("name"), rs.getLong("confirmed"),
-                rs.getLong("store_only"), rs.getLong("customer_only"), rs.getLong("via_influencer")),
-                timestamp(since));
+                rs.getLong("store_only"), rs.getLong("customer_only"), rs.getLong("via_influencer"),
+                rs.getLong("contacts"), sources.getOrDefault(rs.getLong("id"), List.of())),
+                from, to, timestamp(since), from, to);
     }
 
     Optional<Long> activeInfluencer(String code) {

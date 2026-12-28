@@ -22,14 +22,18 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * AI Studio end to end with a stand-in provider (#55): queue, worker, review, approval as a new photo marked
@@ -275,6 +279,57 @@ class AiStudioApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.code").value("ai.job_state"));
         mvc.perform(delete("/api/v1/merchant/ai/jobs/" + jobId).with(ready.seller().token()))
                 .andExpect(status().isNoContent());
+    }
+
+    /** Sends the decision while another request holds the store, which then leaves {@code status} (#410). */
+    private MockHttpServletResponse decidedDuring(Ready ready, long jobId, String status,
+            MockHttpServletRequestBuilder request) throws Exception {
+        CompletableFuture<MockHttpServletResponse> response = tx.execute(transaction -> {
+            jdbc.queryForList("SELECT id FROM stores WHERE id = ? FOR UPDATE", ready.seller().storeId());
+            CompletableFuture<MockHttpServletResponse> sent = send(request.with(ready.seller().token()));
+            awaitOneWaiting();
+            jdbc.update("UPDATE ai_jobs SET status = ? WHERE id = ?", status, jobId);
+            return sent;
+        });
+        return response.get(30, TimeUnit.SECONDS);
+    }
+
+    private long attemptsToday(Ready ready) {
+        return jdbc.queryForObject("SELECT coalesce(sum(attempts), 0) FROM ai_usage WHERE store_id = ?", Long.class,
+                ready.seller().storeId());
+    }
+
+    @Test
+    void aSecondRetryAtTheSameTimeIsRefusedAndCostsNoAttempt() throws Exception {
+        Ready ready = product();
+        long jobId = queued(ready);
+        StandInProvider.NEXT_FAILURE.set(new ImageGenerationException(ImageGenerationException.PROVIDER_ERROR, "x"));
+        worker.run();
+        long before = attemptsToday(ready);
+
+        MockHttpServletResponse second = decidedDuring(ready, jobId, "QUEUED",
+                post("/api/v1/merchant/ai/jobs/" + jobId + "/retry"));
+
+        assertThat(second.getStatus()).isEqualTo(409);
+        assertThat(second.getContentAsString()).contains("ai.job_state");
+        assertThat(attemptsToday(ready)).isEqualTo(before);
+        jdbc.update("UPDATE ai_jobs SET status = 'CANCELLED' WHERE id = ?", jobId);
+    }
+
+    @Test
+    void aSecondApprovalAtTheSameTimeIsRefusedAndAddsNoPhoto() throws Exception {
+        Ready ready = product();
+        long jobId = queued(ready);
+        worker.run();
+        long asset = jdbc.queryForObject("SELECT id FROM ai_assets WHERE job_id = ?", Long.class, jobId);
+
+        MockHttpServletResponse second = decidedDuring(ready, jobId, "APPROVED",
+                json(post("/api/v1/merchant/ai/jobs/" + jobId + "/approve"), "{\"assetId\": " + asset + "}"));
+
+        assertThat(second.getStatus()).isEqualTo(409);
+        assertThat(second.getContentAsString()).contains("ai.job_state");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_images WHERE product_id = ?", Long.class,
+                ready.productId())).isOne();
     }
 
     @Test
