@@ -12,7 +12,7 @@ const load = () => import("./report-dialog");
  * The complaint button. The form is its own chunk, loaded when the button is pointed at, focused
  * or pressed, so the product page does not ship it with the first load (script budget).
  */
-export function ReportButton({ labels }: { labels: ReportLabels }) {
+export function ReportButton({ productId, labels }: { productId: number; labels: ReportLabels }) {
   const [armed, setArmed] = useState(false);
   const { chunk, request } = useChunk(load);
   const open = async () => {
@@ -37,5 +37,5 @@ export function ReportButton({ labels }: { labels: ReportLabels }) {
   );
   if (!armed || !chunk) return button;
   const Dialog = chunk.ReportDialog;
-  return <Dialog labels={labels} defaultOpen />;
+  return <Dialog productId={productId} labels={labels} defaultOpen />;
 }
