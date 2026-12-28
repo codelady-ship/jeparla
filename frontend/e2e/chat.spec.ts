@@ -298,6 +298,38 @@ test.describe("seller chat", () => {
     // The site's header and footer are out of the way, also for the keyboard.
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
   });
+
+  test("dark theme and the other languages at 360 px", async ({ page }) => {
+    test.skip(!isPhone(page));
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.addInitScript(() => localStorage.setItem("jeparla-theme", "dark"));
+    await stubApi(page);
+    await signIn(page);
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    const hand = new Hand(page);
+    await hand.photo(PHOTOS[0]);
+    await hand.say("Qızıl üzük 585, 3,2 q, 450 azn");
+    await expect(page.getByText("Bu nədir?")).toBeVisible();
+    await expectNoA11yViolations(page);
+    await shot(page, "11-dark");
+    for (const path of [
+      "/en/sell/chat",
+      "/ru/sell/chat",
+      "/en/merchant/chat",
+      "/ru/merchant/chat",
+    ]) {
+      await page.goto(path);
+      const title = page.getByRole("heading", { level: 1 });
+      await waitForHydration(page.getByRole("textbox").last());
+      await expectNoA11yViolations(page);
+      // The title is whole, not cut with dots.
+      expect(
+        await title.evaluate((el) => el.scrollWidth - el.clientWidth),
+        path,
+      ).toBeLessThanOrEqual(0);
+      await shot(page, `12-dark${path.replaceAll("/", "-")}`);
+    }
+  });
 });
 
 async function signIn(page: Page) {
