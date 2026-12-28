@@ -34,8 +34,9 @@ export type SampleStore = {
   name: string;
   city: string | null;
   address: string | null;
-  instagram: string;
-  instagramUrl: string;
+  /** Null for a store whose own catalog names no page. */
+  instagram: string | null;
+  instagramUrl: string | null;
   /** The number of its public Instagram page, E.164; null when the page has none. */
   whatsapp: string | null;
   sellerKind: SellerKind;
@@ -44,6 +45,9 @@ export type SampleStore = {
   joined?: boolean;
   products: SampleProduct[];
 };
+
+/** GET /search/samples: a product of a prepared page that a search finds. */
+export type FoundSample = { store: string; ref: string };
 
 /** What a take-over link opens in the chat. */
 export type SampleInvite = {
@@ -111,4 +115,53 @@ export type SampleImportResult = {
     missing: { productId: number; sha256: string; position: number; aiGenerated: boolean }[];
     missingVideos: { productId: number; sha256: string; aiGenerated: boolean }[];
   }[];
+};
+
+type Cells<K extends string> = Record<K, string | null>;
+type SampleFileCell = { sha256: string; aiGenerated: boolean };
+
+/** A page in the form of an import: what the server has now. */
+export type SampleStoreCells = Cells<
+  | "slug"
+  | "name"
+  | "instagram"
+  | "whatsapp"
+  | "city"
+  | "address"
+  | "kind"
+  | "descriptionAz"
+  | "descriptionEn"
+  | "descriptionRu"
+> & {
+  products: (Cells<
+    | "ref"
+    | "nameAz"
+    | "nameEn"
+    | "nameRu"
+    | "descriptionAz"
+    | "descriptionEn"
+    | "descriptionRu"
+    | "category"
+    | "metal"
+    | "material"
+    | "fineness"
+    | "weightGrams"
+    | "size"
+    | "price"
+    | "postUrl"
+    | "postDate"
+  > & { images: SampleFileCell[]; video: SampleFileCell | null })[];
+};
+
+/** Whether the store of the admin's files is here already (`SampleMatchDto`). */
+export type SampleMatch = {
+  state: "NEW" | "SAME" | "UNSURE" | "JOINED_NAME" | "JOINED";
+  slug: string;
+  /** A free address when the admin says that it is another store. */
+  otherSlug: string | null;
+  name: string | null;
+  id: number | null;
+  status: AdminSampleStore["status"] | null;
+  page: SampleStoreCells | null;
+  products: number[];
 };

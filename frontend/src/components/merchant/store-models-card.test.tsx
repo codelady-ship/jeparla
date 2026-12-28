@@ -61,6 +61,7 @@ describe("StoreModelsCard (#496)", () => {
 
   it("has every text in az, en and ru", () => {
     for (const m of [en, ru]) {
+      expect(Object.keys(m.Merchant.profile.storeModels.errors)).toEqual(Object.keys(t.errors));
       expect(Object.keys(m.Merchant.profile.storeModels.picker)).toEqual(Object.keys(t.picker));
       expect(Object.keys(m.Sell.models)).toEqual(Object.keys(az.Sell.models));
     }
@@ -82,18 +83,21 @@ describe("StoreModelsCard (#496)", () => {
     );
   });
 
-  it("shows why a pick was refused", async () => {
+  it.each([
+    ["ai.store_models", 400, t.errors.store_models],
+    ["ai.model_inactive", 400, t.errors.model_inactive],
+    ["sessionExpired", 401, t.errors.sessionExpired],
+    ["unavailable", 503, t.errors.unavailable],
+    ["Qısa müddətdə çox cəhd edilib.", 429, "Qısa müddətdə çox cəhd edilib."],
+    ["unknown.code", 400, t.errors.server],
+  ])("shows why saving failed: %s", async (form, status, text) => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          Response.json({ errors: { form: "ai.model_inactive" } }, { status: 400 }),
-        ),
+      vi.fn().mockResolvedValue(Response.json({ errors: { form } }, { status })),
     );
     renderCard();
     fireEvent.click(screen.getByRole("checkbox", { name: "Model 2" }));
     fireEvent.click(screen.getByRole("button", { name: t.save }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(t.errors.model_inactive);
+    expect(await screen.findByRole("alert")).toHaveTextContent(text);
   });
 });

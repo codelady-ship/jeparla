@@ -85,6 +85,12 @@ export function SellerWizard({
   const step = Math.min(Math.max(requested, minStep), firstOpenStep(done), STEPS);
   const titles = STEP_KEYS.map((n) => t(`steps.${n}.title`));
 
+  // In the cabinet there is no store yet, so a finished draft belongs to another sign-up in this
+  // browser: its store name and sent documents are not this seller's (#577, #579).
+  useEffect(() => {
+    if (cabinet && sellerDraft.get().submitted) sellerDraft.clear();
+  }, [cabinet]);
+
   // Move focus to the new step's heading so screen readers start there.
   const lastStep = useRef(step);
   useEffect(() => {
@@ -117,10 +123,7 @@ export function SellerWizard({
     return ta("errors.server");
   };
 
-  // In the cabinet there is no store yet, so a draft finished by an earlier sign-up is open again:
-  // a finished one keeps no address, VOEN or phone (#577).
-  const update = (fn: (d: SellerDraft) => SellerDraft) =>
-    sellerDraft.update((d) => fn(cabinet ? { ...d, submitted: false } : d));
+  const update = sellerDraft.update;
   const goTo = (n: number) => {
     setErrors({});
     if (!cabinet) router.push(`/sell?step=${n}`, { scroll: false });

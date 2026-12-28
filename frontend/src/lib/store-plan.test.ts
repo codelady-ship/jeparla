@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, bakuDay, daysLeft, freeEnd, matchesPlan, planSchema } from "./store-plan";
+import { addMonths, bakuDay, daysLeft, freeEnd, matchesPlan, planSchemaFor } from "./store-plan";
 
 describe("store plan (#397)", () => {
   it("counts days and months on the Baku calendar", () => {
@@ -28,9 +28,12 @@ describe("store plan (#397)", () => {
 
   it("refuses a past premium end and a mistyped year, but not a past free end", () => {
     const yesterday = bakuDay(new Date(Date.now() - 86_400_000));
+    const ended = bakuDay(new Date(Date.now() - 5 * 86_400_000));
     const ok = (plan: string, planEndsOn: string) =>
-      planSchema.safeParse({ plan, planEndsOn }).success;
+      planSchemaFor({ plan: "PREMIUM", planEndsOn: ended }).safeParse({ plan, planEndsOn }).success;
     expect(ok("PREMIUM", yesterday)).toBe(false);
+    // Saved as it is: only the request is closed (#416).
+    expect(ok("PREMIUM", ended)).toBe(true);
     expect(ok("PREMIUM", bakuDay(new Date()))).toBe(true);
     expect(ok("FREE", yesterday)).toBe(true);
     expect(ok("FREE", "2207-01-15")).toBe(false);

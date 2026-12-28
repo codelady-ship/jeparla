@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MerchantProductRow } from "@/types/merchant";
 import az from "../../../messages/az.json";
 import { ProductDeleteButton } from "./product-delete-button";
@@ -119,4 +119,43 @@ it("goes back to the list after a delete on the edit page", async () => {
   fireEvent.click(deleteButtons("Sınaq boyunbağı")[0]);
   confirm();
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/merchant/products"));
+});
+
+describe("why a change failed (#409)", () => {
+  const failWith = (form: string, status: number) =>
+    fetchMock.mockResolvedValue(Response.json({ errors: { form } }, { status }));
+  const draft = () =>
+    renderIn(
+      <ProductTable rows={[row(3, "Qaralama", "DRAFT")]} initialQuery="" initialStatus="ALL" />,
+    );
+
+  it("shows the backend's own sentence for a status change", async () => {
+    failWith("Məhsul indi dəyişdirilir.", 409);
+    table();
+    fireEvent.click(screen.getAllByRole("button", { name: "Gizlət: Sınaq üzük" })[0]);
+    await waitFor(() => expect(show).toHaveBeenCalledWith("Məhsul indi dəyişdirilir."));
+  });
+
+  it("shows the limit when sending drafts to review", async () => {
+    failWith("Qısa müddətdə çox cəhd edilib.", 429);
+    draft();
+    fireEvent.click(screen.getByRole("button", { name: t.bulkReview.replace("{count}", "1") }));
+    await waitFor(() => expect(show).toHaveBeenCalledWith("Qısa müddətdə çox cəhd edilib."));
+  });
+
+  it("never shows a bare key for bulk prices", async () => {
+    failWith("unavailable", 503);
+    draft();
+    fireEvent.change(screen.getByLabelText(t.bulkPricing.mode), { target: { value: "FIXED" } });
+    fireEvent.submit(screen.getByLabelText(t.bulkPricing.mode).closest("form")!);
+    expect(await screen.findByText(az.Merchant.errors.unavailable)).toBeInTheDocument();
+    expect(screen.queryByText("unavailable")).toBeNull();
+  });
+
+  it("falls back to the general text for an unknown reason", async () => {
+    failWith("server", 500);
+    table();
+    fireEvent.click(screen.getAllByRole("button", { name: "Gizlət: Sınaq üzük" })[0]);
+    await waitFor(() => expect(show).toHaveBeenCalledWith(t.toggleFailed));
+  });
 });

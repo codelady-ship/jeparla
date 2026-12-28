@@ -65,4 +65,27 @@ describe("PlanButton (#397)", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/stores/4/plan");
     expect(fetchMock.mock.calls[0][1]?.method).toBe("PUT");
   });
+
+  it("closes the request of a store whose premium has ended without a new date (#416)", async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      Response.json({ ...JSON.parse(String(init?.body)), planRequestedAt: null }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <NextIntlClientProvider locale="en" messages={{ Admin: messages.Admin }}>
+        <PlanButton store={{ ...store, plan: "PREMIUM" }} today={today} onChange={onChange} />
+      </NextIntlClientProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Change plan: Store" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith({
+        plan: "PREMIUM",
+        planEndsOn: "2026-10-01",
+        planRequestedAt: null,
+      }),
+    );
+  });
 });

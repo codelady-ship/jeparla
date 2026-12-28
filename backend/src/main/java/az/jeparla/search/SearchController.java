@@ -5,6 +5,7 @@ import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
 import az.jeparla.common.web.CachePolicy;
 import az.jeparla.product.dto.ProductQuery;
+import az.jeparla.search.dto.FoundSampleDto;
 import az.jeparla.search.dto.SearchResultDto;
 import az.jeparla.search.dto.SuggestionsDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,6 +18,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -85,5 +87,21 @@ public class SearchController {
             HttpServletRequest request) {
         rateLimits.check(RateLimitPolicy.SEARCH_IP, IpAddresses.rateLimitKey(request.getRemoteAddr()));
         return ResponseEntity.ok().cacheControl(CachePolicy.CATALOG).body(search.suggest(q));
+    }
+
+    @GetMapping("/samples")
+    @Operation(summary = "Products of the prepared store pages a search finds",
+            description = "Matched like the products of /search (synonyms, typos, bijouterie). Only their store and"
+                    + " number: GET /sample-stores has the products that are public. Never cached: a page that is"
+                    + " taken down is gone at once. Blank q: empty.")
+    @ApiResponse(responseCode = "200", description = "Store and number of each match, best first")
+    @ApiResponse(responseCode = "400", description = "Query too long (ProblemDetail with errors)")
+    @ApiResponse(responseCode = "429", description = "Too many searches from this address")
+    public List<FoundSampleDto> samples(
+            @Parameter(description = Q_DESCRIPTION)
+            @RequestParam(required = false) @Size(max = ProductQuery.MAX_QUERY_LENGTH) String q,
+            HttpServletRequest request) {
+        rateLimits.check(RateLimitPolicy.SEARCH_IP, IpAddresses.rateLimitKey(request.getRemoteAddr()));
+        return search.samples(q);
     }
 }

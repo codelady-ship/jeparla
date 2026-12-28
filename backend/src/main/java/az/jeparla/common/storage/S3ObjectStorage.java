@@ -256,6 +256,12 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     }
 
     @Override
+    public void putStaged(String key, byte[] bytes, String contentType) {
+        client.putObject(PutObjectRequest.builder().bucket(privateBucket).key(STAGING_PREFIX + key)
+                .contentType(contentType).contentLength((long) bytes.length).build(), RequestBody.fromBytes(bytes));
+    }
+
+    @Override
     public void putPrivate(String key, byte[] bytes, String contentType) {
         if (key.startsWith(STAGING_PREFIX)) {
             throw new IllegalArgumentException("Not a private object key: " + key);

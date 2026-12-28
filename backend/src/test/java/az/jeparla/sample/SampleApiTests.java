@@ -319,6 +319,29 @@ class SampleApiTests extends MerchantApiTestBase {
     }
 
     @Test
+    void searchFindsPreparedProductsLikeListedOnes() throws Exception {
+        long id = openPage();
+        String ours = "$[?(@.store == '" + slug + "')].ref";
+        // Its name, a typo of it, its category, and a synonym of the category (V11).
+        for (String q : List.of("kulonlu", "kulonlo", "necklaces", "колье", "kulonlu numune")) {
+            mvc.perform(get("/api/v1/search/samples").param("q", q)).andExpect(status().isOk())
+                    .andExpect(jsonPath(ours, contains("01")));
+        }
+        for (String q : List.of("bijuteriya", "kulonlu zzzqqq", "", "  ")) {
+            mvc.perform(get("/api/v1/search/samples").param("q", q)).andExpect(status().isOk())
+                    .andExpect(jsonPath(ours, hasSize(0)));
+        }
+        jdbc.update("UPDATE sample_products SET metal = NULL, fineness = NULL, material = 'STAINLESS_STEEL'"
+                + " WHERE sample_store_id = ?", id);
+        mvc.perform(get("/api/v1/search/samples").param("q", "bijuteriya"))
+                .andExpect(jsonPath(ours, contains("01")));
+
+        jdbc.update("UPDATE sample_products SET hidden_by = 'ADMIN' WHERE sample_store_id = ?", id);
+        mvc.perform(get("/api/v1/search/samples").param("q", "kulonlu")).andExpect(jsonPath(ours, hasSize(0)));
+        mvc.perform(get("/api/v1/search/samples").param("q", "a".repeat(101))).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void aProductThatWaitsForAPhotoAgainIsHiddenUntilItHasOne() throws Exception {
         openPage();
         MvcResult preview = runImport(waitingPackage(true));

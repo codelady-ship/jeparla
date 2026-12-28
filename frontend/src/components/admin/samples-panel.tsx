@@ -28,13 +28,20 @@ import { notices } from "@/lib/notice";
 import { SELLER_KINDS } from "@/types/merchant";
 import type { AdminSampleStore } from "@/types/sample";
 import { AdminDialog, Field, fieldClass, useAdminForm } from "./admin-dialog";
-import { SamplesImport } from "./samples-import";
+import type { ChatOptions } from "@/lib/merchant/chat/understand";
+import { StoreIntake } from "./store-intake";
 
 const API = "/api/admin/sample-stores";
 type Issued = { url: string; expiresAt: string };
 
 /** Sample stores (#646): import, open, hide, delete, and the one-time link that hands a page to its store. */
-export function SamplesPanel({ samples }: { samples: AdminSampleStore[] }) {
+export function SamplesPanel({
+  samples,
+  options,
+}: {
+  samples: AdminSampleStore[];
+  options: ChatOptions;
+}) {
   const t = useTranslations("Admin.samples");
   const router = useRouter();
   const [adding, setAdding] = useState(false);
@@ -87,7 +94,7 @@ export function SamplesPanel({ samples }: { samples: AdminSampleStore[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <SamplesImport />
+      <StoreIntake options={options} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="lg" onClick={() => setAdding(true)}>
           <Plus aria-hidden />
@@ -189,14 +196,18 @@ function SampleItem({
         <dd className="tabular-nums">{s.whatsapp ?? t("none")}</dd>
         <dt className="text-muted-foreground">{t("fields.instagram")}</dt>
         <dd className="min-w-0">
-          <a
-            href={s.page.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-underline break-all"
-          >
-            {s.page.instagram}
-          </a>
+          {s.page.instagramUrl ? (
+            <a
+              href={s.page.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-underline break-all"
+            >
+              {s.page.instagram}
+            </a>
+          ) : (
+            t("none")
+          )}
         </dd>
         {!claimed && (
           <>

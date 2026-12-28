@@ -22,6 +22,8 @@ const CALLS: [method: string, path: RegExp][] = [
   ["POST", /^import$/],
   ["PUT", new RegExp(`^${ID}/status$`)],
   ["PUT", new RegExp(`^${ID}/products/${ID}/status$`)],
+  ["DELETE", new RegExp(`^${ID}/products/${ID}$`)],
+  ["POST", /^intake\/(?:match|table|pdf|pdf\/uploads)$/],
   ["DELETE", new RegExp(`^${ID}$`)],
   ["POST", new RegExp(`^${ID}/link$`)],
   ["DELETE", new RegExp(`^${ID}/link$`)],

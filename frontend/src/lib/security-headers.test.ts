@@ -23,8 +23,13 @@ describe("security headers", () => {
     expect(values["Permissions-Policy"]).toContain("geolocation=(self)");
   });
 
+  it("keep the strict policy of the QR code file", () => {
+    expect(rules[2].source).toBe("/api/merchant/share/qr");
+    expect(rules[2].headers[0].value).toContain("default-src 'none'");
+  });
+
   it("send no Referer from the token pages, after the general rule", () => {
-    const token = rules.slice(2);
+    const token = rules.slice(3);
     expect(token).toHaveLength(TOKEN_PAGES.length);
     for (const rule of token) {
       expect(rule.headers).toEqual([{ key: "Referrer-Policy", value: "no-referrer" }]);

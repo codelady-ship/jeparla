@@ -62,7 +62,7 @@ public class MerchantDraftService {
 
     private static final Logger log = LoggerFactory.getLogger(MerchantDraftService.class);
 
-    static final long MAX_PDF_BYTES = 20L * 1024 * 1024;
+    public static final long MAX_PDF_BYTES = 20L * 1024 * 1024;
     static final int DAILY_DRAFTS = 300;
     static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
     private static final Duration DAY = Duration.ofHours(24);

@@ -12,16 +12,20 @@ import { JewelerContact } from "./jeweler-contact";
 export function StoreJewelerServices({
   storeName,
   services,
+  sellTo,
   className,
 }: {
   storeName: string;
   services: JewelerServices;
+  /** In the list of stores that buy (#443): the store's WhatsApp number, null when it is not known. */
+  sellTo?: string | null;
   className?: string;
 }) {
   const t = useTranslations("Stores.jeweler");
   const format = useFormatter();
   const lines = serviceLines(services, t, format);
-  const contact = services.repairContact;
+  const selling = sellTo !== undefined;
+  const contact = selling ? sellTo && { name: null, phone: sellTo } : services.repairContact;
   return (
     <div className={cn("flex flex-col gap-3 text-sm", className)}>
       <ul className="flex flex-col gap-1.5">
@@ -48,7 +52,8 @@ export function StoreJewelerServices({
         <JewelerContact
           contact={contact}
           storeName={storeName}
-          message={t("message", { store: storeName })}
+          message={t(selling ? "sell.message" : "message", { store: storeName })}
+          selling={selling}
         />
       )}
       <p className="text-xs text-muted-foreground">{t("note")}</p>

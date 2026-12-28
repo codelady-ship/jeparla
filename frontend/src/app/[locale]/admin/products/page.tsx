@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
 import { ModerationList } from "@/components/admin/moderation-list";
 import { pageParam } from "@/components/ui/pager";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PRODUCT_FILTERS, pickStatus, searchParam } from "@/lib/admin/filter";
 import { adminContext } from "@/lib/admin/server";
@@ -17,7 +18,7 @@ async function List({ searchParams }: { searchParams: SP }) {
   const [{ api }, sp] = await Promise.all([adminContext(), searchParams]);
   const q = searchParam(first(sp.q));
   const status = pickStatus(first(sp.status), PRODUCT_FILTERS, "IN_REVIEW");
-  const data = await api.products({ status, q, page: pageParam(sp.page) });
+  const data = await pageOrLast(pageParam(sp.page), (page) => api.products({ status, q, page }));
   return (
     <AdminIntl>
       <ModerationList data={data} initialQuery={q} initialStatus={status} />

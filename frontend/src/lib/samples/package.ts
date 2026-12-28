@@ -104,6 +104,9 @@ const list = (cell: string | undefined) =>
 const hex = (bytes: ArrayBuffer) =>
   Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 
+export const sha256Of = async (file: Blob) =>
+  hex(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
+
 const pathOf = (f: File) => (f.webkitRelativePath || f.name).replaceAll("\\", "/");
 
 /** `old_price_azn` is left out on purpose: a crossed-out price on Jeparla comes from a real campaign only. */
@@ -130,7 +133,7 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
   const take = async (path: string) => {
     const file = byPath.get(root + path);
     if (!file) return null;
-    const sha256 = hex(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
+    const sha256 = await sha256Of(file);
     named.set(sha256, file);
     return sha256;
   };

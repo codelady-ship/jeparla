@@ -818,6 +818,12 @@
         "GOLD": "gold",
         "SILVER": "silver",
         "DIAMOND": "diamond"
+      },
+      "sell": {
+        "contact": "To sell to the store, contact:",
+        "callOf": "Call {store}",
+        "whatsappOf": "WhatsApp {store}",
+        "message": "Hello! I found {store} on Jeparla. I would like to sell jewelry. Do you buy it?"
       }
     },
     "repairPage": {
@@ -893,11 +899,11 @@
       },
       "sell": {
         "q": "How do I list my store's catalog?",
-        "a": "Apply through Open a store: account, store details, documents and an optional first product. After the store is checked you add products from your dashboard; each product is reviewed before it appears in the catalog."
+        "a": "Apply through Open a store: first the account, then the store details. You send documents from the last screen of the sign-up or later from your dashboard. After the store is checked you add products from your dashboard; each product is reviewed before it appears in the catalog."
       },
       "documents": {
         "q": "How do I upload documents?",
-        "a": "Upload them as PDF, JPG or PNG in the Documents step of the sign-up, or later from your dashboard. Documents are kept in private storage and only the checking team looks at them. Gold, silver and diamond sellers go through a document check; bijouterie sellers are not asked for certificates."
+        "a": "Upload them as PDF, JPG or PNG on the last screen of the sign-up, or later from your dashboard. Documents are kept in private storage and only the checking team looks at them. Gold, silver and diamond sellers go through a document check; bijouterie sellers are not asked for certificates."
       },
       "verified": {
         "q": "What does verification mean?",
@@ -1393,7 +1399,6 @@
       "tooBig": "{name}: the file is larger than {max} MB.",
       "tooMany": "You can add at most {max} files.",
       "later": "After you choose a file, you confirm the declaration and send it. You can also upload documents later from your dashboard, but the check does not start without them.",
-      "fashion": "A store that sells bijouterie and handmade pieces needs no documents. Only the Jeparla team checks the store; the \"Documents checked\" badge is not shown.",
       "mixed": "Documents are needed only for precious metal and stone products.",
       "demo": "In demo mode files are not sent anywhere."
     },
@@ -1465,7 +1470,7 @@
     },
     "models": {
       "title": "Choose your models",
-      "hint": "Your product photos are prepared on the models you choose. Pick as many as you like; you can change them later in your cabinet.",
+      "hint": "The models are made with AI. Your product photos are prepared with AI on the models you choose. Pick as many as you like; you can change them later in your cabinet.",
       "optional": "Optional"
     }
   },
@@ -2276,14 +2281,18 @@
       },
       "storeModels": {
         "title": "Your store's models",
-        "hint": "Your product photos are prepared on the models you choose. Pick as many as you like: several models take turns across your products.",
+        "hint": "The models are made with AI. Your product photos are prepared with AI on the models you choose; a photo made in AI Studio is added to a product only after you approve it. Pick as many as you like: several models take turns across your products.",
         "save": "Save models",
         "saved": "Your store's models were saved.",
         "errors": {
           "store_models": "Pick each model only once.",
           "model_inactive": "A picked model is no longer offered. Choose another model.",
           "server": "That did not work. Try again in a moment.",
-          "unsaved": "The models you picked were not saved. Save them again."
+          "unsaved": "The models you picked were not saved. Save them again.",
+          "sessionExpired": "Your session has expired. Sign in again.",
+          "rateLimited": "Too many attempts in a short time. Try again a little later.",
+          "unavailable": "The server is not answering right now. Try again a little later.",
+          "network": "Could not connect. Check your internet and try again."
         },
         "picker": {
           "count": "Picked: {count} / {total}",
@@ -3503,6 +3512,7 @@
       "SAMPLE_STORE_CREATED": "Sample store created",
       "SAMPLE_STORE_OPENED": "Sample page opened on the site",
       "SAMPLE_STORE_HIDDEN": "Sample page hidden",
+      "SAMPLE_PRODUCT_DELETED": "Sample product deleted",
       "SAMPLE_PRODUCT_SHOWN": "Sample product shown on its page",
       "SAMPLE_PRODUCT_HIDDEN": "Sample product hidden",
       "SAMPLE_STORE_DELETED": "Sample store deleted",
@@ -3834,7 +3844,7 @@
       },
       "requestDone": "Done",
       "requestClosed": "The request is closed.",
-      "empty": "No sample stores yet. Choose a package above.",
+      "empty": "No prepared pages yet. Add a store above.",
       "add": "Create a sample store",
       "addText": "Products and photos are added later with a package.",
       "save": "Save",
@@ -3852,45 +3862,6 @@
         "FASHION": "Bijouterie, handmade",
         "MIXED": "Both"
       },
-      "import": {
-        "title": "Import a package",
-        "text": "Choose the folder with stores.csv, products.csv, images and videos. You see what would change first. The same package again makes no duplicates.",
-        "choose": "Choose folder",
-        "reading": "Reading the package",
-        "preview": "Stores in the package",
-        "save": "Import",
-        "progress": "Uploading files: {done} / {total}",
-        "done": "The package is imported. Check the pages and open them on the site.",
-        "nothing": "No changes: this package is already imported.",
-        "filesFailed": "{count} files were not uploaded. Choose the same folder again: only the missing ones are sent.",
-        "state": {
-          "NEW": "New",
-          "CHANGED": "Changed",
-          "SAME": "Same",
-          "CLAIMED": "The store has joined, left as is",
-          "FAILED": "Has errors"
-        },
-        "counts": "{products} products: {created} new, {changed} changed. To upload: photos {photos}, videos {videos}.",
-        "gaps": "Unknown: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
-        "waiting": "Products waiting for a photo: {count}. They are not uploaded.",
-        "problem": "{ref} {field}: {what}",
-        "codes": {
-          "required": "is empty",
-          "tooLong": "is too long",
-          "invalid": "cannot be read",
-          "unknown": "is not a known value",
-          "taken": "a store already has this address",
-          "duplicate": "is repeated",
-          "missing": "the file is not in the folder"
-        },
-        "errors": {
-          "noFiles": "stores.csv and products.csv are not in the folder.",
-          "noStores": "stores.csv is empty.",
-          "unknownStore": "products.csv names a store that is not in stores.csv.",
-          "unreadable": "The package could not be read."
-        },
-        "hidden": "{count, plural, one {# product that was on the page is hidden.} other {# products that were on the page are hidden.}}"
-      },
       "products": "Products: {count}{hidden, plural, =0 {} other {, hidden: #}}",
       "showProduct": "Show",
       "hideProduct": "Hide",
@@ -3900,6 +3871,73 @@
         "ADMIN": "Hidden by an admin",
         "WAITING": "Waits for a new photo, not on the page",
         "NO_PHOTO": "No photo, not on the page"
+      },
+      "intake": {
+        "title": "Add a store",
+        "text": "Choose the store's PDF catalog, its folder or its photos. The details and products are read automatically and the page opens on the site at once. You can choose a folder with several stores.",
+        "files": "Choose a PDF or photos",
+        "folder": "Choose a folder",
+        "reading": "Reading: {name}",
+        "saving": "{name}: uploading files, {done} / {total}",
+        "stay": "Keep this page open until it is done.",
+        "ask": {
+          "NAME": "The store's name was not found. What is it?",
+          "UNSURE": "{name} is on the list, but with other contact details. Is it the same store?",
+          "JOINED_NAME": "A store called {name} has already joined the site. Is this a different store?"
+        },
+        "name": "Store name",
+        "go": "Continue",
+        "same": "The same store",
+        "other": "A different store",
+        "skip": "Do not upload",
+        "results": "Result",
+        "opened": "Open on the site",
+        "updated": "Updated",
+        "hiddenPage": "The page is hidden and not on the site",
+        "view": "View the page",
+        "added": "Products added: {count}. Products in this upload: {all}.",
+        "noContact": "No contact was found, so buyers cannot write to the store. Add WhatsApp or Instagram.",
+        "gaps": "To ask the store: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
+        "filesFailed": "{count, plural, one {# file was} other {# files were}} not uploaded. Choose the same files again: nothing is added twice.",
+        "notesTitle": "Not read or left out ({count})",
+        "notes": {
+          "smallPhoto": "The photo is too small and was left out: {what}",
+          "unclearPage": "It is not clear which details belong to which photo, so the values are empty: page {what}",
+          "noPhoto": "No photo, not added: {what}",
+          "unplaced": "It is not clear which product this belongs to: {what}",
+          "badFile": "Could not be read: {what}",
+          "badVideo": "The video was left out: {what}",
+          "tooMany": "Too many, only the first ones were taken: {what}",
+          "badValue": "The value could not be read and is empty: {what}",
+          "otherPdf": "This PDF was not read, other files were used: {what}"
+        },
+        "edit": "Edit",
+        "save": "Save",
+        "saved": "Changes saved.",
+        "storeInfo": "Store",
+        "undo": "Undo this upload",
+        "undone": "{name}: the upload was undone.",
+        "undoFailed": "The upload could not be fully undone. Try again.",
+        "fields": {
+          "nameAz": "Name (Azerbaijani)",
+          "category": "Category",
+          "metal": "Metal",
+          "material": "Material",
+          "fineness": "Fineness",
+          "weightGrams": "Weight, grams",
+          "size": "Size",
+          "price": "Price, AZN"
+        },
+        "unknown": "Unknown",
+        "failed": "{name}: not uploaded. {why}",
+        "errors": {
+          "empty": "No photo or PDF was found.",
+          "noProducts": "No product was found.",
+          "joined": "This store has already joined the site and manages its own products.",
+          "cell": "The value does not fit: {what}",
+          "unreadable": "The file could not be read.",
+          "package": "The package is incomplete: stores.csv and products.csv are needed."
+        }
       }
     },
     "chats": {
@@ -4738,6 +4776,8 @@
         "network": "No internet connection. Try again.",
         "server": "It could not be sent. Try again in a moment."
       }
-    }
+    },
+    "sourceOwn": "The store has not confirmed this page yet.",
+    "priceOwn": "Check the price with the store."
   }
 }

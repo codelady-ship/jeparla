@@ -17,15 +17,18 @@ const item =
 export default function SignedInMenu({
   session,
   labels,
+  defaultOpen = false,
 }: {
   session: Session;
   labels: AccountLabels;
+  /** The visitor pressed before this code was there. */
+  defaultOpen?: boolean;
 }) {
   const router = useRouter();
   const icon = buttonVariants({ variant: "ghost", size: "icon" });
   const home = homeFor(session.role);
   return (
-    <Menu.Root>
+    <Menu.Root defaultOpen={defaultOpen}>
       <Menu.Trigger className={cn(icon, "rounded-full")} aria-label={labels.account}>
         <span
           aria-hidden
