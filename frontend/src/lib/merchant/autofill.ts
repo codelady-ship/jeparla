@@ -108,10 +108,12 @@ const NEW_PRICE_AFTER =
   /^\s*\(?\s*(?:endirimden\s+sonra|endirim\s+qiymeti|after discount|после скидки)(?!\s*[:\-–—]?\s*\d)/u;
 /** An old price, a discount or a delivery fee. */
 const NOT_THE_PRICE = String.raw`kohne|evvelki|old price|(?<!\p{L})was(?!\p{L})|стар\p{L}*\s+цен|раньше|endirim|discount|скидк|(?:catdirilma|delivery|shipping|доставк)(?!\p{L}*\s+(?:pulsuz|odenissiz|daxil|ile(?!\p{L})|var(?!\p{L}|\s*:)|free|included|бесплатн|включен))`;
-/** A part of the price: "ayda 45 AZN", "ilkin ödəniş 100 AZN", "beh 50 AZN". */
-const INSTALMENT = String.raw`(?<!\p{L})(?:ayda|ayliq|ilkin|avans|beh(?!\p{L}{3})|per month|monthly|deposit|в месяц|ежемесячн|первонач|задаток|аванс)`;
-/** "hissə-hissə 45 AZN"; after the amount it says only how one may pay. */
-const IN_PARTS = String.raw`(?<!\p{L})(?:hisse[\s-]+hisse|taksit|рассрочк|instal?lment)`;
+/** A part of the price: "ayda 45 AZN", "hər ay 45 AZN", "ilkin ödəniş 100 AZN", "beh 50 AZN". */
+const INSTALMENT = String.raw`(?<!\p{L})(?:ayda|ayliq|ayina|her\s+ay(?!\p{L})|ilkin|avans|beh(?!\p{L}{3})|per month|monthly|deposit|в месяц|ежемесячн|первонач|задаток|аванс)`;
+/** "hissə-hissə 45 AZN", "kredit 45 AZN", "12 ay 45 AZN"; after the amount it says only how one may pay. */
+const IN_PARTS = String.raw`(?<!\p{L})(?:hisse[\s-]+hisse|taksit|kredit(?!siz)|кредит|рассрочк|instal?lment)|\d\s*ay\s*[:=x*\-–—]?\s*$`;
+/** "45 AZN/ay", "45 AZN/month". */
+const PER_MONTH_AFTER = /^\s*\/\s*(?:ay|month|mo|мес\p{L}*)(?!\p{L})/u;
 const REGION = String.raw`(?<!\p{L})(?:rayon|bolge|region|район|регион)`;
 const NOT_THE_PRICE_BEFORE = re(
   String.raw`${NOT_THE_PRICE}|${INSTALMENT}|${IN_PARTS}|${REGION}(?!u(?!\p{L}))`,
@@ -151,7 +153,8 @@ function price(text: string): string | null {
       if (/\D/u.test(m[1]) && NUMBERED_BEFORE.test(words)) return null;
       const v = decimal(m[1], m[2]);
       if (!(Number(v) > 0) || v.replace(".", "").length > 10) continue;
-      if (PER_GRAM_BEFORE.test(words) || PER_GRAM_AFTER.test(next)) continue;
+      if (PER_GRAM_BEFORE.test(words) || PER_GRAM_AFTER.test(next) || PER_MONTH_AFTER.test(next))
+        continue;
       const line = lineBefore(text, at);
       if (
         (FROM_AMOUNT.test(next) && DELIVERY.test(line + next)) ||

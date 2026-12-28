@@ -493,6 +493,19 @@ describe("a finished piece never changes unasked (#620)", () => {
     expect(c.said()).toBe("ask.fineness");
   });
 
+  it("asks about another fineness said without a word of correction", () => {
+    const c = start();
+    c.text("750, 5 q");
+    expect(c.values()).toMatchObject({ weight: "5", fineness: "2" });
+    expect(c.said()).toBe("ask.fineness");
+    c.text("750");
+    expect(c.values()).toMatchObject({ weight: "5", fineness: "3" });
+    // Any other number is no reason to ask.
+    const d = start();
+    d.text("5 q, 2 ədəd");
+    expect(d.said()).not.toBe("ask.fineness");
+  });
+
   it("a photo of another piece does not land on the one that waits for its photo", () => {
     const c = chat();
     c.text("Qızıl zəncir 585, 3,2 q, 450 azn");
@@ -517,6 +530,18 @@ describe("an open question loses no text (#623)", () => {
     expect(c.state.items).toHaveLength(2);
     expect(c.values(1)).toMatchObject({ price: "900", weight: "5" });
     expect(c.item(1).photos).toEqual(["p2"]);
+  });
+  it.each(["edit", "remove"] as const)("%s on a card keeps the text and its photo", (type) => {
+    const c = chat();
+    c.text("Qızıl zəncir 585, 3,2 q, 450 azn");
+    c.photos(1, "Gümüş sırğa 925, 5 q, 100 azn");
+    expect(c.said()).toBe("ask.conflict");
+    const first = c.item(0).id;
+    c.run(type === "edit" ? { type, item: first, field: "price" } : { type, item: first });
+    expect(c.said()).toBe(type === "edit" ? "ask.price" : "ask.remove");
+    expect(c.values(0)).toMatchObject({ metal: "GOLD", price: "450" });
+    expect(c.values(1)).toMatchObject({ metal: "SILVER", price: "100" });
+    expect(c.item(1).photos).toEqual(["p1"]);
   });
   it("done instead of an answer keeps the piece", () => {
     const c = chat();

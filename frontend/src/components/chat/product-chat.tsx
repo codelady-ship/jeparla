@@ -14,9 +14,16 @@ import {
   type ChatItem,
   type Message,
 } from "@/lib/merchant/chat/machine";
-import { onForget } from "@/lib/merchant/chat/forget";
+import { useSession } from "@/lib/auth/client";
+import { onForget, timesForgotten } from "@/lib/merchant/chat/forget";
 import { toDraftText, toProductInput } from "@/lib/merchant/chat/product";
-import { EMPTY, openChat, type ChatSession, type RestoredDraft } from "@/lib/merchant/chat/session";
+import {
+  CLOSED,
+  EMPTY,
+  openChat,
+  type ChatSession,
+  type RestoredDraft,
+} from "@/lib/merchant/chat/session";
 import { categoriesFor, finenessesOf, type ChatOptions } from "@/lib/merchant/chat/understand";
 import { act, localPhotos, upload } from "@/lib/merchant/chat/uploads";
 import { sendJson } from "@/lib/merchant/client";
@@ -24,6 +31,7 @@ import type { PartialSave } from "@/lib/merchant/draft";
 import type { VideoSharing } from "@/types/merchant";
 import { Closing, News, type ChatMedia, type ReturnedProduct } from "./after-sending";
 import { Composer, MAX_AT_ONCE, PHOTO_ACCEPT, readPhotos, type PickedPhoto } from "./composer";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Bubble, ChatFrame, Chips, Typing, type ChipOption } from "./frame";
 import { ItemCard, MessagePhotos, PhotoThumb } from "./item-card";
 import { Summary } from "./summary";
@@ -55,8 +63,39 @@ const TYPING_MS = 450;
 
 const ERROR_LOGIN = "sessionExpired";
 
+/**
+ * The chat of the seller who is signed in. A hidden page keeps its state and what the server sent for it, so after a
+ * sign-out it would open the chat again and write it back to the browser (#625): it stays empty until the page was read
+ * again for whoever signs in next.
+ */
 export function ProductChat(props: ProductChatProps) {
-  const { store, options, drafts, draftUrls, news, returned, shareUrl, media } = props;
+  const t = useTranslations("Chat");
+  const session = useSession();
+  const forgotten = useSyncExternalStore(onForget, timesForgotten, () => 0);
+  const [page, setPage] = useState({ store: props.store, forgotten });
+  const signedOut = forgotten > 0 && session.status === "ready" && !session.session;
+  // An answer that was on its way when the seller signed out is not for the next one either.
+  if (page.store !== props.store)
+    setPage({ store: props.store, forgotten: signedOut ? -1 : forgotten });
+  if (page.store === props.store && page.forgotten === forgotten && !signedOut)
+    return <OpenChat key={forgotten} {...props} times={forgotten} />;
+  return (
+    <ChatFrame title={t("title")} backHref="/merchant" backLabel={t("back")} logLabel={t("log")}>
+      <ReadAgain />
+      <Skeleton className="h-20 w-3/4 rounded-2xl" />
+    </ChatFrame>
+  );
+}
+
+/** Effects run only while the page is in sight: a chat that was closed by a sign-out is read from the server again. */
+function ReadAgain() {
+  const router = useRouter();
+  useEffect(() => router.refresh(), [router]);
+  return null;
+}
+
+function OpenChat(props: ProductChatProps & { times: number }) {
+  const { times, store, options, drafts, draftUrls, news, returned, shareUrl, media } = props;
   const t = useTranslations("Chat");
   const tm = useTranslations("Product.metal");
   const errorText = useErrorText();
@@ -67,6 +106,8 @@ export function ProductChat(props: ProductChatProps) {
     // One chat per store in every language: the labels come with the options.
     const key = String(store.id);
     const open = () => {
+      // React may render this alone while the page is hidden, before ProductChat learns of the sign-out.
+      if (timesForgotten() !== times) return CLOSED;
       let s = sessions.get(key);
       if (!s) sessions.set(key, (s = openChat(store.id, store.name, options, drafts)));
       return s;
@@ -74,7 +115,7 @@ export function ProductChat(props: ProductChatProps) {
     return { open, get: () => open().get(), subscribe: (cb: () => void) => open().subscribe(cb) };
     // The chat opens once with what the page had then; later props only bring news.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.id]);
+  }, [store.id, times]);
   const state = useSyncExternalStore(session.subscribe, session.get, () => EMPTY);
   // The seller may have changed what the store sells in its profile since the chat opened.
   useEffect(() => session.open().setOptions(options), [session, options]);

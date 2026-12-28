@@ -229,6 +229,43 @@ test.describe("seller chat", () => {
     );
   });
 
+  test("a sign-out leaves nothing of the chat, also of the page kept behind it (#625)", async ({
+    page,
+  }) => {
+    await stubApi(page);
+    await signIn(page);
+    const hand = new Hand(page);
+    await hand.say("Qızıl zəncir 585, 3,2 q, 450 azn");
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await page.getByRole("link", { name: "Geri", exact: true }).click();
+    await page.waitForURL("**/az/merchant");
+    const keys = () =>
+      page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("jeparla-product")));
+    expect(await keys()).toHaveLength(1);
+    await page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true }).click();
+    await page.getByRole("menuitem", { name: "Çıxış" }).click();
+    await page.waitForURL(/\/az\/?$/);
+    await page.waitForTimeout(1000);
+    expect(await keys()).toEqual([]);
+  });
+
+  test("the Back button after a sign-out opens no page of the cabinet", async ({ page }) => {
+    await signIn(page);
+    await page.getByRole("link", { name: "Geri", exact: true }).click();
+    await page.waitForURL("**/az/merchant");
+    await page.locator('a[href="/az/merchant/products"]').filter({ visible: true }).first().click();
+    await page.waitForURL("**/az/merchant/products");
+    // Links still being read ahead would be answered for a guest.
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true }).click();
+    await page.getByRole("menuitem", { name: "Çıxış" }).click();
+    await page.waitForURL(/\/az\/?$/);
+    // The refresh that empties the router's memory follows the redirect.
+    await page.waitForTimeout(1000);
+    await page.goBack();
+    await page.waitForURL(/\/az\/login/);
+  });
+
   test("a blurry photo is told at once and may be kept", async ({ page }) => {
     await stubApi(page);
     await signIn(page);

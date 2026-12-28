@@ -415,7 +415,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     tell(last, text, read);
     card(last);
     notes(last, text);
-    if (corrects && corrected(last, text, read)) return;
+    if (corrected(last, text, read, corrects)) return;
     advance();
   };
   /** Another piece, or an amount that may be no price ("qutu 10 azn"): what is known is not replaced unasked. */
@@ -425,13 +425,23 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       other.length > 0 && (namesPiece(text) || (other.includes("price") && !statesPrice(text)))
     );
   };
-  /** "yox, 750, 5 q": a number of a correction that found no place is asked about. */
-  const corrected = (item: ChatItem, text: string, read: Partial<ChatValues>): boolean => {
-    const [left] = looseNumbers(text, read, options);
-    if (!left || left === finenessNumber(item)) return false;
-    if (finenessesOf(item.values.metal, options).some((f) => f.fineness === Number(left)))
-      ask(item, "fineness", { edit: true });
-    else say("unclear");
+  /**
+   * "750, 5 q": a number that found no place is asked about when it may be another fineness of the piece, and any
+   * number of a correction ("yox, 750, 5 q").
+   */
+  const corrected = (
+    item: ChatItem,
+    text: string,
+    read: Partial<ChatValues>,
+    corrects: boolean,
+  ): boolean => {
+    const left = looseNumbers(text, read, options).filter((n) => n !== finenessNumber(item));
+    const fineness = finenessesOf(item.values.metal, options).some((f) =>
+      left.includes(String(f.fineness)),
+    );
+    if (fineness && item.values.fineness) ask(item, "fineness", { edit: true });
+    else if (corrects && left.length > 0) say("unclear");
+    else return false;
     return true;
   };
   const finenessNumber = (item: ChatItem) =>
@@ -514,7 +524,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
         if (saysAll(text)) forAll(item, answer);
         card(item);
         notes(item, text);
-        if (corrects && corrected(item, text, answer)) return;
+        if (corrected(item, text, answer, corrects)) return;
         return advance();
       }
     }
@@ -525,7 +535,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       tell(item, text, read);
       card(item);
       notes(item, text);
-      if (corrects && corrected(item, text, read)) return;
+      if (corrected(item, text, read, corrects)) return;
       return advance();
     }
     const numbers =
@@ -736,7 +746,9 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     }
     case "edit": {
       const item = itemOf(event.item);
-      if (item && !item.sent) ask(item, event.field, { edit: true });
+      if (!item || item.sent) break;
+      settleConflict();
+      ask(item, event.field, { edit: true });
       break;
     }
     case "morePhotos":
@@ -745,6 +757,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     case "remove": {
       const item = itemOf(event.item);
       if (!item || item.sent) break;
+      settleConflict();
       s.question = { kind: "remove", item: item.id };
       say("ask.remove", undefined, item.photos[0]);
       break;
