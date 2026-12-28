@@ -10,7 +10,7 @@ export type SavedList = {
   has: (id: number) => boolean;
   /** Returns the new state; "full" when adding would pass the limit. */
   toggle: (id: number) => boolean | "full";
-  remove: (id: number) => void;
+  remove: (...ids: number[]) => void;
   clear: () => void;
   /** Replaces the whole list, oldest first (the account list after a sync, #112). */
   replace: (ids: readonly number[]) => void;
@@ -74,8 +74,8 @@ export function createSavedList(key: string, max = Infinity): SavedList {
       write(on ? [...current, id] : current.filter((x) => x !== id));
       return on;
     },
-    remove(id) {
-      write(read().filter((x) => x !== id));
+    remove(...ids) {
+      write(read().filter((x) => !ids.includes(x)));
     },
     clear() {
       write([]);
