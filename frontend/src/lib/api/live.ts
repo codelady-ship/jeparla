@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { apiFetch, isNotFound, postImageSearch, type Query } from "./http";
 import { relayHeaders } from "@/lib/auth/tokens";
+import type { SampleStore } from "@/types/sample";
 import type { JeparlaApi } from "./types";
 
 /**
@@ -22,6 +23,16 @@ async function cached<T>(path: string, query: Query | undefined, profile: Profil
   else cacheLife("catalog");
   cacheTag("api", profile);
   return apiFetch<T>(path, { query });
+}
+
+/** Its own tag: a sample page that an admin hides or deletes (#646) leaves the cache at once. */
+export const SAMPLES_TAG = "samples";
+
+async function sampleStores(): Promise<SampleStore[]> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag("api", SAMPLES_TAG);
+  return apiFetch<SampleStore[]>("/sample-stores");
 }
 
 async function cachedOrNull<T>(path: string, query?: Query): Promise<T | null> {
@@ -64,6 +75,7 @@ export const liveApi: JeparlaApi = {
   listAiModels: () => cached("/ai-models", undefined, "catalog"),
   listPromoStores: () => cached("/promo-stores", undefined, "catalog"),
   listFinenesses: () => cached("/finenesses", undefined, "catalog"),
+  listSampleStores: sampleStores,
   listStores: (params = {}) => cached("/stores", params, "catalog"),
   getStore: (slug) => cachedOrNull(`/stores/${enc(slug)}`),
   getStoreFacts: (slug) => cachedOrNull(`/stores/${enc(slug)}/facts`),

@@ -50,4 +50,5 @@ export const AUDIT_FILTERS = [
   "CATALOG",
   "PRICE",
   "REPORT",
+  "SAMPLE_STORE",
 ] as const;

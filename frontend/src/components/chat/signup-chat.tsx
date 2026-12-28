@@ -28,7 +28,9 @@ import {
 } from "@/lib/seller/chat";
 import { CITIES } from "@/lib/seller/cities";
 import { accountStep, LEGAL_TYPES } from "@/lib/seller/schemas";
+import { dropInviteToken, inviteAnswers, takeInviteToken } from "@/lib/samples/invite";
 import { SELLER_KINDS } from "@/types/merchant";
+import type { SampleInvite } from "@/types/sample";
 import { Composer } from "./composer";
 import { Bubble, ChatFrame, Chips, type ChipOption } from "./frame";
 import { useErrorText } from "./use-error-text";
@@ -84,6 +86,34 @@ function Signup({
   const [opened, setOpened] = useState(false);
   const [password, setPassword] = useState("");
   const passwordInput = useRef<HTMLInputElement>(null);
+  /** The page prepared for this store (#646), and what it already said about it. */
+  const [invite, setInvite] = useState<{ page: SampleInvite; answers: SignupAnswers } | null>(null);
+  const [linkGone, setLinkGone] = useState(false);
+  const linkToken = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    const link = takeInviteToken();
+    if (!link) return;
+    linkToken.current = link.token;
+    let left = false;
+    void sendJson<SampleInvite>("POST", "/api/samples/invite", { token: link.token }).then((r) => {
+      if (left) return;
+      if (!r.ok) {
+        // Offline or a busy server: the link still goes with the store, only the page is not shown.
+        if (r.status !== 404) return;
+        linkToken.current = undefined;
+        dropInviteToken();
+        return setLinkGone(true);
+      }
+      const known = inviteAnswers(r.data);
+      setInvite({ page: r.data, answers: known });
+      // Opened from the link: the page's own values. Loaded again: what the seller has changed since stays.
+      setAnswers((a) => (link.fresh ? { ...a, ...known } : { ...known, ...a }));
+    });
+    return () => {
+      left = true;
+    };
+  }, []);
 
   // A seller who is signed in already goes on in the cabinet.
   const already =
@@ -155,9 +185,11 @@ function Signup({
     setError("");
     const result = await sendJson<ApplyResult>("POST", "/api/merchant/store", {
       store: toStore(answers, accepted),
+      sampleToken: linkToken.current,
     });
     setPending(false);
     if (result.ok && result.data.storeSaved) {
+      dropInviteToken();
       forgetSignup();
       setOpened(true);
       if (signedIn) router.refresh();
@@ -165,6 +197,12 @@ function Signup({
       return;
     }
     const errors = (result.ok ? result.data.errors : result.errors) ?? { form: "server" };
+    if (errors.sampleToken) {
+      linkToken.current = undefined;
+      dropInviteToken();
+      setInvite(null);
+      return setLinkGone(true);
+    }
     const field = SIGNUP_STEPS.find((s) => errors[s]);
     if (field) setEditing(field);
     setError(field ? errors[field] : (errors.form ?? Object.values(errors)[0] ?? "server"));
@@ -173,7 +211,7 @@ function Signup({
   const question = (s: SignupStep) => {
     switch (s) {
       case "name":
-        return ts("hello");
+        return invite ? ts("sample.name") : ts("hello");
       case "password":
         return ts("password", { min: PASSWORD_MIN });
       case "taxId":
@@ -192,6 +230,11 @@ function Signup({
   };
   const chips = (): ChipOption[] => {
     switch (step) {
+      case "phone":
+      case "whatsapp": {
+        const number = invite?.page.whatsapp;
+        return number ? [{ value: number, label: number }] : [];
+      }
       case "kind":
         return SELLER_KINDS.map((k) => ({ value: k, label: ts(`kinds.${k}`) }));
       case "city":
@@ -210,9 +253,11 @@ function Signup({
     if (s === "password") return hasAccount && !signedIn;
     if (signedIn && (s === "name" || s === "phone")) return false;
     if (s === "legalType" && answers.taxId !== NO_TAX_ID) return false;
+    // What the prepared page said is not the seller's answer: it waits in the check at the end.
+    if (invite && answers[s] === invite.answers[s] && answers[s]) return false;
     return s !== step && Boolean(answers[s]);
   });
-  const greeting = !signedIn && step !== "name" && !answers.name;
+  const greeting = !invite && !signedIn && step !== "name" && !answers.name;
 
   const code = (href: string) =>
     function CodeLink(chunks: React.ReactNode) {
@@ -230,7 +275,7 @@ function Signup({
       backHref={signedIn ? "/merchant" : "/sell"}
       backLabel={t("back")}
       logLabel={t("log")}
-      scrollKey={`${step}:${error}:${refused}:${opened}:${hasAccount}`}
+      scrollKey={`${invite !== null}:${linkGone}:${step}:${error}:${refused}:${opened}:${hasAccount}`}
       actions={
         <Link
           href={signedIn ? "/merchant" : "/sell#start"}
@@ -301,6 +346,17 @@ function Signup({
         )
       }
     >
+      {linkGone && <Bubble who={t("bot")}>{ts("sample.linkGone")}</Bubble>}
+      {invite && (
+        <Bubble who={t("bot")}>
+          <div className="flex flex-col gap-2">
+            <p>
+              {ts("sample.hello", { store: invite.page.name, count: invite.page.productCount })}
+            </p>
+            <p>{ts.rich("sample.look", { page: code(`/stores/${invite.page.slug}`) })}</p>
+          </div>
+        </Bubble>
+      )}
       {greeting && <Bubble who={t("bot")}>{ts("hello")}</Bubble>}
       {said.map((s) => (
         <div key={s} className="flex flex-col gap-2">
