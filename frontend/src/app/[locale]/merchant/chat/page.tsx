@@ -12,12 +12,10 @@ import { routing } from "@/i18n/routing";
 import { api as publicApi, USING_MOCK } from "@/lib/api";
 import { aiStudioApi, NOT_CONFIGURED } from "@/lib/api/ai";
 import { allDrafts } from "@/lib/api/drafts";
-import { suggestAudience } from "@/lib/merchant/audience";
+import { chatOptions } from "@/lib/merchant/chat/options";
 import { catalogNews, restorable } from "@/lib/merchant/chat/product";
-import type { ChatOptions } from "@/lib/merchant/chat/understand";
 import { hasNoStore, merchantContext } from "@/lib/merchant/server";
 import { normalizePhone } from "@/lib/seller/schemas";
-import { FASHION_MATERIALS } from "@/types/merchant";
 
 export const generateMetadata = () => merchantMetadata("chat");
 
@@ -49,25 +47,7 @@ async function Chat() {
       .storeModels()
       .catch(() => []),
   ]);
-  // Leaf categories only, as in the product form.
-  const parents = new Set(categories.map((c) => c.parentId).filter((v) => v !== null));
-  const options: ChatOptions = {
-    sellerKind: store.sellerKind ?? "PRECIOUS",
-    categories: categories
-      .filter((c) => !parents.has(c.id))
-      .map((c) => ({
-        value: c.slug,
-        label: c.name[locale],
-        audience: suggestAudience(c.id, categories),
-      })),
-    finenesses: finenesses.map((f) => ({
-      value: String(f.id),
-      label: f.label,
-      metal: f.metal,
-      fineness: f.value,
-    })),
-    materials: FASHION_MATERIALS.map((m) => ({ value: m, label: tm(m) })),
-  };
+  const options = chatOptions(store.sellerKind ?? "PRECIOUS", categories, finenesses, locale, tm);
   return (
     <IntlProvider locale={locale} messages={messages}>
       {/* Another store in the same tab is another chat. */}

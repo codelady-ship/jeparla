@@ -1,6 +1,8 @@
 import type { Role } from "@/lib/auth/session";
 import type { MerchantDraft } from "@/lib/merchant/bulk";
 import type { MerchantProduct, VideoSharing } from "./merchant";
+import type { KeptMessage } from "@/lib/merchant/chat/log";
+import type { Stop } from "@/lib/merchant/chat/stop";
 import type { PlanPeriod } from "@/lib/store-plan";
 import type {
   Category,
@@ -10,6 +12,7 @@ import type {
   IsoDate,
   LocalizedText,
   MetalType,
+  Page,
   Money,
   ProductStatus,
 } from "./api";
@@ -272,4 +275,33 @@ export type AdminMetalPrice = {
   /** CBAR, or ADMIN after a manual override. */
   source: "CBAR" | "ADMIN";
   held: HeldQuote | null;
+};
+
+/** GET /admin/chats (#632): one store that wrote in the product chat. */
+export type AdminChat = {
+  storeId: number;
+  storeName: string;
+  storeStatus: StoreStatus;
+  /** When the seller last wrote, and what. */
+  lastAt: string;
+  lastText: string | null;
+  messages: number;
+  /** Products sent to review from the chat, and those not finished. */
+  sent: number;
+  unfinished: number;
+  stop: Stop | null;
+};
+
+export type AdminChatDetail = {
+  chat: AdminChat;
+  messages: Page<KeptMessage>;
+  /** Private 15-minute links by photo key. */
+  photos: Record<string, string>;
+};
+
+export type AdminSellerWithoutStore = {
+  userId: number;
+  name: string;
+  contact: string | null;
+  createdAt: string;
 };

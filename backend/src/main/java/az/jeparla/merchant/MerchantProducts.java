@@ -2,6 +2,8 @@ package az.jeparla.merchant;
 
 import az.jeparla.common.error.ApiException;
 import az.jeparla.intake.IntakeService;
+import az.jeparla.notification.AdminNotices;
+import az.jeparla.notification.NotificationKind;
 import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.Product;
 import az.jeparla.product.ProductAccess;
@@ -25,10 +27,12 @@ public class MerchantProducts {
     private final ProductAccess access;
     private final ProductRepository products;
     private final CatalogLocks locks;
+    private final AdminNotices adminNotices;
     private final IntakeService intake;
 
     MerchantProducts(ProductAccess access, ProductRepository products, CatalogLocks locks,
-            IntakeService intake) {
+            AdminNotices adminNotices, IntakeService intake) {
+        this.adminNotices = adminNotices;
         this.intake = intake;
         this.access = access;
         this.products = products;
@@ -65,6 +69,8 @@ public class MerchantProducts {
                 boolean waited = intake.lockAndCheck(product.getStore().getId());
                 product.submitForReview(now);
                 intake.changed(product.getStore(), waited, now);
+                adminNotices.tell(NotificationKind.ADMIN_PRODUCTS_SENT, product.getStore().getId(),
+                        product.getStore().getName());
             } else {
                 product.backToDraft();
             }

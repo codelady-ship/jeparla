@@ -35,7 +35,7 @@ public final class DraftDtos {
     }
 
     /** {@code PUT /merchant/drafts/{id}/text}: what the seller wrote about the photo (#611); blank clears it. */
-    public record TextRequest(@NotNull @Size(max = 4000) String text) {
+    public record TextRequest(@NotNull @Size(max = 4000) String text, @Positive Long noteId) {
     }
 
     /**

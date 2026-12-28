@@ -75,7 +75,7 @@ public class MerchantDraftController {
                     + "filled. Name, price and weight are read from it as from a PDF page. Another store's draft: 403.")
     public DraftDto describe(@PathVariable long id, @Valid @RequestBody TextRequest request) {
         rateLimits.check(RateLimitPolicy.DRAFT_TEXT_ACCOUNT, "user:" + CurrentUser.id());
-        return drafts.describe(id, request.text());
+        return drafts.describe(id, request.text(), request.noteId());
     }
 
     @DeleteMapping("/{id}")

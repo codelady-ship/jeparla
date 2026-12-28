@@ -6,7 +6,7 @@ import { setSession } from "./client";
 import { tellSignedOut } from "./tabs";
 import { syncCart } from "@/lib/cart/sync";
 import { syncFavorites } from "@/lib/saved/account-sync";
-import { forgetChats } from "@/lib/merchant/chat/forget";
+import { forgetChats, leaveChats } from "@/lib/merchant/chat/forget";
 import { sellerDraft } from "@/lib/seller/draft";
 import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-session";
 
@@ -17,11 +17,11 @@ import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-sess
  * Signs out. This browser's push subscription goes too (#374): the server removes the
  * account's row for it and the browser drops the subscription, so nobody else using this
  * browser sees the account's notices. The seller form's draft holds a phone, VOEN and address, so it
- * goes as well, and so do the seller chats (#611)
- * and the unfinished product forms (#648), in every open tab.
+ * goes as well, and so do the seller chats (#611) after their last messages reached the server (#632), and the
+ * unfinished product forms (#648), in every open tab.
  */
 export async function signOut() {
-  const push = await currentPushSubscription();
+  const [push] = await Promise.all([currentPushSubscription(), leaveChats()]);
   await fetch("/api/auth/logout", {
     method: "POST",
     ...(push && {

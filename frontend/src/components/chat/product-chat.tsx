@@ -2,7 +2,7 @@
 
 import { Check, CheckCheck, Clock, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
@@ -16,9 +16,17 @@ import {
   type RestoredDraft,
 } from "@/lib/merchant/chat/machine";
 import { useSession } from "@/lib/auth/client";
-import { onForget, timesForgotten } from "@/lib/merchant/chat/forget";
+import { bakuDay } from "@/lib/merchant/chat/day";
+import { onForget, onLeave, timesForgotten } from "@/lib/merchant/chat/forget";
 import { toDraftText, toProductInput } from "@/lib/merchant/chat/product";
-import { CLOSED, EMPTY, openChat, type ChatSession } from "@/lib/merchant/chat/session";
+import { readChat } from "@/lib/merchant/chat/remote";
+import {
+  CLOSED,
+  EMPTY,
+  NOTHING_OLDER,
+  openChat,
+  type ChatSession,
+} from "@/lib/merchant/chat/session";
 import { categoriesFor, finenessesOf, type ChatOptions } from "@/lib/merchant/chat/understand";
 import { act, localPhotos, upload } from "@/lib/merchant/chat/uploads";
 import { sendJson } from "@/lib/merchant/client";
@@ -28,6 +36,7 @@ import { Closing, News, type ChatMedia, type ReturnedProduct } from "./after-sen
 import { Composer, MAX_AT_ONCE, PHOTO_ACCEPT, readPhotos, type PickedPhoto } from "./composer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Bubble, ChatFrame, Chips, Typing, type ChipOption } from "./frame";
+import { byDay, KeptMessages, StopCard } from "./history";
 import { ItemCard, MessagePhotos, PhotoThumb } from "./item-card";
 import { Summary } from "./summary";
 import { useErrorText } from "./use-error-text";
@@ -48,11 +57,35 @@ export type ProductChatProps = {
 };
 
 /** Sessions stay while the site is open, so an upload goes on when the seller looks at another page. */
-const sessions = new Map<string, ChatSession>();
+const sessions = new Map<number, ChatSession>();
+const opening = new Set<number>();
+const opened = new Set<() => void>();
 onForget(() => {
   sessions.forEach((s) => s.close());
   sessions.clear();
+  opening.clear();
 });
+onLeave(() => ({
+  stores: [...sessions.keys()],
+  sent: Promise.all([...sessions.values()].map((s) => s.flush())),
+}));
+
+/** Reads the chat of the server and opens it; without a connection the one of this browser. */
+async function begin({ store, options, drafts }: ProductChatProps, times: number) {
+  if (sessions.has(store.id) || opening.has(store.id)) return;
+  opening.add(store.id);
+  const remote = await readChat();
+  if (timesForgotten() !== times) return;
+  opening.delete(store.id);
+  sessions.set(store.id, openChat(store.id, store.name, options, drafts, remote));
+  opened.forEach((cb) => cb());
+}
+const onOpened = (cb: () => void) => {
+  opened.add(cb);
+  return () => opened.delete(cb);
+};
+/** Back after longer than this: another device may have written. */
+const AWAY_MS = 60_000;
 const POLL_MS = 45_000;
 const TYPING_MS = 450;
 
@@ -72,11 +105,21 @@ export function ProductChat(props: ProductChatProps) {
   // An answer that was on its way when the seller signed out is not for the next one either.
   if (page.store !== props.store)
     setPage({ store: props.store, forgotten: signedOut ? -1 : forgotten });
-  if (page.store === props.store && page.forgotten === forgotten && !signedOut)
-    return <OpenChat key={forgotten} {...props} times={forgotten} />;
+  const fresh = page.store === props.store && page.forgotten === forgotten && !signedOut;
+  const ready = useSyncExternalStore(
+    onOpened,
+    () => sessions.has(props.store.id),
+    () => false,
+  );
+  // The first props open the chat; later ones only bring news.
+  const start = useEffectEvent(() => void begin(props, forgotten));
+  useEffect(() => {
+    if (fresh && !ready) start();
+  }, [fresh, ready]);
+  if (fresh && ready) return <OpenChat key={forgotten} {...props} times={forgotten} />;
   return (
     <ChatFrame title={t("title")} backHref="/merchant" backLabel={t("back")} logLabel={t("log")}>
-      <ReadAgain />
+      {!fresh && <ReadAgain />}
       <Skeleton className="h-20 w-3/4 rounded-2xl" />
     </ChatFrame>
   );
@@ -90,30 +133,56 @@ function ReadAgain() {
 }
 
 function OpenChat(props: ProductChatProps & { times: number }) {
-  const { times, store, options, drafts, draftUrls, news, returned, shareUrl, media } = props;
+  const { times, store, options, draftUrls, news, returned, shareUrl, media } = props;
   const t = useTranslations("Chat");
   const tm = useTranslations("Product.metal");
   const errorText = useErrorText();
   const router = useRouter();
 
-  // Opened on the first read in the browser; the server renders an empty chat.
   const session = useMemo(() => {
-    // One chat per store in every language: the labels come with the options.
-    const key = String(store.id);
-    const open = () => {
-      // React may render this alone while the page is hidden, before ProductChat learns of the sign-out.
-      if (timesForgotten() !== times) return CLOSED;
-      let s = sessions.get(key);
-      if (!s) sessions.set(key, (s = openChat(store.id, store.name, options, drafts)));
-      return s;
+    // React may render this alone while the page is hidden, before ProductChat learns of the sign-out.
+    const open = () => (timesForgotten() === times && sessions.get(store.id)) || CLOSED;
+    return {
+      open,
+      get: () => open().get(),
+      older: () => open().older(),
+      subscribe: (cb: () => void) => open().subscribe(cb),
     };
-    return { open, get: () => open().get(), subscribe: (cb: () => void) => open().subscribe(cb) };
-    // The chat opens once with what the page had then; later props only bring news.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.id, times]);
   const state = useSyncExternalStore(session.subscribe, session.get, () => EMPTY);
+  const older = useSyncExternalStore(session.subscribe, session.older, () => NOTHING_OLDER);
   // The seller may have changed what the store sells in its profile since the chat opened.
   useEffect(() => session.open().setOptions(options), [session, options]);
+
+  // A closed tab says nothing on a phone: what is not saved yet goes when the page leaves the screen.
+  useEffect(() => {
+    const chat = session.open();
+    let left = 0;
+    const onHide = () => void chat.flush(true);
+    const onVisible = () => {
+      if (document.visibilityState === "hidden") {
+        left = Date.now();
+        onHide();
+      } else if (left && Date.now() - left > AWAY_MS) void chat.resume();
+    };
+    const onOnline = () => void chat.flush();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pagehide", onHide);
+    window.addEventListener("online", onOnline);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [session]);
+  // Another page of the site was open meanwhile.
+  const seen = useRef(0);
+  useEffect(() => {
+    if (seen.current && Date.now() - seen.current > AWAY_MS) void session.open().resume();
+    return () => {
+      seen.current = Date.now();
+    };
+  }, [session]);
 
   const [typing, setTyping] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -200,7 +269,11 @@ function OpenChat(props: ProductChatProps & { times: number }) {
         if (!draftId || item.productId || !text || savedText.current.get(draftId) === text)
           continue;
         savedText.current.set(draftId, text);
-        void sendJson("PUT", `/api/merchant/drafts/${draftId}/text`, { text }).then((r) => {
+        void sendJson("PUT", `/api/merchant/drafts/${draftId}/text`, {
+          text,
+          // The photo that was asked for takes the place of the draft without one (#662).
+          ...(photoId && item.noteId && { noteId: item.noteId }),
+        }).then((r) => {
           if (!r.ok) return void savedText.current.delete(draftId);
           // The photo that was asked for is there and has the values.
           if (photoId && item.noteId) act(session.open(), { type: "noteMoved", item: item.id });
@@ -374,6 +447,12 @@ function OpenChat(props: ProductChatProps & { times: number }) {
   // While the bot "types", everything it said since the seller's last message waits.
   const lastMine = state.messages.findLastIndex((m) => m.from === "me");
   const shown = typing ? state.messages.slice(0, lastMine + 1) : state.messages;
+  // After "this is where we stopped" one button goes on; the answers to the question wait for it.
+  const paused = state.messages.findLastIndex((m) => "resume" in m) > lastMine;
+  const withDays =
+    older.more ||
+    older.messages.length > 0 ||
+    new Set(state.messages.map((m) => bakuDay(m.at))).size > 1;
   const lastNews = state.messages.findLast((m) => "news" in m)?.id;
 
   const body = (m: Message, index: number) => {
@@ -463,6 +542,15 @@ function OpenChat(props: ProductChatProps & { times: number }) {
           />
         </Bubble>
       );
+    if ("resume" in m)
+      return (
+        <Bubble key={m.id} who={t("bot")} wide>
+          <StopCard
+            stop={m.resume}
+            onGoOn={paused ? () => tap({ type: "goOn", label: t("stop.goOn") }) : undefined}
+          />
+        </Bubble>
+      );
     if ("news" in m)
       return (
         <Bubble key={m.id} who={t("bot")} at={m.at} wide>
@@ -494,6 +582,7 @@ function OpenChat(props: ProductChatProps & { times: number }) {
       backHref="/merchant"
       backLabel={t("back")}
       logLabel={t("log")}
+      topKey={older.messages[0]?.id}
       scrollKey={`${last?.id}:${typing}:${state.question ? "q" : ""}:${problem}`}
       actions={
         <>
@@ -524,11 +613,46 @@ function OpenChat(props: ProductChatProps & { times: number }) {
         />
       }
     >
-      {shown.map(body)}
+      <p className="mx-auto max-w-prose pb-1 text-center text-xs text-muted-foreground">
+        {t("readBy")}{" "}
+        <Link
+          href="/legal/privacy"
+          className="inline-flex min-h-11 items-center underline underline-offset-2"
+        >
+          {t("privacy")}
+        </Link>
+      </p>
+      {(older.more || older.failed) && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={older.loading}
+          onClick={() => {
+            void session.open().loadOlder();
+            // The button may go away: the focus stays in the messages.
+            document.querySelector<HTMLElement>("[role=log]")?.focus({ preventScroll: true });
+          }}
+          className="h-11 self-center text-muted-foreground"
+        >
+          {older.loading ? t("older.loading") : t("older.show")}
+        </Button>
+      )}
+      {older.failed && (
+        <p role="alert" className="text-center text-sm">
+          {t("older.failed")}
+        </p>
+      )}
+      {older.messages.length > 0 && (
+        // Not read aloud by itself: only new messages are news.
+        <div aria-live="off" className="flex flex-col gap-2">
+          <KeptMessages messages={older.messages} options={options} urlOf={urlOf} mine={t("you")} />
+        </div>
+      )}
+      {withDays ? byDay(shown, body) : shown.map(body)}
       {typing ? (
         <Typing label={t("typing")} />
       ) : (
-        <Chips label={t("log")} options={chips()} onPick={pick} />
+        !paused && <Chips label={t("log")} options={chips()} onPick={pick} />
       )}
       {(problem || warnStorage) && (
         <div

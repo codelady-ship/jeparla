@@ -13,6 +13,8 @@ import az.jeparla.merchant.dto.MerchantStoreDto;
 import az.jeparla.merchant.dto.StoreBranchForm;
 import az.jeparla.merchant.dto.StoreProfileRequest;
 import az.jeparla.merchant.dto.StoreRequest;
+import az.jeparla.notification.AdminNotices;
+import az.jeparla.notification.NotificationKind;
 import az.jeparla.product.CatalogLocks;
 import az.jeparla.product.ContactQuestion;
 import az.jeparla.product.MaterialKind;
@@ -67,6 +69,7 @@ public class MerchantStoreService {
     private final ReviewRequests reviewRequests;
     private final CatalogLocks locks;
     private final StoreDocumentsRecheck documentsRecheck;
+    private final AdminNotices adminNotices;
     private final Clock clock;
     private final SampleTakeOver samples;
     private final SampleStores sampleStores;
@@ -74,10 +77,11 @@ public class MerchantStoreService {
     public MerchantStoreService(StoreRepository stores, MerchantStores merchantStores, UserRepository users,
             ProductRepository products, ProductContactClickRepository clicks, AiReviewCounts aiReviews,
             AuditService audit, ReviewRequests reviewRequests, CatalogLocks locks,
-            StoreDocumentsRecheck documentsRecheck, Clock clock, SampleTakeOver samples,
+            StoreDocumentsRecheck documentsRecheck, AdminNotices adminNotices, Clock clock, SampleTakeOver samples,
             SampleStores sampleStores) {
         this.samples = samples;
         this.sampleStores = sampleStores;
+        this.adminNotices = adminNotices;
         this.documentsRecheck = documentsRecheck;
         this.locks = locks;
         this.reviewRequests = reviewRequests;
@@ -136,6 +140,7 @@ public class MerchantStoreService {
         stores.saveAndFlush(store);
         audit.record("STORE_CREATED", AuditTargetType.STORE, store.getId(), store.getName(), null,
                 "{\"sellerKind\":\"" + store.getSellerKind() + "\"}");
+        adminNotices.tell(NotificationKind.ADMIN_STORE_APPLIED, store.getId(), store.getName());
         if (Boolean.TRUE.equals(request.codeAccepted())) {
             recordCodeAcceptance(store, userId);
         }

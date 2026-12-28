@@ -8,6 +8,7 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
     <a href={href}>{children}</a>
   ),
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: keyof typeof az.Account.notifications) =>
@@ -58,4 +59,42 @@ it("links from the 20 newest of 25 notifications to the older ones and back (#53
     "/merchant/notifications",
   );
   expect(screen.queryByRole("link", { name: n.older })).toBeNull();
+});
+
+it("an admin notice says how many products it stands for and that the work is done (#633)", () => {
+  const notice = {
+    id: 1,
+    kind: "ADMIN_PRODUCTS_SENT",
+    language: "az",
+    title: "Yoxlamaya məhsul göndərildi: Test",
+    body: "",
+    link: "/admin/intake/1",
+    createdAt: "2026-12-23T20:30:00Z",
+    readAt: null,
+    count: 3,
+    handled: true,
+  };
+  const labels = {
+    unread: "Yeni",
+    open: "Ətraflı bax",
+    handled: "Həll olunub",
+    read: "Oxunmuş et",
+    readNamed: (title: string) => `Oxunmuş et: ${title}`,
+    count: (count: number) => `${count} məhsul`,
+  };
+  const view = render(<NotificationItems items={[notice]} labels={labels} />);
+  expect(screen.getByText("3 məhsul")).toBeInTheDocument();
+  expect(screen.getByText("Həll olunub")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Oxunmuş et: Yoxlamaya məhsul göndərildi: Test" }),
+  ).toBeInTheDocument();
+  view.rerender(
+    <NotificationItems
+      items={[{ ...notice, readAt: "2026-12-24T00:00:00Z", handled: null, count: 1 }]}
+      labels={labels}
+    />,
+  );
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByText("Həll olunub")).toBeNull();
+  expect(screen.queryByText("1 məhsul")).toBeNull();
 });
