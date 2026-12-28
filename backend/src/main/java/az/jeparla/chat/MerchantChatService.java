@@ -99,6 +99,9 @@ public class MerchantChatService {
             adminNotices.tell(NotificationKind.ADMIN_CHAT_WRITTEN, storeId, store.getName());
         }
         for (ChatSyncRequest.Message message : request.messages()) {
+            if (!ChatContent.inRange(message.at())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "chat.message");
+            }
             chats.add(storeId, message.id(), message.from(), ChatContent.message(message.from(), message.content()),
                     ChatContent.sentCount(message.content()), message.at().isAfter(now) ? now : message.at());
         }
