@@ -87,8 +87,10 @@ class SampleTakeOver {
             // One draft per product: the chat makes a product of each.
             DraftSuggestions values = MerchantDraftService.suggestions(text(product.data()));
             List<ImageRow> own = photos.getOrDefault(product.id(), List.of());
-            if (own.isEmpty()) {
+            // The photo of a hidden product was turned down: the store gives its own.
+            if (own.isEmpty() || product.hiddenBy() != null && !own.getFirst().handedOver()) {
                 drafts.save(ProductDraft.text(store.getId(), values, now));
+                continue;
             }
             own.stream().findFirst().filter(image -> !image.handedOver())
                     .ifPresent(image -> {

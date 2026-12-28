@@ -37,7 +37,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Imports a package of sample stores (#646), ADMIN only. The slug of a store and the number of a product are their
  * keys, and a photo or video is known by its SHA-256, so the same package a second time changes nothing. A product or a store
- * that is not in the package stays: removing is the admin's own decision. New pages are not public.
+ * that is not in the package stays: removing is the admin's own decision. A product that waits for a photo again is
+ * hidden until a package brings one. New pages are not public.
  */
 @Service
 @PreAuthorize("hasRole('ADMIN')")
@@ -82,14 +83,14 @@ public class SampleImportService {
         Optional<StoreRow> found = data.slug() == null ? Optional.empty() : samples.lock(data.slug());
         if (found.isPresent() && found.get().claimedAt() != null) {
             return new SampleImportResult.Store(data.slug(), data.name(), State.CLAIMED, products.size(), 0, 0, 0, 0,
-                    gaps, List.of(), List.of(), List.of());
+                    0, gaps, List.of(), List.of(), List.of());
         }
         if (found.isEmpty() && data.slug() != null && stores.existsBySlug(data.slug())) {
             errors.add(new Problem(null, "slug", "taken"));
         }
         if (!errors.isEmpty()) {
             return new SampleImportResult.Store(raw.slug(), raw.name(), State.FAILED, products.size(), 0, 0, 0, 0,
-                    gaps, errors, List.of(), List.of());
+                    0, gaps, errors, List.of(), List.of());
         }
 
         boolean changed = found.isPresent() && !found.get().data().equals(data);
@@ -123,6 +124,10 @@ public class SampleImportService {
             } else if (!dryRun && otherValues) {
                 samples.updateProduct(productId, product);
             }
+            boolean back = old != null && old.hiddenBy() == SampleHidden.WAITING;
+            if (back && !dryRun) {
+                samples.hideProduct(productId, null);
+            }
             Photos result = photos(productId, raw.products().get(i).images(),
                     photos.getOrDefault(productId, List.of()), dryRun);
             missing.addAll(result.missing());
@@ -142,17 +147,40 @@ public class SampleImportService {
             }
             if (old == null) {
                 added++;
-            } else if (otherValues || result.changed() || otherVideo) {
+            } else if (otherValues || result.changed() || otherVideo || back) {
                 edited++;
             }
         }
-        State state = found.isEmpty() ? State.NEW : changed || added + edited > 0 ? State.CHANGED : State.SAME;
+        int hidden = hideWaiting(raw, products, before, dryRun);
+        State state = found.isEmpty() ? State.NEW : changed || added + edited + hidden > 0 ? State.CHANGED : State.SAME;
         if (!dryRun && state != State.SAME) {
             audit.record("SAMPLE_STORE_IMPORTED", AuditTargetType.SAMPLE_STORE, id, data.name(), null,
-                    "{\"productsNew\":" + added + ",\"productsChanged\":" + edited + "}");
+                    "{\"productsNew\":" + added + ",\"productsChanged\":" + edited
+                            + ",\"productsHidden\":" + hidden + "}");
         }
-        return new SampleImportResult.Store(data.slug(), data.name(), state, products.size(), added, edited, uploads,
-                videoUploads, gaps, List.of(), dryRun ? List.of() : missing, dryRun ? List.of() : missingVideos);
+        return new SampleImportResult.Store(data.slug(), data.name(), state, products.size(), added, edited, hidden,
+                uploads, videoUploads, gaps, List.of(), dryRun ? List.of() : missing, dryRun ? List.of() : missingVideos);
+    }
+
+    /** Products of the page whose row says that they wait for a photo. */
+    private int hideWaiting(SampleImportRequest.Store raw, List<ProductData> sent, Map<String, ProductRow> before,
+            boolean dryRun) {
+        Set<String> waiting = new HashSet<>();
+        if (raw.waiting() != null) {
+            raw.waiting().forEach(ref -> waiting.add(ref.strip()));
+        }
+        sent.forEach(product -> waiting.remove(product.ref()));
+        int hidden = 0;
+        for (String ref : waiting) {
+            ProductRow product = before.get(ref);
+            if (product != null && product.hiddenBy() == null) {
+                hidden++;
+                if (!dryRun) {
+                    samples.hideProduct(product.id(), SampleHidden.WAITING);
+                }
+            }
+        }
+        return hidden;
     }
 
     private record Photos(List<MissingImage> missing, boolean changed) {

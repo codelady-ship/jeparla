@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/** Rows of the sample tables (V102, V103). */
+/** Rows of the sample tables (V102, V103, V106). */
 public final class SampleRows {
 
     private SampleRows() {
@@ -42,7 +42,8 @@ public final class SampleRows {
         }
     }
 
-    public record ProductRow(long id, long sampleStoreId, String categorySlug, ProductData data) {
+    public record ProductRow(long id, long sampleStoreId, String categorySlug, ProductData data,
+            SampleHidden hiddenBy) {
     }
 
     public record ImageRow(long id, long productId, int position, String sha256, String storageKey,

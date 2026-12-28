@@ -162,7 +162,7 @@ export function SamplesImport() {
         <ul className="flex flex-col divide-y rounded-lg border" aria-label={t("preview")}>
           {rows.map((s, i) => {
             const full = plan.find((p) => p === s);
-            const waiting = pack?.waiting.get(s.slug ?? "");
+            const waiting = pack?.stores.find((p) => p.slug === s.slug)?.waiting.length;
             return (
               <li key={`${s.slug}-${i}`} className="flex flex-col gap-1 p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
@@ -183,9 +183,14 @@ export function SamplesImport() {
                     {t("gaps", full.gaps)}
                   </p>
                 )}
-                {waiting && (
-                  <p className="text-muted-foreground">{t("waiting", { count: waiting })}</p>
-                )}
+                {waiting ? (
+                  <p className="text-muted-foreground">
+                    {t("waiting", { count: waiting })}
+                    {full && full.productsHidden > 0 && (
+                      <> {t("hidden", { count: full.productsHidden })}</>
+                    )}
+                  </p>
+                ) : null}
                 {s.errors.length > 0 && (
                   <ul className="list-disc pl-5 text-destructive">
                     {s.errors.map((p, n) => (

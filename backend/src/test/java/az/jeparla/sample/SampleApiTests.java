@@ -277,6 +277,61 @@ class SampleApiTests extends MerchantApiTestBase {
                 "SAMPLE_STORE_OPENED", "SAMPLE_STORE_HIDDEN", "SAMPLE_STORE_DELETED");
     }
 
+    private void showProduct(long id, long productId, boolean open) throws Exception {
+        mvc.perform(json(put(ADMIN + "/" + id + "/products/" + productId + "/status"), "{\"open\": " + open + "}")
+                .with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].hiddenBy").value(open ? null : "ADMIN"))
+                .andExpect(jsonPath("$.page.products", hasSize(open ? 1 : 0)));
+    }
+
+    /** The same store, its only product waiting for a photo. */
+    private String waitingPackage(boolean dryRun) {
+        return """
+                {"dryRun": %b, "stores": [{"slug": "%s", "name": "Nümunə Zərgər", "instagram": "@numune.zerger",
+                  "whatsapp": "+994501112233", "kind": "PRECIOUS", "descriptionAz": "Qızıl zərgərlik mağazası.",
+                  "products": [], "waiting": ["01", "02"]}]}
+                """.formatted(dryRun, slug);
+    }
+
+    @Test
+    void anAdminHidesOneProductAndAnImportDoesNotShowIt() throws Exception {
+        long id = openPage();
+        long product = jdbc.queryForObject("SELECT id FROM sample_products WHERE sample_store_id = ?", Long.class, id);
+        String url = ADMIN + "/" + id + "/products/" + product + "/status";
+        mvc.perform(json(put(url), "{\"open\": false}").with(merchant(newMerchant())))
+                .andExpect(status().isForbidden());
+        mvc.perform(json(put(ADMIN + "/" + (id + 1_000_000) + "/products/" + product + "/status"), "{\"open\": false}")
+                .with(admin())).andExpect(status().isNotFound());
+
+        showProduct(id, product, false);
+        // Nothing is left to show.
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        assertThat(state(runImport(packageJson(false, "")))).isEqualTo("SAME");
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        showProduct(id, product, true);
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk()).andExpect(jsonPath("$.products", hasSize(1)));
+        assertThat(jdbc.queryForList("SELECT action FROM audit_logs WHERE target_type = 'SAMPLE_STORE' AND target_id = ?"
+                + " AND action LIKE 'SAMPLE_PRODUCT%' ORDER BY id", String.class, String.valueOf(id)))
+                .containsExactly("SAMPLE_PRODUCT_HIDDEN", "SAMPLE_PRODUCT_SHOWN");
+    }
+
+    @Test
+    void aProductThatWaitsForAPhotoAgainIsHiddenUntilItHasOne() throws Exception {
+        openPage();
+        MvcResult preview = runImport(waitingPackage(true));
+        assertThat((Integer) JsonPath.read(body(preview), "$.stores[0].productsHidden")).isEqualTo(1);
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk());
+
+        assertThat(state(runImport(waitingPackage(false)))).isEqualTo("CHANGED");
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        assertThat(state(runImport(waitingPackage(false)))).isEqualTo("SAME");
+
+        MvcResult back = runImport(packageJson(false, ""));
+        assertThat(state(back)).isEqualTo("CHANGED");
+        assertThat((List<?>) JsonPath.read(body(back), "$.stores[0].missing")).isEmpty();
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk()).andExpect(jsonPath("$.products", hasSize(1)));
+    }
+
     @Test
     void onlyAnAdminMayTouchThePages() throws Exception {
         long seller = newMerchant();
@@ -363,6 +418,23 @@ class SampleApiTests extends MerchantApiTestBase {
         int draft = JsonPath.read(drafts, "$[0].id");
         mvc.perform(delete("/api/v1/merchant/drafts/" + draft).with(merchant(owner)))
                 .andExpect(status().isNoContent());
+    }
+
+    /** The admin turned its photo down: the store gets the values and gives its own photo. */
+    @Test
+    void aHiddenProductComesWithoutItsPhoto() throws Exception {
+        long id = openPage();
+        showProduct(id, jdbc.queryForObject("SELECT id FROM sample_products WHERE sample_store_id = ?", Long.class, id),
+                false);
+        String token = token(id);
+        mvc.perform(json(post(PUBLIC + "/invite"), "{\"token\": \"" + token + "\"}").with(from("203.0.113.66")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.productCount").value(1));
+        long owner = newMerchant();
+        mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(owner)))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner))).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].source").value("TEXT"))
+                .andExpect(jsonPath("$[0].imageUrl").isEmpty());
     }
 
     @Test

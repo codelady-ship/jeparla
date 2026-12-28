@@ -19,7 +19,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
-/** Sample rows as responses. A product without a photo is left out: there would be nothing to see. */
+/** Sample rows as responses. A product that is hidden or has no photo is left out. */
 @Component
 class SampleViews {
 
@@ -38,14 +38,19 @@ class SampleViews {
         Map<Long, VideoRow> videos = samples.videos(row.id()).stream()
                 .collect(Collectors.toMap(VideoRow::productId, Function.identity()));
         List<SampleStoreDto.Product> products = samples.products(row.id()).stream()
-                .filter(p -> images.containsKey(p.id()))
+                .filter(p -> p.hiddenBy() == null && images.containsKey(p.id()))
                 .map(p -> product(p.categorySlug(), p.data(), images.get(p.id()), videos.get(p.id()))).toList();
         return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
                 InstagramHandle.url(d.instagram()), d.kind(), LocalizedTextDto.of(d.description()), products);
     }
 
     AdminSampleStoreDto admin(StoreRow row) {
-        return new AdminSampleStoreDto(row.id(), row.status(), row.data().whatsapp(), page(row),
+        Map<Long, String> photos = samples.images(row.id()).stream()
+                .collect(Collectors.toMap(ImageRow::productId, i -> urls.url(i.storageKey()), (first, next) -> first));
+        List<AdminSampleStoreDto.Product> products = samples.products(row.id()).stream()
+                .map(p -> new AdminSampleStoreDto.Product(p.id(), p.data().ref(), LocalizedTextDto.of(p.data().name()),
+                        photos.get(p.id()), p.hiddenBy())).toList();
+        return new AdminSampleStoreDto(row.id(), row.status(), row.data().whatsapp(), page(row), products,
                 row.linkExpiresAt(), samples.claimOf(row).orElse(null), samples.requests(row.id()));
     }
 

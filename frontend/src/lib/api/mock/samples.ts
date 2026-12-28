@@ -80,6 +80,22 @@ export const ADMIN_SAMPLES: AdminSampleStore[] = [
     status: "OPEN",
     whatsapp: "+994500000000",
     page: SAMPLE_STORES[0],
+    products: [
+      ...SAMPLE_STORES[0].products.map((p, i) => ({
+        id: i + 1,
+        ref: p.ref,
+        name: p.name,
+        image: p.images[0].url,
+        hiddenBy: null,
+      })),
+      {
+        id: 3,
+        ref: "03",
+        name: { az: "Gümüş zəncir", en: "Silver chain", ru: "Серебряная цепочка" },
+        image: "/demo/ring-gold-1.jpg",
+        hiddenBy: "WAITING",
+      },
+    ],
     linkExpiresAt: "2027-01-11T09:00:00Z",
     claim: null,
     requests: [

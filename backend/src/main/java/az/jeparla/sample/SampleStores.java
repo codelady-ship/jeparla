@@ -26,7 +26,8 @@ import org.springframework.stereotype.Repository;
 
 /**
  * The SQL of the sample store pages (V102). A page is public while it is OPEN and nobody has taken it over, or the
- * store that did is still waiting for its approval; then the store's own page answers at the same address.
+ * store that did is still waiting for its approval; then the store's own page answers at the same address. With
+ * nothing to show (every product hidden, V106) there is no page either.
  */
 @Repository
 public class SampleStores {
@@ -37,7 +38,10 @@ public class SampleStores {
             FROM sample_stores m LEFT JOIN stores s ON s.id = m.store_id
             """;
 
-    private static final String PUBLIC = " WHERE m.status = 'OPEN' AND (m.claimed_at IS NULL OR s.status = 'PENDING')";
+    private static final String PUBLIC = """
+             WHERE m.status = 'OPEN' AND (m.claimed_at IS NULL OR s.status = 'PENDING')
+               AND EXISTS (SELECT 1 FROM sample_products p JOIN sample_images i ON i.sample_product_id = p.id
+                           WHERE p.sample_store_id = m.id AND p.hidden_by IS NULL)""";
 
     private final JdbcTemplate jdbc;
 
@@ -227,6 +231,11 @@ public class SampleStores {
                 d.price(), d.postUrl(), d.postDate(), id);
     }
 
+    /** {@code null} shows the product again. */
+    public void hideProduct(long id, SampleHidden by) {
+        jdbc.update("UPDATE sample_products SET hidden_by = ? WHERE id = ?", name(by), id);
+    }
+
     /** Photos of every product of the page: the studio photo first, then the store's own. */
     public List<ImageRow> images(long sampleStoreId) {
         return jdbc.query("""
@@ -327,6 +336,7 @@ public class SampleStores {
     private static ProductRow product(ResultSet rs, int row) throws SQLException {
         String metal = rs.getString("metal");
         String material = rs.getString("material");
+        String hidden = rs.getString("hidden_by");
         return new ProductRow(rs.getLong("id"), rs.getLong("sample_store_id"), rs.getString("category_slug"),
                 new ProductData(rs.getString("ref"), rs.getString("name_az"), rs.getString("name_en"),
                         rs.getString("name_ru"), rs.getString("description_az"), rs.getString("description_en"),
@@ -335,7 +345,8 @@ public class SampleStores {
                         material == null ? null : FashionMaterial.valueOf(material),
                         rs.getObject("fineness", Integer.class), rs.getBigDecimal("weight_grams"),
                         rs.getString("size"), rs.getBigDecimal("price"), rs.getString("post_url"),
-                        rs.getObject("post_date", LocalDate.class)));
+                        rs.getObject("post_date", LocalDate.class)),
+                hidden == null ? null : SampleHidden.valueOf(hidden));
     }
 
     private static ImageRow image(ResultSet rs, int row) throws SQLException {

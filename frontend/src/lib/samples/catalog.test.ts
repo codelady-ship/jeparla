@@ -62,6 +62,9 @@ describe("panel calls", () => {
   it("passes on the listed calls only", () => {
     expect(sampleCall("POST", [])).toBe("/admin/sample-stores");
     expect(sampleCall("PUT", ["7", "status"])).toBe("/admin/sample-stores/7/status");
+    expect(sampleCall("PUT", ["7", "products", "3", "status"])).toBe(
+      "/admin/sample-stores/7/products/3/status",
+    );
     expect(sampleCall("DELETE", ["7", "requests", "3"])).toBe("/admin/sample-stores/7/requests/3");
     expect(sampleCall("PUT", ["7"])).toBeNull();
     expect(sampleCall("POST", ["7", "..", "..", "users"])).toBeNull();

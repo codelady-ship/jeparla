@@ -3480,6 +3480,8 @@
       "SAMPLE_STORE_CREATED": "Sample store created",
       "SAMPLE_STORE_OPENED": "Sample page opened on the site",
       "SAMPLE_STORE_HIDDEN": "Sample page hidden",
+      "SAMPLE_PRODUCT_SHOWN": "Sample product shown on its page",
+      "SAMPLE_PRODUCT_HIDDEN": "Sample product hidden",
       "SAMPLE_STORE_DELETED": "Sample store deleted",
       "SAMPLE_LINK_ISSUED": "Link for a sample page created",
       "SAMPLE_LINK_REVOKED": "Link of a sample page revoked",
@@ -3847,7 +3849,7 @@
         },
         "counts": "{products} products: {created} new, {changed} changed. To upload: photos {photos}, videos {videos}.",
         "gaps": "Unknown: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
-        "waiting": "Products waiting for a photo: {count}. They are not uploaded; those uploaded earlier stay as they are.",
+        "waiting": "Products waiting for a photo: {count}. They are not uploaded.",
         "problem": "{ref} {field}: {what}",
         "codes": {
           "required": "is empty",
@@ -3863,7 +3865,18 @@
           "noStores": "stores.csv is empty.",
           "unknownStore": "products.csv names a store that is not in stores.csv.",
           "unreadable": "The package could not be read."
-        }
+        },
+        "hidden": "{count, plural, one {# product that was on the page is hidden.} other {# products that were on the page are hidden.}}"
+      },
+      "products": "Products: {count}{hidden, plural, =0 {} other {, hidden: #}}",
+      "showProduct": "Show",
+      "hideProduct": "Hide",
+      "productShown": "The product is on the page.",
+      "productHidden": "The product is off the page. A new package does not bring it back.",
+      "productState": {
+        "ADMIN": "Hidden by an admin",
+        "WAITING": "Waits for a new photo, not on the page",
+        "NO_PHOTO": "No photo, not on the page"
       }
     },
     "chats": {

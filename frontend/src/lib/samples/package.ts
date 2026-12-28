@@ -76,21 +76,23 @@ export type PackageStore = Record<
   | "descriptionEn"
   | "descriptionRu",
   string
-> & { products: PackageProduct[] };
+> & {
+  products: PackageProduct[];
+  /** Numbers of the products that wait for a photo: the server hides one that is on the page already. */
+  waiting: string[];
+};
 
 export type SamplePackage = {
   stores: PackageStore[];
   /** The photos and videos by SHA-256. */
   files: Map<string, File>;
-  /** Products left out because their photo is not ready, by store. */
-  waiting: Map<string, number>;
   /** Stores that cannot be sent: a file they name is not in the folder. */
   broken: { slug: string; name: string; errors: SampleProblem[] }[];
 };
 
 export type PackageError = "noFiles" | "noStores" | "unknownStore";
 
-/** `photo_status` of a product that has no accepted photo: it is not sent, and one sent earlier stays as it is. */
+/** `photo_status` of a product that has no accepted photo: only its number is sent. */
 const NO_PHOTO_YET = "sekil gozleyir";
 
 const list = (cell: string | undefined) =>
@@ -134,13 +136,13 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
   };
   const stores: PackageStore[] = [];
   const broken: SamplePackage["broken"] = [];
-  const waiting = new Map<string, number>();
   for (const s of storeRows) {
     const errors: SampleProblem[] = [];
     const products: PackageProduct[] = [];
+    const waiting: string[] = [];
     for (const p of productRows.filter((r) => r.store_slug === s.slug)) {
       if (p.photo_status === NO_PHOTO_YET) {
-        waiting.set(s.slug, (waiting.get(s.slug) ?? 0) + 1);
+        if (p.no) waiting.push(p.no);
         continue;
       }
       const ai = list(p.ai_generated);
@@ -195,7 +197,8 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
       descriptionEn: s.description_en ?? "",
       descriptionRu: s.description_ru ?? "",
       products,
+      waiting,
     });
   }
-  return { stores, files: named, waiting, broken };
+  return { stores, files: named, broken };
 }

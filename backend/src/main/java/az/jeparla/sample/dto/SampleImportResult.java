@@ -17,12 +17,13 @@ public record SampleImportResult(boolean dryRun, List<Store> stores) {
     /**
      * @param productsNew     products the server did not have
      * @param productsChanged products with another text, value or photo
+     * @param productsHidden  products of the page that wait for a photo again
      * @param photosToUpload  photos the server does not have yet
      * @param videosToUpload  the same for videos
      * @param missing         after a real import: which files to upload, and where they belong
      */
     public record Store(String slug, String name, State state, int products, int productsNew, int productsChanged,
-            int photosToUpload, int videosToUpload, Gaps gaps, List<Problem> errors, List<MissingImage> missing,
+            int productsHidden, int photosToUpload, int videosToUpload, Gaps gaps, List<Problem> errors, List<MissingImage> missing,
             List<MissingVideo> missingVideos) {
     }
 

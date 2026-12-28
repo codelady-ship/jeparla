@@ -3480,6 +3480,8 @@
       "SAMPLE_STORE_CREATED": "Магазин-образец создан",
       "SAMPLE_STORE_OPENED": "Страница-образец открыта на сайте",
       "SAMPLE_STORE_HIDDEN": "Страница-образец скрыта",
+      "SAMPLE_PRODUCT_SHOWN": "Товар страницы-образца показан",
+      "SAMPLE_PRODUCT_HIDDEN": "Товар страницы-образца скрыт",
       "SAMPLE_STORE_DELETED": "Магазин-образец удалён",
       "SAMPLE_LINK_ISSUED": "Создана ссылка для страницы-образца",
       "SAMPLE_LINK_REVOKED": "Ссылка страницы-образца отозвана",
@@ -3847,7 +3849,7 @@
         },
         "counts": "Товаров: {products}, новых: {created}, изменённых: {changed}. К загрузке: фото {photos}, видео {videos}.",
         "gaps": "Неизвестно: материал {metal}, проба {fineness}, вес {weight}, цена {price}.",
-        "waiting": "Товаров, ожидающих фото: {count}. Они не загружаются; загруженные раньше остаются как есть.",
+        "waiting": "Товаров, ожидающих фото: {count}. Они не загружаются.",
         "problem": "{ref} {field}: {what}",
         "codes": {
           "required": "пусто",
@@ -3863,7 +3865,18 @@
           "noStores": "stores.csv пуст.",
           "unknownStore": "В products.csv есть магазин, которого нет в stores.csv.",
           "unreadable": "Не удалось прочитать пакет."
-        }
+        },
+        "hidden": "Будет скрыто товаров, которые были на странице и снова ждут фото: {count}."
+      },
+      "products": "Товары: {count}{hidden, plural, =0 {} other {, скрыто: #}}",
+      "showProduct": "Показать",
+      "hideProduct": "Скрыть",
+      "productShown": "Товар показан на странице.",
+      "productHidden": "Товар убран со страницы. Новый пакет его не вернёт.",
+      "productState": {
+        "ADMIN": "Скрыт администратором",
+        "WAITING": "Ждёт новое фото, на странице не виден",
+        "NO_PHOTO": "Нет фото, на странице не виден"
       }
     },
     "chats": {

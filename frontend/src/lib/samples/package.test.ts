@@ -89,10 +89,7 @@ describe("sample package (#646)", () => {
     if ("error" in pack) throw new Error(pack.error);
     expect(pack.broken).toEqual([]);
     expect(pack.stores.map((s) => s.products.map((p) => p.ref))).toEqual([["01"], []]);
-    expect([...pack.waiting]).toEqual([
-      ["bir", 1],
-      ["iki", 1],
-    ]);
+    expect(pack.stores.map((s) => s.waiting)).toEqual([["02"], ["01"]]);
   });
 
   it("keeps a store with a missing photo out and sends the rest", async () => {
