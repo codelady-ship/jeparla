@@ -60,6 +60,8 @@ export default function SignedInMenu({
               onClick={async () => {
                 await signOut();
                 router.replace("/");
+                // The browser's Back button must not bring back a private page from the router's memory.
+                router.refresh();
               }}
             >
               <LogOut aria-hidden />

@@ -249,6 +249,22 @@ test.describe("seller chat", () => {
     expect(await keys()).toEqual([]);
   });
 
+  test("the Back button after a sign-out opens no page of the cabinet", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/az/merchant/products");
+    const menu = page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true });
+    await menu.click();
+    await page.getByRole("menuitem", { name: "Kabinet", exact: true }).click();
+    await page.waitForURL("**/az/merchant");
+    await menu.click();
+    await page.getByRole("menuitem", { name: "Çıxış" }).click();
+    await page.waitForURL(/\/az\/?$/);
+    // The refresh that empties the router's memory goes out with the sign-out.
+    await page.waitForLoadState("networkidle");
+    await page.goBack();
+    await page.waitForURL(/\/az\/login/);
+  });
+
   test("a blurry photo is told at once and may be kept", async ({ page }) => {
     await stubApi(page);
     await signIn(page);
