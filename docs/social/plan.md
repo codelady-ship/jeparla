@@ -295,7 +295,7 @@ link, profil şəkli və highlight-lar: [`profile.md`](../marketing/profile.md) 
 5. Video 1 üçün: "More options" -> "AI-generated content" aç (real görünən AI təsviri üçün məcburidir).
 
 ### YouTube
-1. Google hesabı ilə youtube.com -> "Create a channel"; ad `Jeparla`, handle `@jeparla`.
+1. Google hesabı ilə youtube.com -> "Create a channel"; ad `Jeparla`, handle `@jeparla_az`.
 2. Kanalı fərdiləşdir: təsvir (bio A və ya C), "Links" bölməsinə sayt linki
    (`utm_source=youtube`). Shorts təsvirindəki linklər kliklənmir, ona görə link kanalda olmalıdır.
 3. Telefonla doğrulama (YouTube Studio -> Settings -> Channel -> Feature eligibility).

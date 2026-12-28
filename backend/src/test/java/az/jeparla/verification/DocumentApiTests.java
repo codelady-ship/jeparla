@@ -603,24 +603,6 @@ class DocumentApiTests extends MerchantApiTestBase {
                 + " WHERE id = ?", requestId)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    /** Waits until a database session waits for a lock. */
-    private void awaitOneWaiting() {
-        for (int i = 0; i < 200; i++) {
-            jdbc.execute("SELECT pg_stat_clear_snapshot()");
-            Long waiting = jdbc.queryForObject(
-                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Long.class);
-            if (waiting != null && waiting > 0) {
-                return;
-            }
-            try {
-                Thread.sleep(50);
-            } catch (InterruptedException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-        throw new AssertionError("no session waits for a lock");
-    }
-
     /** Runs {@code sql}, sends {@code request}, which waits for a lock, then commits; returns its error code. */
     private String codeOfRequestDuring(MockHttpServletRequestBuilder request, String sql, Object... args)
             throws Exception {

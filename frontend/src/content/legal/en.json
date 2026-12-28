@@ -34,7 +34,7 @@
           "Abuse protection: counters per IP address or account (for example sign-in attempts). Each counter is deleted when its period ends; the longest is 30 days.",
           "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted.",
           "The chat in which a seller adds products on Jeparla: the texts written, the photos sent, the bot's answers and the unfinished products. Purpose: to keep the chat after a sign-out and on another device, and to help the seller. The seller and the Jeparla team can read it; every chat the team opens is written to the audit log (the list and the search are not). Long numbers such as phone, tax ID and card numbers are hidden before the chat is saved, and we never ask for a password in this chat.",
-          "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name."
+          "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name. If the code was used, only a keyed hash of the number, which cannot be turned back, is kept for 3 years so that the same number does not get a second code."
         ]
       },
       "notCollected": {
@@ -86,11 +86,13 @@
           "Notifications and the email queue: until the account is deleted.",
           "Names of the repair contact and managers, numbers of the repair contact and branches: until the seller removes them from the profile or the cooperation with the store ends.",
           "The seller's product chat: until the store is deleted; it is deleted together with the store.",
+          "A page we prepared for a store that has not joined (its name, number, address and products from its public Instagram page): until the store asks to remove it or we delete it. After the store takes the page over and is approved: 90 days. The number of a person who sent a request about the page is deleted when the request is handled.",
           "Approved verification documents: 3 years after the cooperation with the store ends.",
           "A rejected ordinary document (unreadable, expired and so on): 90 days after the decision.",
           "Seller declaration: never deleted, as it is evidence. Its IP address and the name and contact of the person who confirmed it are pseudonymised 7 years after the later of the store's last declaration and the end of the cooperation: the IP is deleted and the name and contact are replaced by a keyed hash that cannot be turned back.",
           "Audit log: 7 years; in entries about a declaration the name and IP are pseudonymised in the same way.",
           "Reports: 3 years after the decision. When an account is deleted, the link between its reports and the account is removed at once.",
+          "Keyed hash of the number of a used promo code: 3 years after the account is deleted. Nothing stays of the number of an unused code.",
           "Encrypted backups: 14 days.",
           "Abuse counters: for their own period, at most 30 days.",
           "Exception: data related to a court case, an investigation or a request of a state authority (\"legal hold\") is kept until the matter is closed and is not changed during that time."

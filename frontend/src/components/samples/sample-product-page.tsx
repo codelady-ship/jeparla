@@ -173,6 +173,9 @@ export async function SampleProductPage({
                   })}
                 </p>
               )}
+              {p.price && !p.postDate && (
+                <p className="mt-1 text-sm text-muted-foreground">{ts("priceOwn")}</p>
+              )}
             </div>
             {store.whatsapp ? (
               <ContactLinks
@@ -184,7 +187,7 @@ export async function SampleProductPage({
                 legend={t("contact.legend")}
                 label={t("whatsapp")}
               />
-            ) : (
+            ) : store.instagramUrl ? (
               <a
                 href={store.instagramUrl}
                 target="_blank"
@@ -198,7 +201,7 @@ export async function SampleProductPage({
                 <AtSign aria-hidden />
                 {ts("instagram")}
               </a>
-            )}
+            ) : null}
           </div>
 
           {p.description[locale] && (

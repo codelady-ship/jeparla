@@ -118,6 +118,22 @@ public class SampleStores {
         jdbc.update("DELETE FROM sample_stores WHERE id = ?", id);
     }
 
+    /** The store of page m has it for good: approved (however it stands now), or gone with its account. */
+    private static final String OVER = """
+            FROM sample_stores m LEFT JOIN stores s ON s.id = m.store_id
+            WHERE m.claimed_at IS NOT NULL AND (s.id IS NULL OR s.approved_at IS NOT NULL)
+              AND GREATEST(m.claimed_at, s.approved_at) < ?""";
+
+    /** Pages that were taken over for good before {@code before}. */
+    public List<Long> overSince(Instant before) {
+        return jdbc.queryForList("SELECT m.id " + OVER + " ORDER BY m.id", Long.class, timestamp(before));
+    }
+
+    public boolean isOverSince(long id, Instant before) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 " + OVER + " AND m.id = ?)",
+                Boolean.class, timestamp(before), id));
+    }
+
     // ------------------------------------------------------------------ take-over link
 
     /** Replaces the link before it; both null revoke it. */
@@ -330,6 +346,34 @@ public class SampleStores {
                 """, Long.class, sampleStoreId, d.ref(), d.nameAz(), d.nameEn(), d.nameRu(), d.descriptionAz(),
                 d.descriptionEn(), d.descriptionRu(), d.categoryId(), name(d.metal()), name(d.material()),
                 d.fineness(), d.weightGrams(), d.size(), d.price(), d.postUrl(), d.postDate());
+    }
+
+    public void deleteProduct(long id) {
+        jdbc.update("DELETE FROM sample_products WHERE id = ?", id);
+    }
+
+    /**
+     * Pages that may be the same store: the address, the Instagram page or the number is the same.
+     */
+    public List<StoreRow> alike(String slug, String instagram, String whatsapp) {
+        return jdbc.query(SELECT_STORE + " WHERE m.slug = ? OR lower(m.instagram) = lower(?) OR m.whatsapp = ?"
+                + " ORDER BY m.id", SampleStores::store, slug, instagram, whatsapp);
+    }
+
+    /** A store of the site itself, as far as it is needed to tell whether it is the same one. */
+    public record Joined(String slug, String name, boolean sameContact) {
+    }
+
+    /** Stores that joined and have the address, the Instagram page or the number; a refused one is not on the site. */
+    public List<Joined> joined(String slug, String instagram, String whatsapp) {
+        return jdbc.query("""
+                SELECT slug, name,
+                       COALESCE(lower(instagram) = lower(?), FALSE) OR COALESCE(whatsapp = ?, FALSE) AS same_contact
+                FROM stores
+                WHERE status <> 'REJECTED' AND (slug = ? OR lower(instagram) = lower(?) OR whatsapp = ?)
+                ORDER BY same_contact DESC, id
+                """, (rs, i) -> new Joined(rs.getString("slug"), rs.getString("name"), rs.getBoolean("same_contact")),
+                instagram, whatsapp, slug, instagram, whatsapp);
     }
 
     public void updateProduct(long id, ProductData d) {

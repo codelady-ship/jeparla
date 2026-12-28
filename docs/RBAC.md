@@ -173,7 +173,8 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - `/api/v1/merchant/promo` (`MERCHANT`): mağaza token sahibininkidir. Mağaza kodu görür, müştərinin adını və nömrəsini
   görmür. Öz kodunu öz mağazasında istifadə etmək olmur. Faiz dəyişikliyi auditə düşür (`PROMO_SETTINGS`).
 - `/api/v1/admin/promo` (`ADMIN`): satışlar ad və nömrə ilə, 3 aylıq hesabat, influenser kodları (auditlə).
-- Hesab silinəndə ad və nömrə silinir, satış adsız qalır. Limitlər: `promo-customer-account`, `promo-enter-account`.
+- Hesab silinəndə ad və nömrə silinir, satış adsız qalır; istifadə olunmuş kodun nömrəsindən yalnız açarlı heş 3 il qalır
+  (`promo_used_phones`, #441). Limitlər: `promo-customer-account`, `promo-enter-account`.
 - Testlər: `PromoApiTests`, `PromoCodeTextTests`.
 
 ### Mağaza paylaşımları (#349)
@@ -397,6 +398,7 @@ Redis-də deyil (#151).
 | `draft-text-account` | 120 / dəq. | şəkil qaralamasının hər mətni | user id (#611): `PUT /merchant/drafts/{id}/text` |
 | `product-create-account` | 120 / saat | tək-tək yaradılan hər məhsul, təkrarı da | user id (#460): `POST /merchant/products`. Cədvəl idxalı `product-import-account` ilə sayılır |
 | `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
+| `sample-page-ip` | 600 / dəq. | qoşulmamış mağaza səhifələrinin hər oxunuşu | IP: `GET /sample-stores`, `GET /sample-stores/{slug}` (#657) |
 | `store-change-account` | 60 / 10 dəq. | öz mağazasının hər dəyişikliyi | user id (#413): `PUT /merchant/store`, `/store/code-acceptance`, `PUT /merchant/promo`, `PUT /merchant/ai/store-models`, mağaza paylaşımı yaratma, sıralama, silmə, `POST /merchant/documents`; sayğac ortaqdır. Presign sorğuları öz limitləri ilə sayılır |
 | `plan-request-account` | 10 / saat | hər premium plan sorğusu, təkrarı da | user id: `POST /merchant/store/plan-request` (#397) |
 

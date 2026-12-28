@@ -467,7 +467,7 @@ class ProductCatalogApiTests {
         mvc.perform(get("/api/v1/products?material=PLASTIC_GOLD")).andExpect(status().isBadRequest());
     }
 
-    /** The database and the application know the same materials (V109). */
+    /** The database and the application know the same materials (V112). */
     @ParameterizedTest
     @EnumSource(FashionMaterial.class)
     void everyMaterialCanBeStoredAndSearched(FashionMaterial material) {

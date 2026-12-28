@@ -883,6 +883,12 @@
         "GOLD": "qızıl",
         "SILVER": "gümüş",
         "DIAMOND": "brilyantlı"
+      },
+      "sell": {
+        "contact": "Satmaq üçün mağaza ilə əlaqə:",
+        "callOf": "Zəng et: {store}",
+        "whatsappOf": "WhatsApp: {store}",
+        "message": "Salam! Jeparla-da {store} mağazasını gördüm. Zərgərlik satmaq istəyirəm, alırsınızmı?"
       }
     },
     "repairPage": {
@@ -958,11 +964,11 @@
       },
       "sell": {
         "q": "Mağazamın kataloqunu necə əlavə edim?",
-        "a": "\"Mağaza aç\" bölməsindən müraciət edin: hesab, mağaza məlumatları, sənədlər və istəyə görə ilk məhsul. Mağaza yoxlanıldıqdan sonra məhsulları kabinetdən əlavə edirsiniz; hər məhsul kataloqda görünməzdən əvvəl moderasiyadan keçir."
+        "a": "\"Mağaza aç\" bölməsindən müraciət edin: əvvəl hesab, sonra mağaza məlumatları. Sənədləri qeydiyyatın son ekranından və ya sonra kabinetdən göndərirsiniz. Mağaza yoxlanıldıqdan sonra məhsulları kabinetdən əlavə edirsiniz; hər məhsul kataloqda görünməzdən əvvəl moderasiyadan keçir."
       },
       "documents": {
         "q": "Sənədləri necə yükləyim?",
-        "a": "Qeydiyyatın \"Sənədlər\" addımında və ya sonra kabinetdən PDF, JPG və ya PNG kimi yükləyin. Sənədlər qapalı yaddaşda saxlanılır və yalnız yoxlama komandası onlara baxır. Qızıl, gümüş və brilyant satıcıları üçün sənəd yoxlaması aparılır; bijuteriya satıcılarından sertifikat tələb olunmur."
+        "a": "Qeydiyyatın son ekranında və ya sonra kabinetdən PDF, JPG və ya PNG kimi yükləyin. Sənədlər qapalı yaddaşda saxlanılır və yalnız yoxlama komandası onlara baxır. Qızıl, gümüş və brilyant satıcıları üçün sənəd yoxlaması aparılır; bijuteriya satıcılarından sertifikat tələb olunmur."
       },
       "verified": {
         "q": "Yoxlama nə deməkdir?",
@@ -1460,7 +1466,6 @@
       "tooBig": "{name}: fayl {max} MB-dan böyükdür.",
       "tooMany": "Ən çox {max} fayl əlavə etmək olar.",
       "later": "Faylı seçəndən sonra bəyanatı təsdiqləyib göndərirsiniz. Sənədləri sonra kabinetdən də yükləyə bilərsiniz, amma yoxlama onlarsız başlamır.",
-      "fashion": "Bijuteriya və əl işi satan mağazadan sənəd tələb olunmur. Mağazanı yalnız Jeparla komandası yoxlayır; \"Sənədlər yoxlanılıb\" nişanı göstərilmir.",
       "mixed": "Sənədlər yalnız qiymətli metal və daş məhsulları üçün lazımdır.",
       "demo": "Demo rejimində fayllar heç yerə göndərilmir."
     },
@@ -1532,7 +1537,7 @@
     },
     "models": {
       "title": "Modellərinizi seçin",
-      "hint": "Məhsul şəkilləriniz seçdiyiniz modellərin üzərində hazırlanır. İstədiyiniz qədər seçə bilərsiniz, sonra kabinetdən dəyişmək olar.",
+      "hint": "Modellər AI ilə yaradılıb. Məhsul şəkilləriniz seçdiyiniz modellərin üzərində AI ilə hazırlanır. İstədiyiniz qədər seçin, sonra kabinetdən dəyişmək olar.",
       "optional": "İstəyə bağlı"
     }
   },
@@ -2343,14 +2348,18 @@
       },
       "storeModels": {
         "title": "Mağazanın modelləri",
-        "hint": "Məhsul şəkilləriniz seçdiyiniz modellərin üzərində hazırlanır. İstədiyiniz qədər seçin: bir neçə model məhsullar arasında növbə ilə istifadə olunur.",
+        "hint": "Modellər AI ilə yaradılıb. Məhsul şəkilləriniz seçdiyiniz modellərin üzərində AI ilə hazırlanır; AI Studio-da hazırlanan şəkil yalnız siz təsdiqləyəndən sonra məhsula əlavə olunur. İstədiyiniz qədər seçin: bir neçə model məhsullar arasında növbə ilə istifadə olunur.",
         "save": "Modelləri yadda saxla",
         "saved": "Mağazanın modelləri yadda saxlandı.",
         "errors": {
           "store_models": "Hər modeli yalnız bir dəfə seçin.",
           "model_inactive": "Seçilən model artıq təklif olunmur. Başqa model seçin.",
           "server": "Alınmadı. Bir az sonra yenidən cəhd edin.",
-          "unsaved": "Seçdiyiniz modellər yadda saxlanmadı. Yenidən yadda saxlayın."
+          "unsaved": "Seçdiyiniz modellər yadda saxlanmadı. Yenidən yadda saxlayın.",
+          "sessionExpired": "Sessiyanın vaxtı bitib. Yenidən daxil olun.",
+          "rateLimited": "Qısa müddətdə çox cəhd edilib. Bir az sonra yenidən cəhd edin.",
+          "unavailable": "Server indi cavab vermir. Bir az sonra yenidən cəhd edin.",
+          "network": "Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin."
         },
         "picker": {
           "count": "Seçilib: {count} / {total}",
@@ -3570,6 +3579,7 @@
       "SAMPLE_STORE_CREATED": "Nümunə mağaza yaradıldı",
       "SAMPLE_STORE_OPENED": "Nümunə səhifə saytda açıldı",
       "SAMPLE_STORE_HIDDEN": "Nümunə səhifə gizlədildi",
+      "SAMPLE_PRODUCT_DELETED": "Nümunə məhsul silindi",
       "SAMPLE_PRODUCT_SHOWN": "Nümunə məhsul səhifədə göstərildi",
       "SAMPLE_PRODUCT_HIDDEN": "Nümunə məhsul gizlədildi",
       "SAMPLE_STORE_DELETED": "Nümunə mağaza silindi",
@@ -3901,7 +3911,7 @@
       },
       "requestDone": "Baxıldı",
       "requestClosed": "Sorğu bağlandı.",
-      "empty": "Hələ nümunə mağaza yoxdur. Yuxarıdan paket seçin.",
+      "empty": "Hələ hazır səhifə yoxdur. Yuxarıdan mağaza əlavə edin.",
       "add": "Nümunə mağaza yarat",
       "addText": "Məhsullar və şəkillər sonra paketlə əlavə olunur.",
       "save": "Yadda saxla",
@@ -3919,45 +3929,6 @@
         "FASHION": "Bijuteriya, əl işi",
         "MIXED": "Hər ikisi"
       },
-      "import": {
-        "title": "Paketdən yüklə",
-        "text": "stores.csv, products.csv, images və videos olan qovluğu seçin. Əvvəl nə dəyişəcəyini göstəririk. Eyni paketi təkrar yükləmək təkrar məhsul yaratmır.",
-        "choose": "Qovluq seç",
-        "reading": "Paket oxunur",
-        "preview": "Paketdəki mağazalar",
-        "save": "Bazaya yüklə",
-        "progress": "Fayllar yüklənir: {done} / {total}",
-        "done": "Paket yükləndi. Səhifələrə baxın və saytda açın.",
-        "nothing": "Dəyişiklik yoxdur: bu paket artıq yüklənib.",
-        "filesFailed": "{count} fayl yüklənmədi. Eyni qovluğu yenidən seçin: yalnız qalanlar yüklənəcək.",
-        "state": {
-          "NEW": "Yeni",
-          "CHANGED": "Dəyişib",
-          "SAME": "Eyni",
-          "CLAIMED": "Mağaza qoşulub, toxunulmur",
-          "FAILED": "Səhv var"
-        },
-        "counts": "{products} məhsul: {created} yeni, {changed} dəyişən. Yüklənəcək şəkil: {photos}, video: {videos}.",
-        "gaps": "Bilinməyən: material {metal}, əyar {fineness}, çəki {weight}, qiymət {price}.",
-        "waiting": "Şəkil gözləyən məhsul: {count}. Yüklənmir.",
-        "problem": "{ref} {field}: {what}",
-        "codes": {
-          "required": "boşdur",
-          "tooLong": "çox uzundur",
-          "invalid": "oxunmur",
-          "unknown": "belə dəyər yoxdur",
-          "taken": "bu ünvanda mağaza var",
-          "duplicate": "təkrarlanır",
-          "missing": "fayl qovluqda yoxdur"
-        },
-        "errors": {
-          "noFiles": "Qovluqda stores.csv və products.csv tapılmadı.",
-          "noStores": "stores.csv boşdur.",
-          "unknownStore": "products.csv-də stores.csv-də olmayan mağaza var.",
-          "unreadable": "Paketi oxumaq alınmadı."
-        },
-        "hidden": "Səhifədə olub indi şəkil gözləyən {count} məhsul gizlədilir."
-      },
       "products": "Məhsullar: {count}{hidden, plural, =0 {} other {, gizli: #}}",
       "showProduct": "Göstər",
       "hideProduct": "Gizlət",
@@ -3967,6 +3938,73 @@
         "ADMIN": "Admin gizlədib",
         "WAITING": "Yeni şəkil gözləyir, səhifədə görünmür",
         "NO_PHOTO": "Şəkli yoxdur, səhifədə görünmür"
+      },
+      "intake": {
+        "title": "Mağaza əlavə et",
+        "text": "Mağazanın PDF kataloqunu, qovluğunu və ya şəkillərini seçin. Məlumat və məhsullar özü oxunur, səhifə dərhal saytda açılır. Bir neçə mağazanın qovluğunu birlikdə seçmək olar.",
+        "files": "PDF və ya şəkillər seç",
+        "folder": "Qovluq seç",
+        "reading": "Oxunur: {name}",
+        "saving": "{name}: fayllar yüklənir, {done} / {total}",
+        "stay": "Bitənə qədər səhifəni bağlamayın.",
+        "ask": {
+          "NAME": "Mağazanın adı tapılmadı. Adı nədir?",
+          "UNSURE": "{name} siyahıda var, amma əlaqə məlumatı fərqlidir. Eyni mağazadır?",
+          "JOINED_NAME": "Saytda {name} adlı qoşulmuş mağaza var. Bu başqa mağazadır?"
+        },
+        "name": "Mağazanın adı",
+        "go": "Davam et",
+        "same": "Eyni mağazadır",
+        "other": "Başqa mağazadır",
+        "skip": "Yükləmə",
+        "results": "Nəticə",
+        "opened": "Saytda açıldı",
+        "updated": "Yeniləndi",
+        "hiddenPage": "Səhifə gizlidir, saytda görünmür",
+        "view": "Səhifəyə bax",
+        "added": "Əlavə olunan məhsul: {count}. Bu yükləmədəki məhsul: {all}.",
+        "noContact": "Əlaqə tapılmadı: alıcı mağazaya yaza bilmir. WhatsApp və ya Instagram əlavə edin.",
+        "gaps": "Mağazadan soruşulmalıdır: material {metal}, əyar {fineness}, çəki {weight}, qiymət {price}.",
+        "filesFailed": "{count} fayl yüklənmədi. Eyni faylları yenidən seçin: təkrar məhsul yaranmır.",
+        "notesTitle": "Oxunmayanlar və kənarda qalanlar ({count})",
+        "notes": {
+          "smallPhoto": "Şəkil kiçikdir, götürülmədi: {what}",
+          "unclearPage": "Hansı məlumatın hansı şəklə aid olduğu bilinmir, dəyərlər boş qaldı: səhifə {what}",
+          "noPhoto": "Şəkli yoxdur, əlavə olunmadı: {what}",
+          "unplaced": "Hansı məhsula aid olduğu bilinmir: {what}",
+          "badFile": "Oxunmadı: {what}",
+          "badVideo": "Video götürülmədi: {what}",
+          "tooMany": "Artıq say, ilk olanlar götürüldü: {what}",
+          "badValue": "Dəyər oxunmadı, boş qaldı: {what}",
+          "otherPdf": "Bu PDF oxunmadı, başqa fayllar götürüldü: {what}"
+        },
+        "edit": "Düzəliş et",
+        "save": "Yadda saxla",
+        "saved": "Düzəlişlər saxlanıldı.",
+        "storeInfo": "Mağaza",
+        "undo": "Bu yükləməni geri qaytar",
+        "undone": "{name}: yükləmə geri qaytarıldı.",
+        "undoFailed": "Tam geri qaytarmaq alınmadı. Yenidən cəhd edin.",
+        "fields": {
+          "nameAz": "Ad",
+          "category": "Kateqoriya",
+          "metal": "Metal",
+          "material": "Material",
+          "fineness": "Əyar",
+          "weightGrams": "Çəki, qram",
+          "size": "Ölçü",
+          "price": "Qiymət, AZN"
+        },
+        "unknown": "Bilinmir",
+        "failed": "{name}: yüklənmədi. {why}",
+        "errors": {
+          "empty": "Şəkil və ya PDF tapılmadı.",
+          "noProducts": "Məhsul tapılmadı.",
+          "joined": "Bu mağaza saytda artıq qoşulub, məhsullarını özü idarə edir.",
+          "cell": "Dəyər uyğun deyil: {what}",
+          "unreadable": "Faylı oxumaq alınmadı.",
+          "package": "Paket tam deyil: stores.csv və products.csv lazımdır."
+        }
       }
     },
     "chats": {
@@ -4459,6 +4497,7 @@
     "admin": {
       "report": "Son 3 ay üzrə hesabat",
       "reportHint": "Müştəri yalnız həm mağaza, həm də alıcı təsdiqləyəndə sayılır. Birtərəfli təsdiqlər ayrıca göstərilir.",
+      "contactsHint": "Müraciət: mağazanın məhsul səhifəsindən və səbətdən WhatsApp düyməsinə kliklərin sayı. Bu, müştəri sayı deyil. Mağaza səhifəsindəki WhatsApp düyməsi və zənglər sayılmır. Mənbə: mağazanın paylaşılan linkləri ilə baxışlar.",
       "period": "{from} - {to}",
       "noStores": "Hələ promo kod qəbul edən mağaza yoxdur.",
       "store": "Mağaza",
@@ -4466,6 +4505,9 @@
       "storeOnly": "Yalnız mağaza",
       "customerOnly": "Yalnız müştəri",
       "viaInfluencer": "İnfluenserlə gələn",
+      "contacts": "Müraciət",
+      "sources": "Haradan gəliblər",
+      "sourceValue": "{source}: {count}",
       "uses": "Satışlar",
       "noUses": "Hələ promo kodla satış yoxdur.",
       "customer": "Müştəri",
@@ -4805,6 +4847,8 @@
         "network": "İnternet bağlantısı yoxdur. Yenidən cəhd edin.",
         "server": "Göndərmək alınmadı. Bir az sonra yenidən cəhd edin."
       }
-    }
+    },
+    "sourceOwn": "Mağaza hələ təsdiqləməyib.",
+    "priceOwn": "Qiyməti mağazadan dəqiqləşdirin."
   }
 }

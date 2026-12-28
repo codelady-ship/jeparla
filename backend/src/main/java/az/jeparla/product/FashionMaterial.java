@@ -1,6 +1,6 @@
 package az.jeparla.product;
 
-/** Main material of a FASHION product (#128). Values of the {@code products_material} CHECK (V13, V99, V109). */
+/** Main material of a FASHION product (#128). Values of the {@code products_material} CHECK (V13, V99, V112). */
 public enum FashionMaterial {
     BEADS,
     STAINLESS_STEEL,

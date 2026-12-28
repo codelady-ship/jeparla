@@ -302,6 +302,10 @@ export const mockApi: JeparlaApi = {
   async listSampleStores() {
     return SAMPLE_STORES;
   },
+  // No synonyms here: the names are searched instead.
+  async searchSamples() {
+    return null;
+  },
   async listStores(params = {}) {
     const found = STORES.filter(
       (s) =>

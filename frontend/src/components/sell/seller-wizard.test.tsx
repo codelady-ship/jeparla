@@ -185,11 +185,20 @@ describe("two-step sign-up (#562)", () => {
   });
 
   it("keeps what is typed in the cabinet when an older finished draft is there (#577)", async () => {
-    sellerDraft.update((d) => ({ ...d, accountCreated: true, done: [1, 2], submitted: true }));
+    sellerDraft.update((d) => ({
+      ...d,
+      accountCreated: true,
+      done: [1, 2],
+      docsSent: 1,
+      submitted: true,
+    }));
     answers["/api/merchant/store"] = [{ body: { storeSaved: true } }];
     wizard(true);
+    // The other store's name is not offered to this seller (#579).
+    expect(screen.getByLabelText(t.fields.storeName)).toHaveValue("");
     const type = (label: string | RegExp, value: string) =>
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    type(t.fields.storeName, "Ikinci");
     type(t.fields.address, "Nizami küç. 5");
     type(t.fields.whatsapp, "0552223344");
     type(t.fields.city, "Bakı");
@@ -198,7 +207,12 @@ describe("two-step sign-up (#562)", () => {
     expect(screen.getByLabelText(t.fields.address)).toHaveValue("Nizami küç. 5");
     click(t.finish);
     await waitFor(() => expect(congratulations()).toBeInTheDocument());
-    expect(sent[0]).toMatchObject({ body: { store: { address: "Nizami küç. 5" } } });
+    expect(sent[0]).toMatchObject({
+      body: { store: { storeName: "Ikinci", address: "Nizami küç. 5" } },
+    });
+    // Its documents are not this seller's either: sending them is still a next step.
+    expect(sellerDraft.get().docsSent).toBe(0);
+    expect(screen.getByText(t.done.docs.add)).toBeInTheDocument();
     // Once saved, the personal data leaves the browser again (#575).
     expect(localStorage.getItem("jeparla-seller-draft")).not.toMatch(
       /Nizami|0552223344|1234567802/,

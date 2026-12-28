@@ -24,6 +24,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -319,6 +320,21 @@ class IntakeApiTests extends MerchantApiTestBase {
         noticeJob.run(Instant.now().plus(Duration.ofMinutes(61)));
         noticeJob.run(Instant.now().plus(Duration.ofMinutes(200)));
         assertThat(uploadNotices(seller)).isEqualTo(2);
+    }
+
+    /** As an upload holds the store until it is saved, neither can miss what the other one did (#551). */
+    @Test
+    void markingThePhotosWaitsForAnUploadOfTheStore() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        assertThat(keepDraft(seller, stagedDraftPhoto(seller))).isLessThan(300);
+        var response = tx.execute(status -> {
+            jdbc.queryForList("SELECT id FROM stores WHERE id = ? FOR UPDATE", seller.storeId());
+            var sent = send(json(post(QUEUE + "/" + seller.storeId() + "/photos-done"),
+                    "{\"until\": \"" + Instant.now() + "\"}").with(AdminTestTokens.admin(admin)));
+            awaitOneWaiting();
+            return sent;
+        });
+        assertThat(response.get(30, TimeUnit.SECONDS).getStatus()).isEqualTo(200);
     }
 
     @Test

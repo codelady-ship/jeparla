@@ -111,6 +111,35 @@ class PriceDropJobTests extends MerchantApiTestBase {
     }
 
     @Test
+    void aSecondDropOnTheSameDayIsToldTheNextDayIfItHolds() throws Exception {
+        Instant now = LocalDate.now(PriceDropJob.ZONE).atTime(12, 0).atZone(PriceDropJob.ZONE).toInstant();
+        long saver = newBuyer();
+        long holds = listedProduct("100.00");
+        long rises = listedProduct("100.00");
+        for (long product : new long[] {holds, rises}) {
+            mvc.perform(put("/api/v1/favorites/" + product).with(buyer(saver))).andExpect(status().isNoContent());
+        }
+        watermarkBefore(lowerPrice(holds, "100.00", "90.00", now.minus(Duration.ofHours(1))));
+        lowerPrice(rises, "100.00", "90.00", now.minus(Duration.ofHours(1)));
+        job.run(now);
+        assertThat(notifications(saver, "PRICE_DROPPED")).isEqualTo(2);
+
+        lowerPrice(holds, "90.00", "85.00", now.plus(Duration.ofHours(1)));
+        lowerPrice(rises, "90.00", "85.00", now.plus(Duration.ofHours(1)));
+        job.run(now.plus(Duration.ofHours(2)));
+        assertThat(notifications(saver, "PRICE_DROPPED")).as("one notice a day about a product").isEqualTo(2);
+
+        // In the night one of them goes back to the price that was told.
+        jdbc.update("UPDATE product_variants SET price = 90 WHERE product_id = ?", rises);
+        job.run(now.plus(Duration.ofHours(24)));
+        job.run(now.plus(Duration.ofHours(25)));
+
+        assertThat(notifications(saver, "PRICE_DROPPED")).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT body FROM notifications WHERE user_id = ? AND kind = 'PRICE_DROPPED'"
+                + " ORDER BY id DESC LIMIT 1", String.class, saver)).contains("90 ₼").contains("85 ₼");
+    }
+
+    @Test
     void aDropOnTheDayOfAStockNoticeIsToldTheNextDayIfItHolds() throws Exception {
         Instant now = LocalDate.now(PriceDropJob.ZONE).atTime(12, 0).atZone(PriceDropJob.ZONE).toInstant();
         long saver = newBuyer();

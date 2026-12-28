@@ -9,6 +9,7 @@ import az.jeparla.product.Metal;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.dto.CategoryDto;
 import az.jeparla.product.dto.ProductSummaryDto;
+import az.jeparla.search.dto.FoundSampleDto;
 import az.jeparla.search.dto.SearchResultDto;
 import az.jeparla.search.dto.SuggestionsDto;
 import az.jeparla.search.dto.SuggestionsDto.CategorySuggestion;
@@ -48,6 +49,8 @@ public class SearchService {
     static final int MAX_GROUP = 100;
     /** Suggestions per group (PLAN 5.3: "first 3-5"). */
     static final int SUGGESTIONS = 5;
+    /** Products of the prepared pages: far above what is prepared at a time. */
+    static final int MAX_SAMPLES = 1000;
 
     private final ProductCatalogService catalog;
     private final StoreCatalogService stores;
@@ -88,6 +91,17 @@ public class SearchService {
         }
         SuggestionsDto found = cache.get(new SuggestKey(words), () -> suggestions(words));
         return new SuggestionsDto(query, found.stores(), found.categories(), found.products());
+    }
+
+    /** {@code GET /search/samples}: the products of the prepared pages (#646) the words find, best first. */
+    public List<FoundSampleDto> samples(String q) {
+        List<String> words = SearchTerms.foldedWords(q);
+        if (words.isEmpty()) {
+            return List.of();
+        }
+        return rows(new SearchSql(terms(words)), sql -> sql.sampleProducts(MAX_SAMPLES)).stream()
+                .map(r -> new FoundSampleDto((String) r[0], (String) r[1]))
+                .toList();
     }
 
     private SuggestionsDto suggestions(List<String> words) {

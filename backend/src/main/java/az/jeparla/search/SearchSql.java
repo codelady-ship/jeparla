@@ -99,6 +99,28 @@ final class SearchSql {
                 + where() + orderBy("x.id") + " LIMIT :limit";
     }
 
+    /**
+     * {@code [store slug, ref]} of the shown products of the prepared pages (#675), matched like listed products. No
+     * pre-filter: there are a few hundred at most, and they have no search index.
+     */
+    String sampleProducts(int limit) {
+        param("limit", limit);
+        String names = "jeparla_fold(concat_ws(' ', p.name_az, p.name_en, p.name_ru))";
+        StringBuilder sql = new StringBuilder("SELECT x.slug, x.ref FROM (SELECT p.id, m.slug, p.ref, 0 AS bonus");
+        for (int i = 0; i < terms.words().size(); i++) {
+            sql.append(", GREATEST(").append(wordScore(i, names))
+                    .append(", 0.75 * ").append(wordScore(i, "coalesce(c.search_text, '')"))
+                    .append(", 0.5 * ").append(wordScore(i, "jeparla_fold(m.name)"))
+                    .append(terms.words().get(i).bijouterie()
+                            ? ", CASE WHEN p.material IS NOT NULL THEN 0.7 ELSE 0 END" : "")
+                    .append(") AS m").append(i);
+        }
+        return sql.append(" FROM sample_products p JOIN sample_stores m ON m.id = p.sample_store_id")
+                .append(" LEFT JOIN categories c ON c.id = p.category_id")
+                .append(" WHERE m.status = 'OPEN' AND p.hidden_by IS NULL OFFSET 0) x")
+                .append(where()).append(orderBy("x.id")).append(" LIMIT :limit").toString();
+    }
+
     /** Ids of the best APPROVED stores. */
     String storeIds(int limit) {
         return stores("x.id", limit);

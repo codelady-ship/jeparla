@@ -34,7 +34,7 @@
           "Sui-istifadədən qorunma: IP ünvanı və ya hesab üzrə sayğaclar (məsələn, giriş cəhdləri). Hər sayğac öz müddəti bitəndə silinir, ən uzunu 30 gündür.",
           "Satıcının yüklədiyi məhsul şəkilləri və PDF kataloqlar: şəkillər qaralama və ya məhsul şəkli kimi saxlanılır, PDF bir dəfə oxunur və silinir.",
           "Satıcının məhsul əlavə etdiyi yazışma (Jeparla-dakı söhbət): yazılan mətnlər, göndərilən şəkillər, botun cavabları və yarımçıq məhsullar. Məqsəd: yazışmanın çıxışdan sonra və başqa cihazda qalması, satıcıya kömək. Yazışmanı satıcının özü və Jeparla komandası oxuya bilər; komandanın açdığı hər yazışma audit jurnalına yazılır (siyahı və axtarış yazılmır). Telefon, VÖEN və kart nömrəsi kimi uzun nömrələr saxlanmazdan əvvəl gizlədilir, bu söhbətdə şifrəni heç vaxt soruşmuruq.",
-          "Promo kod: yalnız siz kod istəyəndə yazdığınız ad, soyad və mobil nömrə, kodun hansı mağazada və nə vaxt istifadə olunduğu. Məqsəd: hər müştəriyə bir kod vermək və Jeparla-dan mağazaya gələn müştəriləri saymaq. Mağaza adınızı və nömrənizi görmür. Hesabı siləndə ad və nömrə silinir, satış qeydi adsız qalır."
+          "Promo kod: yalnız siz kod istəyəndə yazdığınız ad, soyad və mobil nömrə, kodun hansı mağazada və nə vaxt istifadə olunduğu. Məqsəd: hər müştəriyə bir kod vermək və Jeparla-dan mağazaya gələn müştəriləri saymaq. Mağaza adınızı və nömrənizi görmür. Hesabı siləndə ad və nömrə silinir, satış qeydi adsız qalır. Kod istifadə olunubsa, eyni nömrəyə ikinci kod verməmək üçün nömrənin yalnız geri qaytarıla bilməyən açarlı heşi 3 il saxlanılır."
         ]
       },
       "notCollected": {
@@ -86,11 +86,13 @@
           "Bildirişlər və məktub növbəsi: hesab silinənə qədər.",
           "Təmir əlaqəsinin və menecerlərin adı, təmir əlaqəsinin və filialların nömrəsi: satıcı profildən silənə və ya mağaza ilə əməkdaşlıq bitənə qədər.",
           "Satıcının məhsul yazışması: mağaza silinənə qədər, mağaza ilə birlikdə silinir.",
+          "Qoşulmamış mağaza üçün hazırladığımız səhifə (mağazanın açıq Instagram səhifəsindəki adı, nömrəsi, ünvanı və məhsulları): mağaza silinməsini istəyənə və ya biz silənə qədər. Mağaza səhifəni götürüb təsdiqlənəndən sonra 90 gün. Səhifə haqqında sorğu yazanın nömrəsi sorğuya baxılanda silinir.",
           "Təsdiqlənmiş yoxlama sənədləri: mağaza ilə əməkdaşlıq bitdikdən sonra 3 il.",
           "Rədd edilmiş adi sənəd (oxunmur, müddəti bitib və s.): qərardan sonra 90 gün.",
           "Satıcı bəyanatı: sübut kimi silinmir. Onun IP ünvanı və təsdiq edənin adı ilə əlaqəsi mağazanın son bəyanatından və əməkdaşlığın bitməsindən (hansı gecdirsə) 7 il sonra psevdonimləşdirilir: IP silinir, ad və əlaqə geri qaytarıla bilməyən açarlı heşlə əvəz olunur.",
           "Audit jurnalı: 7 il; bəyanatla bağlı qeydlərdə ad və IP eyni qaydada psevdonimləşdirilir.",
           "Şikayətlər: qərardan sonra 3 il. Hesab silinəndə şikayətlə hesab arasındakı əlaqə dərhal silinir.",
+          "Promo kodu istifadə olunmuş nömrənin açarlı heşi: hesab silinəndən sonra 3 il. İstifadə olunmamış kodun nömrəsindən heç nə qalmır.",
           "Şifrələnmiş ehtiyat nüsxələr: 14 gün.",
           "Sui-istifadə sayğacları: öz müddəti qədər, ən çox 30 gün.",
           "İstisna: məhkəmə, istintaq və ya dövlət orqanının sorğusu ilə bağlı məlumat (\"legal hold\") iş bağlanana qədər saxlanılır və bu müddətdə dəyişdirilmir."

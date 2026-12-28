@@ -34,6 +34,12 @@ public interface ObjectStorage {
      */
     PresignedUpload presignStagedUpload(String key, String contentType, long sizeBytes, Duration ttl);
 
+    /**
+     * Stages a file the API took out of an upload (a photo of an admin's catalog PDF): it waits for the same check as
+     * one the browser sent, and is cleaned up the same way when nobody attaches it.
+     */
+    void putStaged(String key, byte[] bytes, String contentType);
+
     /** Size, content type and ETag of a staged upload, or empty when there is none. */
     Optional<StoredObject> headStaged(String key);
 

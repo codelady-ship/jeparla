@@ -65,14 +65,15 @@ public class SampleImportService {
         Set<String> slugs = new HashSet<>();
         List<SampleImportResult.Store> results = new ArrayList<>();
         for (SampleImportRequest.Store store : request.stores()) {
-            results.add(one(store, known, slugs, request.dryRun()));
+            results.add(one(store, known, slugs, request));
         }
         return new SampleImportResult(request.dryRun(), results);
     }
 
     private SampleImportResult.Store one(SampleImportRequest.Store raw, Known known, Set<String> slugs,
-            boolean dryRun) {
-        SampleReader reader = new SampleReader(known);
+            SampleImportRequest request) {
+        boolean dryRun = request.dryRun();
+        SampleReader reader = new SampleReader(known, request.lenient());
         StoreData data = reader.store(raw);
         List<ProductData> products = reader.products(raw);
         List<Problem> errors = new ArrayList<>(reader.problems());

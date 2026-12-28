@@ -1,3 +1,4 @@
+import type { FoundSample } from "@/types/sample";
 import { IMAGE_SEARCH_ERRORS, type ImageSearchResult, type ProductSummary } from "@/types/api";
 import type { JeparlaApi } from "./types";
 
@@ -182,6 +183,7 @@ export const httpApi: JeparlaApi = {
   listStorePosts: (slug, p = {}) => getOrNull(`/stores/${enc(slug)}/posts`, p),
   search: (q, type = "all", page = 0) => get("/search", { q, type, page }),
   suggest: (q) => get("/search/suggest", { q }),
+  searchSamples: (q) => get<FoundSample[]>("/search/samples", { q }).catch(() => null),
   imageSearchStatus: () => get("/search/image/status"),
   searchByImage: (image, filters) => postImageSearch(image, {}, filters),
   latestMetalPrices: () => get("/metal-prices/latest"),

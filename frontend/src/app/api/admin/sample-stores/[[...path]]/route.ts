@@ -18,7 +18,8 @@ async function pass(request: Request, ctx: RouteContext<"/api/admin/sample-store
   const answer = await forwardJson(request, path, {
     method,
     ...(method !== "DELETE" && { body: read.data ?? {} }),
-    timeoutMs: 30_000,
+    // Reading a large catalog PDF takes a while.
+    timeoutMs: path.endsWith("/pdf") ? 60_000 : 30_000,
   });
   if (answer.ok) revalidateTag(SAMPLES_TAG, { expire: 0 });
   // A take-over link is shown once and kept nowhere.
