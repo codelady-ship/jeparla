@@ -176,12 +176,13 @@ class SearchApiTests {
     @ParameterizedTest
     @ValueSource(strings = {"pearl", "pearls", "Жемчуг", "жемчужное", "inci", "İnci", "pearl necklace"})
     void pearlWordsInThreeLanguagesFindMirvari(String q) throws Exception {
-        // A necklace whose name says "mirvari" in every language, as sellers write it (#544).
+        // A necklace whose name says "mirvari" in every language, as sellers write it (#544). The demo catalog
+        // has its pieces in the categories under "Necklaces", so a chain is moved there.
         long necklace = jdbc.queryForObject("SELECT min(p.id) FROM products p JOIN categories c ON c.id = p.category_id"
-                + " WHERE c.slug = 'boyunbagilar' AND p.status = 'APPROVED'", Long.class);
+                + " WHERE c.slug = 'zencirler' AND p.status = 'APPROVED'", Long.class);
         assertThat(productIds(q)).as("before").doesNotContain(necklace);
-        jdbc.update("UPDATE products SET name_az = 'Mirvari dəst', name_en = 'Mirvari dəst', name_ru = 'Mirvari dəst'"
-                + " WHERE id = ?", necklace);
+        jdbc.update("UPDATE products SET name_az = 'Mirvari dəst', name_en = 'Mirvari dəst', name_ru = 'Mirvari dəst',"
+                + " category_id = (SELECT id FROM categories WHERE slug = 'boyunbagilar') WHERE id = ?", necklace);
         assertThat(productIds(q)).contains(necklace);
     }
 
