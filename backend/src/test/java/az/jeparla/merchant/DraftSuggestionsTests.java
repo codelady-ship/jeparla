@@ -62,7 +62,23 @@ class DraftSuggestionsTests {
             "'Üzük 450 AZN\nÇatdırılma pulsuz' | 450 | ",
             "'Üzük 450 AZN, çatdırılma pulsuz' | 450 | ",
             "'Üzük 450 AZN çatdırılma var' | 450 | ",
-            "'Çəki 1 q\n150 AZN' | 150 | 1"
+            "'Çəki 1 q\n150 AZN' | 150 | 1",
+            // #616
+            "'Üzük\nEndirim qiymətinə: 480 AZN\n600 AZN' | 480 | ",
+            "'Üzük\nÇatdırılma pulsuz 100 AZN-dən' |  | ",
+            "'Üzük\nÇatdırılma var: 5 AZN' |  | ",
+            "'Qızıl üzük 585\n0,3 q\nbrilyant' |  | ",
+            "'Qızıl üzük 585\nDaş: sapfir, çəki: 3,2 q' |  | 3.2",
+            "'Gold ring 14K\nStones: diamonds 0.3 ct; weight: 3.2 g' |  | 3.2",
+            "'Золотое кольцо 585\nКамень: сапфир, вес изделия 3,2 г' |  | 3.2",
+            "'Üzük 480 AZN rayonlara göndərilir' | 480 | ",
+            "'Üzük 480 AZN bölgələrə çatdırılma pulsuz' | 480 | ",
+            "'Çatdırılma pulsuz 100 AZN-dən yuxarı\nÜzük 480 AZN' | 480 | ",
+            "'Üzük 480 AZN çatdırılma daxil' | 480 | ",
+            "'Qızıl üzük 585\nDaşlar - 5 ədəd, 0,3 q' |  | ",
+            "'Üzük 120 AZN, 10 AZN rayonlar' | 120 | ",
+            "'Üzük 120 AZN, 5 AZN rayonlara çatdırılma' | 120 | ",
+            "'Daşlar: 5 ədəd çəki: 0,3 q\nQızıl üzük 585' |  | "
     })
     void onlyThePieceItselfIsRead(String text, BigDecimal price, BigDecimal weight) {
         DraftSuggestions read = DraftSuggestions.of(text);

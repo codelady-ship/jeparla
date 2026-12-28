@@ -535,3 +535,51 @@ describe("follow-up of the #610 review: text line by line", () => {
     expect(read(text)).toMatchObject({ price, weight });
   });
 });
+
+describe("phrases cut by a line break and lines of their own (#615, #616)", () => {
+  it.each<[string, string | null, string | null]>([
+    ["Gümüş üzük, 18K qızıl\nsuyuna salınmış\nÇəki: 3,2 q\nQiymət: 90 AZN", "SILVER", null],
+    ["Gümüş sırğa, üzəri 14K qızıl\nsuyuna çəkilib", "SILVER", null],
+    ["Silver ring, 18K gold\nplated, cubic zirconia", "SILVER", null],
+    ["Sterling silver necklace, plated with\n18K gold", "SILVER", null],
+    ["Кольцо из серебра, покрытие\nзолото 585", "SILVER", null],
+    ["Qolbaq qızıl\nsuyuna salınmış", null, null],
+    ["Üzük qızıl\nrəngli, 20 AZN", null, null],
+    ["Ring\nPlating 18K gold\nStainless steel", null, null],
+    ["Ring\nPlating material: 18K gold\nMaterial: steel", null, null],
+    ["Üzük\nÖrtük:\n18K qızıl\nMaterial:\npolad", null, null],
+    ["Üzük\nÖrtük 18K qızıl\nMaterial: polad", null, null],
+    ["Üzük\nÖrtük növü: 18K qızıl", null, null],
+    ["Ring\nPlating - 18K gold", null, null],
+    ["Gümüş üzük 925, 18K qızıl\nsuyuna salınmış", "SILVER", "5"],
+    ["18K\nPlated in rhodium\nWhite gold ring", "GOLD", "3"],
+    ["Ring\nMaterial: Gold\nFineness: 750\nFinish: matte gold", "GOLD", "3"],
+    ["Ring\nMetal: Silver\nFineness: 925\nFinish: oxidised silver", "SILVER", "5"],
+    ["Üzük\nMetal: qızıl\nƏyar: 585\nÖrtük: ağ qızıl", "GOLD", "2"],
+    ["Üzük\nMetal:\nQızıl\nƏyar:\n585\nÇəki:\n2,8 q", "GOLD", "2"],
+    ["Üzük\nMetal: qızıl\nRəngli daşlar\nƏyar: 585", "GOLD", "2"],
+    ["Üzük\nMetal: gümüş\nÖrtük:\n18K qızıl\nƏyar: 925", "SILVER", "5"],
+  ])("reads the metal of the piece: %s", (text, metal, fineness) => {
+    expect(read(text)).toMatchObject({ metal, fineness });
+  });
+
+  it.each<[string, string | null, string | null]>([
+    ["Üzük\nEndirim qiymətinə: 480 AZN\n600 AZN", "480", null],
+    ["Üzük\nÇatdırılma pulsuz 100 AZN-dən", null, null],
+    ["Üzük\nÇatdırılma var: 5 AZN", null, null],
+    ["Qızıl üzük 585\n0,3 q\nbrilyant", null, null],
+    ["Qızıl üzük 585\nDaş: sapfir, çəki: 3,2 q", null, "3.2"],
+    ["Gold ring 14K\nStones: diamonds 0.3 ct; weight: 3.2 g", null, "3.2"],
+    ["Золотое кольцо 585\nКамень: сапфир, вес изделия 3,2 г", null, "3.2"],
+    ["Üzük 480 AZN rayonlara göndərilir", "480", null],
+    ["Üzük 480 AZN bölgələrə çatdırılma pulsuz", "480", null],
+    ["Çatdırılma pulsuz 100 AZN-dən yuxarı\nÜzük 480 AZN", "480", null],
+    ["Üzük 480 AZN çatdırılma daxil", "480", null],
+    ["Qızıl üzük 585\nDaşlar - 5 ədəd, 0,3 q", null, null],
+    ["Üzük 120 AZN, 10 AZN rayonlar", "120", null],
+    ["Üzük 120 AZN, 5 AZN rayonlara çatdırılma", "120", null],
+    ["Daşlar: 5 ədəd çəki: 0,3 q\nQızıl üzük 585", null, null],
+  ])("reads the piece's own price and weight: %s", (text, price, weight) => {
+    expect(read(text)).toMatchObject({ price, weight });
+  });
+});
