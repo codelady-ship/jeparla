@@ -68,7 +68,8 @@ for (const theme of ["light", "dark"] as const) {
     await page.waitForURL("**/az/products/uydurma-zergerlik-02");
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: "Halqa sırğa" })).toBeVisible();
-    await expect(main.getByText(SOURCE)).toBeVisible();
+    // The store page before it stays in the document, hidden.
+    await expect(main.getByText(SOURCE).filter({ visible: true })).toHaveCount(1);
     // Without a price the question about it is the chosen one, and it goes to the store with the page's address.
     const write = main.getByRole("link", { name: "WhatsApp ilə mağazaya yaz" });
     const text = decodeURIComponent((await write.getAttribute("href"))!);
@@ -76,8 +77,11 @@ for (const theme of ["light", "dark"] as const) {
     expect(text).toContain("son qiymətini");
     expect(text).toContain("/az/products/uydurma-zergerlik-02");
     // Nothing that needs a number of the store's own product or a check.
-    await expect(main.getByRole("button", { name: /səbət|seçilmiş|müqayisə/i })).toHaveCount(0);
-    await expect(main.getByText(/yoxlanılıb|nümunə/i)).toHaveCount(0);
+    // The similar products under it have theirs.
+    const own = page.locator("article:has(> nav) > div").first();
+    await expect(own.getByRole("heading", { name: "Halqa sırğa" })).toBeVisible();
+    await expect(own.getByRole("button", { name: /səbət|seçilmiş|müqayisə/i })).toHaveCount(0);
+    await expect(own.getByText(/yoxlanılıb|nümunə/i)).toHaveCount(0);
     await noSideScroll(page);
     await expectNoA11yViolations(page);
   });
@@ -100,14 +104,22 @@ test("the video is a frame of the gallery and loads only when it is played", asy
     if (r.url().includes("ring-video")) asked++;
   });
   await page.goto("/az/products/uydurma-zergerlik-01");
-  const play = page
-    .getByRole("button", { name: "Videonu oynat: Qaşlı üzük" })
-    .filter({ visible: true });
+  const play = page.getByRole("button", { name: "Videonu oynat: Qaşlı üzük" });
+  if (isPhone(page)) {
+    // The third frame: two swipes.
+    const carousel = page.locator("[aria-roledescription=carousel]");
+    await waitForHydration(carousel);
+    const touch = { pointerType: "touch", clientY: 300 };
+    for (let i = 0; i < 2; i++) {
+      await carousel.dispatchEvent("pointerdown", { ...touch, clientX: 300 });
+      await carousel.dispatchEvent("pointerup", { ...touch, clientX: 100 });
+      await page.waitForTimeout(400);
+    }
+  }
   await waitForHydration(play);
-  await play.scrollIntoViewIfNeeded();
   expect(asked).toBe(0);
   await play.click();
-  await expect(page.locator("video").filter({ visible: true })).toBeVisible();
+  await expect(page.locator("video")).toBeVisible();
   await expect.poll(() => asked).toBeGreaterThan(0);
   await noSideScroll(page);
 });
