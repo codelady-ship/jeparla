@@ -172,14 +172,16 @@ export default async function StorePage({
             ) : (
               <StoreAddress address={store.address} map={map} />
             )}
-            <div className="flex items-start gap-2 text-sm">
-              <Clock aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
-              <ul>
-                {formatOpeningHours(store.openingHours, locale).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
+            {store.openingHours && (
+              <div className="flex items-start gap-2 text-sm">
+                <Clock aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
+                <ul>
+                  {formatOpeningHours(store.openingHours, locale).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {store.contactName && !store.branches?.length && (
               <p className="flex items-start gap-2 text-sm">
                 <User aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
@@ -204,7 +206,9 @@ export default async function StorePage({
             </Link>
           </p>
         )}
-        <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
+        {store.description[locale] && (
+          <p className="max-w-xl text-sm leading-relaxed">{store.description[locale]}</p>
+        )}
         <StoreKindNote kind={store.sellerKind} />
         {store.jewelerServices && (
           <StoreJewelerServices
