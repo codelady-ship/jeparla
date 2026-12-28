@@ -30,7 +30,12 @@ export const CLARITIES = ["FL", "IF", "VVS1", "VVS2", "VS1", "VS2", "SI1", "SI2"
  */
 export const PAGE_SIZE = 12;
 
-const DECIMAL = /^\d{1,9}(\.\d{1,3})?$/;
+/** What the API accepts (ProductQuery.java); anything past it would answer 400 (#542). */
+const PRICE = /^\d{1,9}(\.\d{1,2})?$/;
+const GRAMS_OR_CARAT = /^\d{1,5}(\.\d{1,3})?$/;
+const MAX_VALUES = 20;
+/** Last 0-based page the API accepts. */
+const MAX_PAGE = 10_000;
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim();
@@ -42,20 +47,38 @@ const someOf = <T extends string>(list: readonly T[], v: string | string[] | und
   const out = [...new Set(all(v).filter((x): x is T => list.includes(x as T)))];
   return out.length ? out : undefined;
 };
-const decimal = (raw: string | undefined) => {
-  const v = raw?.replace(",", ".");
-  return v && DECIMAL.test(v) ? v : undefined;
+/**
+ * The two ends of a range. Typed the wrong way round they change places: the API refuses
+ * min > max, and the buyer meant the numbers between them (#542).
+ */
+const range = (
+  min: string | string[] | undefined,
+  max: string | string[] | undefined,
+  valid: RegExp,
+) => {
+  const [a, b] = [min, max].map((raw) => {
+    const v = first(raw)?.replace(",", ".");
+    return v && valid.test(v) ? v : undefined;
+  });
+  // Compared only, never calculated with: at most 12 digits, exact in a Number.
+  return a && b && Number(a) > Number(b) ? [b, a] : [a, b];
 };
 const flag = (v: string | undefined) => (v === "true" || v === "1" ? true : undefined);
 
 /** Turns untrusted URL params into valid filters; anything malformed is dropped. */
 export function parseFilters(sp: SearchParams): ProductFilters {
-  const fineness = [...new Set(all(sp.fineness).filter((x) => /^\d{3}$/.test(x)))].map(Number);
-  const store = [...new Set(all(sp.store).filter((x) => SLUG.test(x)))];
+  const fineness = [...new Set(all(sp.fineness).filter((x) => /^\d{3}$/.test(x)))]
+    .map(Number)
+    .filter((x) => x > 0)
+    .slice(0, MAX_VALUES);
+  const store = [...new Set(all(sp.store).filter((x) => SLUG.test(x)))].slice(0, MAX_VALUES);
   const category = first(sp.category);
   const city = first(sp.city);
   const q = first(sp.q);
   const page = Number(first(sp.page));
+  const [minWeight, maxWeight] = range(sp.minWeight, sp.maxWeight, GRAMS_OR_CARAT);
+  const [minPrice, maxPrice] = range(sp.minPrice, sp.maxPrice, PRICE);
+  const [minCarat, maxCarat] = range(sp.minCarat, sp.maxCarat, GRAMS_OR_CARAT);
 
   const f: ProductFilters = {
     q: q ? q.slice(0, 100) : undefined,
@@ -65,21 +88,21 @@ export function parseFilters(sp: SearchParams): ProductFilters {
     audience: oneOf(AUDIENCES, first(sp.audience)),
     metal: oneOf(METALS, first(sp.metal)),
     fineness: fineness.length ? fineness : undefined,
-    minWeight: decimal(first(sp.minWeight)),
-    maxWeight: decimal(first(sp.maxWeight)),
-    minPrice: decimal(first(sp.minPrice)),
-    maxPrice: decimal(first(sp.maxPrice)),
+    minWeight,
+    maxWeight,
+    minPrice,
+    maxPrice,
     verified: flag(first(sp.verified)),
     hallmarkPhoto: flag(first(sp.hallmarkPhoto)),
     inStock: flag(first(sp.inStock)),
     city: city ? city.slice(0, 60) : undefined,
     shape: someOf(SHAPES, sp.shape),
-    minCarat: decimal(first(sp.minCarat)),
-    maxCarat: decimal(first(sp.maxCarat)),
+    minCarat,
+    maxCarat,
     color: someOf(COLORS, sp.color),
     clarity: someOf(CLARITIES, sp.clarity),
     sort: oneOf(SORTS, first(sp.sort)),
-    page: Number.isInteger(page) && page > 1 ? page - 1 : undefined,
+    page: Number.isInteger(page) && page > 1 ? Math.min(page - 1, MAX_PAGE) : undefined,
   };
   return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined)) as ProductFilters;
 }

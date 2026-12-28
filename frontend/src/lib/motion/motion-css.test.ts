@@ -50,3 +50,31 @@ describe("micro-animations", () => {
     }
   });
 });
+
+describe("scroll parallax", () => {
+  const rules = css.slice(css.indexOf("@keyframes parallax-lag"));
+
+  it("moves only by translate, so layout never shifts", () => {
+    for (const head of ["@keyframes parallax-arrive", "@keyframes parallax-lag"]) {
+      const props = [...block(head).matchAll(/^\s*([a-z-]+)\s*:/gm)].map((m) => m[1]);
+      expect(new Set(props), head).toEqual(new Set(["translate"]));
+    }
+  });
+
+  it("runs only with motion allowed and scroll-driven animations", () => {
+    expect(rules).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*:root\[data-motion\]/,
+    );
+    expect(css.match(/animation: parallax-/g)).toHaveLength(2);
+  });
+});
+
+describe("home sections as sheets", () => {
+  it("holds a section still by translate only, where motion is allowed", () => {
+    const props = [...block("@keyframes sheet-stay").matchAll(/^\s*([a-z-]+)\s*:/gm)];
+    expect(props.map((m) => m[1])).toEqual(["translate"]);
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*:root\[data-motion\] \.home-below > :not\(\.sticky-film, :last-child\)/,
+    );
+  });
+});
