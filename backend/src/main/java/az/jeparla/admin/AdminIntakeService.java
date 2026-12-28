@@ -7,6 +7,7 @@ import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.intake.IntakeStore;
 import az.jeparla.merchant.StoreUploads;
+import az.jeparla.product.CatalogLocks;
 import az.jeparla.store.Store;
 import az.jeparla.store.StoreRepository;
 import java.time.Clock;
@@ -33,14 +34,16 @@ public class AdminIntakeService {
     private final StoreUploads uploads;
     private final StoreRepository stores;
     private final AuditService audit;
+    private final CatalogLocks locks;
     private final Clock clock;
 
     public AdminIntakeService(IntakeStore intake, StoreUploads uploads, StoreRepository stores, AuditService audit,
-            Clock clock) {
+            CatalogLocks locks, Clock clock) {
         this.intake = intake;
         this.uploads = uploads;
         this.stores = stores;
         this.audit = audit;
+        this.locks = locks;
         this.clock = clock;
     }
 
@@ -63,6 +66,8 @@ public class AdminIntakeService {
         if (store.isOwnedBy(CurrentUser.id())) {
             throw new AccessDeniedException("An admin does not prepare their own store");
         }
+        // Like an upload: a photo that comes at the same time sees this decision and starts a new batch (#551).
+        locks.lock(store);
         Instant now = clock.instant();
         intake.photosDone(storeId, CurrentUser.id(), until.isAfter(now) ? now : until);
         audit.record("INTAKE_PHOTOS_DONE", AuditTargetType.STORE, storeId, store.getName(), null, null);

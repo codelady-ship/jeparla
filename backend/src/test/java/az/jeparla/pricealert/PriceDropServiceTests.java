@@ -311,6 +311,22 @@ class PriceDropServiceTests {
         verify(store).saveNotice(1L, PRODUCT, new BigDecimal("90.00"), "AZN", NOW);
     }
 
+    /** Told in the morning, by a drop or by the target (which leaves the same notice): the rest is for tomorrow. */
+    @Test
+    void aFurtherDropOnTheDayOfANoticeWaitsForTomorrow() {
+        when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
+                drop(101, "90.00", "85.00", NOW.minus(Duration.ofHours(1)))));
+        listed("85.00");
+        when(store.watchers(PRODUCT)).thenReturn(List.of(new Watcher(1L, new BigDecimal("100.00"), "AZN")));
+        when(store.notices(PRODUCT)).thenReturn(Map.of(
+                1L, new Notice(new BigDecimal("90.00"), "AZN", NOW.minus(Duration.ofHours(3)))));
+        when(store.targetReachedSince(eq(PRODUCT), any())).thenReturn(Set.of(1L));
+
+        assertThat(service.dropBatch(NOW).notified()).isZero();
+        verify(store).saveWaitingDrop(1L, PRODUCT, new BigDecimal("90.00"), "AZN", NOW);
+        verify(store, never()).saveNotice(anyLong(), anyLong(), any(), any(), any());
+    }
+
     @Test
     void withoutASavedPriceThePreviousPriceOfTheCheapestVariantStandsIn() {
         when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
