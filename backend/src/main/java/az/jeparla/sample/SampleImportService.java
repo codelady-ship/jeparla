@@ -9,10 +9,12 @@ import az.jeparla.sample.SampleRows.ProductData;
 import az.jeparla.sample.SampleRows.ProductRow;
 import az.jeparla.sample.SampleRows.StoreData;
 import az.jeparla.sample.SampleRows.StoreRow;
+import az.jeparla.sample.SampleRows.VideoRow;
 import az.jeparla.sample.dto.SampleImportRequest;
 import az.jeparla.sample.dto.SampleImportResult;
 import az.jeparla.sample.dto.SampleImportResult.Gaps;
 import az.jeparla.sample.dto.SampleImportResult.MissingImage;
+import az.jeparla.sample.dto.SampleImportResult.MissingVideo;
 import az.jeparla.sample.dto.SampleImportResult.Problem;
 import az.jeparla.sample.dto.SampleImportResult.State;
 import az.jeparla.store.StoreRepository;
@@ -34,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Imports a package of sample stores (#646), ADMIN only. The slug of a store and the number of a product are their
- * keys, and a photo is known by its SHA-256, so the same package a second time changes nothing. A product or a store
+ * keys, and a photo or video is known by its SHA-256, so the same package a second time changes nothing. A product or a store
  * that is not in the package stays: removing is the admin's own decision. New pages are not public.
  */
 @Service
@@ -79,15 +81,15 @@ public class SampleImportService {
         }
         Optional<StoreRow> found = data.slug() == null ? Optional.empty() : samples.lock(data.slug());
         if (found.isPresent() && found.get().claimedAt() != null) {
-            return new SampleImportResult.Store(data.slug(), data.name(), State.CLAIMED, products.size(), 0, 0, 0,
-                    gaps, List.of(), List.of());
+            return new SampleImportResult.Store(data.slug(), data.name(), State.CLAIMED, products.size(), 0, 0, 0, 0,
+                    gaps, List.of(), List.of(), List.of());
         }
         if (found.isEmpty() && data.slug() != null && stores.existsBySlug(data.slug())) {
             errors.add(new Problem(null, "slug", "taken"));
         }
         if (!errors.isEmpty()) {
-            return new SampleImportResult.Store(raw.slug(), raw.name(), State.FAILED, products.size(), 0, 0, 0, gaps,
-                    errors, List.of());
+            return new SampleImportResult.Store(raw.slug(), raw.name(), State.FAILED, products.size(), 0, 0, 0, 0,
+                    gaps, errors, List.of(), List.of());
         }
 
         boolean changed = found.isPresent() && !found.get().data().equals(data);
@@ -103,10 +105,14 @@ public class SampleImportService {
                 .collect(Collectors.toMap(p -> p.data().ref(), Function.identity()));
         Map<Long, List<ImageRow>> photos = found.isEmpty() ? Map.of() : samples.images(id).stream()
                 .collect(Collectors.groupingBy(ImageRow::productId));
+        Map<Long, VideoRow> videos = found.isEmpty() ? Map.of() : samples.videos(id).stream()
+                .collect(Collectors.toMap(VideoRow::productId, Function.identity()));
         int added = 0;
         int edited = 0;
         int uploads = 0;
+        int videoUploads = 0;
         List<MissingImage> missing = new ArrayList<>();
+        List<MissingVideo> missingVideos = new ArrayList<>();
         for (int i = 0; i < products.size(); i++) {
             ProductData product = products.get(i);
             ProductRow old = before.get(product.ref());
@@ -121,9 +127,22 @@ public class SampleImportService {
                     photos.getOrDefault(productId, List.of()), dryRun);
             missing.addAll(result.missing());
             uploads += result.missing().size();
+            SampleImportRequest.Video video = raw.products().get(i).video();
+            VideoRow oldVideo = videos.get(productId);
+            boolean sameVideo = video != null && oldVideo != null && oldVideo.sha256().equals(video.sha256())
+                    && oldVideo.aiGenerated() == video.aiGenerated();
+            boolean otherVideo = !sameVideo && (video != null || oldVideo != null);
+            if (otherVideo && oldVideo != null && !dryRun) {
+                samples.deleteVideo(oldVideo.id());
+                files.deleteVideosAfterCommit(List.of(oldVideo));
+            }
+            if (otherVideo && video != null) {
+                videoUploads++;
+                missingVideos.add(new MissingVideo(productId, video.sha256(), video.aiGenerated()));
+            }
             if (old == null) {
                 added++;
-            } else if (otherValues || result.changed()) {
+            } else if (otherValues || result.changed() || otherVideo) {
                 edited++;
             }
         }
@@ -133,7 +152,7 @@ public class SampleImportService {
                     "{\"productsNew\":" + added + ",\"productsChanged\":" + edited + "}");
         }
         return new SampleImportResult.Store(data.slug(), data.name(), state, products.size(), added, edited, uploads,
-                gaps, List.of(), dryRun ? List.of() : missing);
+                videoUploads, gaps, List.of(), dryRun ? List.of() : missing, dryRun ? List.of() : missingVideos);
     }
 
     private record Photos(List<MissingImage> missing, boolean changed) {

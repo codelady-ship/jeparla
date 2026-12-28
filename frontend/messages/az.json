@@ -3770,7 +3770,7 @@
       "hidden": "Səhifə gizlədildi.",
       "removed": "Səhifə və şəkilləri silindi.",
       "removeTitle": "{name} silinsin?",
-      "removeText": "Səhifə, məhsulları, şəkilləri və sorğuları həmişəlik silinir. Bunu geri qaytarmaq olmaz.",
+      "removeText": "Səhifə, məhsulları, şəkilləri, videoları və sorğuları həmişəlik silinir. Bunu geri qaytarmaq olmaz.",
       "named": "{action}: {name}",
       "none": "yoxdur",
       "failed": "Alınmadı. Yenidən cəhd edin.",
@@ -3824,15 +3824,15 @@
       },
       "import": {
         "title": "Paketdən yüklə",
-        "text": "stores.csv, products.csv və images olan qovluğu seçin. Əvvəl nə dəyişəcəyini göstəririk. Eyni paketi təkrar yükləmək təkrar məhsul yaratmır.",
+        "text": "stores.csv, products.csv, images və videos olan qovluğu seçin. Əvvəl nə dəyişəcəyini göstəririk. Eyni paketi təkrar yükləmək təkrar məhsul yaratmır.",
         "choose": "Qovluq seç",
         "reading": "Paket oxunur",
         "preview": "Paketdəki mağazalar",
         "save": "Bazaya yüklə",
-        "progress": "Şəkillər yüklənir: {done} / {total}",
+        "progress": "Fayllar yüklənir: {done} / {total}",
         "done": "Paket yükləndi. Səhifələrə baxın və saytda açın.",
         "nothing": "Dəyişiklik yoxdur: bu paket artıq yüklənib.",
-        "photosFailed": "{count} şəkil yüklənmədi. Eyni qovluğu yenidən seçin: yalnız qalanlar yüklənəcək.",
+        "filesFailed": "{count} fayl yüklənmədi. Eyni qovluğu yenidən seçin: yalnız qalanlar yüklənəcək.",
         "state": {
           "NEW": "Yeni",
           "CHANGED": "Dəyişib",
@@ -3840,8 +3840,9 @@
           "CLAIMED": "Mağaza qoşulub, toxunulmur",
           "FAILED": "Səhv var"
         },
-        "counts": "{products} məhsul: {created} yeni, {changed} dəyişən. Yüklənəcək şəkil: {photos}.",
+        "counts": "{products} məhsul: {created} yeni, {changed} dəyişən. Yüklənəcək şəkil: {photos}, video: {videos}.",
         "gaps": "Bilinməyən: material {metal}, əyar {fineness}, çəki {weight}, qiymət {price}.",
+        "waiting": "Şəkil gözləyən məhsul: {count}. Yüklənmir; əvvəl yüklənibsə, olduğu kimi qalır.",
         "problem": "{ref} {field}: {what}",
         "codes": {
           "required": "boşdur",
@@ -3850,7 +3851,7 @@
           "unknown": "belə dəyər yoxdur",
           "taken": "bu ünvanda mağaza var",
           "duplicate": "təkrarlanır",
-          "missing": "şəkil qovluqda yoxdur"
+          "missing": "fayl qovluqda yoxdur"
         },
         "errors": {
           "noFiles": "Qovluqda stores.csv və products.csv tapılmadı.",

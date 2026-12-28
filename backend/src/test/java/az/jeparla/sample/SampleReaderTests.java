@@ -29,7 +29,7 @@ class SampleReaderTests {
     private static Product product(String ref, String metal, String fineness, String weight, String price,
             String url, String date) {
         return new Product(ref, "Üzük", "", "", "", "", "", "uzukler", metal, "", fineness, weight, "", price, url, date,
-                List.of(PHOTO));
+                List.of(PHOTO), null);
     }
 
     @Test

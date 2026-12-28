@@ -9,17 +9,17 @@ import { useRouter } from "@/i18n/navigation";
 import { isMessage } from "@/lib/api/problem";
 import { sendJson } from "@/lib/merchant/client";
 import { readPackage, type SamplePackage } from "@/lib/samples/package";
-import { sendPhoto } from "@/lib/samples/upload";
+import { sendPhoto, sendVideo } from "@/lib/samples/upload";
 import type { SampleImportResult, SampleProblem } from "@/types/sample";
 
 type Store = SampleImportResult["stores"][number];
 
-/** Uploads at the same time: one slow photo does not hold the rest. */
+/** Uploads at the same time: one slow file does not hold the rest. */
 const PARALLEL = 3;
 
 /**
  * A package of sample stores (#646): the folder is read here, the server says what would change, and only then
- * anything is saved. The same package again changes nothing and uploads only the photos that are missing.
+ * anything is saved. The same package again changes nothing and uploads only the files that are missing.
  */
 export function SamplesImport() {
   const t = useTranslations("Admin.samples.import");
@@ -76,15 +76,25 @@ export function SamplesImport() {
       return fail(reason(answer.errors.form));
     }
     setPlan(answer.data.stores);
-    const queue = answer.data.stores.flatMap((s) => s.missing);
+    const send =
+      <T extends { sha256: string }>(upload: (item: T, file: File) => Promise<boolean>) =>
+      (item: T) =>
+      async () => {
+        const file = pack.files.get(item.sha256);
+        return file ? upload(item, file) : false;
+      };
+    // Photos first: a page without a video is complete, one without photos is not.
+    const queue = [
+      ...answer.data.stores.flatMap((s) => s.missing.map(send(sendPhoto))),
+      ...answer.data.stores.flatMap((s) => s.missingVideos.map(send(sendVideo))),
+    ];
     const total = queue.length;
     let done = 0;
     let failed = 0;
     setProgress({ done, total });
     const work = async () => {
-      for (let photo = queue.shift(); photo; photo = queue.shift()) {
-        const file = pack.photos.get(photo.sha256);
-        if (!file || !(await sendPhoto(photo, file))) failed++;
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        if (!(await next())) failed++;
         setProgress({ done: ++done, total });
       }
     };
@@ -92,7 +102,7 @@ export function SamplesImport() {
     setBusy(null);
     setMessage(
       failed > 0
-        ? { text: t("photosFailed", { count: failed }), failed: true }
+        ? { text: t("filesFailed", { count: failed }), failed: true }
         : { text: t("done"), failed: false },
     );
     router.refresh();
@@ -108,7 +118,9 @@ export function SamplesImport() {
     ...(pack?.broken ?? []).map((b) => ({ ...b, state: "FAILED" as const })),
     ...(plan ?? []),
   ];
-  const changes = plan?.some((s) => s.state === "NEW" || s.state === "CHANGED" || s.photosToUpload);
+  const changes = plan?.some(
+    (s) => s.state === "NEW" || s.state === "CHANGED" || s.photosToUpload || s.videosToUpload,
+  );
 
   return (
     <section aria-labelledby="samples-import" className="flex flex-col gap-4 rounded-lg border p-4">
@@ -150,6 +162,7 @@ export function SamplesImport() {
         <ul className="flex flex-col divide-y rounded-lg border" aria-label={t("preview")}>
           {rows.map((s, i) => {
             const full = plan.find((p) => p === s);
+            const waiting = pack?.waiting.get(s.slug ?? "");
             return (
               <li key={`${s.slug}-${i}`} className="flex flex-col gap-1 p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
@@ -165,9 +178,13 @@ export function SamplesImport() {
                       created: full.productsNew,
                       changed: full.productsChanged,
                       photos: full.photosToUpload,
+                      videos: full.videosToUpload,
                     })}{" "}
                     {t("gaps", full.gaps)}
                   </p>
+                )}
+                {waiting && (
+                  <p className="text-muted-foreground">{t("waiting", { count: waiting })}</p>
                 )}
                 {s.errors.length > 0 && (
                   <ul className="list-disc pl-5 text-destructive">

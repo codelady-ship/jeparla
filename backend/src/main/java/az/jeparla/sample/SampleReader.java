@@ -93,6 +93,9 @@ final class SampleReader {
             if (p.images().isEmpty()) {
                 wrong("images", "required");
             }
+            if (p.video() != null && !SHA256.matcher(p.video().sha256()).matches()) {
+                wrong("video", "invalid");
+            }
             read.add(product);
         }
         ref = null;

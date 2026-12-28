@@ -69,12 +69,12 @@ public class MerchantVideoService {
      * A phone that stops at "15 seconds" writes a few frames more into the header; half a second of slack keeps
      * such a clip from being refused.
      */
-    static final long MAX_DURATION_MS = MAX_SECONDS * 1000L + 500;
+    public static final long MAX_DURATION_MS = MAX_SECONDS * 1000L + 500;
     public static final int MAX_OPEN_UPLOADS = 3;
     private static final String FILE_NAME = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(mp4|webm)";
 
     /** Accepted types and the key extension of each. */
-    static final Map<String, String> EXTENSIONS = Map.of(VideoProbe.MP4, "mp4", VideoProbe.WEBM, "webm");
+    public static final Map<String, String> EXTENSIONS = Map.of(VideoProbe.MP4, "mp4", VideoProbe.WEBM, "webm");
 
     private final MerchantProducts productService;
     private final ProductRepository products;

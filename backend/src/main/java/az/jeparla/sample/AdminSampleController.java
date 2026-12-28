@@ -9,6 +9,7 @@ import az.jeparla.sample.dto.SampleImportResult;
 import az.jeparla.sample.dto.SampleLinkDto;
 import az.jeparla.sample.dto.SampleStatusRequest;
 import az.jeparla.sample.dto.SampleStoreRequest;
+import az.jeparla.sample.dto.SampleVideoAttachRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -68,7 +69,7 @@ public class AdminSampleController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Delete the page for good, photos included")
+    @Operation(summary = "Delete the page for good, photos and videos included")
     public void delete(@PathVariable long id) {
         samples.delete(id);
     }
@@ -103,5 +104,18 @@ public class AdminSampleController {
     @Operation(summary = "Attach an uploaded photo after checking the stored file")
     public void attach(@PathVariable long productId, @Valid @RequestBody SampleImageAttachRequest request) {
         samples.attach(productId, request);
+    }
+
+    @PostMapping("/products/{productId}/video/uploads")
+    @Operation(summary = "Presigned upload URL for the product's video (MP4 or WebM, up to 8 MB and 15 seconds)")
+    public ImageUploadDto uploadVideo(@PathVariable long productId, @Valid @RequestBody ImageUploadRequest request) {
+        return samples.uploadVideo(productId, request);
+    }
+
+    @PostMapping("/products/{productId}/video")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Attach the uploaded video after checking the stored file")
+    public void attachVideo(@PathVariable long productId, @Valid @RequestBody SampleVideoAttachRequest request) {
+        samples.attachVideo(productId, request);
     }
 }

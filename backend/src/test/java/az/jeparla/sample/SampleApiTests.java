@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import az.jeparla.merchant.MerchantApiTestBase;
 import az.jeparla.store.SellerKind;
 import az.jeparla.support.AuthIntegrationTest;
+import az.jeparla.support.TestVideos;
 import com.jayway.jsonpath.JsonPath;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** Sample store pages (#646): import, the public page, requests, and the link that hands the page over. */
@@ -158,6 +160,74 @@ class SampleApiTests extends MerchantApiTestBase {
         assertThat(state(runImport(packageJson(false, "3.46")))).isEqualTo("CHANGED");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM sample_products WHERE sample_store_id = ?", Long.class,
                 sampleId())).isEqualTo(1);
+    }
+
+    /** The package with a clip of the product; null leaves the column empty. */
+    private String videoPackage(byte[] video, boolean ai) throws Exception {
+        String cell = video == null ? "null" : "{\"sha256\": \"%s\", \"aiGenerated\": %b}".formatted(sha256(video), ai);
+        return packageJson(false, "").replace("\"images\": [", "\"video\": " + cell + ", \"images\": [");
+    }
+
+    private ResultActions attachVideo(Object productId, byte[] bytes, String sha256)
+            throws Exception {
+        String url = ADMIN + "/products/" + productId + "/video";
+        String key = JsonPath.read(body(mvc.perform(json(post(url + "/uploads"),
+                "{\"contentType\": \"video/mp4\", \"sizeBytes\": %d}".formatted(bytes.length)).with(admin()))
+                .andExpect(status().isOk()).andReturn()), "$.key");
+        storage.put(key, bytes, "video/mp4");
+        return mvc.perform(json(post(url), """
+                {"key": "%s", "sha256": "%s", "aiGenerated": true}
+                """.formatted(key, sha256)).with(admin()));
+    }
+
+    @Test
+    void aProductHasOneCheckedVideoThatGoesWithThePage() throws Exception {
+        byte[] video = TestVideos.mp4(15_000, 720, 900);
+        MvcResult imported = runImport(videoPackage(video, true));
+        upload(imported);
+        assertThat((Integer) JsonPath.read(body(imported), "$.stores[0].videosToUpload")).isEqualTo(1);
+        Map<String, Object> missing = JsonPath.read(body(imported), "$.stores[0].missingVideos[0]");
+        Object product = missing.get("productId");
+        long id = sampleId();
+        String uploads = ADMIN + "/products/" + product + "/video/uploads";
+        mvc.perform(json(post(uploads), "{\"contentType\": \"video/mp4\", \"sizeBytes\": 5000}")
+                .with(merchant(newMerchant()))).andExpect(status().isForbidden());
+        mvc.perform(json(post(uploads), "{\"contentType\": \"video/quicktime\", \"sizeBytes\": 5000}").with(admin()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("merchant.video_type"));
+        mvc.perform(json(post(uploads), "{\"contentType\": \"video/mp4\", \"sizeBytes\": 8388609}").with(admin()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("merchant.video_size"));
+
+        byte[] tooLong = TestVideos.mp4(15_501, 720, 900);
+        attachVideo(product, tooLong, sha256(tooLong)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("merchant.video_duration"));
+        attachVideo(product, original, sha256(original)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("merchant.video_type"));
+        attachVideo(product, video, sha256(original)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("sample.video_changed"));
+        assertThat(storage.publicKeys("samples/" + id + "/video/")).isEmpty();
+
+        attachVideo(product, video, sha256(video)).andExpect(status().isNoContent());
+        mvc.perform(json(put(ADMIN + "/" + id + "/status"), "{\"open\": true}").with(admin()))
+                .andExpect(status().isOk());
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].video.contentType").value("video/mp4"))
+                .andExpect(jsonPath("$.products[0].video.durationMs").value(15_000))
+                .andExpect(jsonPath("$.products[0].video.aiGenerated").value(true));
+        assertThat(state(runImport(videoPackage(video, true)))).isEqualTo("SAME");
+
+        // Another clip replaces it, an empty cell removes it, and the files go too.
+        byte[] other = TestVideos.mp4(9_000, 720, 900);
+        MvcResult replaced = runImport(videoPackage(other, true));
+        assertThat(state(replaced)).isEqualTo("CHANGED");
+        assertThat(storage.publicKeys("samples/" + id + "/video/")).isEmpty();
+        attachVideo(product, other, sha256(other)).andExpect(status().isNoContent());
+        assertThat(state(runImport(videoPackage(null, false)))).isEqualTo("CHANGED");
+        assertThat(storage.publicKeys("samples/" + id + "/video/")).isEmpty();
+
+        runImport(videoPackage(video, true));
+        attachVideo(product, video, sha256(video)).andExpect(status().isNoContent());
+        mvc.perform(delete(ADMIN + "/" + id).with(admin())).andExpect(status().isNoContent());
+        assertThat(storage.publicKeys("samples/" + id + "/")).isEmpty();
     }
 
     @Test

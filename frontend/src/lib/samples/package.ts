@@ -1,8 +1,8 @@
 import type { SampleProblem } from "@/types/sample";
 
 /**
- * A package of sample stores (#646) read in the admin's browser: `stores.csv`, `products.csv` and the photos they name.
- * Only the cells and the photos' SHA-256 go to the server first; it answers which photos it does not have.
+ * A package of sample stores (#646) read in the admin's browser: `stores.csv`, `products.csv` and the photos and
+ * videos they name. Only the cells and the files' SHA-256 go to the server first; it answers which it does not have.
  */
 
 /** RFC 4180: quoted cells may hold commas, line breaks and doubled quotes. */
@@ -59,7 +59,10 @@ export type PackageProduct = Record<
   | "postUrl"
   | "postDate",
   string
-> & { images: { sha256: string; aiGenerated: boolean }[] };
+> & {
+  images: { sha256: string; aiGenerated: boolean }[];
+  video: { sha256: string; aiGenerated: boolean } | null;
+};
 
 export type PackageStore = Record<
   | "slug"
@@ -77,13 +80,18 @@ export type PackageStore = Record<
 
 export type SamplePackage = {
   stores: PackageStore[];
-  /** The photos by SHA-256. */
-  photos: Map<string, File>;
-  /** Stores that cannot be sent: a photo they name is not in the folder. */
+  /** The photos and videos by SHA-256. */
+  files: Map<string, File>;
+  /** Products left out because their photo is not ready, by store. */
+  waiting: Map<string, number>;
+  /** Stores that cannot be sent: a file they name is not in the folder. */
   broken: { slug: string; name: string; errors: SampleProblem[] }[];
 };
 
 export type PackageError = "noFiles" | "noStores" | "unknownStore";
+
+/** `photo_status` of a product that has no accepted photo: it is not sent, and one sent earlier stays as it is. */
+const NO_PHOTO_YET = "sekil gozleyir";
 
 const list = (cell: string | undefined) =>
   (cell ?? "")
@@ -115,26 +123,39 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
   const slugs = new Set(storeRows.map((r) => r.slug));
   if (productRows.some((r) => !slugs.has(r.store_slug))) return { error: "unknownStore" };
 
-  const photos = new Map<string, File>();
+  const named = new Map<string, File>();
+  /** The SHA-256 of a file of the folder; null when it is not there. */
+  const take = async (path: string) => {
+    const file = byPath.get(root + path);
+    if (!file) return null;
+    const sha256 = hex(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
+    named.set(sha256, file);
+    return sha256;
+  };
   const stores: PackageStore[] = [];
   const broken: SamplePackage["broken"] = [];
+  const waiting = new Map<string, number>();
   for (const s of storeRows) {
     const errors: SampleProblem[] = [];
     const products: PackageProduct[] = [];
     for (const p of productRows.filter((r) => r.store_slug === s.slug)) {
+      if (p.photo_status === NO_PHOTO_YET) {
+        waiting.set(s.slug, (waiting.get(s.slug) ?? 0) + 1);
+        continue;
+      }
       const ai = list(p.ai_generated);
       const images: PackageProduct["images"] = [];
       for (const [i, path] of list(p.images).entries()) {
-        const file = byPath.get(root + path);
-        if (!file) {
+        const sha256 = await take(path);
+        if (!sha256) {
           errors.push({ ref: p.no ?? null, field: "images", code: "missing" });
           continue;
         }
-        const sha256 = hex(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
-        photos.set(sha256, file);
         // A photo without its own mark counts as made by AI: the store must not get it as its own.
         images.push({ sha256, aiGenerated: ai[i]?.toLowerCase() !== "false" });
       }
+      const clip = p.video ? await take(p.video) : null;
+      if (p.video && !clip) errors.push({ ref: p.no ?? null, field: "video", code: "missing" });
       products.push({
         ref: p.no ?? "",
         nameAz: p.name_az ?? "",
@@ -153,6 +174,9 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
         postUrl: p.post_url ?? "",
         postDate: p.post_date ?? "",
         images,
+        // The clips are made of the product's photos: with an AI photo among them the clip is labelled as AI.
+        video:
+          clip === null ? null : { sha256: clip, aiGenerated: images.some((i) => i.aiGenerated) },
       });
     }
     if (errors.length > 0) {
@@ -173,5 +197,5 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
       products,
     });
   }
-  return { stores, photos, broken };
+  return { stores, files: named, waiting, broken };
 }

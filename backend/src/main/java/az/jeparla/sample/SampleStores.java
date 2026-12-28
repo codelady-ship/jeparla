@@ -1,6 +1,7 @@
 package az.jeparla.sample;
 
 import az.jeparla.common.storage.ImageProbe.ImageInfo;
+import az.jeparla.common.storage.VideoProbe.VideoInfo;
 import az.jeparla.product.FashionMaterial;
 import az.jeparla.product.Metal;
 import az.jeparla.sample.SampleRows.ImageRow;
@@ -8,6 +9,7 @@ import az.jeparla.sample.SampleRows.ProductData;
 import az.jeparla.sample.SampleRows.ProductRow;
 import az.jeparla.sample.SampleRows.StoreData;
 import az.jeparla.sample.SampleRows.StoreRow;
+import az.jeparla.sample.SampleRows.VideoRow;
 import az.jeparla.sample.dto.AdminSampleStoreDto;
 import az.jeparla.store.SellerKind;
 import az.jeparla.store.StoreStatus;
@@ -252,6 +254,27 @@ public class SampleStores {
         jdbc.update("DELETE FROM sample_images WHERE id = ?", id);
     }
 
+    public List<VideoRow> videos(long sampleStoreId) {
+        return jdbc.query("""
+                SELECT v.* FROM sample_videos v JOIN sample_products p ON p.id = v.sample_product_id
+                WHERE p.sample_store_id = ? ORDER BY v.id
+                """, SampleStores::video, sampleStoreId);
+    }
+
+    /** False when the product has a video already. */
+    public boolean insertVideo(long productId, String sha256, String key, VideoInfo info, boolean aiGenerated) {
+        return jdbc.update("""
+                INSERT INTO sample_videos (sample_product_id, sha256, storage_key, content_type, duration_ms, width,
+                    height, ai_generated)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (sample_product_id) DO NOTHING
+                """, productId, sha256, key, info.contentType(), (int) info.durationMs(), info.width(), info.height(),
+                aiGenerated) == 1;
+    }
+
+    public void deleteVideo(long id) {
+        jdbc.update("DELETE FROM sample_videos WHERE id = ?", id);
+    }
+
     // ------------------------------------------------------------------ requests
 
     public void insertRequest(long sampleStoreId, SampleRequestKind kind, String phone, String note, Instant now) {
@@ -319,6 +342,12 @@ public class SampleStores {
         return new ImageRow(rs.getLong("id"), rs.getLong("sample_product_id"), rs.getInt("position"),
                 rs.getString("sha256"), rs.getString("storage_key"), rs.getString("content_type"), rs.getInt("width"),
                 rs.getInt("height"), rs.getBoolean("ai_generated"), rs.getBoolean("handed_over"));
+    }
+
+    private static VideoRow video(ResultSet rs, int row) throws SQLException {
+        return new VideoRow(rs.getLong("id"), rs.getLong("sample_product_id"), rs.getString("sha256"),
+                rs.getString("storage_key"), rs.getString("content_type"), rs.getInt("duration_ms"),
+                rs.getInt("width"), rs.getInt("height"), rs.getBoolean("ai_generated"));
     }
 
     private static String name(Enum<?> value) {

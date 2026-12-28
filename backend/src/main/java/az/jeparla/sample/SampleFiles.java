@@ -7,10 +7,14 @@ import az.jeparla.common.storage.ObjectStorage;
 import az.jeparla.common.storage.ObjectStorage.PresignedUpload;
 import az.jeparla.common.storage.ObjectStorage.StoredObject;
 import az.jeparla.common.storage.StagedUploadChangedException;
+import az.jeparla.common.storage.VideoProbe;
+import az.jeparla.common.storage.VideoProbe.VideoInfo;
 import az.jeparla.merchant.MerchantImageService;
+import az.jeparla.merchant.MerchantVideoService;
 import az.jeparla.merchant.dto.ImageUploadDto;
 import az.jeparla.merchant.dto.ImageUploadRequest;
 import az.jeparla.sample.SampleRows.ImageRow;
+import az.jeparla.sample.SampleRows.VideoRow;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -24,7 +28,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Photo files of the sample pages: the same presigned upload and the same check of the stored file as product photos.
+ * Photo and video files of the sample pages: the same presigned upload and the same check of the stored file as product photos
+ * and videos.
  * An original is kept in the private bucket too, under the same key: it becomes a photo draft when the store joins.
  */
 @Component
@@ -92,6 +97,62 @@ class SampleFiles {
         }
     }
 
+    /** Like {@link #upload}, with the types and the size of a product video. */
+    ImageUploadDto uploadVideo(long sampleStoreId, ImageUploadRequest request) {
+        String type = request.contentType().strip().toLowerCase(Locale.ROOT);
+        String extension = MerchantVideoService.EXTENSIONS.get(type);
+        if (extension == null) {
+            throw invalid("merchant.video_type", "contentType");
+        }
+        if (request.sizeBytes() > MerchantVideoService.MAX_BYTES) {
+            throw invalid("merchant.video_size", "sizeBytes");
+        }
+        String key = prefix(sampleStoreId) + "video/" + UUID.randomUUID() + "." + extension;
+        PresignedUpload upload = storage.presignStagedUpload(key, type, request.sizeBytes(),
+                MerchantImageService.UPLOAD_TTL);
+        return new ImageUploadDto(key, upload.url(), upload.method(), upload.headers(), upload.expiresAt(),
+                MerchantVideoService.MAX_BYTES);
+    }
+
+    /** The checks of a product video (container, codec, length), then public; whatever is refused is deleted. */
+    VideoInfo publishVideo(long sampleStoreId, String key, String sha256) {
+        if (!Pattern.matches(Pattern.quote(prefix(sampleStoreId)) + "video/[0-9a-f-]{36}\\.(mp4|webm)", key)) {
+            throw invalid("merchant.video_key", "key");
+        }
+        StoredObject stored = storage.headStaged(key).orElseThrow(() -> invalid("merchant.video_missing", "key"));
+        try {
+            if (stored.sizeBytes() <= 0 || stored.sizeBytes() > MerchantVideoService.MAX_BYTES) {
+                throw invalid("merchant.video_size", "key");
+            }
+            VideoInfo info = VideoProbe.probe(storage.readStagedStart(key, stored, (int) stored.sizeBytes()))
+                    .filter(found -> key.endsWith("." + MerchantVideoService.EXTENSIONS.get(found.contentType())))
+                    .orElseThrow(() -> invalid("merchant.video_type", "key"));
+            if (info.durationMs() <= 0 || info.durationMs() > MerchantVideoService.MAX_DURATION_MS) {
+                throw invalid("merchant.video_duration", "key");
+            }
+            if (!storage.sha256Staged(key, stored).equals(sha256)) {
+                throw invalid("sample.video_changed", "key");
+            }
+            storage.publishStaged(key, stored);
+            return info;
+        } catch (StagedUploadChangedException e) {
+            storage.deleteStaged(key);
+            throw invalid("merchant.video_missing", "key");
+        } catch (ApiException e) {
+            storage.deleteStaged(key);
+            throw e;
+        }
+    }
+
+    void deleteVideosAfterCommit(List<VideoRow> videos) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                videos.forEach(video -> delete(video.storageKey(), false));
+            }
+        });
+    }
+
     /** The files go only when the rows are really gone. */
     void deleteAfterCommit(List<ImageRow> images) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -110,7 +171,7 @@ class SampleFiles {
                 storage.deletePrivate(key);
             }
         } catch (RuntimeException e) {
-            log.warn("Could not delete the sample photo {}: {}", key, e.toString());
+            log.warn("Could not delete the sample file {}: {}", key, e.toString());
         }
     }
 

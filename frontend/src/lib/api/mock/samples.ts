@@ -20,6 +20,7 @@ const product = (
   postUrl: "https://www.instagram.com/p/NUMUNE00000/",
   postDate: "2026-11-20",
   images: [{ url: `/demo/${photo}`, width: 1024, height: 1280 }],
+  video: null,
   ...rest,
 });
 
@@ -51,6 +52,15 @@ export const SAMPLE_STORES: SampleStore[] = [
             width: 1024,
             height: 1280,
           })),
+          video: {
+            url: "/demo/ring-video.mp4",
+            contentType: "video/mp4",
+            durationMs: 7920,
+            width: 480,
+            height: 600,
+            // The free stock clip (docs/credits.md), marked here to show the label.
+            aiGenerated: true,
+          },
         },
         "ring-gold-1.jpg",
       ),

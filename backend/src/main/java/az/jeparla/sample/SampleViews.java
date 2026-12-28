@@ -4,15 +4,18 @@ import az.jeparla.common.dto.Decimal;
 import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.common.dto.MoneyDto;
 import az.jeparla.common.storage.ImageUrls;
+import az.jeparla.product.dto.ProductVideoDto;
 import az.jeparla.sample.SampleRows.ImageRow;
 import az.jeparla.sample.SampleRows.ProductData;
 import az.jeparla.sample.SampleRows.StoreData;
 import az.jeparla.sample.SampleRows.StoreRow;
+import az.jeparla.sample.SampleRows.VideoRow;
 import az.jeparla.sample.dto.AdminSampleStoreDto;
 import az.jeparla.sample.dto.SampleStoreDto;
 import az.jeparla.store.InstagramHandle;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
@@ -32,9 +35,11 @@ class SampleViews {
         StoreData d = row.data();
         Map<Long, List<ImageRow>> images = samples.images(row.id()).stream()
                 .collect(Collectors.groupingBy(ImageRow::productId));
+        Map<Long, VideoRow> videos = samples.videos(row.id()).stream()
+                .collect(Collectors.toMap(VideoRow::productId, Function.identity()));
         List<SampleStoreDto.Product> products = samples.products(row.id()).stream()
                 .filter(p -> images.containsKey(p.id()))
-                .map(p -> product(p.categorySlug(), p.data(), images.get(p.id()))).toList();
+                .map(p -> product(p.categorySlug(), p.data(), images.get(p.id()), videos.get(p.id()))).toList();
         return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
                 InstagramHandle.url(d.instagram()), d.kind(), LocalizedTextDto.of(d.description()), products);
     }
@@ -44,11 +49,14 @@ class SampleViews {
                 row.linkExpiresAt(), samples.claimOf(row).orElse(null), samples.requests(row.id()));
     }
 
-    private SampleStoreDto.Product product(String category, ProductData d, List<ImageRow> images) {
+    private SampleStoreDto.Product product(String category, ProductData d, List<ImageRow> images,
+            VideoRow video) {
         return new SampleStoreDto.Product(d.ref(), LocalizedTextDto.of(d.name()), LocalizedTextDto.of(d.description()),
                 category, d.metal(), d.material(), d.fineness(), Decimal.of(d.weightGrams()), d.size(),
                 d.price() == null ? null : new MoneyDto(Decimal.of(d.price()), "AZN"), d.postUrl(), d.postDate(),
                 images.stream().map(i -> new SampleStoreDto.Image(urls.url(i.storageKey()), i.width(), i.height()))
-                        .toList());
+                        .toList(),
+                video == null ? null : new ProductVideoDto(urls.url(video.storageKey()), video.contentType(),
+                        video.durationMs(), video.width(), video.height(), video.aiGenerated(), false));
     }
 }

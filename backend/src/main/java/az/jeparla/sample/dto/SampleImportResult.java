@@ -18,10 +18,12 @@ public record SampleImportResult(boolean dryRun, List<Store> stores) {
      * @param productsNew     products the server did not have
      * @param productsChanged products with another text, value or photo
      * @param photosToUpload  photos the server does not have yet
+     * @param videosToUpload  the same for videos
      * @param missing         after a real import: which files to upload, and where they belong
      */
     public record Store(String slug, String name, State state, int products, int productsNew, int productsChanged,
-            int photosToUpload, Gaps gaps, List<Problem> errors, List<MissingImage> missing) {
+            int photosToUpload, int videosToUpload, Gaps gaps, List<Problem> errors, List<MissingImage> missing,
+            List<MissingVideo> missingVideos) {
     }
 
     /** Products without a value: the page says "ask the store". Not errors. */
@@ -37,5 +39,8 @@ public record SampleImportResult(boolean dryRun, List<Store> stores) {
     }
 
     public record MissingImage(long productId, String sha256, int position, boolean aiGenerated) {
+    }
+
+    public record MissingVideo(long productId, String sha256, boolean aiGenerated) {
     }
 }

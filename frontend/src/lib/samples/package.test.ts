@@ -50,7 +50,49 @@ describe("sample package (#646)", () => {
     // A photo without a mark counts as made by AI.
     expect(product.images.map((i) => i.aiGenerated)).toEqual([true, false, true]);
     expect(product.images[0].sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(pack.photos.size).toBe(2);
+    expect(pack.files.size).toBe(2);
+  });
+
+  it("takes the video of a product, marked as AI when one of its photos is", async () => {
+    const rows = [
+      "bir,01,Üzük,uzukler,a.jpg|b.jpg,false|true,v/1.mp4",
+      "bir,02,Üzük,uzukler,b.jpg,false,v/2.mp4",
+      "bir,03,Üzük,uzukler,b.jpg,false,",
+      "iki,01,Üzük,uzukler,b.jpg,false,v/yox.mp4",
+    ];
+    const pack = await readPackage([
+      file("stores.csv", STORES),
+      file(
+        "products.csv",
+        ["store_slug,no,name_az,category_slug,images,ai_generated,video", ...rows].join("\n"),
+      ),
+      ...["a.jpg", "b.jpg", "v/1.mp4", "v/2.mp4"].map((p) => file(p, p)),
+    ]);
+    if ("error" in pack) throw new Error(pack.error);
+    const videos = pack.stores[0].products.map((p) => p.video);
+    expect(videos.map((v) => v?.aiGenerated)).toEqual([true, false, undefined]);
+    expect(pack.files.get(videos[0]!.sha256)?.name).toBe("1.mp4");
+    expect(pack.broken).toMatchObject([
+      { slug: "iki", errors: [{ ref: "01", field: "video", code: "missing" }] },
+    ]);
+  });
+
+  it("leaves out and counts the products that wait for a photo", async () => {
+    const pack = await readPackage([
+      file("stores.csv", STORES),
+      file(
+        "products.csv",
+        "store_slug,no,name_az,images,ai_generated,video,photo_status\nbir,01,Üzük,a.jpg,true,,hazir\nbir,02,Üzük,,,v/2.mp4,sekil gozleyir\niki,01,Üzük,,,,sekil gozleyir\n",
+      ),
+      file("a.jpg", "a"),
+    ]);
+    if ("error" in pack) throw new Error(pack.error);
+    expect(pack.broken).toEqual([]);
+    expect(pack.stores.map((s) => s.products.map((p) => p.ref))).toEqual([["01"], []]);
+    expect([...pack.waiting]).toEqual([
+      ["bir", 1],
+      ["iki", 1],
+    ]);
   });
 
   it("keeps a store with a missing photo out and sends the rest", async () => {
