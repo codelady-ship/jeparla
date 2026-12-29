@@ -35,6 +35,10 @@ public enum NotificationKind {
     PRICE_TARGET_REACHED(false),
     /** PRICE_DROPPED by the store's running campaign, below the lowest price of the last 30 days (#360). */
     PRICE_DISCOUNT_TODAY(false),
+    /** The last day of a store's campaign on a product the buyer saved or put in the cart (#360); once a campaign. */
+    PRICE_DISCOUNT_ENDS(false),
+    /** To the seller, in-app only (#360): a holiday is a week away, a campaign can be planned. */
+    HOLIDAY_COMING(false),
     /** The seller marked a product the buyer saved or put in the cart out of stock (#360). */
     PRODUCT_OUT_OF_STOCK(false),
     /** A product the buyer saved or put in the cart is in stock again (#360). */
@@ -85,8 +89,8 @@ public enum NotificationKind {
      */
     public boolean buyerNotice() {
         return switch (this) {
-            case PRICE_DROPPED, PRICE_TARGET_REACHED, PRICE_DISCOUNT_TODAY, PRODUCT_OUT_OF_STOCK,
-                    PRODUCT_BACK_IN_STOCK, STORE_NEW_PRODUCT -> true;
+            case PRICE_DROPPED, PRICE_TARGET_REACHED, PRICE_DISCOUNT_TODAY, PRICE_DISCOUNT_ENDS,
+                    PRODUCT_OUT_OF_STOCK, PRODUCT_BACK_IN_STOCK, STORE_NEW_PRODUCT -> true;
             default -> false;
         };
     }

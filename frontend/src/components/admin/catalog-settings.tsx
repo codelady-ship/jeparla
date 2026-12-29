@@ -53,7 +53,7 @@ export function CatalogSettings({
   );
 }
 
-function Section({
+export function Section({
   id,
   title,
   intro,
@@ -82,7 +82,7 @@ function Section({
   );
 }
 
-function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <Button type="button" size="lg" onClick={onClick}>
       <Plus aria-hidden />
@@ -140,7 +140,7 @@ function DeleteButton({
   );
 }
 
-function Empty({ text }: { text: string }) {
+export function Empty({ text }: { text: string }) {
   return (
     <p className="rounded-lg border border-dashed px-4 py-8 text-center text-muted-foreground">
       {text}

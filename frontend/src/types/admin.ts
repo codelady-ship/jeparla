@@ -174,6 +174,15 @@ export type AdminCollection = {
   productCount: number;
 };
 
+/** A holiday stores are reminded of a week before (#360); yearly: the same day every year. */
+export type AdminHoliday = {
+  id: number;
+  name: LocalizedText;
+  day: string;
+  yearly: boolean;
+  active: boolean;
+};
+
 /** Search treats the two words as the same query, in both directions (PLAN 5.4). */
 export type SynonymPair = {
   id: number;

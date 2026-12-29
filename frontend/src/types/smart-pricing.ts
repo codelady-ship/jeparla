@@ -3,7 +3,7 @@
  * `PricingPreviewDto`, `CampaignDto` and `CampaignPreviewDto`. Amounts are decimal strings and
  * every price here was computed by the backend.
  */
-import type { Decimal, MetalType, Money, PricingMode } from "./api";
+import type { Decimal, LocalizedText, MetalType, Money, PricingMode } from "./api";
 
 export type PricingExample = {
   metal: MetalType;
@@ -69,6 +69,9 @@ export type CampaignInput = {
 };
 
 export type Campaign = CampaignInput & { id: number; status: CampaignStatus; createdAt: string };
+
+/** A coming holiday a campaign can be planned for; `date` is its next day. */
+export type Holiday = { id: number; name: LocalizedText; date: string };
 
 export type CampaignPreviewVariant = {
   productId: number;
