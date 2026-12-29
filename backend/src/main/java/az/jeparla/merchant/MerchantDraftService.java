@@ -182,13 +182,14 @@ public class MerchantDraftService {
         if (bytes.length < PDF_MAGIC.length || !startsWith(bytes, PDF_MAGIC)) {
             throw invalid("merchant.pdf_invalid", "key");
         }
-        List<CatalogPdf.Photo> photos;
-        try {
-            photos = CatalogPdf.photos(bytes);
-        } catch (CatalogPdf.Refused e) {
-            ApiException error = invalid(e.code(), "key");
-            throw e.code().equals("merchant.pdf_pages") ? error.withArgs(CatalogPdf.MAX_PAGES) : error;
-        }
+        List<CatalogPdf.Photo> photos = PdfLimits.alone(() -> {
+            try {
+                return CatalogPdf.photos(bytes);
+            } catch (CatalogPdf.Refused e) {
+                ApiException error = invalid(e.code(), "key");
+                throw e.code().equals("merchant.pdf_pages") ? error.withArgs(CatalogPdf.MAX_PAGES) : error;
+            }
+        });
         long room = DAILY_DRAFTS - tx.execute(status -> drafts.countByStoreIdAndCreatedAtAfter(storeId,
                 clock.instant().minus(DAY)));
         boolean limited = photos.size() >= CatalogPdf.MAX_IMAGES || photos.size() > room;
