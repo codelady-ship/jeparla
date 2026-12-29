@@ -274,7 +274,7 @@ describe("only what the text says (#594)", () => {
     ["Paslanmayan polad qolbaq, 316L", "STAINLESS_STEEL", "qolbaqlar"],
     ["Polad zəncir, qızılı rəng", "STAINLESS_STEEL", "zencirler"],
     ["Mis sırğa", "COPPER", "sirgalar"],
-    ["Bürünc üzük", "BRONZE", "uzukler"],
+    ["Bürünc sırğa", "BRONZE", "sirgalar"],
     ["Titanium wedding band", "TITANIUM", "toy-uzukleri"],
     ["Обручальное кольцо из вольфрама", "TUNGSTEN", "toy-uzukleri"],
     ["Стальные запонки", "STAINLESS_STEEL", "zaponkalar"],
