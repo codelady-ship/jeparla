@@ -274,6 +274,7 @@ describe("only what the text says (#594)", () => {
     ["Paslanmayan polad qolbaq, 316L", "STAINLESS_STEEL", "qolbaqlar"],
     ["Polad zəncir, qızılı rəng", "STAINLESS_STEEL", "zencirler"],
     ["Mis sırğa", "COPPER", "sirgalar"],
+    ["Bürünc üzük", "BRONZE", "uzukler"],
     ["Titanium wedding band", "TITANIUM", "toy-uzukleri"],
     ["Обручальное кольцо из вольфрама", "TUNGSTEN", "toy-uzukleri"],
     ["Стальные запонки", "STAINLESS_STEEL", "zaponkalar"],
@@ -290,7 +291,6 @@ describe("only what the text says (#594)", () => {
     "Polad deyil",
     "Titan rəngli üzük",
     "Misal üçün üzük",
-    "Bürünc üzük",
   ])("leaves metal and material empty for %j", (text) => {
     expect(read(text)).toMatchObject({ metal: null, material: null, fineness: null });
   });
