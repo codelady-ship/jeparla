@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Gallery, type GalleryImage } from "./gallery";
 import { VideoSlide, type GalleryVideo, type VideoLabels } from "./video-slide";
@@ -86,7 +86,8 @@ describe("VideoSlide", () => {
     const source = container.querySelector("source");
     expect(source).toHaveAttribute("src", video.url);
     expect(source).toHaveAttribute("type", "video/mp4");
-    expect(play).toHaveBeenCalledTimes(1);
+    // Started by an effect, which may run just after the player is found.
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
     // The keyboard works at once: the player has the focus, the play button is gone.
     expect(player).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Videonu oynat: Üzük" })).toBeNull();
