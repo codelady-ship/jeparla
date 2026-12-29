@@ -291,6 +291,17 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.page.products", hasSize(open ? 1 : 0)));
     }
 
+    @Test
+    void anUndoneImportLeavesADraftThatTheNextOneMayOpen() throws Exception {
+        long id = openPage();
+        String url = ADMIN + "/" + id + "/status";
+        mvc.perform(json(put(url), "{\"open\": false, \"draft\": true}").with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DRAFT"));
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        mvc.perform(json(put(url), "{\"open\": false}").with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("HIDDEN"));
+    }
+
     /** The same store, its only product waiting for a photo. */
     private String waitingPackage(boolean dryRun) {
         return """
@@ -355,6 +366,9 @@ class SampleApiTests extends MerchantApiTestBase {
 
         assertThat(state(runImport(waitingPackage(false)))).isEqualTo("CHANGED");
         mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        // The page an import is undone to says so, or the undo would show it (#686).
+        mvc.perform(json(post(ADMIN + "/intake/match"), "{\"slug\": \"" + slug + "\"}").with(admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.page.waiting", contains("01")));
         assertThat(state(runImport(waitingPackage(false)))).isEqualTo("SAME");
 
         MvcResult back = runImport(packageJson(false, ""));

@@ -209,4 +209,33 @@ class PriceDropJobTests extends MerchantApiTestBase {
         job.run(now.plus(Duration.ofHours(2)));
         assertThat(notifications(buyer, "PRICE_TARGET_REACHED")).isEqualTo(2);
     }
+
+    @Test
+    void aPriceToldAsAReachedTargetIsNotToldAgainButAFurtherFallIs() throws Exception {
+        Instant now = LocalDate.now(PriceDropJob.ZONE).atTime(12, 0).atZone(PriceDropJob.ZONE).toInstant();
+        long buyer = newBuyer();
+        long same = listedProduct("100.00");
+        long falls = listedProduct("100.00");
+        for (long product : new long[] {same, falls}) {
+            mvc.perform(put("/api/v1/favorites/" + product).with(buyer(buyer))).andExpect(status().isNoContent());
+            mvc.perform(json(put("/api/v1/price-alerts/" + product), "{\"amount\": \"85\", \"currency\": \"AZN\"}")
+                    .with(buyer(buyer))).andExpect(status().isNoContent());
+        }
+        watermarkBefore(lowerPrice(same, "100.00", "90.00", now.minus(Duration.ofHours(1))));
+        lowerPrice(falls, "100.00", "85.00", now.minus(Duration.ofHours(1)));
+        job.run(now);
+        assertThat(notifications(buyer, "PRICE_DROPPED")).isOne();
+        assertThat(notifications(buyer, "PRICE_TARGET_REACHED")).isOne();
+
+        lowerPrice(same, "90.00", "85.00", now.plus(Duration.ofHours(1)));
+        lowerPrice(falls, "85.00", "80.00", now.plus(Duration.ofHours(1)));
+        job.run(now.plus(Duration.ofHours(2)));
+        assertThat(notifications(buyer, "PRICE_TARGET_REACHED")).isEqualTo(2);
+        assertThat(notifications(buyer, "PRICE_DROPPED")).isOne();
+
+        job.run(now.plus(Duration.ofHours(24)));
+        assertThat(notifications(buyer, "PRICE_DROPPED")).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT body FROM notifications WHERE user_id = ? AND kind = 'PRICE_DROPPED'"
+                + " ORDER BY id DESC LIMIT 1", String.class, buyer)).contains("85 ₼").contains("80 ₼");
+    }
 }

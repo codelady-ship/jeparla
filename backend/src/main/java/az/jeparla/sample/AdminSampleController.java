@@ -71,7 +71,7 @@ public class AdminSampleController {
     @PutMapping("/{id}/status")
     @Operation(summary = "Show the page on the site or hide it")
     public AdminSampleStoreDto show(@PathVariable long id, @Valid @RequestBody SampleStatusRequest request) {
-        return samples.show(id, request.open());
+        return samples.show(id, request.open(), Boolean.TRUE.equals(request.draft()));
     }
 
     @PutMapping("/{id}/products/{productId}/status")

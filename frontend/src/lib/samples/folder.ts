@@ -79,7 +79,9 @@ export function spotOf(path: string) {
       " ",
     )
     .replace(/^[\s-]+|[\s-]+$/g, "");
-  const number = NUMBER.exec(core)?.[1] ?? (/^\d{1,3}$/.test(folder) ? folder : null);
+  // In a folder of its own ("02/1.jpg") the folder is the product, and the file's number only its place (#684).
+  const own = /^\d{1,3}$/.test(folder) ? folder : null;
+  const number = (own && NUMBER.exec(own)?.[1]) ?? NUMBER.exec(core)?.[1] ?? own;
   return {
     key: number ? number.padStart(2, "0") : core || words,
     numbered: number !== null,
@@ -87,6 +89,9 @@ export function spotOf(path: string) {
     ai,
   };
 }
+
+/** Three digits after the point or comma: no price of a shop is written so. */
+export const THOUSANDS = /[.,]\d{3}$/;
 
 const DELIMITERS = [";", "\t", ","];
 /** CSV of any usual delimiter, as rows of cells. */
@@ -147,10 +152,12 @@ export function tableProducts(
       if (value) notes.push({ code: "badValue", what: `${name}: ${value}` });
       return "";
     };
-    const number = (value: string) => {
+    const number = (value: string, price = false) => {
       const plain = value
         .replace(/\s?(?:azn|manat|₼|qram|qr|q|g)\.?$/iu, "")
         .replace(/[\s\u00a0]/g, "");
+      // "1.250 AZN" is one thousand two hundred and fifty, or a slip: a price has two decimals at most (#683).
+      if (price && THOUSANDS.test(plain)) return bad(value);
       return /^\d{1,8}([.,]\d{1,3})?$/.test(plain) && !/^0*[.,]?0*$/.test(plain)
         ? plain
             .replace(",", ".")
@@ -190,7 +197,7 @@ export function tableProducts(
       fineness,
       weightGrams: number(cell("weightGrams")),
       size: cell("size").slice(0, 20),
-      price: number(cell("price")),
+      price: number(cell("price"), true),
     };
   });
 }
@@ -211,6 +218,11 @@ export function filled<T extends ProductCells>(row: T, other: ProductCells): T {
   const out = { ...row };
   for (const field of Object.keys(NO_CELLS) as (keyof ProductCells)[])
     if (!out[field]) out[field] = other[field];
+  // The post and its date say where the old price is from, not the new one (#685).
+  if (row.price && row.price !== other.price) {
+    out.postUrl = row.postUrl;
+    out.postDate = row.postDate;
+  }
   if (row.metal) out.material = "";
   if (row.material) out.metal = "";
   // A fineness belongs to its own metal only.

@@ -63,7 +63,6 @@ class PriceDropServiceTests {
     void defaults() {
         when(store.lockWatermark()).thenReturn(100L);
         when(store.notices(anyLong())).thenReturn(Map.of());
-        when(store.targetReachedSince(anyLong(), any())).thenReturn(Set.of());
         when(settings.findEmailDisabled(any())).thenReturn(List.of());
     }
 
@@ -240,7 +239,6 @@ class PriceDropServiceTests {
 
         assertThat(service.dropBatch(NOW).notified()).isOne();
         verify(users).findAllById(Set.of(1L));
-        verify(store).targetReachedSince(PRODUCT, midnight);
     }
 
     @Test
@@ -298,17 +296,18 @@ class PriceDropServiceTests {
                 isNull(), anyString(), eq(false));
     }
 
+    /** The target's notice left its price: the same fall is no news. */
     @Test
     void noDropNoticeRightAfterTheTargetWasReached() {
         when(store.historyAfter(100L, PriceDropService.BATCH)).thenReturn(List.of(
                 drop(101, "100.00", "90.00", NOW.minus(Duration.ofHours(1)))));
         listed("90.00");
         when(store.watchers(PRODUCT)).thenReturn(List.of(new Watcher(1L, new BigDecimal("100.00"), "AZN")));
-        when(store.targetReachedSince(eq(PRODUCT), any())).thenReturn(Set.of(1L));
+        when(store.notices(PRODUCT)).thenReturn(Map.of(1L, new Notice(new BigDecimal("90.00"), "AZN", NOW)));
 
         assertThat(service.dropBatch(NOW).notified()).isZero();
         verify(notifications, never()).notify(any(), any(), any(), any(), any(), anyBoolean());
-        verify(store).saveNotice(1L, PRODUCT, new BigDecimal("90.00"), "AZN", NOW);
+        verify(store, never()).saveWaitingDrop(anyLong(), anyLong(), any(), any(), any());
     }
 
     /** Told in the morning, by a drop or by the target (which leaves the same notice): the rest is for tomorrow. */
@@ -320,7 +319,6 @@ class PriceDropServiceTests {
         when(store.watchers(PRODUCT)).thenReturn(List.of(new Watcher(1L, new BigDecimal("100.00"), "AZN")));
         when(store.notices(PRODUCT)).thenReturn(Map.of(
                 1L, new Notice(new BigDecimal("90.00"), "AZN", NOW.minus(Duration.ofHours(3)))));
-        when(store.targetReachedSince(eq(PRODUCT), any())).thenReturn(Set.of(1L));
 
         assertThat(service.dropBatch(NOW).notified()).isZero();
         verify(store).saveWaitingDrop(1L, PRODUCT, new BigDecimal("90.00"), "AZN", NOW);
@@ -370,6 +368,8 @@ class PriceDropServiceTests {
         verify(store, never()).markNotified(eq(waiting), any());
         assertThat(bodyArgs(NotificationKind.PRICE_TARGET_REACHED, Locale.forLanguageTag("az")))
                 .containsExactly("Qızıl üzük", "120 ₼", "110 ₼");
+        verify(store).saveNotice(1L, PRODUCT, new BigDecimal("110.00"), "AZN", NOW);
+        verify(store, never()).saveNotice(eq(3L), anyLong(), any(), any(), any());
     }
 
     @Test
