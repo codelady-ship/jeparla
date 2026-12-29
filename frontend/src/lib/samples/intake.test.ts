@@ -3,7 +3,8 @@ import { TEST_OPTIONS } from "@/lib/merchant/chat/test-options";
 import { readCatalog, type PdfPhoto } from "./catalog-pdf";
 import { NO_CELLS, NO_FACTS, storeFacts } from "./facts";
 import { readFolder, spotOf, storeFolders } from "./folder";
-import { mergeStore } from "./intake";
+import { mergeStore, sourced, undoParts } from "./intake";
+import type { PackageProduct, PackageStore } from "./package";
 import { withoutPlace } from "./photo-file";
 
 const options = { ...TEST_OPTIONS, sellerKind: "MIXED" as const };
@@ -225,5 +226,106 @@ describe("withoutPlace (#646)", () => {
     const rest = [0xff, 0xda, 9, 9, 0xff, 0xd9];
     const out = withoutPlace(Uint8Array.of(0xff, 0xd8, ...exif, ...gps, ...rest));
     expect(out.flatMap((p) => [...p])).toEqual([0xff, 0xd8, ...exif, ...rest]);
+  });
+});
+
+describe("prices and sources of an import (#683, #685)", () => {
+  const priceOf = async (price: string) => {
+    const found = await read(
+      "gul",
+      file("g/01.jpg"),
+      file("g/products.csv", `no;ad;qiymət;çəki\n1;Üzük;${price};3,125 q\n`),
+    );
+    return { ...found.products[0], notes: found.notes.map((n) => n.code) };
+  };
+
+  it.each(["1.250", "1,250", "1.200 AZN", "1.255"])(
+    "does not guess what %j means",
+    async (price) => {
+      expect(await priceOf(price)).toMatchObject({
+        price: "",
+        weightGrams: "3.125",
+        notes: ["badValue"],
+      });
+    },
+  );
+
+  it.each([
+    ["1250", "1250"],
+    ["1 250", "1250"],
+    ["365,00", "365"],
+    ["365.5", "365.5"],
+  ])("reads %j", async (price, value) => {
+    expect(await priceOf(price)).toMatchObject({ price: value, notes: [] });
+  });
+
+  const piece = (change: Partial<PackageProduct>) =>
+    ({
+      ...NO_CELLS,
+      ref: "01",
+      nameAz: "Üzük",
+      price: "500",
+      postUrl: "https://www.instagram.com/p/a/",
+      postDate: "2026-03-01",
+      images: [{ sha256: "a", aiGenerated: false }],
+      video: null,
+      ...change,
+    }) as PackageProduct;
+  const page = (products: PackageProduct[], waiting: string[] = []) =>
+    ({ slug: "gul", name: "Gül", products, waiting }) as unknown as PackageStore;
+
+  it("keeps the post as the source of its own price only", () => {
+    const after = (price: string) =>
+      mergeStore(
+        {
+          facts: NO_FACTS,
+          products: [
+            { ...NO_CELLS, ref: "01", images: piece({}).images, video: null, price } as never,
+          ],
+        },
+        "gul",
+        page([piece({})]),
+      ).store.products[0];
+    expect(after("650")).toMatchObject({ price: "650", postUrl: "", postDate: "" });
+    for (const price of ["", "500"])
+      expect(after(price)).toMatchObject({ price: "500", postDate: "2026-03-01" });
+
+    expect(sourced(piece({ price: "650" }), page([piece({})]))).toMatchObject({ postDate: "" });
+    expect(sourced(piece({ nameAz: "Yeni" }), page([piece({})])).postDate).toBe("2026-03-01");
+  });
+
+  it("puts back all products of a large page and leaves a waiting one hidden (#686)", () => {
+    const many = Array.from({ length: 61 }, (_, i) => piece({ ref: String(i + 1) }));
+    const parts = undoParts(page(many, ["2", "3"]), page([piece({ ref: "3" })]));
+    expect(parts.map((p) => p.products.length)).toEqual([60, 0]);
+    const sent = parts.flatMap((p) => p.products.map((x) => x.ref));
+    expect(sent).not.toContain("2");
+    expect(sent).toContain("3");
+    // Hidden again after it was put back.
+    expect(parts.at(-1)!.waiting).toEqual(["2", "3"]);
+    expect(undoParts(page(many), page([])).map((p) => p.products.length)).toEqual([60, 1]);
+  });
+});
+
+describe("photos in numbered folders (#684)", () => {
+  it("belong to the folder's product", async () => {
+    const { products } = await read(
+      "gul",
+      ...["01/1.jpg", "01/2.jpg", "02/1.jpg", "02/2.jpg"].map((p) => file(`gul/${p}`)),
+    );
+    expect(products.map((p) => [p.ref, p.images.length])).toEqual([
+      ["01", 2],
+      ["02", 2],
+    ]);
+  });
+
+  it.each([
+    ["gul/1.jpg", "01"],
+    ["gul/images/2.jpg", "02"],
+    ["gul/01-model.jpg", "01"],
+    ["gul/585/3.jpg", "03"],
+    ["gul/02/1.txt", "02"],
+  ])("%s is of %s", (path, key) => {
+    expect(spotOf(path)).toMatchObject({ key, numbered: true });
   });
 });

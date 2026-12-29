@@ -21,3 +21,7 @@ export const sampleSlug = ({ store, product }: SampleItem) =>
   `${store.slug}-${product.ref.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 export const itemKey = (item: CatalogItem) => (isSample(item) ? sampleSlug(item) : item.id);
+
+/** The store's Instagram is named as the source only of what has its post there (#685). */
+export const fromPost = (p: Pick<SampleProduct, "postUrl" | "postDate">) =>
+  Boolean(p.postUrl || p.postDate);

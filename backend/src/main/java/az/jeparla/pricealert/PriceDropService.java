@@ -166,7 +166,6 @@ public class PriceDropService {
         String currency = product.priceFrom().currency();
         Map<Long, Notice> notices = store.notices(product.id());
         Instant today = startOfDay(now);
-        Set<Long> targetReached = store.targetReachedSince(product.id(), today);
         Set<Long> stockToday = store.stockNoticeSince(product.id(), today);
         Map<Long, BigDecimal> toNotify = new LinkedHashMap<>();
         for (Watcher watcher : watchers) {
@@ -176,13 +175,8 @@ public class PriceDropService {
                 continue;
             }
             if (notice != null && !notice.notifiedAt().isBefore(today)) {
-                // One notice a day: what it fell to since is told tomorrow, if it holds (#550).
+                // One notice a day, a reached target counts (#687): what it fell to since is told tomorrow, if it holds (#550).
                 store.saveWaitingDrop(watcher.userId(), product.id(), seen, currency, now);
-                continue;
-            }
-            if (targetReached.contains(watcher.userId())) {
-                // Just told that the target was reached: remember the price instead of a second notice.
-                store.saveNotice(watcher.userId(), product.id(), current, currency, now);
                 continue;
             }
             if (stockToday.contains(watcher.userId())) {
@@ -282,10 +276,13 @@ public class PriceDropService {
                 }
                 ProductSummaryDto product = listed.get(alert.productId());
                 String target = money(alert.targetAmount(), alert.targetCurrency());
-                String price = money(new BigDecimal(product.priceFrom().amount()), product.priceFrom().currency());
+                BigDecimal current = new BigDecimal(product.priceFrom().amount());
+                String price = money(current, product.priceFrom().currency());
                 notifications.notify(user, NotificationKind.PRICE_TARGET_REACHED,
                         locale -> new Object[] {name(product.name(), locale), target, price}, null, link(product),
                         wantsEmail(user, noEmail));
+                // The buyer knows this price now: only a further fall is news, and that is told tomorrow (#687).
+                store.saveNotice(alert.userId(), alert.productId(), current, product.priceFrom().currency(), now);
                 notified++;
             }
         }
