@@ -149,6 +149,8 @@ jeparla:
   samples:
     # Sample store pages (#646): how long a one-time take-over link works.
     link-ttl: ${JEPARLA_SAMPLE_LINK_TTL:14d}
+    # Files whose deletion did not work, and pages 90 days after their store took them over (#657). "-" turns it off.
+    cleanup-cron: ${JEPARLA_SAMPLE_CLEANUP_CRON:0 17/30 * * * *}
   merchant:
     images:
       # Presigned photo uploads per store in 24 hours, attached or not (#154). Per seller account the
