@@ -25,7 +25,7 @@ export function StoreBranches({ store }: { store: Store }) {
   const places: Place[] = [
     {
       title: t("branches.main"),
-      address: store.address,
+      address: `${store.address}, ${store.city}`,
       map: mapHref(store.geo, store.address),
       contactName: store.contactName,
       phone: store.phone || store.whatsapp,

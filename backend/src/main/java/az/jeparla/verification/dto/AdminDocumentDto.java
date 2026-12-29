@@ -23,7 +23,9 @@ public record AdminDocumentDto(UUID id, long storeId, String storeName, SellerKi
         String productName, CheckKind checkKind, DocumentKind kind, String fileName, String contentType,
         long sizeBytes, String sha256, DocumentStatus status, RejectReason rejectReason, String reviewNote,
         Instant createdAt, Instant reviewedAt, Declaration declaration,
-        @Schema(nullable = true, description = "The store's VOEN now, to compare with the document") String taxId) {
+        @Schema(nullable = true, description = "The store's VOEN now, to compare with the document") String taxId,
+        @Schema(nullable = true, description = "When the seller last changed the VOEN: a document sent before it is"
+                + " reviewed again") Instant taxIdChangedAt) {
 
     /** The declaration confirmed for the upload, as evidence. */
     @Schema(name = "AdminDocumentDeclaration", requiredProperties = {"version", "language", "text", "confirmedAt",
@@ -46,6 +48,7 @@ public record AdminDocumentDto(UUID id, long storeId, String storeName, SellerKi
                 document.getCheckKind(), document.getKind(), document.getFileName(), document.getContentType(),
                 document.getSizeBytes(), document.getSha256(), document.getStatus(), document.getRejectReason(),
                 document.getReviewNote(), document.getCreatedAt(), document.getReviewedAt(),
-                Declaration.of(document.getDeclaration()), document.getStore().getTaxId());
+                Declaration.of(document.getDeclaration()), document.getStore().getTaxId(),
+                document.getStore().getTaxIdChangedAt());
     }
 }

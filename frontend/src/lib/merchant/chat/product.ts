@@ -46,7 +46,7 @@ export function toProductInput(
  * product form read it back; "" while there is nothing worth keeping.
  */
 export function toDraftText(v: ChatValues, options: ChatOptions): string {
-  if (!v.name && !v.weight && !v.price) return "";
+  if (!v.name && !v.weight && !v.price && !v.metal && !v.material) return "";
   const fineness = finenessOf(v, options)?.fineness;
   const metal = {
     GOLD: "Qızıl",
@@ -63,8 +63,11 @@ export function toDraftText(v: ChatValues, options: ChatOptions): string {
     v.price && `Qiymət: ${v.price} AZN`,
     v.size && `Ölçü: ${v.size}`,
   ].filter(Boolean);
-  // Without a price or a weight on it the second line would read like a name.
-  return [v.name, v.weight || v.price ? rest.join(", ") : "", v.description]
+  // Without a price or a weight on it the category would read like a name; what it is made of does not (#619).
+  const made = v.metal
+    ? `Metal: ${[metal[v.metal], fineness].filter(Boolean).join(" ")}`
+    : options.materials.find((m) => m.value === v.material)?.label;
+  return [v.name, v.weight || v.price ? rest.join(", ") : made, v.description]
     .filter(Boolean)
     .join("\n");
 }

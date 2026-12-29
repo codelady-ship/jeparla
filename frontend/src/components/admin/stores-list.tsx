@@ -288,8 +288,16 @@ function TaxIdState({
       )}
       {row.taxId && !isTaxId(row.taxId) && <Badge variant="destructive">{t("taxIdWrong")}</Badge>}
       {row.taxIdChangedAt && (
-        <span className="font-medium text-gold-text tabular-nums">
-          {t("taxIdChanged", { date: shortDate(row.taxIdChangedAt) })}
+        <span
+          className={cn(
+            "tabular-nums",
+            // An admin has looked at the new number (#479): only the date stays.
+            row.taxIdNeedsCheck ? "font-medium text-gold-text" : "text-muted-foreground",
+          )}
+        >
+          {t(row.taxIdNeedsCheck ? "taxIdChanged" : "taxIdChangedSeen", {
+            date: shortDate(row.taxIdChangedAt),
+          })}
         </span>
       )}
       {row.taxIdNeedsCheck && (
@@ -354,7 +362,38 @@ function MapCheck({ row }: { row: AdminStore }) {
       ) : (
         <span className="text-muted-foreground">{t("noMap")}</span>
       )}
+      <Branches row={row} />
     </span>
+  );
+}
+
+/** The other addresses and the managers' names (#485): public texts the admin sees before approving the store. */
+function Branches({ row }: { row: AdminStore }) {
+  const t = useTranslations("Admin.stores");
+  const branches = row.branches ?? [];
+  return (
+    <>
+      {row.contactName && (
+        <span className="text-muted-foreground">{t("manager", { name: row.contactName })}</span>
+      )}
+      {branches.length > 0 && (
+        <details>
+          <summary className="touch-target relative cursor-pointer font-medium">
+            {t("branches", { count: branches.length })}
+          </summary>
+          <ul className="flex flex-col gap-2 py-1 text-muted-foreground">
+            {branches.map((b, i) => (
+              <li key={i} className="flex flex-col break-words">
+                {b.name && <span className="text-foreground">{b.name}</span>}
+                <span>{`${b.address}, ${b.city}`}</span>
+                {b.contactName && <span>{t("manager", { name: b.contactName })}</span>}
+                <span className="tabular-nums">{b.phone}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
   );
 }
 

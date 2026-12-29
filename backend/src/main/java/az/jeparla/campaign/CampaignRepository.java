@@ -21,14 +21,17 @@ public interface CampaignRepository extends NoDeleteRepository<Campaign, Long> {
     /** Campaigns of the store that are neither over nor stopped. */
     long countByStoreIdAndPausedAtIsNullAndEndsOnGreaterThanEqual(Long storeId, LocalDate day);
 
-    /** The campaign that applies to the product on {@code day} (at most one, the service refuses overlaps). */
+    /**
+     * Rows of a product id and the campaign that applies to it on {@code day} (at most one each, the service refuses
+     * overlaps).
+     */
     @Query("""
-            select c from Campaign c
-            where :productId member of c.productIds and c.pausedAt is null
+            select p, c from Campaign c join c.productIds p
+            where p in :productIds and c.pausedAt is null
               and c.startsOn <= :day and c.endsOn >= :day
             order by c.id
             """)
-    List<Campaign> findRunning(@Param("productId") Long productId, @Param("day") LocalDate day);
+    List<Object[]> findRunning(@Param("productIds") Collection<Long> productIds, @Param("day") LocalDate day);
 
     /** Products of the list that another campaign, not paused, already has on some of these days. */
     @Query("""

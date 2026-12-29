@@ -6,12 +6,14 @@ import az.jeparla.store.Store;
 import az.jeparla.store.StorePlan;
 import az.jeparla.store.StoreStatus;
 import az.jeparla.store.VideoSharing;
+import az.jeparla.store.dto.StoreBranchDto;
 import az.jeparla.store.dto.StoreDto;
 import az.jeparla.store.dto.StoreDtos;
 import az.jeparla.verification.CheckStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * A store in the admin panel (#40): marketplace status and the separate Jeparla Verified checks.
@@ -35,6 +37,8 @@ import java.time.LocalDate;
  * @param planRequestedAt when the seller asked for PREMIUM, while the request is open, or null
  * @param videoSharing whether videos of its pieces may be shared on Jeparla's pages (#611): TOLD, DECLINED, or null
  *                     when the seller was never told
+ * @param contactName  the manager at the main address, or null (#474)
+ * @param branches     the store's other addresses; public on its page
  */
 @Schema(name = "AdminStore", requiredProperties = {
         "id", "slug", "name", "city", "sellerKind", "legalType", "taxId", "status", "sellerStatus", "documentsStatus",
@@ -48,7 +52,8 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
         @Schema(nullable = true) StoreDto.GeoDto geo, @Schema(nullable = true) Instant legalHoldAt,
         StorePlan plan, LocalDate planEndsOn, @Schema(nullable = true) Instant planRequestedAt,
         @Schema(nullable = true) Instant taxIdChangedAt, @Schema(nullable = true) String taxIdBefore,
-        boolean taxIdNeedsCheck, @Schema(nullable = true) VideoSharing videoSharing) {
+        boolean taxIdNeedsCheck, @Schema(nullable = true) VideoSharing videoSharing,
+        @Schema(nullable = true) String contactName, List<StoreBranchDto> branches) {
 
     public static AdminStoreDto of(Store store, long productCount) {
         String contact = store.getOwner().getEmail() != null ? store.getOwner().getEmail() : store.getOwner().getPhone();
@@ -61,6 +66,7 @@ public record AdminStoreDto(long id, String slug, String name, String city, Sell
                 store.getPlanPeriod().getPlan(), store.getPlanPeriod().getEndsOn(),
                 store.getPlanPeriod().getRequestedAt(), store.getTaxIdChangedAt(),
                 store.getTaxIdBefore(), store.needsTaxIdCheck(),
-                store.getVideoSharing());
+                store.getVideoSharing(), store.getContactName(),
+                store.getBranches().stream().map(StoreBranchDto::of).toList());
     }
 }

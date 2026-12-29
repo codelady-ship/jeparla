@@ -114,6 +114,28 @@ function foundName(name: string): string {
   return /^i/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Words of names in Azerbaijani typed on a keyboard without its letters (#619). */
+const LETTERS: Record<string, string> = Object.fromEntries(
+  (
+    "yaşıl qırmızı sarı ağ göy çəhrayı daş daşlı daşlar qaş qaşlı dəst dəsti üzük üzüyü sırğa sırğası zəncir zənciri " +
+    "asqı asqısı boyunbağı bilərzik broş qızıl gümüş nişan uşaq kişi qadın ürək ürəkli gül güllü çiçək çiçəkli " +
+    "kəpənək kəpənəkli zümrüd zümrüdlü"
+  )
+    .split(" ")
+    .map((word) => [fold(word), word]),
+);
+/** "Yasil dasli dest" as it is written; a name that has any of these letters is left as the store wrote it. */
+const withLetters = (name: string) =>
+  /[əıöüğşçİ]/iu.test(name.replace(/i/giu, ""))
+    ? name
+    : name.replace(/\p{L}+/gu, (word) => {
+        const known = LETTERS[word.toLowerCase()];
+        if (!known) return word;
+        return /^\p{Lu}/u.test(word)
+          ? known.charAt(0).toLocaleUpperCase("az") + known.slice(1)
+          : known;
+      });
+
 const PIECE =
   /uzu[ky]|sirga|zencir|asqi|qolba[qg]|bilerzi|boyunbag|kulon|(?<!\p{L})bros|(?<!\p{L})dest(?!ek)|zaponka|xalxal|alyans|bros|ring|necklace|chain|pendant|bracelet|brooch|cuff|anklet|кольц|серьг|серег|цеп|подвес|кулон|браслет|колье|брош|запонк|комплект/u;
 /** Whether the words name a piece of jewellery. */
@@ -139,6 +161,11 @@ function setName(text: string): string | null {
 /** Steel or another base metal as what the piece is made of, not its box, pin or colour. */
 const BASE_METAL =
   /(?<!\p{L})(?:polad|latun|bijuteri\p{L}*|stainless|steel|brass|бижутери\p{L}*|латун\p{L}*|сталь\p{L}*)(?!\p{L}*\s+(?:qutu|iyne|qifil|qarmaq|reng|deyil|box|clasp|pin|colou?r))/u;
+/** Steel said to be stainless; "polad" alone leaves the choice to the store (#619). */
+const STAINLESS = /paslanma|stainless|нержав|\b316l?\b/u;
+/** "iki rəngi var": a remark next to the price is for the buyer (#619). */
+const REMARK =
+  /(?:^|[,.;\n])\s*((?:[^\s,.;\n]{1,20}\s){0,3}(?:rəng|reng|ölçü|olcu)\p{L}{0,6}\s(?:də\s|de\s)?(?:var|mövcuddur|movcuddur)(?:dır|dir)?)(?=\s*(?:$|[,.;\n]))/iu;
 const PRECIOUS_WORD = /qizil|gumus|platin|palladi|gold|silver|золот|серебр|платин|паллади/u;
 
 /** Said about every piece: "hamısı 925 əyardır". */
@@ -156,7 +183,9 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
   const parts = fold(text)
     .split(/[,\n]/u)
     .map((p) => p.trim());
-  const exact = options.categories.find((c) => parts.includes(fold(c.label)))?.value;
+  const named = <T>(all: { value: T; label: string }[]) =>
+    all.find((o) => parts.includes(fold(o.label)))?.value;
+  const exact = named(options.categories);
   if (exact ?? read.category) out.category = exact ?? read.category!;
   const fashion = options.sellerKind === "FASHION";
   if (read.metal && !fashion) {
@@ -164,8 +193,10 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
     out.kind = "PRECIOUS";
     if (read.fineness) out.fineness = read.fineness;
   }
-  if (read.material && options.sellerKind !== "PRECIOUS") {
-    out.material = read.material;
+  // "Digər material" is a choice of the site, not a word the reader knows.
+  const material = read.material ?? (read.metal ? undefined : named(options.materials));
+  if (material && options.sellerKind !== "PRECIOUS") {
+    if (material !== "STAINLESS_STEEL" || STAINLESS.test(fold(text))) out.material = material;
     out.kind = "FASHION";
   }
   // "muncuqlu sırğa, polad": the material is the seller's choice, but it is no precious metal.
@@ -178,6 +209,8 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
   // "qiyməti WhatsApp-da" is a word to the buyer or to the bot, not about the piece.
   if (read.description && !/whats?app|qiymet|direct|цен[аыу]/u.test(fold(read.description)))
     out.description = read.description;
+  const remark = out.description ? null : REMARK.exec(text)?.[1].trim();
+  if (remark) out.description = remark.charAt(0).toLocaleUpperCase("az") + remark.slice(1);
   const size = SIZE.exec(fold(text));
   if (size) out.size = size[1] + (size[2] ? `.${size[2]}` : "");
   const label = NAME_LABEL.exec(text);
@@ -187,10 +220,10 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
       .replace(LONG_NUMBER, "")
       .replace(/[\s,;:–-]+$/u, "")
       .trim();
-    if (name.length >= 3) out.name = name;
-  } else if (setName(text)) out.name = foundName(setName(text)!);
+    if (name.length >= 3) out.name = withLetters(name);
+  } else if (setName(text)) out.name = withLetters(foundName(setName(text)!));
   // "çəkisi bir az çoxdur" also looks like a name: a name found by itself has to name the piece.
-  else if (read.name && namesPiece(read.name)) out.name = foundName(read.name);
+  else if (read.name && namesPiece(read.name)) out.name = withLetters(foundName(read.name));
   return out;
 }
 
@@ -311,6 +344,9 @@ export function readAnswer(
     case "category":
       return byLabel(plain, options.categories, (value) => ({ ...read, category: value }));
     case "material":
+      // Asked already: now "polad" is the answer.
+      if (readProductText(text, options).material === "STAINLESS_STEEL")
+        return { ...read, material: "STAINLESS_STEEL", kind: "FASHION" };
       return byLabel(plain, options.materials, (value) => ({
         ...read,
         material: value,
@@ -325,7 +361,7 @@ export function readAnswer(
         !read.price &&
         !read.weight &&
         !text.includes("\n")
-        ? { ...read, name: text }
+        ? { ...read, name: withLetters(text) }
         : null;
   }
 }

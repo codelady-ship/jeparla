@@ -62,6 +62,9 @@ export type AuthFormLabels = {
   pending: string;
   showPassword: string;
   hidePassword: string;
+  /** The same button of the repeated password: two buttons need two names (#493). */
+  showConfirm: string;
+  hideConfirm: string;
   /** Shown in place of the form once onValid succeeds (forgot-password). */
   sentNotice?: string;
 };
@@ -180,8 +183,8 @@ export function AuthForm({
             {isPassword ? (
               <PasswordInput
                 {...common}
-                showLabel={labels.showPassword}
-                hideLabel={labels.hidePassword}
+                showLabel={f === "confirm" ? labels.showConfirm : labels.showPassword}
+                hideLabel={f === "confirm" ? labels.hideConfirm : labels.hidePassword}
               />
             ) : (
               <Input

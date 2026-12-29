@@ -56,6 +56,18 @@ test.describe("v1 pages: axe and 390px", () => {
     });
   }
 
+  // The narrowest phones (#450): long Russian words once pushed these two pages sideways.
+  for (const slug of ["toy-uzukleri-silver-925-2", "nisan-uzukleri-gold-585-11"])
+    for (const locale of ["az", "en", "ru"]) {
+      test(`360px /${locale}/products/${slug}`, async ({ page }, info) => {
+        test.skip(info.project.name.includes("desktop"), "phone width only");
+        await page.setViewportSize({ width: 360, height: 740 });
+        await page.goto(`/${locale}/products/${slug}`);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        await expectNoSidewaysScroll(page);
+      });
+    }
+
   // Sample states (demo data, mock and API alike): bijouterie product 60 (#128), hallmark and label
   // photos of product 13 (#106).
   test("bijouterie product page and catalog section", async ({ page }) => {

@@ -242,6 +242,8 @@ test.describe("seller chat", () => {
     const keys = () =>
       page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("jeparla-product")));
     expect(await keys()).toHaveLength(1);
+    // Links still being read ahead would be answered for a guest (#650).
+    await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true }).click();
     await page.getByRole("menuitem", { name: "Çıxış" }).click();
     await page.waitForURL(/\/az\/?$/);

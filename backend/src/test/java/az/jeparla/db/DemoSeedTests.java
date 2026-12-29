@@ -71,7 +71,7 @@ class DemoSeedTests {
         assertThat(count("finenesses")).as("the 10 reference finenesses of V61").isEqualTo(10);
         assertThat(count("products")).isEqualTo(60);
         assertThat(count("product_variants")).isEqualTo(60);
-        assertThat(count("product_images")).isEqualTo(73);
+        assertThat(count("product_images")).isEqualTo(82);
         assertThat(count("product_stones")).isEqualTo(18);
         assertThat(count("metal_price_snapshots")).isEqualTo(4);
         assertThat(jdbc.queryForObject("""
@@ -235,7 +235,7 @@ class DemoSeedTests {
         String script = new ClassPathResource("db/demo/R__demo_seed.sql").getContentAsString(StandardCharsets.UTF_8);
         jdbc.execute(script);
         assertThat(count("products")).isEqualTo(60);
-        assertThat(count("product_images")).isEqualTo(73);
+        assertThat(count("product_images")).isEqualTo(82);
 
         // Identity sequences continue after the fixture ids (V61 and V99 created categories 1..17).
         Long next = jdbc.queryForObject("""

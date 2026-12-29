@@ -145,7 +145,8 @@ sakit premium görünüş. Kişi zərgərliyi kişi modeldə, uşaq zərgərliyi
   istinad şəkli daha etibarlıdır; olanda admin paneldən əvəz edin.
 - İkinci dəst (#498): 3 qadın, 3 kişi və 1 uşaq (qız) modeli, hero-dakı 3 xanımla cəmi 10. Bu mənşəli
   (`Vheer, Text to Image, 2026-12-21`) heç bir model yoxdursa, boş olmayan kitabxanaya da bir dəfə əlavə olunur; kişi
-  və uşaq auditoriyasında ilk model əsas olur, əsas modeli olan auditoriyada dəyişmir.
+  və uşaq auditoriyasında ilk model əsas olur, əsas modeli olan auditoriyada dəyişmir. Üç qadının (Gülnar, Lalə, Zəhra)
+  istinad şəklində sırğa var (#500): sırğa məhsulunda nəticəyə diqqətlə baxın.
 
 ### Model üzərində şəkil (#121)
 
