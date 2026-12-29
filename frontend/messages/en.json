@@ -3593,6 +3593,8 @@
       "COLLECTION_CREATED": "Occasion collection added",
       "COLLECTION_UPDATED": "Occasion collection edited",
       "COLLECTIONS_REORDERED": "Occasion collections reordered",
+      "CONTACT_PROMPT_CREATED": "WhatsApp question added",
+      "CONTACT_PROMPT_UPDATED": "WhatsApp question changed",
       "EVIDENCE_PHOTO_ADDED": "Hallmark or label photo added",
       "EVIDENCE_PHOTO_REMOVED": "Hallmark or label photo removed",
       "EVIDENCE_PHOTO_VERIFIED": "Hallmark or label photo verified",

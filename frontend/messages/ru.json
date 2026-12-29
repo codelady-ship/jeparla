@@ -3593,6 +3593,8 @@
       "COLLECTION_CREATED": "Подборка добавлена",
       "COLLECTION_UPDATED": "Подборка изменена",
       "COLLECTIONS_REORDERED": "Порядок подборок изменён",
+      "CONTACT_PROMPT_CREATED": "Вопрос WhatsApp добавлен",
+      "CONTACT_PROMPT_UPDATED": "Вопрос WhatsApp изменён",
       "EVIDENCE_PHOTO_ADDED": "Фото клейма или бирки добавлено",
       "EVIDENCE_PHOTO_REMOVED": "Фото клейма или бирки удалено",
       "EVIDENCE_PHOTO_VERIFIED": "Фото клейма или бирки подтверждено",
