@@ -1,4 +1,5 @@
 import type { FashionMaterial, MetalType } from "@/types/api";
+import { MATERIAL_GROUPS } from "@/types/merchant";
 
 /**
  * Reads a product's text (a catalog PDF page, later also the text of a photo) and suggests the
@@ -375,6 +376,10 @@ const MATERIAL_WORDS: [FashionMaterial, RegExp][] = [
   ["ALUMINIUM", /al[iu]mini|aluminum|алюмини/gu],
   ["COPPER", /(?<!\p{L})mis(?:den|dir)?(?!\p{L})|\bcopper|(?<!\p{L})мед(?:ь|и|н\p{L}*)(?!\p{L})/gu],
   ["BRASS", /(?<!\p{L})latun|\bbrass\b|латун/gu],
+  ["BRONZE", /(?<!\p{L})(?:burunc|bronz)|\bbronze\b|(?<!\p{L})бронз/gu],
+  ["CUPRONICKEL", /melxior|cupronickel|мельхиор/gu],
+  ["COBALT_CHROME", /kobalt[\s-]?xrom|cobalt[\s-]?chrom|кобальт[\s-]?хром/gu],
+  ["IRON", /(?<!\p{L})demir(?:d[ae]n|dir)?(?!\p{L})|\biron\b|(?<!\p{L})желез/gu],
   ["METAL_ALLOY", /(?<!\p{L})erinti|\balloy|(?<!\p{L})сплав/gu],
 ];
 const PLATED_WORDS: [FashionMaterial, RegExp][] = [
@@ -387,9 +392,110 @@ const PLATED_WORDS: [FashionMaterial, RegExp][] = [
     /gumus(?:la|a|le|e)?\s*(?:suy|ortu|ile\s+ortul|kaplama|cekil|salin)|silver[\s-]*(?:plat|electroplat|filled|coat|dipp|over(?!\p{L})|pvd)|(?:(?:plated|coated|dipped|covered)\s(?:with|in)|pvd|(?<!gold\s|silver\s)plating)\s(?:\S{1,6}\s)?silver|посеребр|серебр\p{L}{0,4}\s+(?:покрыт|напылен)|покрыт\p{L}{0,4}\s(?:\S{1,6}\s)?серебр/gu,
   ],
 ];
+const ROSE_GOLD =
+  /(?:cehrayi|roz)\s+qizil|rose[\s-]gold|розов\p{L}*\s+(?:золот|позолот)|(?:cehrayi|rose)\s+(?:gold|suy)/u;
+const RHODIUM =
+  /rodium\p{L}*\s*(?:ortu|suy|kaplama)|rhodium[\s-]*plat|родирован|родиев\p{L}*\s+покрыт/u;
 /** Other materials: next to one of these a metal may be only the clasp, so none is chosen. */
 const OTHER_MATERIAL =
   /(?<!\p{L})(?:deri|mirvari|kaucuk|silikon|plasti|emal|kristal|muncuq|taxta|agac|suse|keramik|qatran|parca|leather|bead|wood|glass|ceramic|resin|textile|pearl|rubber|silicone|enamel|crystal)|tebii das|natural stone|(?<!\p{L})(?:кож[аеу]|бисер|бусин|дерев|стекл|керами|смол|ткан|жемч|каучук|силикон|пласт|эмал|кристал)|натуральн\p{L}* кам/u;
+
+/** The end of a word that names what a piece is made of: "mirvaridən"; not "mirvarili" (with pearls). */
+const MADE = String.raw`(?:lar|ler)?(?:d[ae]n(?:dir)?|d[iu]r)?(?!\p{L})`;
+const word = (az: string, other: string) =>
+  re(String.raw`(?<!\p{L})(?:(?:${az})${MADE}|(?:${other})(?!\p{L}))`, "g");
+/**
+ * Materials that are no metal (#640), in this order: an imitation, and a name inside another one, are read first and
+ * taken out of the text, so "süni mirvari" is never a pearl.
+ */
+const PLAIN_WORDS: [FashionMaterial, RegExp][] = [
+  [
+    "FAUX_PEARL",
+    word(
+      "suni mirvari|imitasiya mirvari|mirvari imitasiyasi",
+      String.raw`(?:imitation|faux|fake|artificial|simulated) pearls?|искусственн\p{L}* жемчуг\p{L}*|имитаци\p{L}* жемчуга`,
+    ),
+  ],
+  [
+    "FAUX_LEATHER",
+    word(
+      "suni deri|eko[ -]?deri",
+      String.raw`(?:faux|vegan|pu|eco|artificial)[ -]leather|искусственн\p{L}* кож\p{L}*|экокож\p{L}*|кожзам\p{L}*`,
+    ),
+  ],
+  ["POLYMER_CLAY", word("polimer gil", String.raw`polymer clay|полимерн\p{L}* глин\p{L}*`)],
+  ["MOTHER_OF_PEARL", word("sedef", String.raw`mother[ -]of[ -]pearl|nacre|перламутр(?:а|ом)?`)],
+  ["TIGER_EYE", word("peleng gozu", String.raw`tiger(?:['’]?s)?[ -]eye|тигров\p{L}* глаз\p{L}*`)],
+  ["MOONSTONE", word("ay dasi", String.raw`moonstone|лунн\p{L}* кам\p{L}*`)],
+  ["AGATE", word("eqiq", "agate|агат(?:а|ом)?")],
+  ["AMETHYST", word("ametist", "amethyst|аметист(?:а|ом)?")],
+  ["TURQUOISE", word("firuze", "turquoise|бирюз(?:а|ы|ой)")],
+  ["LAPIS_LAZULI", word("lazurit", "lapis(?: lazuli)?|лазурит(?:а|ом)?")],
+  ["MALACHITE", word("malaxit", "malachite|малахит(?:а|ом)?")],
+  ["JADE", word("yesem", "jade|нефрит(?:а|ом)?")],
+  ["ONYX", word("oniks", "onyx|оникс(?:а|ом)?")],
+  ["QUARTZ", word("kvars", "quartz|кварц(?:а|ем)?")],
+  ["HEMATITE", word("hematit", "hematite|гематит(?:а|ом)?")],
+  ["NATURAL_STONE", word("tebii das", String.raw`natural stones?|натуральн\p{L}* кам\p{L}*`)],
+  ["PEARL", word("mirvari", String.raw`pearls?|жемчуг(?:а|ом)?`)],
+  ["AMBER", word("kehreba", "amber|янтар(?:ь|я|ем)")],
+  ["SHELL", word("baliq ?qulagi", String.raw`(?:sea)?shells?|ракуш\p{L}*`)],
+  ["SILICONE", word("silikon", "silicone|силикон(?:а)?")],
+  ["LEATHER", word("deri", "leather|кож(?:а|и)")],
+  ["SILK", word("ipek", "silk|шелк(?:а)?")],
+  ["CORD", word("kordon", "cord|шнур(?:а|ок)?")],
+  ["TEXTILE", word("parca(?=d)", "textile|fabric|ткань|ткани|текстиль")],
+  ["WOOD", word("agac|taxta", "wood|wooden|дерев(?:о|а|янный|янная|янные|янное)")],
+  ["GLASS", word("suse", "glass|стекл(?:о|а|янный|янная|янные|янное)")],
+  ["CRYSTAL", word("bullur|kristal", "crystal|хрустал(?:ь|я)|кристалл")],
+  ["CERAMIC", word("keramika", "ceramic|керамик(?:а|и)")],
+  ["ENAMEL", word("emal", "enamel|эмал(?:ь|и)")],
+  ["RESIN", word("qatran|epoksid", "resin|смол(?:а|ы)")],
+  ["BEADS", word("muncuq", String.raw`beads?|бисер(?:а)?|бусин\p{L}*`)],
+];
+/** "with pearls", "с жемчугом", "leather box", "amber colour": a part, the packing or a colour. */
+const WITH_BEFORE = /(?<!\p{L})(?:with|and|с|со|и|ve|в|под|цвета?|like)\s+$/u;
+const NOT_MADE_AFTER =
+  /^\s*[-–]?\s*(?:qutu|kise|ucun|reng|vari|kimi|qas|box|pouch|bag|case|colou?r|look|style|effect|cut|clear|watch|saat|цвет|короб|мешоч|цвета)/u;
+
+const NOT_REAL =
+  /(?<!\p{L})(?:suni|sintetik|yalanci|saxta|imita|synthetic|artificial|simulated|fake|faux|lab[ -]|искусственн|синтетич|имитац)/u;
+
+/** The one material that is no metal, when the text names no metal at all. */
+function plainMaterial(text: string): FashionMaterial | null {
+  const found: { what: FashionMaterial; made: boolean }[] = [];
+  let rest = text;
+  for (const [what, pattern] of PLAIN_WORDS)
+    rest = rest.replace(pattern, (m: string, at: number, line: string) => {
+      const made =
+        !WITH_BEFORE.test(line.slice(Math.max(0, at - 12), at)) &&
+        !NOT_MADE_AFTER.test(line.slice(at + m.length, at + m.length + 14));
+      found.push({ what, made });
+      return " ".repeat(m.length);
+    });
+  const [first] = found;
+  if (!first || !found.every((f) => f.what === first.what && f.made)) return null;
+  // "Yalançı firuzə", "synthetic turquoise": not the real thing, and only two imitations have a name of their own.
+  const imitation = first.what === "FAUX_PEARL" || first.what === "FAUX_LEATHER";
+  return imitation || !NOT_REAL.test(text) ? first.what : null;
+}
+
+/** Any word for a precious metal, a colour or a coating too: then the seller says what the piece is. */
+const PRECIOUS_NAMED =
+  /qizil|gumus|platin|palladi|\bgold|silver|золот|серебр|платин|паллади|vermeil|(?<!\p{L})(?:eyar|ayar|proba|проб)|(?<![\d.,])(?:375|58[35]|750|9[12]6|925|999)(?![\d.,])|\d\s?(?:k|kt)(?!\p{L})|brilyant|almaz|diamond|бриллиант/u;
+
+/** The metals and coatings among the materials: a piece of these is surely no precious metal. */
+const SURE_MATERIALS: ReadonlySet<string> = new Set(
+  MATERIAL_GROUPS.filter((g) => g.group === "METAL" || g.group === "PLATED")
+    .flatMap((g) => [...g.materials] as FashionMaterial[])
+    // Silver is often rhodium-plated.
+    .filter((m) => m !== "RHODIUM_PLATED"),
+);
+/**
+ * Whether a material alone says that a piece is bijouterie. A pearl or a stone does not: it may be set in gold that
+ * the text left out, so only a store of bijouterie gets it filled in.
+ */
+export const surelyFashion = (m: FashionMaterial) => SURE_MATERIALS.has(m);
 
 /** Base metals the text names, each once. */
 const baseMetals = (text: string) => [...new Set(mentions(text, MATERIAL_WORDS))];
@@ -400,9 +506,18 @@ const baseMetals = (text: string) => [...new Set(mentions(text, MATERIAL_WORDS))
  */
 function material(text: string): FashionMaterial | null {
   // "Gold over silver" is gilded silver, no bijouterie metal.
+  const metal =
+    PRECIOUS_NAMED.test(text) || MATERIAL_WORDS.some(([, pattern]) => text.search(pattern) >= 0);
+  const plain = metal || RHODIUM.test(text) ? null : plainMaterial(text);
+  if (plain) return plain;
   if (IMITATION.test(text) || /over\s+(?:sterling\s+|925\s+)?silver/u.test(text)) return null;
-  const plated = PLATED_WORDS.filter(([, pattern]) => text.search(pattern) >= 0).map(([m]) => m);
+  const plated = PLATED_WORDS.filter(([, pattern]) => text.search(pattern) >= 0).map(([m]) =>
+    m === "GOLD_PLATED" && ROSE_GOLD.test(text) ? ("ROSE_GOLD_PLATED" as const) : m,
+  );
   const found = [...new Set([...baseMetals(text), ...plated])];
+  // Rhodium covers silver as often as brass: only alone, and only for a store of bijouterie (surelyFashion).
+  if (found.length === 0 && RHODIUM.test(text) && !PRECIOUS_NAMED.test(text))
+    return "RHODIUM_PLATED";
   if (found.length !== 1 || OTHER_MATERIAL.test(text)) return null;
   return mentions(text, METAL_WORDS).length === 0 ? found[0] : null;
 }

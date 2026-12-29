@@ -93,11 +93,14 @@ export function SelectField({
   optional,
   placeholder,
   options,
+  groups,
   className,
   ...select
 }: Base & {
   placeholder: string;
   options: { value: string; label: string }[];
+  /** Options under a heading each, after `options`. */
+  groups?: { label: string; options: { value: string; label: string }[] }[];
 } & Omit<ComponentProps<"select">, "id">) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
@@ -114,6 +117,15 @@ export function SelectField({
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
+        ))}
+        {groups?.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
       <Messages id={id} error={error} hint={hint} />

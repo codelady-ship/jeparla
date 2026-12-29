@@ -347,3 +347,38 @@ describe("hostile text", () => {
     expect(readMessage(`qızıl üzük 585,${space.repeat(50)}3,2 q`, options).weight).toBe("3.2");
   });
 });
+
+describe("materials that are no metal (#640)", () => {
+  const fashion: ChatOptions = { ...options, sellerKind: "FASHION" };
+  const mixed: ChatOptions = { ...options, sellerKind: "MIXED" };
+
+  it("fills a pearl in for a bijouterie store only: elsewhere it may be set in gold", () => {
+    expect(readMessage("Mirvari sırğa 40 azn", fashion)).toMatchObject({
+      material: "PEARL",
+      kind: "FASHION",
+    });
+    expect(readMessage("Mirvari sırğa 40 azn", mixed).kind).toBeUndefined();
+    expect(namesOtherKind("Mirvari sırğa 400 azn", { ...options, sellerKind: "PRECIOUS" })).toBe(
+      null,
+    );
+  });
+
+  it.each([
+    ["mirvari", "PEARL"],
+    ["süni mirvari", "FAUX_PEARL"],
+    ["жемчуг", "PEARL"],
+    ["pearl", "PEARL"],
+    ["qızıl suyu", "GOLD_PLATED"],
+    ["çəhrayı qızıl suyu", "ROSE_GOLD_PLATED"],
+    ["mina", "ENAMEL"],
+  ])("takes %j as the answer %s", (text, material) => {
+    expect(readAnswer("material", text, EMPTY_VALUES, mixed)).toMatchObject({
+      material,
+      kind: "FASHION",
+    });
+  });
+
+  it("does not take gold for a material", () => {
+    expect(readAnswer("material", "qızıl", EMPTY_VALUES, fashion)?.material).toBeUndefined();
+  });
+});

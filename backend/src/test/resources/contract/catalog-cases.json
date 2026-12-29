@@ -12514,6 +12514,101 @@
       }
     },
     {
+      "name": "materials",
+      "request": "/api/v1/materials",
+      "status": 200,
+      "compare": "values",
+      "mock": [
+        {
+          "metal": "GOLD",
+          "material": null,
+          "productCount": 41
+        },
+        {
+          "metal": "SILVER",
+          "material": null,
+          "productCount": 15
+        },
+        {
+          "metal": "PLATINUM",
+          "material": null,
+          "productCount": 3
+        },
+        {
+          "metal": null,
+          "material": "STAINLESS_STEEL",
+          "productCount": 1
+        }
+      ]
+    },
+    {
+      "name": "products of two materials",
+      "request": "/api/v1/products?material=STAINLESS_STEEL&material=PEARL",
+      "status": 200,
+      "compare": "values",
+      "mock": {
+        "content": [
+          {
+            "id": 60,
+            "slug": "qolbaqlar-polad-60",
+            "name": {
+              "az": "Paslanmaz polad qolbaq",
+              "en": "Stainless steel bracelet",
+              "ru": "Браслет из нержавеющей стали"
+            },
+            "categoryId": 8,
+            "store": {
+              "id": 6,
+              "slug": "yeni-ulduz",
+              "name": "Yeni Ulduz",
+              "city": "Lənkəran",
+              "verification": {
+                "seller": "PENDING",
+                "documents": "NONE",
+                "expertise": "NONE"
+              }
+            },
+            "materialKind": "FASHION",
+            "material": "STAINLESS_STEEL",
+            "metal": null,
+            "priceFrom": {
+              "amount": "45.00",
+              "currency": "AZN"
+            },
+            "defaultVariantId": 600,
+            "pricingMode": "FIXED",
+            "fineness": null,
+            "weightGrams": "3.500",
+            "images": [
+              {
+                "url": "/demo/bracelet-silver-1.jpg",
+                "alt": {
+                  "az": "Paslanmaz polad qolbaq",
+                  "en": "Stainless steel bracelet",
+                  "ru": "Браслет из нержавеющей стали"
+                },
+                "width": 800,
+                "height": 1000,
+                "aiGenerated": false
+              }
+            ],
+            "hasStones": false,
+            "verification": {
+              "seller": "PENDING",
+              "documents": "NONE",
+              "expertise": "NONE"
+            },
+            "stockStatus": "IN_STOCK",
+            "publishedAt": "2026-10-30T09:00:00.000Z"
+          }
+        ],
+        "page": 0,
+        "size": 24,
+        "totalElements": 1,
+        "totalPages": 1
+      }
+    },
+    {
       "name": "finenesses",
       "request": "/api/v1/finenesses",
       "status": 200,

@@ -55,10 +55,13 @@ export function toDraftText(v: ChatValues, options: ChatOptions): string {
     PALLADIUM: "Palladium",
     "": "",
   };
+  const material = options.materials.find((m) => m.value === v.material);
+  // "Material:" because a pearl or an agate by itself may be the stone of a gold piece (#640).
+  const materialLine = material && `Material: ${material.label}`;
   const rest = [
     categoryOf(v, options)?.label,
     [metal[v.metal], fineness].filter(Boolean).join(" "),
-    options.materials.find((m) => m.value === v.material)?.label,
+    materialLine,
     v.weight && `Çəki: ${v.weight} q`,
     v.price && `Qiymət: ${v.price} AZN`,
     v.size && `Ölçü: ${v.size}`,
@@ -66,7 +69,7 @@ export function toDraftText(v: ChatValues, options: ChatOptions): string {
   // Without a price or a weight on it the category would read like a name; what it is made of does not (#619).
   const made = v.metal
     ? `Metal: ${[metal[v.metal], fineness].filter(Boolean).join(" ")}`
-    : options.materials.find((m) => m.value === v.material)?.label;
+    : materialLine;
   return [v.name, v.weight || v.price ? rest.join(", ") : made, v.description]
     .filter(Boolean)
     .join("\n");

@@ -1,6 +1,7 @@
 package az.jeparla.product.dto;
 
 import az.jeparla.product.Audience;
+import az.jeparla.product.FashionMaterial;
 import az.jeparla.product.MaterialKind;
 import az.jeparla.product.Metal;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,6 +42,9 @@ public record ProductQuery(
 
         @Parameter(description = "A metal; FASHION products have none, so they never match")
         Metal metal,
+
+        @Parameter(description = "Bijouterie materials (#640), e.g. PEARL; PRECIOUS products have none, so they never match")
+        @Size(max = MAX_MATERIALS) List<FashionMaterial> material,
 
         @Parameter(description = "Fineness values in parts per thousand, e.g. 585")
         @Size(max = MAX_VALUES) List<@Min(1) @Max(1000) Integer> fineness,
@@ -86,23 +90,25 @@ public record ProductQuery(
     public static final int MAX_SIZE = 96;
     public static final int MAX_PAGE = 10_000;
     public static final int MAX_VALUES = 20;
+    /** Every material at once is still a valid filter. */
+    public static final int MAX_MATERIALS = 60;
     public static final int MAX_QUERY_LENGTH = 100;
 
     /** No filters, first page. */
     public static ProductQuery none() {
-        return new ProductQuery(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+        return new ProductQuery(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null);
     }
 
     /** The newest listed products of an occasion collection, first page (#115: collection covers). */
     public static ProductQuery newestInCollection(String collectionSlug, int size) {
-        return new ProductQuery(null, null, collectionSlug, null, null, null, null, null, null, null, null, null, null,
+        return new ProductQuery(null, null, collectionSlug, null, null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null, "newest", 0, size);
     }
 
     /** The same query restricted to one store ({@code /stores/{slug}/products}). */
     public ProductQuery inStore(String storeSlug) {
-        return new ProductQuery(q, category, collection, List.of(storeSlug), kind, audience, metal, fineness, minWeight,
+        return new ProductQuery(q, category, collection, List.of(storeSlug), kind, audience, metal, material, fineness, minWeight,
                 maxWeight, minPrice, maxPrice, verified, hallmarkPhoto, inStock, city, shape, minCarat, maxCarat,
                 color, clarity, sort, page, size);
     }

@@ -1,6 +1,6 @@
 import type { FashionMaterial, MetalType } from "@/types/api";
 import type { ProductAudience, SellerKind } from "@/types/merchant";
-import { fold, readProductText } from "@/lib/merchant/autofill";
+import { fold, readProductText, surelyFashion } from "@/lib/merchant/autofill";
 
 /**
  * What a chat message says about a piece (#611). The product text itself is read by `readProductText`, as in the
@@ -183,9 +183,7 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
   const parts = fold(text)
     .split(/[,\n]/u)
     .map((p) => p.trim());
-  const named = <T>(all: { value: T; label: string }[]) =>
-    all.find((o) => parts.includes(fold(o.label)))?.value;
-  const exact = named(options.categories);
+  const exact = options.categories.find((c) => parts.includes(fold(c.label)))?.value;
   if (exact ?? read.category) out.category = exact ?? read.category!;
   const fashion = options.sellerKind === "FASHION";
   if (read.metal && !fashion) {
@@ -193,8 +191,20 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
     out.kind = "PRECIOUS";
     if (read.fineness) out.fineness = read.fineness;
   }
-  // "Digər material" is a choice of the site, not a word the reader knows.
-  const material = read.material ?? (read.metal ? undefined : named(options.materials));
+  // The site's own names, as the text kept with a photo has them; "Digər material" is no word the reader knows. What may
+  // be the stone of a gold piece counts only after "Material:".
+  const chosen = read.metal
+    ? undefined
+    : options.materials.find(({ value, label }) => {
+        const name = fold(label);
+        return (
+          parts.includes(`material: ${name}`) ||
+          ((fashion || value === "OTHER" || surelyFashion(value)) && parts.includes(name))
+        );
+      })?.value;
+  const said =
+    read.material && (fashion || surelyFashion(read.material)) ? read.material : undefined;
+  const material = chosen ?? said;
   if (material && options.sellerKind !== "PRECIOUS") {
     if (material !== "STAINLESS_STEEL" || STAINLESS.test(fold(text))) out.material = material;
     out.kind = "FASHION";
@@ -231,7 +241,8 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
 export function namesOtherKind(raw: string, options: ChatOptions): "PRECIOUS" | "FASHION" | null {
   if (options.sellerKind === "MIXED") return null;
   const read = readProductText(tidy(raw), options);
-  if (options.sellerKind === "PRECIOUS") return read.material && !read.metal ? "FASHION" : null;
+  if (options.sellerKind === "PRECIOUS")
+    return read.material && surelyFashion(read.material) && !read.metal ? "FASHION" : null;
   return read.metal ? "PRECIOUS" : null;
 }
 
@@ -343,15 +354,15 @@ export function readAnswer(
       return null;
     case "category":
       return byLabel(plain, options.categories, (value) => ({ ...read, category: value }));
-    case "material":
-      // Asked already: now "polad" is the answer.
-      if (readProductText(text, options).material === "STAINLESS_STEEL")
-        return { ...read, material: "STAINLESS_STEEL", kind: "FASHION" };
-      return byLabel(plain, options.materials, (value) => ({
-        ...read,
-        material: value,
-        kind: "FASHION",
-      }));
+    case "material": {
+      // The name as the site writes it, else as people say it in any of the three languages (#640).
+      const answer = (value: FashionMaterial) =>
+        ({ ...read, material: value, kind: "FASHION" }) as const;
+      const { material: said, metal } = readProductText(text, options);
+      // "qızıl" is not the beginning of "Qızıl suyu".
+      if (metal && !options.materials.some((m) => fold(m.label) === plain)) return null;
+      return byLabel(plain, options.materials, answer) ?? (said ? answer(said) : null);
+    }
     case "name":
       // Any words but a price, a weight or a phone number.
       return text.length >= 3 &&
