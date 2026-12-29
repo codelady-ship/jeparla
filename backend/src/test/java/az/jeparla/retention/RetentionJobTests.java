@@ -63,7 +63,7 @@ class RetentionJobTests {
 
         RetentionJob.Result result = job.run();
 
-        assertThat(result).isEqualTo(new RetentionJob.Result(1, 0, 4, 2, 10));
+        assertThat(result).isEqualTo(new RetentionJob.Result(1, 0, 4, 2, 2, 10));
         verify(storage).deletePrivate("documents/1/a.pdf");
         verify(storage, never()).deletePrivate("documents/1/b.pdf");
         verify(audit).record(eq("RETENTION_APPLIED"), eq(AuditTargetType.STORE), isNull(), isNull(), isNull(),
@@ -89,7 +89,7 @@ class RetentionJobTests {
     void nothingDueWritesNoAuditRow() {
         when(store.dueDocuments(anyInt())).thenReturn(List.of());
 
-        assertThat(job.run()).isEqualTo(new RetentionJob.Result(0, 0, 0, 0, 0));
+        assertThat(job.run()).isEqualTo(new RetentionJob.Result(0, 0, 0, 0, 0, 0));
         verifyNoInteractions(storage, audit);
     }
 }

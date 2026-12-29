@@ -7,7 +7,13 @@ type Said = [hours: number, from: TeamMessage["from"], text: string];
 
 const CHATS: [Pick<AdminTeamChat, "id" | "writer" | "name" | "contact" | "storeId">, Said[]][] = [
   [
-    { id: 1, writer: "STORE", name: DEMO_STORE.name, contact: "+994 00 000 00 01", storeId: DEMO_STORE.id },
+    {
+      id: 1,
+      writer: "STORE",
+      name: DEMO_STORE.name,
+      contact: "+994 00 000 00 01",
+      storeId: DEMO_STORE.id,
+    },
     [
       [50, "WRITER", "Salam. Mağazanın loqosunu haradan dəyişmək olar?"],
       [47, "TEAM", "Salam. Kabinetdə «Mağaza profili» bölməsində, ən yuxarıda."],
@@ -18,7 +24,11 @@ const CHATS: [Pick<AdminTeamChat, "id" | "writer" | "name" | "contact" | "storeI
     { id: 2, writer: "GUEST", name: "Leyla (nümunə)", contact: "leyla@example.com", storeId: null },
     [
       [30, "WRITER", "Üzük ölçümü bilmirəm, necə seçim?"],
-      [28, "TEAM", "Ölçü bələdçisi səhifəsində evdə ölçmə qaydası var. Mağaza da ölçünü dəqiqləşdirəcək."],
+      [
+        28,
+        "TEAM",
+        "Ölçü bələdçisi səhifəsində evdə ölçmə qaydası var. Mağaza da ölçünü dəqiqləşdirəcək.",
+      ],
     ],
   ],
 ];
