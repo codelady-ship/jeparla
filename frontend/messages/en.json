@@ -3626,7 +3626,12 @@
       "SAMPLE_LINK_REVOKED": "Link of a sample page revoked",
       "SAMPLE_REQUEST_CLOSED": "Request about a sample page closed",
       "SAMPLE_STORE_CLAIMED": "A store took over its sample page",
-      "CHAT_VIEWED": "Chat was read"
+      "CHAT_VIEWED": "Chat was read",
+      "TEAM_CHAT_VIEWED": "Chat with the team was read",
+      "TEAM_CHAT_ANSWERED": "The team answered a chat",
+      "TEAM_CHAT_CLOSED": "Chat with the team was closed",
+      "TEAM_CHAT_REOPENED": "Chat with the team was opened again",
+      "TEAM_CHAT_DELETED": "Chat with the team was deleted"
     },
     "suspensions": {
       "title": "Suspension requests",

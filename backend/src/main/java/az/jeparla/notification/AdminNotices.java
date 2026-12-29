@@ -23,21 +23,18 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AdminNotices {
 
-    /** One row of {@code kind} for the store; a second event before it is read counts up instead. */
-    private static final String ADD = add("store_id", "user_id, kind, store_id");
-
-    /** The same for a conversation with the team (#641). */
-    private static final String ADD_CHAT = add("team_chat_id", "user_id, team_chat_id");
-
-    private static String add(String subject, String once) {
-        return """
+    private static final String ADD_ABOUT = """
             INSERT INTO notifications (user_id, kind, language, title, body, link, %1$s, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (%2$s) WHERE read_at IS NULL AND %1$s IS NOT NULL
             DO UPDATE SET item_count = notifications.item_count + 1, created_at = EXCLUDED.created_at
             RETURNING item_count
-            """.formatted(subject, once);
-    }
+            """;
+    /** One row of {@code kind} for the store; a second event before it is read counts up instead. */
+    private static final String ADD = ADD_ABOUT.formatted("store_id", "user_id, kind, store_id");
+
+    /** The same for a conversation with the team (#641). */
+    private static final String ADD_CHAT = ADD_ABOUT.formatted("team_chat_id", "user_id, team_chat_id");
 
     /** Of the given notices, those whose work still waits; only what came before the notice counts. */
     private static final String WAITING = """

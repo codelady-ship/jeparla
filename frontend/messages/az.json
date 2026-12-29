@@ -3626,7 +3626,12 @@
       "SAMPLE_LINK_REVOKED": "Nümunə səhifənin linki ləğv edildi",
       "SAMPLE_REQUEST_CLOSED": "Nümunə səhifə sorğusu bağlandı",
       "SAMPLE_STORE_CLAIMED": "Mağaza nümunə səhifəni öz hesabına keçirdi",
-      "CHAT_VIEWED": "Yazışma oxundu"
+      "CHAT_VIEWED": "Yazışma oxundu",
+      "TEAM_CHAT_VIEWED": "Komanda ilə yazışma oxundu",
+      "TEAM_CHAT_ANSWERED": "Komanda yazışmaya cavab verdi",
+      "TEAM_CHAT_CLOSED": "Komanda ilə yazışma bağlandı",
+      "TEAM_CHAT_REOPENED": "Komanda ilə yazışma yenidən açıldı",
+      "TEAM_CHAT_DELETED": "Komanda ilə yazışma silindi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
