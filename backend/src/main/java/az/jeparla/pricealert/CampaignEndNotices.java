@@ -16,8 +16,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.context.MessageSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,15 +39,18 @@ public class CampaignEndNotices {
     private final UserRepository users;
     private final PriceAlertSettingsRepository settings;
     private final NotificationService notifications;
+    private final MessageSource messages;
 
     public CampaignEndNotices(JdbcTemplate jdbc, PriceDropStore store, ProductCatalogService catalog,
-            UserRepository users, PriceAlertSettingsRepository settings, NotificationService notifications) {
+            UserRepository users, PriceAlertSettingsRepository settings, NotificationService notifications,
+            MessageSource messages) {
         this.jdbc = jdbc;
         this.store = store;
         this.catalog = catalog;
         this.users = users;
         this.settings = settings;
         this.notifications = notifications;
+        this.messages = messages;
     }
 
     /** Campaigns that end on {@code today} and nobody was told about. */
@@ -102,10 +107,16 @@ public class CampaignEndNotices {
             String price = PriceDropService.money(new BigDecimal(first.priceFrom().amount()),
                     first.priceFrom().currency());
             notifications.notify(user, NotificationKind.PRICE_DISCOUNT_ENDS,
-                    locale -> new Object[] {PriceDropService.name(first.name(), locale), price, products.size() - 1},
+                    locale -> new Object[] {PriceDropService.name(first.name(), locale), price, more(products.size() - 1, locale)},
                     null, PriceDropService.link(first), PriceDropService.wantsEmail(user, noEmail));
             told++;
         }
         return told;
+    }
+
+    /** The sentence about the buyer's other products of the campaign, or nothing. */
+    private String more(int others, Locale locale) {
+        return others == 0 ? ""
+                : " " + messages.getMessage("notification.price_discount_ends.more", new Object[] {others}, locale);
     }
 }
