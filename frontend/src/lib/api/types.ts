@@ -8,6 +8,7 @@ import type {
   ImageSearchResult,
   ImageSearchStatus,
   JewelerServiceFilter,
+  MaterialCount,
   MetalPrice,
   MetalType,
   OccasionCollection,
@@ -55,6 +56,8 @@ export interface JeparlaApi {
   listAiModels(): Promise<ModelChoice[]>;
   /** GET /api/v1/promo-stores (#399): stores that take the Jeparla promo code. */
   listPromoStores(): Promise<PromoStore[]>;
+  /** GET /api/v1/materials (#640): only metals and materials with listed products. */
+  listMaterials(): Promise<MaterialCount[]>;
   /** GET /api/v1/finenesses */
   listFinenesses(): Promise<Fineness[]>;
   /**

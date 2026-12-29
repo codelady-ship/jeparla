@@ -12,6 +12,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { DocUpload } from "@/components/sell/doc-upload";
+import { MaterialField } from "@/components/merchant/material-field";
 import { RadioGroupField, SelectField, TextField } from "@/components/sell/fields";
 import { Stepper } from "@/components/sell/stepper";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -48,7 +49,6 @@ import type { AiModel } from "@/types/ai";
 import type { MetalType, ProductStatus, StockStatus, StoneType } from "@/types/api";
 import {
   DIMENSION_KEYS,
-  FASHION_MATERIALS,
   PRODUCT_AUDIENCES,
   type MaterialKind,
   type ProductAudience,
@@ -685,13 +685,12 @@ export function ProductForm({
           <div className="flex flex-col gap-6">
             {fashion ? (
               <div className="flex flex-col gap-4">
-                <SelectField
+                <MaterialField
                   id="p-material"
                   label={t("fields.material")}
                   placeholder={t("choose")}
-                  options={FASHION_MATERIALS.map((m) => ({ value: m, label: tp(`material.${m}`) }))}
                   value={p.material ?? ""}
-                  onChange={(e) => set({ material: e.target.value as ProductInput["material"] })}
+                  onChange={(material) => set({ material })}
                   error={err(errors.material)}
                   hint={t("hints.material")}
                 />

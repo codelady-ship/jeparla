@@ -223,6 +223,15 @@ public class MerchantBulkService {
                 .toList();
     }
 
+    /** The names of a bijouterie material in az, en and ru (#640). */
+    private List<String> materialNames(FashionMaterial material) {
+        return Arrays.stream(Language.values())
+                .map(language -> messages.getMessage("import.material." + material, null, material.name(),
+                        Locale.forLanguageTag(language.code())))
+                .flatMap(names -> Arrays.stream(names.split("\\|")))
+                .toList();
+    }
+
     private ProductRequest request(Row row, Map<ImportColumn, Integer> columns, boolean notPreciousConfirmed) {
         String material = value(row, columns, ImportColumn.MATERIAL);
         String metal = value(row, columns, ImportColumn.METAL);
@@ -251,7 +260,7 @@ public class MerchantBulkService {
             parsedMetal = metal(metal);
             finenessId = fineness(parsedMetal, value(row, columns, ImportColumn.FINENESS));
         } else {
-            parsedMaterial = ImportColumn.constant(FashionMaterial.class, material).orElseThrow(
+            parsedMaterial = ImportColumn.material(material, this::materialNames).orElseThrow(
                     () -> new RowProblem(ImportColumn.MATERIAL, "merchant.import_value", material));
             if (!notPreciousConfirmed) {
                 throw new RowProblem(ImportColumn.KIND, "merchant.not_precious_confirmation");

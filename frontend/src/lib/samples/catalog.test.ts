@@ -6,6 +6,7 @@ import { SAMPLE_STORES } from "@/lib/api/mock/samples";
 import type { ProductFilters } from "@/types/api";
 import type { FoundSample } from "@/types/sample";
 import {
+  countSampleMaterials,
   countSamples,
   findSample,
   isSample,
@@ -136,5 +137,39 @@ describe("panel calls", () => {
     expect(sampleCall("PUT", ["7"])).toBeNull();
     expect(sampleCall("POST", ["7", "..", "..", "users"])).toBeNull();
     expect(sampleCall("DELETE", ["7/link"])).toBe("/admin/sample-stores/7/link");
+  });
+});
+
+describe("prepared products by material (#640)", () => {
+  const [store] = SAMPLE_STORES;
+  const [first] = store.products;
+  const stores = [
+    {
+      ...store,
+      products: [
+        { ...first, ref: "M-1", metal: null, fineness: null, material: "PEARL" as const },
+        { ...first, ref: "M-2", metal: null, fineness: null, material: "GOLD_PLATED" as const },
+        { ...first, ref: "M-3", metal: null, fineness: null, material: null },
+      ],
+    },
+  ];
+
+  it("finds them by what is written only", () => {
+    expect(sampleItems(stores, { material: ["PEARL"] }, []).map((i) => i.product.ref)).toEqual([
+      "M-1",
+    ]);
+    expect(sampleItems(stores, { metal: "GOLD" }, [])).toEqual([]);
+  });
+
+  it("counts them next to the real ones, an unknown material nowhere", () => {
+    const real = [
+      { metal: "GOLD" as const, material: null, productCount: 4 },
+      { metal: null, material: "PEARL" as const, productCount: 2 },
+    ];
+    expect(countSampleMaterials(real, stores)).toEqual([
+      real[0],
+      { ...real[1], productCount: 3 },
+      { metal: null, material: "GOLD_PLATED", productCount: 1 },
+    ]);
   });
 });

@@ -31,7 +31,7 @@ import { categoriesFor, finenessesOf, type ChatOptions } from "@/lib/merchant/ch
 import { act, localPhotos, upload } from "@/lib/merchant/chat/uploads";
 import { sendJson } from "@/lib/merchant/client";
 import type { PartialSave } from "@/lib/merchant/draft";
-import type { VideoSharing } from "@/types/merchant";
+import { MATERIAL_GROUPS, type MaterialGroup, type VideoSharing } from "@/types/merchant";
 import { Closing, News, type ChatMedia, type ReturnedProduct } from "./after-sending";
 import { Composer, MAX_AT_ONCE, PHOTO_ACCEPT, readPhotos, type PickedPhoto } from "./composer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,6 +41,10 @@ import { ItemCard, MessagePhotos, PhotoThumb } from "./item-card";
 import { ProductsAside } from "./products-aside";
 import { Summary } from "./summary";
 import { useErrorText } from "./use-error-text";
+
+/** Chips that open a group of materials or go back to the groups; no answer of the seller. */
+const GROUP = "group:";
+const ALL_GROUPS = `${GROUP}all`;
 
 export type ProductChatProps = {
   store: { id: number; name: string; note: string | null; videoSharing: VideoSharing | null };
@@ -144,6 +148,7 @@ function OpenChat(props: ProductChatProps & { times: number }) {
   const { times, store, options, draftUrls, news, returned, shareUrl, media } = props;
   const t = useTranslations("Chat");
   const tm = useTranslations("Product.metal");
+  const tp = useTranslations("Product");
   const errorText = useErrorText();
   const router = useRouter();
 
@@ -196,6 +201,10 @@ function OpenChat(props: ProductChatProps & { times: number }) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [sharing, setSharing] = useState(store.videoSharing);
   const [problem, setProblem] = useState("");
+  /** The group of materials opened for the piece that is asked about. */
+  const [materialGroup, setMaterialGroup] = useState<{ item: string; group: MaterialGroup } | null>(
+    null,
+  );
   const [warnStorage, setWarnStorage] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   /** What the next picked photos are for. */
@@ -422,8 +431,24 @@ function OpenChat(props: ProductChatProps & { times: number }) {
             ? [{ value: "FASHION", label: t("fashionKind") }]
             : []),
         ];
-      case "material":
-        return options.materials;
+      case "material": {
+        // About 50 of them (#640): a group first, then its materials. A name can always be written instead.
+        const opened = MATERIAL_GROUPS.find(
+          (g) => g.group === (materialGroup?.item === item.id ? materialGroup.group : null),
+        );
+        const of = (materials: readonly string[]) =>
+          options.materials.filter((m) => materials.includes(m.value));
+        if (opened)
+          return [
+            ...of(opened.materials),
+            { value: ALL_GROUPS, label: tp("materialGroups"), quiet: true },
+          ];
+        return MATERIAL_GROUPS.flatMap((g) =>
+          g.materials.length === 1
+            ? of(g.materials)
+            : [{ value: `${GROUP}${g.group}`, label: tp(`materialGroup.${g.group}`) }],
+        );
+      }
       case "fineness":
         return finenessesOf(v.metal, options);
       case "weight":
@@ -446,6 +471,10 @@ function OpenChat(props: ProductChatProps & { times: number }) {
 
   function pick(o: ChipOption) {
     const q = state.question;
+    if (q?.kind === "field" && q.field === "material" && o.value.startsWith(GROUP)) {
+      const group = MATERIAL_GROUPS.find((g) => `${GROUP}${g.group}` === o.value)?.group;
+      return setMaterialGroup(group ? { item: q.item, group } : null);
+    }
     if (q?.kind === "photo" && o.value === "retake") return choose({ retake: q.photo });
     if (q?.kind === "field" && q.field === "photo" && o.value === "photo")
       return choose({ item: q.item });

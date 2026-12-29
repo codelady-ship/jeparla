@@ -12,6 +12,7 @@ import static az.jeparla.product.ProductSpecifications.matchingWords;
 import static az.jeparla.product.ProductSpecifications.forAudience;
 import static az.jeparla.product.ProductSpecifications.withHallmarkPhoto;
 import static az.jeparla.product.ProductSpecifications.ofMaterialKind;
+import static az.jeparla.product.ProductSpecifications.ofMaterials;
 import static az.jeparla.product.ProductSpecifications.ofMetal;
 import static az.jeparla.product.ProductSpecifications.withDiamond;
 import static az.jeparla.product.ProductSpecifications.withFineness;
@@ -25,6 +26,7 @@ import az.jeparla.common.i18n.SearchText;
 import az.jeparla.product.dto.CategoryDto;
 import az.jeparla.product.dto.CompareItemDto;
 import az.jeparla.product.dto.FinenessDto;
+import az.jeparla.product.dto.MaterialCountDto;
 import az.jeparla.product.dto.ProductDto;
 import az.jeparla.product.dto.ProductQuery;
 import az.jeparla.product.dto.ProductSummaryDto;
@@ -213,6 +215,22 @@ public class ProductCatalogService {
                 .toList();
     }
 
+    /**
+     * {@code GET /materials} (#640): what the listed products are made of, metals first, then bijouterie materials.
+     * One without a listed product is left out, so a buyer never opens an empty list.
+     */
+    public List<MaterialCountDto> materials() {
+        Set<Long> visible = categoryTree().visibleIds();
+        if (visible.isEmpty()) {
+            return List.of();
+        }
+        return products.countListedByMaterial(visible).stream()
+                .map(row -> new MaterialCountDto((Metal) row[0], (FashionMaterial) row[1], (Long) row[2]))
+                .sorted(Comparator.comparing(MaterialCountDto::metal, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(MaterialCountDto::material, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+    }
+
     /** {@code GET /finenesses}: active finenesses in the admin order. */
     public List<FinenessDto> finenesses() {
         return finenesses.findByActiveTrueOrderBySortOrderAscIdAsc().stream().map(FinenessDto::of).toList();
@@ -266,6 +284,9 @@ public class ProductCatalogService {
         }
         if (query.metal() != null) {
             spec = spec.and(ofMetal(query.metal()));
+        }
+        if (notEmpty(query.material())) {
+            spec = spec.and(ofMaterials(query.material()));
         }
         if (notEmpty(query.fineness())) {
             spec = spec.and(withFineness(query.fineness()));
