@@ -15,7 +15,15 @@ import {
   type PdfCatalog,
 } from "./catalog-pdf";
 import type { StoreFacts } from "./facts";
-import { filled, kindOf, pathOf, readFolder, storeFolders, type FolderPart } from "./folder";
+import {
+  filled,
+  kindOf,
+  pathOf,
+  readFolder,
+  storeFolders,
+  THOUSANDS,
+  type FolderPart,
+} from "./folder";
 import { readPackage, sha256Of, type PackageProduct, type PackageStore } from "./package";
 import { photoFile } from "./photo-file";
 import { sendPhoto, sendVideo } from "./upload";
@@ -173,7 +181,7 @@ export function cellsOf(page: SampleStoreCells): PackageStore {
           video: p.video ?? null,
         }) as unknown as PackageProduct,
     ),
-    waiting: [],
+    waiting: page.waiting ?? [],
   };
 }
 
@@ -359,24 +367,43 @@ export async function saveStore(
 /** Puts the page back to what it was; a page this import made is deleted. */
 export async function undoImport(done: Imported): Promise<boolean> {
   if (!done.before) return (await sendJson("DELETE", `${API}/${done.id}`, {})).ok;
+  // Only a draft is opened by an import, so it becomes one again: a hidden page would not open the next time (#686).
   if (!done.wasOpen && done.open)
-    await sendJson("PUT", `${API}/${done.id}/status`, { open: false });
+    await sendJson("PUT", `${API}/${done.id}/status`, { open: false, draft: true });
+  let whole = true;
+  for (const store of undoParts(done.before, done.store)) {
+    const back = await sendJson<SampleImportResult>("POST", `${API}/import`, {
+      dryRun: false,
+      ownFiles: true,
+      stores: [store],
+    });
+    if (!back.ok) return false;
+    const [result] = back.data.stores;
+    if (result.state === "FAILED" || result.state === "CLAIMED") return false;
+    // A photo that a strict package replaced is gone from the server and cannot be put back.
+    whole &&= result.missing.length + result.missingVideos.length === 0;
+  }
+  // Last, so that a page that could not be put back has lost nothing.
   for (const id of done.added)
     if (!(await sendJson("DELETE", `${API}/${done.id}/products/${id}`, {})).ok) return false;
-  const back = await sendJson<SampleImportResult>("POST", `${API}/import`, {
-    dryRun: false,
-    ownFiles: true,
-    // A product that never had a photo is not on the page and was not touched.
-    stores: [{ ...done.before, products: done.before.products.filter((p) => p.images.length > 0) }],
-  });
-  if (!back.ok) return false;
-  const [store] = back.data.stores;
-  // A photo that a strict package replaced is gone from the server and cannot be put back.
-  return (
-    store.state !== "FAILED" &&
-    store.state !== "CLAIMED" &&
-    store.missing.length + store.missingVideos.length === 0
+  return whole;
+}
+
+/** The requests that put a page back, each within the limit of one import (#686). */
+export function undoParts(before: PackageStore, imported: PackageStore): PackageStore[] {
+  const touched = new Set(imported.products.map((p) => p.ref));
+  const waiting = new Set(before.waiting);
+  // Sending a product shows it. One that waited for a photo is sent only when the import changed it, and is hidden
+  // again by the requests after it; one that never had a photo is not on the page and was not touched.
+  const products = before.products.filter(
+    (p) => p.images.length > 0 && (!waiting.has(p.ref) || touched.has(p.ref)),
   );
+  const parts: PackageStore[] = [];
+  for (let i = 0; i === 0 || i < products.length; i += MAX_PRODUCTS)
+    parts.push({ ...before, products: products.slice(i, i + MAX_PRODUCTS), waiting: [] });
+  for (let i = 0; i < before.waiting.length; i += MAX_PRODUCTS)
+    parts.push({ ...before, products: [], waiting: before.waiting.slice(i, i + MAX_PRODUCTS) });
+  return parts;
 }
 
 /** "4,2" as a person types it. */
@@ -386,12 +413,22 @@ const plainNumbers = (p: PackageProduct): PackageProduct => ({
   weightGrams: p.weightGrams.trim().replace(",", "."),
 });
 
+/** A price typed by the admin is not the one of the post any more (#685). */
+export function sourced(p: PackageProduct, saved: PackageStore): PackageProduct {
+  const old = saved.products.find((o) => o.ref === p.ref);
+  return !old || old.price === p.price ? p : { ...p, postUrl: "", postDate: "" };
+}
+
 /** Saves the store with the values an admin corrected on the result page. */
 export async function saveEdited(done: Imported, store: PackageStore): Promise<string | null> {
+  const odd = store.products.find((p) => THOUSANDS.test(p.price.trim()));
+  if (odd) return `cell:${odd.ref} price_azn`;
   const answer = await sendJson<SampleImportResult>("POST", `${API}/import`, {
     dryRun: false,
     ownFiles: true,
-    stores: [{ ...store, products: store.products.map(plainNumbers) }],
+    stores: [
+      { ...store, products: store.products.map((p) => sourced(plainNumbers(p), done.store)) },
+    ],
   });
   if (!answer.ok) return answer.errors.form ?? "server";
   const [result] = answer.data.stores;

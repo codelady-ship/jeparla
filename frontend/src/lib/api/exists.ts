@@ -22,7 +22,15 @@ const TTL_MISSING = 60_000;
 const MAX_ENTRIES = 2_000;
 const memory = new Map<string, { exists: boolean; until: number }>();
 
-async function ask(kind: DetailKind, slug: string, mock: boolean): Promise<boolean | null> {
+/** Names the visitor: the API counts its limits per visitor, not for the whole site (`relayHeaders`). */
+type Visitor = Record<string, string>;
+
+async function ask(
+  kind: DetailKind,
+  slug: string,
+  mock: boolean,
+  headers: Visitor,
+): Promise<boolean | null> {
   if (mock) {
     if (kind === "products")
       return (
@@ -40,43 +48,48 @@ async function ask(kind: DetailKind, slug: string, mock: boolean): Promise<boole
   }
   try {
     if (LISTED.includes(kind)) {
-      const all = await apiFetch<{ slug: string }[]>(`/${kind}`, { timeoutMs: 3_000 });
+      const all = await apiFetch<{ slug: string }[]>(`/${kind}`, { headers, timeoutMs: 3_000 });
       return all.some((c) => c.slug === slug);
     }
-    await apiFetch(`/${kind}/${encodeURIComponent(slug)}`, { timeoutMs: 3_000 });
+    await apiFetch(`/${kind}/${encodeURIComponent(slug)}`, { headers, timeoutMs: 3_000 });
     return true;
   } catch (e) {
     // The page of a store that has not joined (#646) is on the same address.
-    if (kind === "stores" && isNotFound(e)) return sampleExists(slug);
-    if (kind === "products" && isNotFound(e)) return sampleProductExists(slug);
+    if (kind === "stores" && isNotFound(e)) return sampleExists(slug, headers);
+    if (kind === "products" && isNotFound(e)) return sampleProductExists(slug, headers);
     return isNotFound(e) ? false : null;
   }
 }
 
-async function sampleExists(slug: string): Promise<boolean | null> {
+async function sampleExists(slug: string, headers: Visitor): Promise<boolean | null> {
   try {
-    await apiFetch(`/sample-stores/${encodeURIComponent(slug)}`, { timeoutMs: 3_000 });
+    await apiFetch(`/sample-stores/${encodeURIComponent(slug)}`, { headers, timeoutMs: 3_000 });
     return true;
   } catch (e) {
     return isNotFound(e) ? false : null;
   }
 }
 
-async function sampleProductExists(slug: string): Promise<boolean | null> {
+async function sampleProductExists(slug: string, headers: Visitor): Promise<boolean | null> {
   try {
-    const stores = await apiFetch<SampleStore[]>("/sample-stores", { timeoutMs: 3_000 });
+    const stores = await apiFetch<SampleStore[]>("/sample-stores", { headers, timeoutMs: 3_000 });
     return findSample(stores, slug) !== null;
   } catch {
     return null;
   }
 }
 
-export async function detailExists(kind: DetailKind, slug: string, mock: boolean) {
+export async function detailExists(
+  kind: DetailKind,
+  slug: string,
+  mock: boolean,
+  visitor: Visitor = {},
+) {
   const key = `${kind}/${slug}`;
   const now = Date.now();
   const hit = memory.get(key);
   if (hit && hit.until > now) return hit.exists;
-  const exists = await ask(kind, slug, mock);
+  const exists = await ask(kind, slug, mock, visitor);
   if (exists === null) return true;
   if (memory.size >= MAX_ENTRIES) memory.clear();
   memory.set(key, { exists, until: now + (exists ? TTL_FOUND : TTL_MISSING) });

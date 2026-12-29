@@ -111,13 +111,6 @@ public class PriceDropStore {
         return notices;
     }
 
-    /** Buyers told since {@code since} that their target on the product was reached (no second notice then). */
-    public Set<Long> targetReachedSince(long productId, Instant since) {
-        return new HashSet<>(jdbc.queryForList(
-                "SELECT user_id FROM price_alerts WHERE product_id = ? AND notified_at >= ?", Long.class, productId,
-                Timestamp.from(since)));
-    }
-
     /** Buyers with a stock notice on the product since {@code since} (#360): one notice a day, price and stock together. */
     public Set<Long> stockNoticeSince(long productId, Instant since) {
         return new HashSet<>(jdbc.queryForList(

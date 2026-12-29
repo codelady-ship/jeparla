@@ -83,9 +83,9 @@ public class AdminSampleService {
 
     /** Shows the page on the site or hides it. A page without a single photo is not shown. */
     @Transactional
-    public AdminSampleStoreDto show(long id, boolean open) {
+    public AdminSampleStoreDto show(long id, boolean open, boolean draft) {
         StoreRow row = locked(id);
-        SampleStatus status = open ? SampleStatus.OPEN : SampleStatus.HIDDEN;
+        SampleStatus status = open ? SampleStatus.OPEN : draft ? SampleStatus.DRAFT : SampleStatus.HIDDEN;
         if (row.status() != status) {
             if (open && views.page(row).products().isEmpty()) {
                 throw new ApiException(HttpStatus.CONFLICT, "sample.empty");

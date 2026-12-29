@@ -14,6 +14,7 @@ import { api } from "@/lib/api";
 import { clipLength } from "@/lib/merchant/video";
 import { formatGrams, formatPrice } from "@/lib/money";
 import { itemKey, sampleSlug, type SampleItem } from "@/lib/samples/catalog";
+import { fromPost } from "@/lib/samples/item";
 import { listCatalog } from "@/lib/samples/server";
 import { CONTACT_QUESTIONS, whatsappLink, type ContactQuestion } from "@/lib/whatsapp";
 
@@ -230,7 +231,7 @@ export async function SampleProductPage({
           </section>
 
           <div className="flex flex-col items-start gap-2 text-xs text-muted-foreground">
-            <p>{ts("source")}</p>
+            <p>{ts(fromPost(p) ? "source" : "sourceOwn")}</p>
             {p.postUrl && (
               <a
                 href={p.postUrl}
