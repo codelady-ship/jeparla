@@ -2933,6 +2933,10 @@
           "SPECIAL": {
             "title": "Hər gün eyni",
             "text": "Bütün günlərdə eyni endirim olur."
+          },
+          "HOLIDAY": {
+            "title": "Bayram endirimi",
+            "text": "Bayrama bir həftə qalmış başlayır, bayram günü bitir. Bütün günlərdə eyni endirim olur."
           }
         },
         "type": "Endirim növü",
@@ -2983,7 +2987,8 @@
           "day": "Gün",
           "price": "Qiymət",
           "atFloor": "ən aşağı qiymət"
-        }
+        },
+        "holiday": "Hansı bayram?"
       },
       "campaigns": {
         "title": "Endirimləriniz",
@@ -3422,7 +3427,17 @@
       "moved": "{name} yeri dəyişdi",
       "moveUp": "{name}: yuxarı",
       "moveDown": "{name}: aşağı",
-      "searchSynonyms": "Sinonim axtar"
+      "searchSynonyms": "Sinonim axtar",
+      "holidays": "Bayramlar",
+      "holidaysIntro": "Bayrama bir həftə qalmış mağazalara kabinetdə bildiriş gedir. Mağaza istəsə endirim planlaşdırır.",
+      "addHoliday": "Bayram əlavə et",
+      "editHoliday": "Bayramı redaktə et",
+      "holidayText": "Adlar üç dildə yazılır. Tarixi hər il dəyişən bayram üçün \"hər il\" seçimini söndürün və növbəti tarixi yazın.",
+      "noHolidays": "Hələ bayram yoxdur.",
+      "day": "Tarix",
+      "yearly": "Hər il eyni gündə",
+      "holidayShown": "Mağazalara göstər",
+      "once": "bir dəfə"
     },
     "users": {
       "title": "İstifadəçilər",
@@ -3593,6 +3608,8 @@
       "COLLECTION_CREATED": "Münasibət seçimi əlavə edildi",
       "COLLECTION_UPDATED": "Münasibət seçimi dəyişdirildi",
       "COLLECTIONS_REORDERED": "Münasibət seçimlərinin sırası dəyişdi",
+      "HOLIDAY_CREATED": "Bayram əlavə edildi",
+      "HOLIDAY_UPDATED": "Bayram dəyişdirildi",
       "EVIDENCE_PHOTO_ADDED": "Damğa və ya etiket şəkli əlavə edildi",
       "EVIDENCE_PHOTO_REMOVED": "Damğa və ya etiket şəkli silindi",
       "EVIDENCE_PHOTO_VERIFIED": "Damğa və ya etiket şəkli təsdiqləndi",

@@ -11,7 +11,7 @@ import type {
 } from "@/types/merchant";
 import type { InterestDays, MerchantInterest } from "@/types/interest";
 import type { ReferralDays, ReferralStats, ShareLink } from "@/types/share";
-import type { Campaign, PricingExample } from "@/types/smart-pricing";
+import type { Campaign, Holiday, PricingExample } from "@/types/smart-pricing";
 import { SITE_URL } from "@/i18n/alternates";
 import { DEMO_SHARE_CODE } from "@/lib/share-link";
 import { suggestAudience } from "@/lib/merchant/audience";
@@ -51,6 +51,8 @@ export interface MerchantApi {
   interest(days: InterestDays): Promise<MerchantInterest>;
   /** GET /api/v1/merchant/campaigns (#360): the store's discounts, open ones first. */
   campaigns(): Promise<Campaign[]>;
+  /** GET /api/v1/merchant/campaigns/holidays (#360): holidays of the next 60 days, the nearest first. */
+  holidays(): Promise<Holiday[]>;
   /** GET /api/v1/merchant/pricing/example (#360): one worked price at today's metal price. */
   pricingExample(): Promise<PricingExample>;
 }
@@ -232,6 +234,9 @@ function mockMerchantApi(session: Session): MerchantApi {
     async campaigns() {
       return [];
     },
+    async holidays() {
+      return [];
+    },
     async pricingExample() {
       const quote = (await publicApi.latestMetalPrices()).find((q) => q.metal === "GOLD")!;
       const piece = { weightGrams: "3.000", fineness: 585 };
@@ -311,6 +316,7 @@ function httpMerchantApi(): MerchantApi {
     interest: (days) =>
       userFetch<MerchantInterest>("/merchant/store/interest", { query: { days } }),
     campaigns: () => userFetch<Campaign[]>("/merchant/campaigns"),
+    holidays: () => userFetch<Holiday[]>("/merchant/campaigns/holidays"),
     pricingExample: () => userFetch<PricingExample>("/merchant/pricing/example"),
     async product(id) {
       try {

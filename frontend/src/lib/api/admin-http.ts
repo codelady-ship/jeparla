@@ -14,6 +14,7 @@ import type {
   AdminChat,
   AdminChatDetail,
   AdminCollection,
+  AdminHoliday,
   AdminFineness,
   AdminIntake,
   AdminIntakeDetail,
@@ -431,6 +432,9 @@ export const httpAdminApi: AdminApi = {
   },
   async collections() {
     return userFetch<AdminCollection[]>("/admin/collections");
+  },
+  async holidays() {
+    return userFetch<AdminHoliday[]>("/admin/holidays");
   },
   async finenesses() {
     return userFetch<AdminFineness[]>("/admin/finenesses");

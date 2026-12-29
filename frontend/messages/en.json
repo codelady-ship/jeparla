@@ -2933,6 +2933,10 @@
           "SPECIAL": {
             "title": "The same every day",
             "text": "The discount is the same on all days."
+          },
+          "HOLIDAY": {
+            "title": "Holiday discount",
+            "text": "Starts a week before the holiday and ends on it. The same discount every day."
           }
         },
         "type": "Discount type",
@@ -2983,7 +2987,8 @@
           "day": "Day",
           "price": "Price",
           "atFloor": "lowest price"
-        }
+        },
+        "holiday": "Which holiday?"
       },
       "campaigns": {
         "title": "Your discounts",
@@ -3422,7 +3427,17 @@
       "moved": "{name} moved",
       "moveUp": "{name}: move up",
       "moveDown": "{name}: move down",
-      "searchSynonyms": "Search synonyms"
+      "searchSynonyms": "Search synonyms",
+      "holidays": "Holidays",
+      "holidaysIntro": "A week before a holiday, stores get a notice in their cabinet. They can plan a discount if they like.",
+      "addHoliday": "Add holiday",
+      "editHoliday": "Edit holiday",
+      "holidayText": "Names are written in three languages. For a holiday whose date moves, turn off \"every year\" and write its next date.",
+      "noHolidays": "No holidays yet.",
+      "day": "Date",
+      "yearly": "The same day every year",
+      "holidayShown": "Show to stores",
+      "once": "once"
     },
     "users": {
       "title": "Users",
@@ -3593,6 +3608,8 @@
       "COLLECTION_CREATED": "Occasion collection added",
       "COLLECTION_UPDATED": "Occasion collection edited",
       "COLLECTIONS_REORDERED": "Occasion collections reordered",
+      "HOLIDAY_CREATED": "Holiday added",
+      "HOLIDAY_UPDATED": "Holiday changed",
       "EVIDENCE_PHOTO_ADDED": "Hallmark or label photo added",
       "EVIDENCE_PHOTO_REMOVED": "Hallmark or label photo removed",
       "EVIDENCE_PHOTO_VERIFIED": "Hallmark or label photo verified",
