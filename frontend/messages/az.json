@@ -4423,6 +4423,7 @@
     "admin": {
       "report": "Son 3 ay üzrə hesabat",
       "reportHint": "Müştəri yalnız həm mağaza, həm də alıcı təsdiqləyəndə sayılır. Birtərəfli təsdiqlər ayrıca göstərilir.",
+      "contactsHint": "Müraciət: mağazanın məhsul səhifəsindən və səbətdən WhatsApp düyməsinə kliklərin sayı. Bu, müştəri sayı deyil. Mağaza səhifəsindəki WhatsApp düyməsi və zənglər sayılmır. Mənbə: mağazanın paylaşılan linkləri ilə baxışlar.",
       "period": "{from} - {to}",
       "noStores": "Hələ promo kod qəbul edən mağaza yoxdur.",
       "store": "Mağaza",
@@ -4430,6 +4431,9 @@
       "storeOnly": "Yalnız mağaza",
       "customerOnly": "Yalnız müştəri",
       "viaInfluencer": "İnfluenserlə gələn",
+      "contacts": "Müraciət",
+      "sources": "Haradan gəliblər",
+      "sourceValue": "{source}: {count}",
       "uses": "Satışlar",
       "noUses": "Hələ promo kodla satış yoxdur.",
       "customer": "Müştəri",

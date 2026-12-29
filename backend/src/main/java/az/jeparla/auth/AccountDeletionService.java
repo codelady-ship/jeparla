@@ -6,6 +6,7 @@ import az.jeparla.auth.dto.DeleteAccountRequest;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
+import az.jeparla.promo.PromoPhoneTraces;
 import az.jeparla.store.StoreRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
@@ -21,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>The password is asked again. The account row goes, and with it (ON DELETE CASCADE) favourites, sessions,
  * notifications and the email queue; complaints, audit rows and seller declarations lose the link to the account
  * (ON DELETE SET NULL). The one exception the analysis names: a seller declaration keeps the signer's name and
- * contact ({@code user_label}) as evidence; it is pseudonymised after the retention period (V56, risk 7).
+ * contact ({@code user_label}) as evidence; it is pseudonymised after the retention period (V56, risk 7). A used promo
+ * code leaves a keyed hash of its phone number ({@link PromoPhoneTraces}, #441).
  *
  * <p>Refused with 409:
  * <ul>
@@ -42,15 +44,18 @@ public class AccountDeletionService {
     private final AuditService audit;
     private final RateLimitService rateLimits;
     private final EntityManager entityManager;
+    private final PromoPhoneTraces promoPhones;
 
     public AccountDeletionService(UserRepository users, StoreRepository stores, PasswordEncoder passwordEncoder,
-            AuditService audit, RateLimitService rateLimits, EntityManager entityManager) {
+            AuditService audit, RateLimitService rateLimits, EntityManager entityManager,
+            PromoPhoneTraces promoPhones) {
         this.users = users;
         this.stores = stores;
         this.passwordEncoder = passwordEncoder;
         this.audit = audit;
         this.rateLimits = rateLimits;
         this.entityManager = entityManager;
+        this.promoPhones = promoPhones;
     }
 
     /**
@@ -86,6 +91,7 @@ public class AccountDeletionService {
             throw new ApiException(HttpStatus.CONFLICT, "auth.account_owns_store");
         }
         ActorRole role = user.hasRole(RoleName.MERCHANT) ? ActorRole.MERCHANT : ActorRole.USER;
+        promoPhones.keepUsedPhoneOf(userId);
         users.delete(user);
         users.flush();
         audit.recordAccountDeletion(userId, role);

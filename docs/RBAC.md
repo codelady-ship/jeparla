@@ -173,7 +173,8 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - `/api/v1/merchant/promo` (`MERCHANT`): mağaza token sahibininkidir. Mağaza kodu görür, müştərinin adını və nömrəsini
   görmür. Öz kodunu öz mağazasında istifadə etmək olmur. Faiz dəyişikliyi auditə düşür (`PROMO_SETTINGS`).
 - `/api/v1/admin/promo` (`ADMIN`): satışlar ad və nömrə ilə, 3 aylıq hesabat, influenser kodları (auditlə).
-- Hesab silinəndə ad və nömrə silinir, satış adsız qalır. Limitlər: `promo-customer-account`, `promo-enter-account`.
+- Hesab silinəndə ad və nömrə silinir, satış adsız qalır; istifadə olunmuş kodun nömrəsindən yalnız açarlı heş 3 il qalır
+  (`promo_used_phones`, #441). Limitlər: `promo-customer-account`, `promo-enter-account`.
 - Testlər: `PromoApiTests`, `PromoCodeTextTests`.
 
 ### Mağaza paylaşımları (#349)
