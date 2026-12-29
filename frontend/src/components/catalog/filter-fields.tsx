@@ -1,14 +1,24 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AUDIENCES, CLARITIES, COLORS, KINDS, METALS, SHAPES } from "@/lib/catalog/filters";
-import type { Category, Fineness, ProductFilters, StoreSummary } from "@/types/api";
+import {
+  AUDIENCES,
+  CLARITIES,
+  COLORS,
+  KINDS,
+  METALS,
+  offeredMaterials,
+  SHAPES,
+} from "@/lib/catalog/filters";
+import type { Category, Fineness, MaterialCount, ProductFilters, StoreSummary } from "@/types/api";
 import { StoreOptions } from "./store-options";
 
 export type FilterData = {
   categories: Category[];
-  stores: StoreSummary[];
+  stores: Pick<StoreSummary, "slug" | "name">[];
   finenesses: Fineness[];
+  /** What the listed products are made of (#640); empty when it could not be read. */
+  materials: MaterialCount[];
   cities: string[];
 };
 
@@ -111,6 +121,7 @@ export function FilterFields({
   filters: f,
   data,
   hideCategory = false,
+  hideMaterial = false,
 }: {
   /** Prefix for element ids. */
   id: string;
@@ -118,6 +129,8 @@ export function FilterFields({
   data: FilterData;
   /** Category pages fix the category, so its filter is not shown. */
   hideCategory?: boolean;
+  /** The page of one metal or material fixes what the pieces are made of (#640). */
+  hideMaterial?: boolean;
 }) {
   const t = useTranslations("Catalog");
   const tp = useTranslations("Product");
@@ -125,6 +138,10 @@ export function FilterFields({
   const roots = data.categories.filter((c) => c.parentId === null);
   const children = (pid: number) => data.categories.filter((c) => c.parentId === pid);
   const diamondActive = Boolean(f.shape || f.color || f.clarity || f.minCarat || f.maxCarat);
+  // Only what has products (#640); every metal when the counts are missing.
+  const listed = new Set(data.materials.map((m) => m.metal));
+  const metals = METALS.filter((m) => !data.materials.length || listed.has(m) || f.metal === m);
+  const materials = offeredMaterials(data.materials, f.material);
   const minMax = { min: t("min"), max: t("max") };
 
   return (
@@ -176,23 +193,25 @@ export function FilterFields({
         />
       </Group>
 
-      <Group legend={t("kind")}>
-        <Check id={`${id}-kind-all`} name="kind" value="" checked={!f.kind} type="radio">
-          {t("any")}
-        </Check>
-        {KINDS.map((k) => (
-          <Check
-            key={k}
-            id={`${id}-kind-${k}`}
-            name="kind"
-            value={k}
-            checked={f.kind === k}
-            type="radio"
-          >
-            {t(`kinds.${k}`)}
+      {!hideMaterial && (
+        <Group legend={t("kind")}>
+          <Check id={`${id}-kind-all`} name="kind" value="" checked={!f.kind} type="radio">
+            {t("any")}
           </Check>
-        ))}
-      </Group>
+          {KINDS.map((k) => (
+            <Check
+              key={k}
+              id={`${id}-kind-${k}`}
+              name="kind"
+              value={k}
+              checked={f.kind === k}
+              type="radio"
+            >
+              {t(`kinds.${k}`)}
+            </Check>
+          ))}
+        </Group>
+      )}
 
       <Group legend={t("audience")}>
         <Check id={`${id}-aud-all`} name="audience" value="" checked={!f.audience} type="radio">
@@ -213,23 +232,53 @@ export function FilterFields({
         <p className="text-xs text-muted-foreground">{t("audienceNote")}</p>
       </Group>
 
-      <Group legend={t("metal")}>
-        <Check id={`${id}-metal-all`} name="metal" value="" checked={!f.metal} type="radio">
-          {t("any")}
-        </Check>
-        {METALS.map((m) => (
-          <Check
-            key={m}
-            id={`${id}-metal-${m}`}
-            name="metal"
-            value={m}
-            checked={f.metal === m}
-            type="radio"
-          >
-            {tp(`metal.${m}`)}
+      {!hideMaterial && (
+        <Group legend={t("metal")}>
+          <Check id={`${id}-metal-all`} name="metal" value="" checked={!f.metal} type="radio">
+            {t("any")}
           </Check>
-        ))}
-      </Group>
+          {metals.map((m) => (
+            <Check
+              key={m}
+              id={`${id}-metal-${m}`}
+              name="metal"
+              value={m}
+              checked={f.metal === m}
+              type="radio"
+            >
+              {tp(`metal.${m}`)}
+            </Check>
+          ))}
+        </Group>
+      )}
+
+      {!hideMaterial && materials.length > 0 && (
+        <Group legend={t("material")}>
+          {materials.map((g) => (
+            <div
+              key={g.group}
+              role="group"
+              aria-labelledby={`${id}-mat-${g.group}`}
+              className="mb-1 flex flex-col gap-1.5"
+            >
+              <p id={`${id}-mat-${g.group}`} className="text-xs text-muted-foreground">
+                {tp(`materialGroup.${g.group}`)}
+              </p>
+              {g.materials.map((m) => (
+                <Check
+                  key={m}
+                  id={`${id}-mat-${m}`}
+                  name="material"
+                  value={m}
+                  checked={f.material?.includes(m) ?? false}
+                >
+                  {tp(`material.${m}`)}
+                </Check>
+              ))}
+            </div>
+          ))}
+        </Group>
+      )}
 
       <Group legend={t("fineness")}>
         {/* Plain words next to the term (#176): static text, no script. */}

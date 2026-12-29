@@ -30,8 +30,7 @@ class Server {
     const seq = this.messages.length + 1;
     this.messages.push({ seq, id, at: new Date().toISOString(), from, text, product: null });
   }
-  private unread = () =>
-    this.messages.filter((m) => m.from === "TEAM" && m.seq > this.seen).length;
+  private unread = () => this.messages.filter((m) => m.from === "TEAM" && m.seq > this.seen).length;
   private chat = (messages = this.messages) => ({
     writer: "GUEST",
     name: this.name,

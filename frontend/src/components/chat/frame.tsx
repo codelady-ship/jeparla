@@ -20,6 +20,7 @@ function useKeyboard(ref: React.RefObject<HTMLElement | null>) {
       el.style.top = open ? `${view.offsetTop}px` : "";
       el.toggleAttribute("data-keyboard", open);
     };
+    fit();
     view.addEventListener("resize", fit);
     view.addEventListener("scroll", fit);
     return () => {
@@ -38,6 +39,8 @@ export function ChatFrame({
   logLabel,
   children,
   composer,
+  aside,
+  asideLabel,
   scrollKey,
   topKey,
 }: {
@@ -48,6 +51,9 @@ export function ChatFrame({
   logLabel: string;
   children?: ReactNode;
   composer?: ReactNode;
+  /** What the chat has collected so far, beside the messages on a wide screen; a phone does not show it. */
+  aside?: ReactNode;
+  asideLabel?: string;
   /** The newest message comes into view whenever this changes. */
   scrollKey?: string;
   /** Changes when messages come in above: what is being read stays where it is. */
@@ -94,10 +100,15 @@ export function ChatFrame({
     <div
       ref={frame}
       data-chat-page=""
-      className="group/chat fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-background"
+      className="group/chat fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-background pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
     >
       <header className="border-b bg-card pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 w-full max-w-3xl items-center gap-1 px-2 sm:px-4">
+        <div
+          className={cn(
+            "mx-auto flex h-14 w-full max-w-3xl items-center gap-1 px-2 sm:px-4",
+            aside && "lg:max-w-7xl",
+          )}
+        >
           <Link
             href={backHref}
             aria-label={backLabel}
@@ -110,22 +121,38 @@ export function ChatFrame({
         </div>
       </header>
       <div
-        ref={log}
-        role="log"
-        aria-label={logLabel}
-        aria-live="polite"
-        tabIndex={0}
-        className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-muted/60 outline-none [overflow-anchor:none] focus-visible:inset-ring-2 focus-visible:inset-ring-ring/50"
+        className={cn("mx-auto flex min-h-0 w-full flex-1", aside && "lg:max-w-7xl xl:border-x")}
       >
-        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-2 px-3 py-4 sm:px-4">
-          {children}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            ref={log}
+            role="log"
+            aria-label={logLabel}
+            aria-live="polite"
+            tabIndex={0}
+            className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-muted/60 outline-none [overflow-anchor:none] focus-visible:inset-ring-2 focus-visible:inset-ring-ring/50"
+          >
+            {/* A short chat is near the thumb on a phone and starts at the top of a larger screen. */}
+            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-2 px-3 py-4 sm:px-4 md:justify-start md:py-6">
+              {children}
+            </div>
+          </div>
+          {composer && (
+            <div className="border-t bg-card pb-[env(safe-area-inset-bottom)] group-data-keyboard/chat:pb-0">
+              <div className="mx-auto w-full max-w-3xl px-2 py-2 sm:px-4 md:py-3">{composer}</div>
+            </div>
+          )}
         </div>
+        {aside && (
+          <aside
+            aria-label={asideLabel}
+            tabIndex={0}
+            className="hidden w-80 shrink-0 overflow-y-auto border-l bg-card p-5 outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring/50 lg:block xl:w-96"
+          >
+            {aside}
+          </aside>
+        )}
       </div>
-      {composer && (
-        <div className="border-t bg-card pb-[env(safe-area-inset-bottom)] group-data-keyboard/chat:pb-0">
-          <div className="mx-auto w-full max-w-3xl px-2 py-2 sm:px-4">{composer}</div>
-        </div>
-      )}
     </div>
   );
 }
@@ -156,7 +183,7 @@ export function Bubble({
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "flex max-w-[85%] min-w-0 flex-col gap-1 rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-snug shadow-xs sm:max-w-[75%]",
+          "flex max-w-[85%] min-w-0 flex-col gap-1 rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-snug wrap-anywhere shadow-xs sm:max-w-[75%]",
           mine
             ? "rounded-br-md bg-primary text-primary-foreground"
             : "rounded-bl-md border bg-card text-card-foreground",
@@ -220,7 +247,7 @@ export function Chips({
           type="button"
           onClick={() => onPick(o)}
           className={cn(
-            "min-h-11 rounded-full border px-4 py-2 text-left text-[0.9375rem] leading-tight font-medium transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted",
+            "min-h-11 max-w-full rounded-full border px-4 py-2 text-left text-[0.9375rem] leading-tight font-medium wrap-anywhere transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted",
             o.quiet ? "border-transparent text-muted-foreground" : "border-gold/70 bg-card",
           )}
         >

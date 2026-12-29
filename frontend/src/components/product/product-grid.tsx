@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { revealStep } from "@/lib/motion/reveal-step";
-import type { ProductSummary } from "@/types/api";
+import { itemKey, type CatalogItem } from "@/lib/samples/item";
 import { ProductCard } from "./product-card";
 
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4";
@@ -11,7 +11,7 @@ const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4";
 const FIRST_ROW = 4;
 
 type Props = {
-  products: ProductSummary[];
+  products: CatalogItem[];
   /** Shown instead of the grid when there are no products. */
   empty?: ReactNode;
   /** Replaces the column classes (for example two columns in a half-width split). */
@@ -43,11 +43,11 @@ export function ProductGrid({
     <ul className={className ?? GRID}>
       {products.map((p, i) =>
         i < FIRST_ROW ? (
-          <li key={p.id} className="flex" {...(revealItems ? revealStep(i + 1) : {})}>
+          <li key={itemKey(p)} className="flex" {...(revealItems ? revealStep(i + 1) : {})}>
             <ProductCard product={p} preload={!belowFold && i < 2} morph={morph} />
           </li>
         ) : (
-          <Reveal key={p.id} as="li" index={i % FIRST_ROW} className="flex card-deferred">
+          <Reveal key={itemKey(p)} as="li" index={i % FIRST_ROW} className="flex card-deferred">
             <ProductCard product={p} morph={morph} />
           </Reveal>
         ),

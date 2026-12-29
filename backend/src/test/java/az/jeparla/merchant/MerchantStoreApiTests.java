@@ -343,23 +343,6 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                 .containsEntry("status_note", "test");
     }
 
-    /** Waits until a database session waits for a lock. */
-    private void awaitOneWaiting() {
-        for (int i = 0; i < 200; i++) {
-            Long waiting = jdbc.queryForObject(
-                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Long.class);
-            if (waiting != null && waiting > 0) {
-                return;
-            }
-            try {
-                Thread.sleep(50);
-            } catch (InterruptedException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-        throw new AssertionError("no session waits for a lock");
-    }
-
     @Test
     void theRegisteredNameShowsTheSellerIdentityOnTheStorePage() throws Exception {
         Seller seller = seller(SellerKind.PRECIOUS, false);
@@ -419,10 +402,17 @@ class MerchantStoreApiTests extends MerchantApiTestBase {
                 {"name": "", "city": "Gəncə", "address": "Nizami küçəsi 12", "contactName": "",
                  "phone": "+994551234567", "hasWhatsapp": false}], "sellerKind\"""");
         mvc.perform(json(put("/api/v1/merchant/store"), two)).andExpect(status().isUnauthorized());
+        // The first save sets everything but the branches; an old date shows whether the next one marks the row.
+        mvc.perform(json(put("/api/v1/merchant/store"),
+                plain.replace("\"sellerKind\"", "\"contactName\": \"Aysel\", \"sellerKind\"")).with(seller.token()))
+                .andExpect(status().isOk());
+        jdbc.update("UPDATE stores SET updated_at = now() - interval '9 days' WHERE slug = ?", slug);
         mvc.perform(json(put("/api/v1/merchant/store"), two).with(seller.token())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.contactName").value("Aysel"))
                 .andExpect(jsonPath("$.branches.length()").value(2))
                 .andExpect(jsonPath("$.branches[1].name").value(""));
+        assertThat(jdbc.queryForObject("SELECT updated_at > now() - interval '1 day' FROM stores WHERE slug = ?",
+                Boolean.class, slug)).as("new branches change the store (#485)").isTrue();
         // Absent keeps them.
         mvc.perform(json(put("/api/v1/merchant/store"), plain).with(seller.token())).andExpect(status().isOk());
         mvc.perform(get("/api/v1/stores/" + slug)).andExpect(status().isOk())

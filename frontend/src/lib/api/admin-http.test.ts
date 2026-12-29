@@ -100,6 +100,18 @@ describe("admin API mapping", () => {
     // The VOEN belongs to the store documents: this row says nothing about it, not even "none" (#638).
     expect(row.taxId).toBeUndefined();
     expect(toVerification({ ...document, checkKind: "DOCUMENTS" }).taxId).toBeNull();
+    // #479: only a waiting document sent before the change says that the number changed.
+    const changedAt = (d: Partial<typeof document>, taxIdChangedAt: string) =>
+      toVerification({
+        ...document,
+        checkKind: "DOCUMENTS",
+        status: "PENDING",
+        ...d,
+        taxIdChangedAt,
+      }).taxIdChangedAt;
+    expect(changedAt({}, "2999-01-01T00:00:00Z")).toBe("2999-01-01T00:00:00Z");
+    expect(changedAt({}, "2000-01-01T00:00:00Z")).toBeUndefined();
+    expect(changedAt({ status: "CHANGES_REQUESTED" }, "2999-01-01T00:00:00Z")).toBeUndefined();
     expect(row.documents).toEqual([
       { id: row.id, kind: "LAB_REPORT", fileName: "report.pdf", pages: null },
     ]);
@@ -222,5 +234,21 @@ describe("admin API mapping", () => {
       target: "DOCUMENT",
       targetName: "abc",
     });
+    expect(entry).not.toHaveProperty("taxId");
+  });
+
+  it("keeps the old and the new VOEN of a change (#479)", () => {
+    const entry = toAuditEntry({
+      id: 8,
+      actorLabel: "seller@example.com",
+      action: "STORE_TAX_ID_CHANGED",
+      targetType: "STORE",
+      targetName: "S",
+      targetId: "4",
+      reason: null,
+      details: { from: null, to: "1234567802" },
+      createdAt: "2026-12-20T10:00:00Z",
+    });
+    expect(entry.taxId).toEqual({ from: null, to: "1234567802" });
   });
 });

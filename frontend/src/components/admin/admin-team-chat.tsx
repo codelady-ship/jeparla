@@ -64,7 +64,10 @@ export function AdminTeamChat({
     setBusy(true);
     setError("");
     answerId.current ||= crypto.randomUUID();
-    const result = await sendJson("POST", `${api}/messages`, { id: answerId.current, text: answer });
+    const result = await sendJson("POST", `${api}/messages`, {
+      id: answerId.current,
+      text: answer,
+    });
     if (result.ok) {
       answerId.current = "";
       setText("");

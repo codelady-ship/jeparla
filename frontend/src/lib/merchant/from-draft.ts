@@ -2,6 +2,7 @@ import type { ProductInput, SellerKind } from "@/types/merchant";
 import {
   filledFields,
   readProductText,
+  surelyFashion,
   type Autofill,
   type AutofillCategory,
   type AutofillField,
@@ -35,11 +36,15 @@ export function draftSuggestions(draft: MerchantDraft, options?: DraftOptions): 
   const read: Autofill | null =
     draft.pageText && options ? readProductText(draft.pageText, options) : null;
   const kind = options?.sellerKind ?? "PRECIOUS";
+  const material = read?.material ?? null;
   return {
     name: draft.suggestedName ?? read?.name ?? null,
     category: read?.category ?? null,
     metal: kind === "FASHION" ? null : (read?.metal ?? null),
-    material: kind === "PRECIOUS" ? null : (read?.material ?? null),
+    material:
+      kind === "FASHION" || (kind === "MIXED" && material && surelyFashion(material))
+        ? material
+        : null,
     fineness: kind === "FASHION" ? null : (read?.fineness ?? null),
     weight: draft.suggestedWeight ?? read?.weight ?? null,
     price: draft.suggestedPrice ?? read?.price ?? null,

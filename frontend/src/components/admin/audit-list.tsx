@@ -34,6 +34,14 @@ export function AuditList({
     return t.has(demo) ? t(demo) : t.has(code) ? t(code) : r.action;
   };
 
+  const note = (r: AuditEntry) =>
+    r.taxId
+      ? t("audit.taxId", {
+          from: r.taxId.from ?? t("audit.noTaxId"),
+          to: r.taxId.to ?? t("audit.noTaxId"),
+        })
+      : r.reason;
+
   return (
     <div className="flex flex-col gap-4">
       <ListToolbar
@@ -61,7 +69,7 @@ export function AuditList({
                   <span className="font-medium">{action(r)}</span>
                 </p>
                 <p className="break-words">{r.targetName}</p>
-                {r.reason && <p className="text-sm text-muted-foreground">{r.reason}</p>}
+                {note(r) && <p className="text-sm text-muted-foreground">{note(r)}</p>}
                 <p className="text-xs break-all text-muted-foreground tabular-nums">
                   {when(r)}
                   {" · "}
@@ -105,7 +113,7 @@ export function AuditList({
                         <span>{r.targetName}</span>
                       </div>
                     </td>
-                    <td className="p-3 text-muted-foreground">{r.reason ?? "-"}</td>
+                    <td className="p-3 text-muted-foreground">{note(r) ?? "-"}</td>
                     <td className="p-3 text-muted-foreground">{r.actor}</td>
                   </tr>
                 ))}

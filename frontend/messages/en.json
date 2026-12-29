@@ -121,8 +121,6 @@
     "cancel": "Cancel",
     "done": "Your password was changed. Sign in with the new one.",
     "hint": "At least {min} characters, with a letter and a digit.",
-    "show": "Show password",
-    "hide": "Hide password",
     "errors": {
       "required": "Please fill in this field.",
       "passwordShort": "The password needs at least {min} characters.",
@@ -135,12 +133,23 @@
       "network": "Could not connect. Check your internet and try again.",
       "server": "Something went wrong. Please try again.",
       "unavailable": "The password cannot be changed right now. Try again later."
-    }
+    },
+    "showOf": {
+      "currentPassword": "Show current password",
+      "newPassword": "Show new password",
+      "confirm": "Show repeated password"
+    },
+    "hideOf": {
+      "currentPassword": "Hide current password",
+      "newPassword": "Hide new password",
+      "confirm": "Hide repeated password"
+    },
+    "unsaved": "This page has changes that are not saved. They will be lost if you change the password. Close this window and save them first."
   },
   "Account": {
     "title": "My account",
-    "description": "Account details and account deletion.",
-    "intro": "The account you are signed in with, and the option to delete it.",
+    "description": "Account details, password change and account deletion.",
+    "intro": "The account you are signed in with. Here you can change the password or delete the account.",
     "name": "Name",
     "contact": "Email or phone",
     "deleteTitle": "Delete the account",
@@ -278,6 +287,35 @@
       "CERAMIC": "Ceramic",
       "RESIN": "Resin",
       "NATURAL_STONE": "Natural stone",
+      "BRONZE": "Bronze",
+      "CUPRONICKEL": "Cupronickel",
+      "COBALT_CHROME": "Cobalt chrome",
+      "IRON": "Iron",
+      "ROSE_GOLD_PLATED": "Rose gold plated",
+      "RHODIUM_PLATED": "Rhodium plated",
+      "AGATE": "Agate",
+      "AMETHYST": "Amethyst",
+      "TURQUOISE": "Turquoise",
+      "LAPIS_LAZULI": "Lapis lazuli",
+      "MALACHITE": "Malachite",
+      "JADE": "Jade",
+      "ONYX": "Onyx",
+      "QUARTZ": "Quartz",
+      "TIGER_EYE": "Tiger's eye",
+      "HEMATITE": "Hematite",
+      "MOONSTONE": "Moonstone",
+      "PEARL": "Pearl",
+      "MOTHER_OF_PEARL": "Mother of pearl",
+      "AMBER": "Amber",
+      "SHELL": "Shell",
+      "FAUX_LEATHER": "Faux leather",
+      "SILK": "Silk",
+      "CORD": "Cord",
+      "CRYSTAL": "Crystal",
+      "FAUX_PEARL": "Imitation pearl",
+      "ENAMEL": "Enamel",
+      "POLYMER_CLAY": "Polymer clay",
+      "SILICONE": "Silicone",
       "OTHER": "Fashion jewelry"
     },
     "fashionSpecs": "{material}",
@@ -300,13 +338,56 @@
       "CERAMIC": "Ceramic",
       "RESIN": "Resin",
       "NATURAL_STONE": "Natural stone",
+      "BRONZE": "Bronze",
+      "CUPRONICKEL": "Cupronickel",
+      "COBALT_CHROME": "Cobalt chrome",
+      "IRON": "Iron",
+      "ROSE_GOLD_PLATED": "Rose gold plated",
+      "RHODIUM_PLATED": "Rhodium plated",
+      "AGATE": "Agate",
+      "AMETHYST": "Amethyst",
+      "TURQUOISE": "Turquoise",
+      "LAPIS_LAZULI": "Lapis lazuli",
+      "MALACHITE": "Malachite",
+      "JADE": "Jade",
+      "ONYX": "Onyx",
+      "QUARTZ": "Quartz",
+      "TIGER_EYE": "Tiger's eye",
+      "HEMATITE": "Hematite",
+      "MOONSTONE": "Moonstone",
+      "PEARL": "Pearl",
+      "MOTHER_OF_PEARL": "Mother of pearl",
+      "AMBER": "Amber",
+      "SHELL": "Shell",
+      "FAUX_LEATHER": "Faux leather",
+      "SILK": "Silk",
+      "CORD": "Cord",
+      "CRYSTAL": "Crystal",
+      "FAUX_PEARL": "Imitation pearl",
+      "ENAMEL": "Enamel",
+      "POLYMER_CLAY": "Polymer clay",
+      "SILICONE": "Silicone",
       "OTHER": "Other material"
+    },
+    "materialSearch": "Search materials",
+    "materialNone": "No such material.",
+    "materialGroups": "All groups",
+    "materialGroup": {
+      "PRECIOUS": "Precious metal",
+      "METAL": "Metal",
+      "PLATED": "Plated metal",
+      "STONE": "Stone",
+      "ORGANIC": "Organic material",
+      "FABRIC": "Leather and textile",
+      "MANMADE": "Glass, ceramic and man-made",
+      "OTHER": "Other"
     },
     "cartAdd": "Add to cart",
     "cartRemove": "Remove from cart",
     "cartFull": "The cart holds up to 100 items. Remove one to add another.",
     "cartOpen": "View cart",
-    "cartAdded": "Added to the cart."
+    "cartAdded": "Added to the cart.",
+    "askPrice": "Ask for the price"
   },
   "Catalog": {
     "title": "Catalog",
@@ -320,6 +401,7 @@
     "store": "Store",
     "storeSearch": "Search stores",
     "metal": "Metal",
+    "material": "Fashion jewellery material",
     "any": "Any",
     "fineness": "Fineness",
     "finenessHint": "Fineness is the share of pure metal: 585 means 58.5% gold.",
@@ -519,12 +601,16 @@
       "reasons": {
         "WRONG_INFO": "Wrong details",
         "FAKE": "May be counterfeit",
-        "PRICE": "Price is off",
+        "WRONG_PRICE": "Price is off",
+        "OFFENSIVE": "Offensive content",
         "OTHER": "Other"
       },
       "details": "Details (optional)",
       "submit": "Send",
-      "unavailable": "Sending reports will be available soon. Nothing is sent yet."
+      "sending": "Sending",
+      "sent": "Your report has been sent. The team will check the product.",
+      "rateLimited": "Too many reports in a short time. Please try again a little later.",
+      "failed": "Your report could not be sent. Your text is still here, please try again shortly."
     },
     "howWeVerify": "How we verify",
     "recentlyViewed": "Recently viewed",
@@ -807,6 +893,12 @@
         "GOLD": "gold",
         "SILVER": "silver",
         "DIAMOND": "diamond"
+      },
+      "sell": {
+        "contact": "To sell to the store, contact:",
+        "callOf": "Call {store}",
+        "whatsappOf": "WhatsApp {store}",
+        "message": "Hello! I found {store} on Jeparla. I would like to sell jewelry. Do you buy it?"
       }
     },
     "repairPage": {
@@ -882,11 +974,11 @@
       },
       "sell": {
         "q": "How do I list my store's catalog?",
-        "a": "Apply through Open a store: account, store details, documents and an optional first product. After the store is checked you add products from your dashboard; each product is reviewed before it appears in the catalog."
+        "a": "Apply through Open a store: first the account, then the store details. You send documents from the last screen of the sign-up or later from your dashboard. After the store is checked you add products from your dashboard; each product is reviewed before it appears in the catalog."
       },
       "documents": {
         "q": "How do I upload documents?",
-        "a": "Upload them as PDF, JPG or PNG in the Documents step of the sign-up, or later from your dashboard. Documents are kept in private storage and only the checking team looks at them. Gold, silver and diamond sellers go through a document check; bijouterie sellers are not asked for certificates."
+        "a": "Upload them as PDF, JPG or PNG on the last screen of the sign-up, or later from your dashboard. Documents are kept in private storage and only the checking team looks at them. Gold, silver and diamond sellers go through a document check; bijouterie sellers are not asked for certificates."
       },
       "verified": {
         "q": "What does verification mean?",
@@ -914,6 +1006,8 @@
     "title": "Categories",
     "description": "Jewelry categories: rings, earrings, necklaces, bracelets and more.",
     "intro": "Pick a category, then filter by metal, fineness, weight and price.",
+    "materialsTitle": "By material",
+    "materialsIntro": "Materials with products in the catalogue. Plated metal does not count as gold or silver.",
     "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
     "categoryDescription": "{name}: gold, silver and diamond pieces from jewelry stores in Azerbaijan, with fineness, weight and price.",
     "breadcrumb": "Breadcrumb",
@@ -938,6 +1032,20 @@
         "q": "How do I buy a piece I like?",
         "a": "Use the WhatsApp button on the product page; the message includes the product name, code and link. The purchase is agreed directly with the store."
       }
+    }
+  },
+  "Materials": {
+    "title": "{name}: jewellery and bijouterie",
+    "titlePrecious": "{name} jewellery",
+    "description": {
+      "PRECIOUS": "{name}: jewellery from stores in Azerbaijan, with fineness, weight and price.",
+      "METAL": "{name}: bijouterie from stores in Azerbaijan, with prices and photos. It is not a precious metal with a fineness.",
+      "PLATED": "{name}: bijouterie covered with a thin layer. Such a piece does not count as gold or silver and has no fineness.",
+      "STONE": "{name}: bijouterie whose seller names this stone as the main material. Gold and silver pieces set with stones are on the page of their metal.",
+      "ORGANIC": "{name}: bijouterie whose seller names this as the main material. Gold and silver pieces decorated with it are on the page of their metal.",
+      "FABRIC": "{name}: bracelets, necklaces and other bijouterie made of this material, with prices and photos.",
+      "MANMADE": "{name}: bijouterie from stores in Azerbaijan, with prices and photos. This material does not count as a natural stone or a natural pearl.",
+      "OTHER": "{name}: bijouterie from stores in Azerbaijan."
     }
   },
   "SizeGuide": {
@@ -1168,6 +1276,7 @@
     "browse": "Browse the catalog",
     "clearAll": "Clear all",
     "deviceNote": "The list is kept in this browser. When you are signed in it is also kept in your account and shows on your other devices.",
+    "gone": "{count, plural, one {# product is} other {# products are}} no longer on sale and left the list.",
     "favoritesEmptyTitle": "No favorites yet",
     "favoritesEmptyText": "Tap the heart on a product card and it will show up here.",
     "favoritesCount": "{count, plural, one {# product} other {# products}}",
@@ -1319,7 +1428,9 @@
       "text": "Please confirm your e-mail address: we sent you a link.",
       "detail": "Your account already works in full. A confirmed address is where password reset links and notices reliably reach you."
     },
-    "recoveryDemo": "Demo mode: no e-mail is sent and no password is changed."
+    "recoveryDemo": "Demo mode: no e-mail is sent and no password is changed.",
+    "showConfirm": "Show repeated password",
+    "hideConfirm": "Hide repeated password"
   },
   "Sell": {
     "title": "Join as a seller",
@@ -1381,7 +1492,6 @@
       "tooBig": "{name}: the file is larger than {max} MB.",
       "tooMany": "You can add at most {max} files.",
       "later": "After you choose a file, you confirm the declaration and send it. You can also upload documents later from your dashboard, but the check does not start without them.",
-      "fashion": "A store that sells bijouterie and handmade pieces needs no documents. Only the Jeparla team checks the store; the \"Documents checked\" badge is not shown.",
       "mixed": "Documents are needed only for precious metal and stone products.",
       "demo": "In demo mode files are not sent anywhere."
     },
@@ -1453,7 +1563,7 @@
     },
     "models": {
       "title": "Choose your models",
-      "hint": "Your product photos are prepared on the models you choose. Pick as many as you like; you can change them later in your cabinet.",
+      "hint": "The models are made with AI. Your product photos are prepared with AI on the models you choose. Pick as many as you like; you can change them later in your cabinet.",
       "optional": "Optional"
     }
   },
@@ -1668,12 +1778,22 @@
       "colActions": "Actions",
       "edit": "Edit",
       "editNamed": "Edit {name}",
-      "deactivate": "Deactivate",
-      "activate": "Activate",
+      "deactivate": "Hide",
+      "activate": "Show",
       "toggleNamed": "{action}: {name}",
       "toggled": {
-        "INACTIVE": "{name} is inactive: it is hidden from the catalog.",
-        "APPROVED": "{name} is live again."
+        "INACTIVE": "{name} is hidden: it is not shown on the site.",
+        "APPROVED": "{name} is shown on the site again."
+      },
+      "delete": {
+        "button": "Delete",
+        "named": "Delete: {name}",
+        "title": "Delete “{name}”?",
+        "text": "The product leaves the site and cannot be brought back. To take it off for a while, hide it instead.",
+        "cancel": "Cancel",
+        "confirm": "Delete product",
+        "done": "{name} was deleted.",
+        "failed": "The product was not deleted. Try again."
       },
       "toggleFailed": "The status did not change. Try again.",
       "variants": "{count, plural, one {# variant} other {# variants}}",
@@ -2255,14 +2375,18 @@
       },
       "storeModels": {
         "title": "Your store's models",
-        "hint": "Your product photos are prepared on the models you choose. Pick as many as you like: several models take turns across your products.",
+        "hint": "The models are made with AI. Your product photos are prepared with AI on the models you choose; a photo made in AI Studio is added to a product only after you approve it. Pick as many as you like: several models take turns across your products.",
         "save": "Save models",
         "saved": "Your store's models were saved.",
         "errors": {
           "store_models": "Pick each model only once.",
           "model_inactive": "A picked model is no longer offered. Choose another model.",
           "server": "That did not work. Try again in a moment.",
-          "unsaved": "The models you picked were not saved. Save them again."
+          "unsaved": "The models you picked were not saved. Save them again.",
+          "sessionExpired": "Your session has expired. Sign in again.",
+          "rateLimited": "Too many attempts in a short time. Try again a little later.",
+          "unavailable": "The server is not answering right now. Try again a little later.",
+          "network": "Could not connect. Check your internet and try again."
         },
         "picker": {
           "count": "Picked: {count} / {total}",
@@ -3020,7 +3144,10 @@
         "confirm": "Checked, confirm",
         "done": "{store}: tax ID confirmed",
         "count": "Tax IDs to check: {count}"
-      }
+      },
+      "taxIdChangedSeen": "Changed, checked: {date}",
+      "manager": "Manager: {name}",
+      "branches": "Branches ({count})"
     },
     "storeStatus": {
       "ALL": "All",
@@ -3070,7 +3197,8 @@
       "viewFailed": "The document did not open. Try again.",
       "owner": "Owner",
       "contact": "Contact",
-      "taxId": "Tax ID"
+      "taxId": "Tax ID",
+      "taxIdChanged": "The VÖEN changed on {date}. Compare the document with the new number."
     },
     "checkStatus": {
       "ALL": "All",
@@ -3353,7 +3481,9 @@
       "colTime": "Time",
       "colAction": "Action",
       "colTarget": "Item",
-      "colActor": "Admin"
+      "colActor": "Admin",
+      "taxId": "VÖEN: {from} → {to}",
+      "noTaxId": "none"
     },
     "prices": {
       "title": "Metal prices",
@@ -3488,6 +3618,7 @@
       "SAMPLE_STORE_CREATED": "Sample store created",
       "SAMPLE_STORE_OPENED": "Sample page opened on the site",
       "SAMPLE_STORE_HIDDEN": "Sample page hidden",
+      "SAMPLE_PRODUCT_DELETED": "Sample product deleted",
       "SAMPLE_PRODUCT_SHOWN": "Sample product shown on its page",
       "SAMPLE_PRODUCT_HIDDEN": "Sample product hidden",
       "SAMPLE_STORE_DELETED": "Sample store deleted",
@@ -3776,7 +3907,7 @@
     },
     "samples": {
       "title": "Sample stores",
-      "intro": "Pages we prepare for a store before it joins. Every page is marked as a sample and kept out of search engines.",
+      "intro": "Pages we prepare for stores before they join. On the site they look like any other store page, say that the store has not confirmed them yet and are kept out of search engines.",
       "open": "Open on the site",
       "hide": "Hide",
       "remove": "Delete forever",
@@ -3811,7 +3942,7 @@
       "claimed": "Joined: {store}, {date}",
       "claimPhone": "Account number: {phone}.",
       "samePhone": "Same as the number of the page, but not confirmed: write to that number before you approve the store.",
-      "otherPhone": "Different from the number of the page: check before you approve.",
+      "otherPhone": "Different from the number of the page: write to the number of the page before you approve the store.",
       "toApproval": "Go to approval",
       "request": {
         "OWNER": "\"This is my store\" request",
@@ -3819,7 +3950,7 @@
       },
       "requestDone": "Done",
       "requestClosed": "The request is closed.",
-      "empty": "No sample stores yet. Choose a package above.",
+      "empty": "No prepared pages yet. Add a store above.",
       "add": "Create a sample store",
       "addText": "Products and photos are added later with a package.",
       "save": "Save",
@@ -3837,45 +3968,6 @@
         "FASHION": "Bijouterie, handmade",
         "MIXED": "Both"
       },
-      "import": {
-        "title": "Import a package",
-        "text": "Choose the folder with stores.csv, products.csv, images and videos. You see what would change first. The same package again makes no duplicates.",
-        "choose": "Choose folder",
-        "reading": "Reading the package",
-        "preview": "Stores in the package",
-        "save": "Import",
-        "progress": "Uploading files: {done} / {total}",
-        "done": "The package is imported. Check the pages and open them on the site.",
-        "nothing": "No changes: this package is already imported.",
-        "filesFailed": "{count} files were not uploaded. Choose the same folder again: only the missing ones are sent.",
-        "state": {
-          "NEW": "New",
-          "CHANGED": "Changed",
-          "SAME": "Same",
-          "CLAIMED": "The store has joined, left as is",
-          "FAILED": "Has errors"
-        },
-        "counts": "{products} products: {created} new, {changed} changed. To upload: photos {photos}, videos {videos}.",
-        "gaps": "Unknown: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
-        "waiting": "Products waiting for a photo: {count}. They are not uploaded.",
-        "problem": "{ref} {field}: {what}",
-        "codes": {
-          "required": "is empty",
-          "tooLong": "is too long",
-          "invalid": "cannot be read",
-          "unknown": "is not a known value",
-          "taken": "a store already has this address",
-          "duplicate": "is repeated",
-          "missing": "the file is not in the folder"
-        },
-        "errors": {
-          "noFiles": "stores.csv and products.csv are not in the folder.",
-          "noStores": "stores.csv is empty.",
-          "unknownStore": "products.csv names a store that is not in stores.csv.",
-          "unreadable": "The package could not be read."
-        },
-        "hidden": "{count, plural, one {# product that was on the page is hidden.} other {# products that were on the page are hidden.}}"
-      },
       "products": "Products: {count}{hidden, plural, =0 {} other {, hidden: #}}",
       "showProduct": "Show",
       "hideProduct": "Hide",
@@ -3885,6 +3977,73 @@
         "ADMIN": "Hidden by an admin",
         "WAITING": "Waits for a new photo, not on the page",
         "NO_PHOTO": "No photo, not on the page"
+      },
+      "intake": {
+        "title": "Add a store",
+        "text": "Choose the store's PDF catalog, its folder or its photos. The details and products are read automatically and the page opens on the site at once. You can choose a folder with several stores.",
+        "files": "Choose a PDF or photos",
+        "folder": "Choose a folder",
+        "reading": "Reading: {name}",
+        "saving": "{name}: uploading files, {done} / {total}",
+        "stay": "Keep this page open until it is done.",
+        "ask": {
+          "NAME": "The store's name was not found. What is it?",
+          "UNSURE": "{name} is on the list, but with other contact details. Is it the same store?",
+          "JOINED_NAME": "A store called {name} has already joined the site. Is this a different store?"
+        },
+        "name": "Store name",
+        "go": "Continue",
+        "same": "The same store",
+        "other": "A different store",
+        "skip": "Do not upload",
+        "results": "Result",
+        "opened": "Open on the site",
+        "updated": "Updated",
+        "hiddenPage": "The page is hidden and not on the site",
+        "view": "View the page",
+        "added": "Products added: {count}. Products in this upload: {all}.",
+        "noContact": "No contact was found, so buyers cannot write to the store. Add WhatsApp or Instagram.",
+        "gaps": "To ask the store: material {metal}, fineness {fineness}, weight {weight}, price {price}.",
+        "filesFailed": "{count, plural, one {# file was} other {# files were}} not uploaded. Choose the same files again: nothing is added twice.",
+        "notesTitle": "Not read or left out ({count})",
+        "notes": {
+          "smallPhoto": "The photo is too small and was left out: {what}",
+          "unclearPage": "It is not clear which details belong to which photo, so the values are empty: page {what}",
+          "noPhoto": "No photo, not added: {what}",
+          "unplaced": "It is not clear which product this belongs to: {what}",
+          "badFile": "Could not be read: {what}",
+          "badVideo": "The video was left out: {what}",
+          "tooMany": "Too many, only the first ones were taken: {what}",
+          "badValue": "The value could not be read and is empty: {what}",
+          "otherPdf": "This PDF was not read, other files were used: {what}"
+        },
+        "edit": "Edit",
+        "save": "Save",
+        "saved": "Changes saved.",
+        "storeInfo": "Store",
+        "undo": "Undo this upload",
+        "undone": "{name}: the upload was undone.",
+        "undoFailed": "The upload could not be fully undone. Try again.",
+        "fields": {
+          "nameAz": "Name (Azerbaijani)",
+          "category": "Category",
+          "metal": "Metal",
+          "material": "Material",
+          "fineness": "Fineness",
+          "weightGrams": "Weight, grams",
+          "size": "Size",
+          "price": "Price, AZN"
+        },
+        "unknown": "Unknown",
+        "failed": "{name}: not uploaded. {why}",
+        "errors": {
+          "empty": "No photo or PDF was found.",
+          "noProducts": "No product was found.",
+          "joined": "This store has already joined the site and manages its own products.",
+          "cell": "The value does not fit: {what}",
+          "unreadable": "The file could not be read.",
+          "package": "The package is incomplete: stores.csv and products.csv are needed."
+        }
       }
     },
     "chats": {
@@ -3909,6 +4068,7 @@
       "page": "Page {page} / {total}",
       "prev": "Previous",
       "next": "Next",
+      "pick": "Choose a conversation on the left to read it.",
       "tabs": "Kinds of chats",
       "productsTab": "Product chats",
       "team": {
@@ -4411,6 +4571,7 @@
     "admin": {
       "report": "Last 3 months",
       "reportHint": "A customer counts only when both the store and the buyer confirmed. One-sided confirmations are shown separately.",
+      "contactsHint": "Contacts are clicks on the WhatsApp button on the store's product pages and in the cart. They are not customers. The WhatsApp button on the store page and calls are not counted. The source is counted from visits through the store's shared links.",
       "period": "{from} - {to}",
       "noStores": "No store takes promo codes yet.",
       "store": "Store",
@@ -4418,6 +4579,9 @@
       "storeOnly": "Store only",
       "customerOnly": "Customer only",
       "viaInfluencer": "Via influencer",
+      "contacts": "Contacts",
+      "sources": "Came from",
+      "sourceValue": "{source}: {count}",
       "uses": "Sales",
       "noUses": "No promo code sales yet.",
       "customer": "Customer",
@@ -4468,15 +4632,16 @@
     "input": {
       "label": "Message",
       "placeholder": "Write a message",
-      "caption": "Write the details: fineness, weight, price",
-      "captionFashion": "Write the details: material, price",
+      "caption": "Fineness, weight, price",
+      "captionFashion": "Material, price",
       "send": "Send",
       "photos": "Choose photos",
       "camera": "Take a photo",
       "remove": "Remove photo {n}",
       "preparing": "Preparing the photo",
       "unreadable": "{count, plural, one {One photo} other {# photos}} could not be opened. Send JPEG, PNG or WebP.",
-      "tooMany": "Send up to {max} photos at a time."
+      "tooMany": "Send up to {max} photos at a time.",
+      "drop": "Drop the photos here"
     },
     "photo": {
       "alt": "Photo {n}",
@@ -4702,7 +4867,8 @@
         "name": "Your first and last name?",
         "phoneHint": "The store's number we had when we prepared the page: {number}.",
         "linkGone": "This link no longer works. Ask us for a new one, or open your store without it: the products we prepared will not come with it."
-      }
+      },
+      "aside": "Store details"
     },
     "readBy": "The Jeparla team can read this chat too.",
     "privacy": "Privacy policy",
@@ -4721,29 +4887,20 @@
       "goOn": "Continue",
       "noted": "Noted",
       "list": "Before sending: {ready, plural, one {# product} other {# products}} complete, {rest, plural, other {#}} unfinished."
+    },
+    "aside": {
+      "title": "Your products",
+      "empty": "The products you send will appear here."
     }
   },
   "Samples": {
-    "badge": "Sample",
-    "notice": "Sample: Jeparla made this page from the store's Instagram posts. The store has not joined yet.",
-    "notJoined": "The store has not joined yet",
-    "storesTitle": "Sample pages",
-    "productsTitle": "Products from sample pages",
-    "allStores": "All sample pages",
+    "source": "The store has not confirmed this yet. The information comes from its Instagram page.",
+    "message": "Hello! I am interested in this item on Jeparla: {product}",
+    "piece": "{name}. {url}",
     "instagram": "Instagram page",
-    "photosOf": "{name}: photos",
     "photo": "{name}, photo {number}",
-    "size": "size {size}",
     "priceSource": "Price from an Instagram post, {date}",
-    "askStore": "To be confirmed with the store: {what}",
-    "gap": {
-      "material": "material",
-      "fineness": "fineness",
-      "weight": "weight",
-      "price": "price"
-    },
     "post": "Instagram post",
-    "postOf": "Instagram post: {name}",
     "request": {
       "OWNER": {
         "button": "This is my store",
@@ -4764,7 +4921,9 @@
         "network": "No internet connection. Try again.",
         "server": "It could not be sent. Try again in a moment."
       }
-    }
+    },
+    "sourceOwn": "The store has not confirmed this page yet.",
+    "priceOwn": "Check the price with the store."
   },
   "TeamChat": {
     "title": "Jeparla team",

@@ -34,6 +34,12 @@ public interface ObjectStorage {
      */
     PresignedUpload presignStagedUpload(String key, String contentType, long sizeBytes, Duration ttl);
 
+    /**
+     * Stages a file the API took out of an upload (a photo of an admin's catalog PDF): it waits for the same check as
+     * one the browser sent, and is cleaned up the same way when nobody attaches it.
+     */
+    void putStaged(String key, byte[] bytes, String contentType);
+
     /** Size, content type and ETag of a staged upload, or empty when there is none. */
     Optional<StoredObject> headStaged(String key);
 
@@ -114,6 +120,11 @@ public interface ObjectStorage {
 
     /** Size, type and ETag of a private object (a draft photo becoming a product photo, #109), or empty. */
     Optional<StoredObject> headPrivate(String key);
+
+    /** Size, type and ETag of a public object (a sample photo becoming a product photo, #646), or empty. */
+    default Optional<StoredObject> headPublic(String key) {
+        return Optional.empty();
+    }
 
     /**
      * A private object (a draft photo, #398) to check it before it becomes public; empty when it does not exist, is

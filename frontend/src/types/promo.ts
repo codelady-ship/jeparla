@@ -56,6 +56,10 @@ export type PromoReport = {
     storeOnly: number;
     customerOnly: number;
     viaInfluencer: number;
+    /** WhatsApp clicks on the store's products: contacts, not customers (#440). */
+    contacts: number;
+    /** Visits through shared links, most first; the names are under Merchant.share.sources. */
+    sources: { source: string; visits: number }[];
   }[];
 };
 

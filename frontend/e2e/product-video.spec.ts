@@ -1,5 +1,12 @@
 import type { Page } from "@playwright/test";
-import { expect, expectNoA11yViolations, isPhone, test, waitForHydration } from "./fixtures";
+import {
+  allowRefusedFiles,
+  expect,
+  expectNoA11yViolations,
+  isPhone,
+  test,
+  waitForHydration,
+} from "./fixtures";
 
 /**
  * The short product video (#117). Sample product 2 has one (a free stock clip, docs/credits.md);
@@ -161,5 +168,24 @@ test.describe("product video", () => {
     await expect(card.getByText("Video var")).toBeAttached();
     await expect(page.locator("video, source")).toHaveCount(0);
     expect(requests).toEqual([]);
+  });
+});
+
+test.describe("without the player's code (#555)", () => {
+  // Files that the service worker asks for do not pass page.route.
+  test.use({ serviceWorkers: "block" });
+
+  test("the product page stays and the video can be tried again", async ({ page }) => {
+    allowRefusedFiles();
+    await page.goto(WITH_VIDEO, { waitUntil: "networkidle" });
+    await showVideoFrame(page);
+    const play = page.getByRole("button", { name: PLAY }).filter({ visible: true }).first();
+    await waitForHydration(play);
+    await page.route(/\.js(\?|$)/, (route) => route.abort());
+    await play.click();
+    await page.waitForTimeout(1500);
+    await expect(play).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: /WhatsApp/ }).first()).toBeAttached();
   });
 });

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const RETRY_AFTER_MS = 800;
 
@@ -29,4 +29,13 @@ export function useChunk<T>(load: () => Promise<T>) {
     return false;
   }, [load]);
   return { chunk, request };
+}
+
+/** Code that loads by itself once `wanted`; null until it is there, so without it only this block is missing. */
+export function useOwnChunk<T>(load: () => Promise<T>, wanted = true): T | null {
+  const { chunk, request } = useChunk(load);
+  useEffect(() => {
+    if (wanted) void request();
+  }, [wanted, request]);
+  return chunk;
 }

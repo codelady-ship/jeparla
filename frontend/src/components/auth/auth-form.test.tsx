@@ -26,6 +26,8 @@ it("a sign-in drops the pages the router keeps of whoever was here before (#648)
         pending: "Wait",
         showPassword: "Show",
         hidePassword: "Hide",
+        showConfirm: "Show again",
+        hideConfirm: "Hide again",
       }}
     />,
   );

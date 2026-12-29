@@ -1,9 +1,9 @@
 "use client";
 
 import { UserRound } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth/client";
 import { useChunk } from "@/lib/use-chunk";
 
@@ -18,7 +18,10 @@ export type AccountLabels = {
 
 const load = () => import("./signed-in-menu");
 
-/** Guest: link to /login. Signed in: menu with the role's home and sign-out. */
+/**
+ * Guest: link to /login. Signed in: menu with the role's home and sign-out. Until the menu's code is
+ * there, a press asks for it again and opens it, or goes to the account page (#556).
+ */
 export function AccountMenu({ labels }: { labels: AccountLabels }) {
   const state = useSession();
   const icon = buttonVariants({ variant: "ghost", size: "icon" });
@@ -28,12 +31,34 @@ export function AccountMenu({ labels }: { labels: AccountLabels }) {
   useEffect(() => {
     if (signedIn) void request();
   }, [signedIn, request]);
-  const login = (
-    <Link href="/login" prefetch={false} className={icon} aria-label={labels.login}>
-      <UserRound aria-hidden />
-    </Link>
-  );
-  if (!session || !chunk) return login;
+  const router = useRouter();
+  const [pressed, setPressed] = useState(false);
+  if (!session)
+    return (
+      <Link href="/login" prefetch={false} className={icon} aria-label={labels.login}>
+        <UserRound aria-hidden />
+      </Link>
+    );
+  if (!chunk)
+    return (
+      <Link
+        href="/account"
+        prefetch={false}
+        className={icon}
+        aria-label={labels.account}
+        onClick={async (e) => {
+          // A new tab is the browser's business.
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          setPressed(true);
+          if (await request()) return;
+          setPressed(false);
+          router.push("/account");
+        }}
+      >
+        <UserRound aria-hidden />
+      </Link>
+    );
   const SignedInMenu = chunk.default;
-  return <SignedInMenu session={session} labels={labels} />;
+  return <SignedInMenu session={session} labels={labels} defaultOpen={pressed} />;
 }

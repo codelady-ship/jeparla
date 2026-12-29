@@ -1,19 +1,32 @@
 import { ArrowLeft } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
 import { SamplesPanel } from "@/components/admin/samples-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { adminContext } from "@/lib/admin/server";
+import { api as publicApi } from "@/lib/api";
+import { chatOptions } from "@/lib/merchant/chat/options";
 
 export const generateMetadata = () => adminMetadata("samples");
 
 async function Panel() {
   const { api } = await adminContext();
+  const [samples, categories, finenesses, locale, material] = await Promise.all([
+    api.sampleStores(),
+    publicApi.listCategories(),
+    publicApi.listFinenesses(),
+    getLocale(),
+    getTranslations("Product.material"),
+  ]);
   return (
     <AdminIntl>
-      <SamplesPanel samples={await api.sampleStores()} />
+      <SamplesPanel
+        samples={samples}
+        // A page may hold any piece: what the store sells is read from its products.
+        options={chatOptions("MIXED", categories, finenesses, locale, material)}
+      />
     </AdminIntl>
   );
 }

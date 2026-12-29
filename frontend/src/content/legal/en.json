@@ -23,6 +23,7 @@
           "Sign-in session: a signed session token and the hash of a refresh token. Purpose: so you do not have to sign in on every page.",
           "Email verification and password reset links: only the hash of the link and its expiry. Purpose: the link works once and only for you.",
           "Store details: the store's name, city, address, WhatsApp and phone number, social link, opening hours, map point, logo, legal form, VOEN (tax ID) and, if the seller gives them, the registered name, the name and number of the repair contact, the name of the manager at the main address, and the branches' names, addresses and managers' names and numbers. Purpose: to show the store in the catalog, to verify it and to tell buyers who sells (Law on Electronic Commerce). These details are public on the store page; the VOEN and legal form are shown only together with the registered name, once the seller gives it.",
+          "Stores that have not joined yet: for some jewelry stores Jeparla prepares a page from their public Instagram page: name, city, address, WhatsApp number, and the product photos, descriptions and prices in their posts. Purpose: to show the store in the catalog and to invite it to join. The page says that the store has not confirmed it yet and is kept out of search engines; when the store asks for its removal with the \"Remove this page\" button, we delete the page and its photos.",
           "Verification documents (registration, VOEN, assay document, lab report): the file, its SHA-256 hash and the review decision. Purpose: to verify the seller and the product details. Files stay in private storage; only the verification team opens them through a short-lived link, and every view is logged.",
           "Seller declaration: the text confirmed before every document upload, its version and language, the time, the IP address and the name and contact of the person who confirmed it. Purpose: to prove who submitted a document and under which declaration.",
           "Acceptance of the code of conduct and the Seller terms: the version of the code and of the terms, the date and the account that accepted them.",
@@ -32,9 +33,9 @@
           "WhatsApp button clicks: only a daily count per product. Who clicked is not stored.",
           "Abuse protection: counters per IP address or account (for example sign-in attempts). Each counter is deleted when its period ends; the longest is 30 days.",
           "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted.",
-          "The chat in which a seller adds products on Jeparla: the texts written, the photos sent, the bot's answers and the unfinished products. Purpose: to keep the chat after a sign-out and on another device, and to help the seller. The seller and the Jeparla team can read it; every time the team opens it is written to the audit log. Long numbers such as phone, tax ID and card numbers are hidden before the chat is saved, and no password is kept in it.",
+          "The chat in which a seller adds products on Jeparla: the texts written, the photos sent, the bot's answers and the unfinished products. Purpose: to keep the chat after a sign-out and on another device, and to help the seller. The seller and the Jeparla team can read it; every chat the team opens is written to the audit log (the list and the search are not). Long numbers such as phone, tax ID and card numbers are hidden before the chat is saved, and we never ask for a password in this chat.",
           "Chat with the Jeparla team: your messages, the product link if you attach one, the team's answers; without an account also your name and the phone number or email address you give. Purpose: to answer you. Only you and the Jeparla team can read it; every time the team opens it is written to the audit log. Text recognised as a password, a one-time code or a card number is replaced by stars before it is stored.",
-          "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name."
+          "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name. If the code was used, only a keyed hash of the number, which cannot be turned back, is kept for 3 years so that the same number does not get a second code."
         ]
       },
       "notCollected": {
@@ -87,11 +88,13 @@
           "Names of the repair contact and managers, numbers of the repair contact and branches: until the seller removes them from the profile or the cooperation with the store ends.",
           "The seller's product chat: until the store is deleted; it is deleted together with the store.",
           "Chat with the Jeparla team: with an account until the account is deleted, without one for 1 year after the last message. You can ask for it to be deleted at any time, in that chat or at the address below.",
+          "A page we prepared for a store that has not joined (its name, number, address and products from its public Instagram page): until the store asks to remove it or we delete it. After the store takes the page over and is approved: 90 days. The number of a person who sent a request about the page is deleted when the request is handled.",
           "Approved verification documents: 3 years after the cooperation with the store ends.",
           "A rejected ordinary document (unreadable, expired and so on): 90 days after the decision.",
           "Seller declaration: never deleted, as it is evidence. Its IP address and the name and contact of the person who confirmed it are pseudonymised 7 years after the later of the store's last declaration and the end of the cooperation: the IP is deleted and the name and contact are replaced by a keyed hash that cannot be turned back.",
           "Audit log: 7 years; in entries about a declaration the name and IP are pseudonymised in the same way.",
           "Reports: 3 years after the decision. When an account is deleted, the link between its reports and the account is removed at once.",
+          "Keyed hash of the number of a used promo code: 3 years after the account is deleted. Nothing stays of the number of an unused code.",
           "Encrypted backups: 14 days.",
           "Abuse counters: for their own period, at most 30 days.",
           "Exception: data related to a court case, an investigation or a request of a state authority (\"legal hold\") is kept until the matter is closed and is not changed during that time."
@@ -134,9 +137,7 @@
       },
       "contact": {
         "heading": "Contact",
-        "paragraphs": [
-          "For privacy, personal data and account deletion requests:"
-        ]
+        "paragraphs": ["For privacy, personal data and account deletion requests:"]
       }
     }
   },
@@ -237,9 +238,7 @@
       },
       "contact": {
         "heading": "Contact",
-        "paragraphs": [
-          "For questions, complaints and legal requests:"
-        ]
+        "paragraphs": ["For questions, complaints and legal requests:"]
       }
     }
   },
@@ -338,9 +337,7 @@
       },
       "contact": {
         "heading": "Contact",
-        "paragraphs": [
-          "For seller questions, appeals and closing a store:"
-        ]
+        "paragraphs": ["For seller questions, appeals and closing a store:"]
       }
     }
   },
@@ -361,9 +358,7 @@
       },
       "storage": {
         "heading": "Browser storage (localStorage)",
-        "paragraphs": [
-          "This data stays only on your device and is not sent to the server:"
-        ],
+        "paragraphs": ["This data stays only on your device and is not sent to the server:"],
         "items": [
           "Favorites and the comparison list.",
           "Recent searches.",

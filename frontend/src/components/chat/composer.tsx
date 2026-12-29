@@ -2,7 +2,7 @@
 
 import { Camera, ImagePlus, Loader2, SendHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DRAFT_PHOTO_TYPES } from "@/lib/merchant/bulk";
 import { MESSAGE_MAX } from "@/lib/merchant/chat/understand";
@@ -53,13 +53,15 @@ export function Composer({
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [reading, setReading] = useState(0);
   const [problem, setProblem] = useState("");
+  const [over, setOver] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const problemId = useId();
   const filled = text.trim() !== "" || photos.length > 0;
 
-  async function pick(list: FileList | null, kind: PickedPhoto["kind"]) {
+  async function pick(list: Iterable<File> | null, kind: PickedPhoto["kind"]) {
     const files = [...(list ?? [])];
     if (files.length === 0) return;
     const room = Math.max(0, MAX_AT_ONCE - photos.length - reading);
@@ -75,6 +77,36 @@ export function Composer({
     area.current?.focus();
   }
 
+  // Photos dropped anywhere on the chat; without this the browser would leave the page to open the file.
+  const drop = useEffectEvent((files: FileList) => void pick(files, "PHOTO"));
+  useEffect(() => {
+    const page = form.current?.closest<HTMLElement>("[data-chat-page]") ?? form.current;
+    if (!page || !withPhotos) return;
+    const withFiles = (e: DragEvent) => e.dataTransfer?.types.includes("Files") ?? false;
+    const onOver = (e: DragEvent) => {
+      if (!withFiles(e)) return;
+      e.preventDefault();
+      setOver(true);
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!page.contains(e.relatedTarget as Node | null)) setOver(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!withFiles(e)) return;
+      e.preventDefault();
+      setOver(false);
+      drop(e.dataTransfer!.files);
+    };
+    page.addEventListener("dragover", onOver);
+    page.addEventListener("dragleave", onLeave);
+    page.addEventListener("drop", onDrop);
+    return () => {
+      page.removeEventListener("dragover", onOver);
+      page.removeEventListener("dragleave", onLeave);
+      page.removeEventListener("drop", onDrop);
+    };
+  }, [withPhotos]);
+
   function send() {
     if (!filled || reading > 0 || busy) return;
     onSend(text, photos);
@@ -87,12 +119,18 @@ export function Composer({
 
   return (
     <form
+      ref={form}
       onSubmit={(e) => {
         e.preventDefault();
         send();
       }}
       className="flex flex-col gap-2"
     >
+      {over && (
+        <div className="pointer-events-none absolute inset-3 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-gold bg-background/90 p-6 text-center text-xl">
+          {t("drop")}
+        </div>
+      )}
       {(photos.length > 0 || reading > 0) && (
         <ul className="flex gap-2 overflow-x-auto p-1" aria-label={t("photos")}>
           {photos.map((p, i) => (
@@ -185,6 +223,14 @@ export function Composer({
             // Grows with the text up to about five lines.
             e.target.style.height = "auto";
             e.target.style.height = `${Math.min(e.target.scrollHeight + 2, 136)}px`;
+          }}
+          onPaste={(e) => {
+            // Text from an office program comes with a picture of itself: that is still text.
+            if (!withPhotos || e.clipboardData.getData("text/plain")) return;
+            const images = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+            if (images.length === 0) return;
+            e.preventDefault();
+            void pick(images, "PHOTO");
           }}
           onKeyDown={(e) => {
             // On a phone Enter is a new line, as in any messenger; with a keyboard it sends.

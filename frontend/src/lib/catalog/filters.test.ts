@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { activeFilters, audienceMatches, parseFilters, toQuery } from "./filters";
+import { activeFilters, audienceMatches, offeredMaterials, parseFilters, toQuery } from "./filters";
+import { FASHION_MATERIALS, MATERIAL_GROUPS } from "@/types/merchant";
+
+describe("materials (#640)", () => {
+  it("has every material in exactly one group", () => {
+    const grouped = MATERIAL_GROUPS.flatMap((g) => [...g.materials] as string[]);
+    expect([...grouped].sort()).toEqual([...FASHION_MATERIALS].sort());
+    // With gold, silver, platinum and palladium, and "other" on top.
+    expect(new Set(grouped).size + 4).toBe(51);
+  });
+
+  it("reads known materials from the URL and drops the rest", () => {
+    expect(parseFilters({ material: ["PEARL,SILK", "GOLD"] })).toEqual({
+      material: ["PEARL", "SILK"],
+    });
+    expect(toQuery({ material: ["PEARL", "SILK"] })).toBe("?material=PEARL&material=SILK");
+  });
+
+  it("offers only materials with products, and one that is chosen already", () => {
+    const counts = [
+      { metal: "GOLD" as const, material: null, productCount: 3 },
+      { metal: null, material: "GOLD_PLATED" as const, productCount: 1 },
+    ];
+    expect(offeredMaterials(counts, ["PEARL"])).toEqual([
+      { group: "PLATED", materials: ["GOLD_PLATED"] },
+      { group: "ORGANIC", materials: ["PEARL"] },
+    ]);
+  });
+});
 
 describe("parseFilters", () => {
   it("reads valid params, repeated and comma separated", () => {
@@ -72,6 +100,23 @@ describe("parseFilters", () => {
   it("keeps decimals as strings (no float)", () => {
     const f = parseFilters({ minCarat: "0.25" });
     expect(f.minCarat).toBe("0.25");
+  });
+
+  it.each([
+    ["minPrice", "maxPrice"],
+    ["minWeight", "maxWeight"],
+    ["minCarat", "maxCarat"],
+  ])("turns a reversed %s/%s range round: the API answers 400 to it (#542)", (min, max) => {
+    expect(parseFilters({ [min]: "20", [max]: "5" })).toEqual({ [min]: "5", [max]: "20" });
+    expect(parseFilters({ [min]: "9", [max]: "10,5" })).toEqual({ [min]: "9", [max]: "10.5" });
+    expect(parseFilters({ [min]: "9" })).toEqual({ [min]: "9" });
+  });
+
+  it("never asks the API for more than it accepts (#542)", () => {
+    expect(parseFilters({ page: "999999999" })).toEqual({ page: 10_000 });
+    expect(parseFilters({ minWeight: "123456", minPrice: "1.234", fineness: "000" })).toEqual({});
+    const store = Array.from({ length: 25 }, (_, i) => `store-${i}`);
+    expect(parseFilters({ store }).store).toHaveLength(20);
   });
 });
 

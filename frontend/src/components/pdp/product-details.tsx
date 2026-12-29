@@ -46,6 +46,7 @@ import { PriceBreakdownBlock } from "./price-breakdown";
 import { RecentlyViewed } from "./recently-viewed";
 import { materialLabel } from "@/components/product/material-badge";
 import { MakeInGold } from "./make-in-gold";
+import { REPORT_REASONS } from "@/lib/report";
 import { ReportButton } from "./report-button";
 import { TermHint } from "./term-hint";
 import { MetalSwitch } from "./metal-switch";
@@ -81,7 +82,7 @@ export async function ProductDetails({
   product: Product;
   store: Store | null;
 }) {
-  const [t, tp, tc, format, locale, categories, similar, share, rates, metalPrices, ta] =
+  const [t, tp, tc, format, locale, categories, similar, share, rates, metalPrices, ta, tStores] =
     await Promise.all([
       getTranslations("Pdp"),
       getTranslations("Product"),
@@ -96,6 +97,7 @@ export async function ProductDetails({
       // The price breakdown (#104) works without them: a FIXED price then shows the total only.
       api.latestMetalPrices().catch(() => []),
       getTranslations("PriceAlerts"),
+      getTranslations("Stores"),
     ]);
   const rateDate = rates[0]?.date;
   const name = p.name[locale];
@@ -262,7 +264,7 @@ export async function ProductDetails({
         </ol>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-12">
         <Gallery
           productId={p.id}
           images={[
@@ -503,18 +505,22 @@ export async function ProductDetails({
 
           <div className="flex flex-wrap items-center gap-x-2">
             <ReportButton
+              productId={p.id}
               labels={{
                 open: t("report.open"),
                 title: t("report.title"),
                 text: t("report.text"),
                 reasonsLegend: t("report.reason"),
-                reasons: (["WRONG_INFO", "FAKE", "PRICE", "OTHER"] as const).map((r) => ({
+                reasons: REPORT_REASONS.map((r) => ({
                   value: r,
                   label: t(`report.reasons.${r}`),
                 })),
                 details: t("report.details"),
                 submit: t("report.submit"),
-                unavailable: t("report.unavailable"),
+                sending: t("report.sending"),
+                sent: t("report.sent"),
+                rateLimited: t("report.rateLimited"),
+                failed: t("report.failed"),
                 close: tc("close"),
               }}
             />
@@ -651,6 +657,15 @@ export async function ProductDetails({
                 <MapPin aria-hidden className="size-4" />
                 {store.address}
               </p>
+              {!!store.branches?.length && (
+                <Link
+                  href={`/stores/${store.slug}`}
+                  prefetch={false}
+                  className="touch-target relative self-start link-underline text-sm font-medium"
+                >
+                  {tStores("branches.all", { count: store.branches.length + 1 })}
+                </Link>
+              )}
               <p className="text-sm text-muted-foreground">{store.description[locale]}</p>
               <PromoNote storeId={store.id} />
               {((store.services ?? []).length > 0 || store.returnPolicy) && (

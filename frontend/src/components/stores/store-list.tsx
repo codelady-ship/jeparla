@@ -12,8 +12,8 @@ import { api } from "@/lib/api";
 import type { SearchParams } from "@/lib/catalog/filters";
 import { normalizeNear } from "@/lib/geo/near";
 import { offersService, parseService, REPAIR_PATH } from "@/lib/stores/services";
-import { SampleStoreSection } from "@/components/samples/sample-sections";
-import { sampleStoresFor } from "@/lib/samples/catalog";
+import { asStoreSummary, sampleStoresFor } from "@/lib/samples/catalog";
+import { preparedStores } from "@/lib/samples/server";
 import { JewelerCard } from "./jeweler-card";
 import { NearMeButton } from "./near-me-button";
 import { StoreCard } from "./store-card";
@@ -47,18 +47,32 @@ export async function StoreList({
     getMessages(),
     api.listStores(),
     api.listStores({ q, city, near, service: filter }),
-    // Extra (#646): the list never fails because of it.
-    repairPage ? [] : api.listSampleStores().catch(() => []),
+    repairPage ? [] : preparedStores(),
   ]);
   // Checked here as well: an API without this filter yet would answer with every store.
   const offering = filter ? every.filter((s) => offersService(s, filter)) : every;
-  const stores = filter ? found.filter((s) => offersService(s, filter)) : found;
+  const joined = filter ? found.filter((s) => offersService(s, filter)) : found;
   const all = repairPage ? offering : every;
   const none = service && offering.length === 0 ? service : null;
-  const samples = sampleStoresFor(prepared, { q, city, service });
-  const cities = [
-    ...new Set([...all, ...prepared].map((s) => s.city).filter((c): c is string => c !== null)),
-  ].sort((a, b) => a.localeCompare(b, locale));
+  const stores = [
+    ...joined,
+    ...sampleStoresFor(prepared, { q, city, service }).map(asStoreSummary),
+  ];
+  // Who buys gold is asked by the store's own number, which is on its page, not in the list (#443).
+  const numbers =
+    service === "buy"
+      ? new Map(
+          await Promise.all(
+            joined.map(async ({ slug }) => {
+              const store = await api.getStore(slug).catch(() => null);
+              return [slug, store?.whatsapp] as const;
+            }),
+          ),
+        )
+      : undefined;
+  const cities = [...new Set([...all, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
+    a.localeCompare(b, locale),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,13 +80,19 @@ export async function StoreList({
         data={[
           itemList(
             repairPage ? t("repairPage.title") : t("title"),
-            stores.map((s) => ({ name: s.name, path: `/${locale}/stores/${s.slug}` })),
+            // Pages of stores that have not joined are not indexed (#646).
+            joined.map((s) => ({ name: s.name, path: `/${locale}/stores/${s.slug}` })),
           ),
         ]}
       />
       {/* Choosing a city lists its stores at once: one step fewer than "choose, then Search" (#176). */}
       <FilterForm
         action={path}
+        applied={new URLSearchParams({
+          ...(q && { q }),
+          ...(city && { city }),
+          ...(service && !repairPage && { service }),
+        }).toString()}
         auto="select"
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
@@ -179,22 +199,21 @@ export async function StoreList({
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stores.map((s, i) =>
             service ? (
-              <li key={s.id}>
-                <JewelerCard store={s} />
+              <li key={s.slug}>
+                <JewelerCard store={s} sellTo={numbers && (numbers.get(s.slug) ?? null)} />
               </li>
             ) : i < 6 ? (
-              <li key={s.id}>
+              <li key={s.slug}>
                 <StoreCard store={s} />
               </li>
             ) : (
-              <Reveal key={s.id} as="li" index={i % 3}>
+              <Reveal key={s.slug} as="li" index={i % 3}>
                 <StoreCard store={s} />
               </Reveal>
             ),
           )}
         </ul>
       )}
-      <SampleStoreSection stores={samples} />
     </div>
   );
 }

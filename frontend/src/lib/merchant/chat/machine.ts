@@ -432,6 +432,22 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     advance();
   };
 
+  /**
+   * "585" alone, after the metal was left for later: the number stays with the piece and the metal is asked about, for
+   * several metals may have it (#619).
+   */
+  const finenessOfNoMetal = (item: ChatItem, text: string): boolean => {
+    const v = item.values;
+    if (v.metal || v.material || v.kind === "FASHION" || options.sellerKind === "FASHION")
+      return false;
+    if (!options.finenesses.some((f) => finenessSaid(text, f.metal, options) === f.value))
+      return false;
+    item.said = `${item.said}\n${text}`.slice(-2000).trim();
+    item.skipped = item.skipped.filter((f) => f !== "metal" && f !== "fineness");
+    ask(item, "metal");
+    return true;
+  };
+
   /** A message about no open question: a change of the last piece, or a new piece. */
   const freeText = (raw: string) => {
     const { corrects, text } = correction(raw);
@@ -439,6 +455,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
     const known = Object.keys(read).length > 0;
     const last = openItems(s).at(-1);
     if (!known) {
+      if (last && finenessOfNoMetal(last, text)) return;
       const other = last && namesOtherKind(text, options);
       if (other) say(other === "FASHION" ? "onlyPrecious" : "onlyFashion");
       else say(last ? "unclear" : "help", { kind: options.sellerKind });
@@ -575,6 +592,7 @@ export function step(state: ChatState, event: ChatEvent, env: ChatEnv): ChatStat
       if (corrected(item, text, read, corrects)) return;
       return advance();
     }
+    if (item.skipped.includes("metal") && finenessOfNoMetal(item, text)) return;
     const numbers =
       q.field === "weight" || q.field === "price" ? looseNumbers(text, item.values, options) : [];
     s.question = { ...q, numbers };

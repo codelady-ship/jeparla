@@ -90,6 +90,7 @@ class CatalogQueryCostTests {
         assertThat(statements("/api/v1/products/nisan-uzukleri-gold-585-1")).isLessThanOrEqualTo(9);
         assertThat(statements("/api/v1/categories")).isLessThanOrEqualTo(2);
         assertThat(statements("/api/v1/finenesses")).isOne();
+        assertThat(statements("/api/v1/materials")).isLessThanOrEqualTo(2);
         // + what the bijouterie of the stores is made of (#639): two statements for any number of stores
         assertThat(statements("/api/v1/stores")).isLessThanOrEqualTo(5);
         // + the store's branches (#474), one statement however many there are

@@ -86,6 +86,19 @@ describe("YouTube videos on the home page (#563)", () => {
     expect(player()).toEqual({ id: VIDEOS[1].id, playing: true, muted: false, rate: 2 });
   });
 
+  it("turns the sound on when the video under the mouse is clicked, and keeps the focus (#570)", () => {
+    show();
+    fireEvent.pointerEnter(current().parentElement!.parentElement!, mouse);
+    wait(300);
+    expect(player().muted).toBe(true);
+    const button = screen.getByRole("button", { name: "Videonu oynat: Birinci" });
+    button.focus();
+    fireEvent.click(button);
+    expect(player()).toEqual({ id: VIDEOS[0].id, playing: true, muted: false, rate: 1 });
+    expect(screen.queryByRole("button", { name: "Videonu oynat: Birinci" })).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
   it("stays still for a visitor who asked for reduced motion", () => {
     reduced = true;
     show();

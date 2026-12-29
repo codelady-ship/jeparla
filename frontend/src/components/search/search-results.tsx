@@ -10,8 +10,19 @@ import { StoreCard } from "@/components/stores/store-card";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { parseFilters, type SearchParams } from "@/lib/catalog/filters";
-import type { Category, SearchResult, StoreSummary } from "@/types/api";
+import { parseFilters, toQuery, type SearchParams } from "@/lib/catalog/filters";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
+import {
+  asStoreSummary,
+  countSamples,
+  isSample,
+  sampleItems,
+  sampleStoresFor,
+  withSamples,
+  type CatalogItem,
+} from "@/lib/samples/catalog";
+import { preparedStores } from "@/lib/samples/server";
+import type { Category, Page, SearchResult, StoreSummary } from "@/types/api";
 import { cn } from "cn";
 
 export const SEARCH_TABS = ["all", "products", "stores", "categories"] as const;
@@ -21,6 +32,13 @@ export type SearchTab = (typeof SEARCH_TABS)[number];
 export const tabPath = (tab: SearchTab) => (tab === "all" ? "/search" : `/search/${tab}`);
 
 const PREVIEW = { stores: 3, categories: 4, products: 8 } as const;
+
+/** The API's answer with the stores and products of the prepared pages (#646) behind its own. */
+type Found = Omit<SearchResult, "products"> & {
+  products: Page<CatalogItem>;
+  /** How many of `stores` have joined: the first ones. */
+  joined: number;
+};
 
 function readQuery(sp: SearchParams): string {
   const v = Array.isArray(sp.q) ? sp.q[0] : sp.q;
@@ -43,16 +61,42 @@ export async function SearchResults({
   // The products tab pages through the same ranked search the counts come from (#41 review:
   // the catalog's word-start filter found fewer products than "Products N" promised).
   const page = tab === "products" ? (parseFilters(sp).page ?? 0) : 0;
-  const [t, result, categories] = await Promise.all([
+  const sampleMatches = q ? api.searchSamples(q) : null;
+  const listed = Promise.all([api.listCategories(), preparedStores()]);
+  const [t, answer, [tree, prepared]] = await Promise.all([
     getTranslations("SearchPage"),
-    q ? api.search(q, "all", page) : Promise.resolve(null),
-    api.listCategories(),
+    q
+      ? pageOrLast(
+          page,
+          // Paged as one list with the prepared products: the last page may hold only those.
+          async (n) => {
+            const [found, [all, samples], matches] = await Promise.all([
+              api.search(q, "all", n),
+              listed,
+              sampleMatches,
+            ]);
+            return {
+              ...found,
+              products: withSamples(found.products, sampleItems(samples, { q }, all, matches)),
+            };
+          },
+          (r) => r.products,
+        )
+      : Promise.resolve(null),
+    listed,
   ]);
+  const categories = countSamples(tree, prepared);
+  const result: Found | null = answer && {
+    ...answer,
+    stores: [...answer.stores, ...sampleStoresFor(prepared, { q }).map(asStoreSummary)],
+    categories: answer.categories.map((c) => categories.find((x) => x.id === c.id) ?? c),
+    joined: answer.stores.length,
+  };
   const topCategories = categories.filter((c) => c.parentId === null && c.productCount > 0);
 
   return (
     <div className="flex flex-col gap-6">
-      <FilterForm action={tabPath(tab)} className="flex gap-2">
+      <FilterForm action={tabPath(tab)} applied={toQuery({ q })} className="flex gap-2">
         <label className="sr-only" htmlFor="search-q">
           {t("label")}
         </label>
@@ -88,7 +132,7 @@ export async function SearchResults({
   );
 }
 
-async function Tabs({ tab, q, result }: { tab: SearchTab; q: string; result: SearchResult }) {
+async function Tabs({ tab, q, result }: { tab: SearchTab; q: string; result: Found }) {
   const t = await getTranslations("SearchPage");
   const counts: Record<SearchTab, number> = {
     products: result.products.totalElements,
@@ -109,6 +153,7 @@ async function Tabs({ tab, q, result }: { tab: SearchTab; q: string; result: Sea
       : [
           ...(all || tab === "stores"
             ? result.stores
+                .slice(0, result.joined)
                 .slice(0, all ? PREVIEW.stores : undefined)
                 .map((s) => ({ name: s.name, path: `/stores/${s.slug}` }))
             : []),
@@ -120,7 +165,9 @@ async function Tabs({ tab, q, result }: { tab: SearchTab; q: string; result: Sea
           ...(all
             ? result.products.content
                 .slice(0, PREVIEW.products)
-                .map((p) => ({ name: p.name[locale], path: `/products/${p.slug}` }))
+                .flatMap((p) =>
+                  isSample(p) ? [] : { name: p.name[locale], path: `/products/${p.slug}` },
+                )
             : []),
         ].map((it) => ({ ...it, path: `/${locale}${it.path}` }));
   return (
@@ -161,7 +208,7 @@ async function TabPanel({
 }: {
   tab: SearchTab;
   q: string;
-  result: SearchResult;
+  result: Found;
   categories: Category[];
 }) {
   const t = await getTranslations("SearchPage");
@@ -174,7 +221,7 @@ async function TabPanel({
   );
 
   if (tab === "products")
-    return result.products.totalElements ? (
+    return result.products.content.length ? (
       <div className="flex flex-col gap-6">
         <h2 className="sr-only">{t("tab.products")}</h2>
         <ProductGrid products={result.products.content} />
@@ -269,7 +316,7 @@ function StoreGrid({ stores }: { stores: StoreSummary[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {stores.map((s) => (
-        <li key={s.id}>
+        <li key={s.slug}>
           <StoreCard store={s} />
         </li>
       ))}

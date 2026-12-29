@@ -86,5 +86,4 @@ export function seqParam(request: Request, name: string): number | null {
   return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
-export const badRequest = () =>
-  Response.json({ errors: { form: "invalid" } }, { status: 400 });
+export const badRequest = () => Response.json({ errors: { form: "invalid" } }, { status: 400 });

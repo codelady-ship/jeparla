@@ -8,6 +8,7 @@ import type {
   ImageSearchResult,
   ImageSearchStatus,
   JewelerServiceFilter,
+  MaterialCount,
   MetalPrice,
   MetalType,
   OccasionCollection,
@@ -22,7 +23,7 @@ import type {
   StoreSummary,
   Suggestions,
 } from "@/types/api";
-import type { SampleStore } from "@/types/sample";
+import type { FoundSample, SampleStore } from "@/types/sample";
 import type { StoreFacts, StorePreview } from "@/types/share";
 
 /**
@@ -33,6 +34,8 @@ import type { StoreFacts, StorePreview } from "@/types/share";
 export interface JeparlaApi {
   /** GET /api/v1/sample-stores (#646): pages prepared for stores that have not joined, with their products. */
   listSampleStores(): Promise<SampleStore[]>;
+  /** GET /api/v1/search/samples: their products a search finds; null when the API cannot say. */
+  searchSamples(q: string): Promise<FoundSample[] | null>;
   /** GET /api/v1/products */
   listProducts(filters?: ProductFilters): Promise<Page<ProductSummary>>;
   /** GET /api/v1/products?ids= (favorites); unknown or hidden ids are left out. */
@@ -53,6 +56,8 @@ export interface JeparlaApi {
   listAiModels(): Promise<ModelChoice[]>;
   /** GET /api/v1/promo-stores (#399): stores that take the Jeparla promo code. */
   listPromoStores(): Promise<PromoStore[]>;
+  /** GET /api/v1/materials (#640): only metals and materials with listed products. */
+  listMaterials(): Promise<MaterialCount[]>;
   /** GET /api/v1/finenesses */
   listFinenesses(): Promise<Fineness[]>;
   /**

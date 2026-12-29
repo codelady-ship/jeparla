@@ -3,11 +3,19 @@ package az.jeparla.merchant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import az.jeparla.common.i18n.SearchText;
 import az.jeparla.product.FashionMaterial;
 import az.jeparla.product.Metal;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -74,5 +82,47 @@ class ProductImportParsingTests {
         assertThat(ImportColumn.constant(FashionMaterial.class, "Stainless steel"))
                 .contains(FashionMaterial.STAINLESS_STEEL);
         assertThat(ImportColumn.constant(FashionMaterial.class, "titanium")).contains(FashionMaterial.TITANIUM);
+    }
+
+    /** #640: a material by its name in any of the three languages, from the real message files. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"Mirvari|PEARL", "süni mirvari|FAUX_PEARL", "Искусственный жемчуг|FAUX_PEARL",
+            "Polad|STAINLESS_STEEL", "paslanmayan polad|STAINLESS_STEEL", "Gold plated|GOLD_PLATED",
+            "QIZIL SUYU|GOLD_PLATED", "Çəhrayı qızıl suyu|ROSE_GOLD_PLATED", "tiger's eye|TIGER_EYE", "Шелк|SILK",
+            "Süni dəri|FAUX_LEATHER", "faux_leather|FAUX_LEATHER"})
+    void aMaterialIsReadByItsNames(String text, FashionMaterial expected) {
+        assertThat(ImportColumn.material(text, ProductImportParsingTests::names)).contains(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Qızıl", "gold", "золото", "gümüş", "plastik"})
+    void aPreciousMetalIsNoMaterial(String text) {
+        assertThat(ImportColumn.material(text, ProductImportParsingTests::names)).isEmpty();
+    }
+
+    @Test
+    void noNameMeansTwoMaterials() {
+        Map<String, FashionMaterial> seen = new HashMap<>();
+        for (FashionMaterial material : FashionMaterial.values()) {
+            assertThat(names(material)).as(material.name()).hasSizeGreaterThanOrEqualTo(3).doesNotContain("");
+            for (String name : names(material)) {
+                assertThat(seen.putIfAbsent(SearchText.fold(name), material)).as(name).isIn(null, material);
+            }
+        }
+    }
+
+    private static List<String> names(FashionMaterial material) {
+        List<String> names = new ArrayList<>();
+        for (String file : List.of("messages.properties", "messages_en.properties", "messages_ru.properties")) {
+            Properties messages = new Properties();
+            try (var in = new InputStreamReader(ProductImportParsingTests.class.getResourceAsStream("/" + file),
+                    StandardCharsets.UTF_8)) {
+                messages.load(in);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            names.addAll(List.of(messages.getProperty("import.material." + material).split("\\|")));
+        }
+        return names;
     }
 }

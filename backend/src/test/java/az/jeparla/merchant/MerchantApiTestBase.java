@@ -13,10 +13,12 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CompletableFuture;
 import javax.imageio.ImageIO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
@@ -51,6 +53,11 @@ public abstract class MerchantApiTestBase {
         public JwtRequestPostProcessor token() {
             return merchant(userId);
         }
+    }
+
+    /** For tests of other packages, which open the store themselves. */
+    protected static Seller sellerOf(long userId, long storeId) {
+        return new Seller(userId, storeId);
     }
 
     protected static JwtRequestPostProcessor merchant(long userId) {
@@ -189,5 +196,35 @@ public abstract class MerchantApiTestBase {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(image, "png", out);
         return out.toByteArray();
+    }
+
+    /** Sends the request in another thread, for two requests at the same time. */
+    protected CompletableFuture<MockHttpServletResponse> send(MockHttpServletRequestBuilder request) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return mvc.perform(request).andReturn().getResponse();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    /** Waits until a database session waits for a lock. */
+    protected void awaitOneWaiting() {
+        for (int i = 0; i < 200; i++) {
+            // The session list is cached for a whole transaction; a pool connection may have opened since.
+            jdbc.execute("SELECT pg_stat_clear_snapshot()");
+            Long waiting = jdbc.queryForObject(
+                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Long.class);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("no session waits for a lock");
     }
 }

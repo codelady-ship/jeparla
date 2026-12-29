@@ -249,6 +249,7 @@ describe("JSON-LD store, lists and pages", () => {
       {
         ...STORES[0],
         phone: "",
+        whatsapp: "",
         address: " ",
         city: "",
         openingHours: "",
@@ -261,6 +262,11 @@ describe("JSON-LD store, lists and pages", () => {
     for (const k of ["telephone", "address", "openingHours", "geo", "image", "description"])
       expect(bare).not.toHaveProperty(k);
     expect(bare).toMatchObject({ "@type": "JewelryStore", name: STORES[0].name });
+  });
+
+  it("a store without a second number is called on its WhatsApp number (#485)", () => {
+    const ld = jewelryStore({ ...STORES[0], phone: "", whatsapp: "+994501234567" }, "az");
+    expect(ld).toMatchObject({ telephone: "+994501234567" });
   });
 
   it("ItemList numbers its items from 1 with absolute URLs", () => {
@@ -317,7 +323,7 @@ describe("JSON-LD store, lists and pages", () => {
 
 describe("llms.txt", () => {
   it("describes Jeparla in all three languages with absolute links", () => {
-    const txt = buildLlmsTxt("https://example.test");
+    const txt = buildLlmsTxt("https://example.test", STORES);
     expect(txt.startsWith("# Jeparla\n")).toBe(true);
     for (const l of ["az", "en", "ru"]) {
       expect(txt).toContain(`https://example.test/${l}/products`);
@@ -328,7 +334,7 @@ describe("llms.txt", () => {
   });
 
   it("lists every guide in every language; the full text adds each short answer (#63)", () => {
-    const txt = buildLlmsTxt("https://example.test");
+    const txt = buildLlmsTxt("https://example.test", STORES);
     const full = buildLlmsFullTxt("https://example.test", { categories: CATEGORIES, stores: [] });
     for (const l of ["az", "en", "ru"] as const) {
       expect(txt).toContain(`https://example.test/${l}/guides)`);
@@ -357,7 +363,7 @@ describe("llms.txt", () => {
 
   it("links no private area: no seller cabinet, admin, design page or API (#61)", () => {
     const all =
-      buildLlmsTxt("https://e.test") +
+      buildLlmsTxt("https://e.test", STORES) +
       buildLlmsFullTxt("https://e.test", { categories: CATEGORIES, stores: STORES });
     const links = all.match(/https:\/\/e\.test\/[^\s)>\]]*/g) ?? [];
     expect(links.length).toBeGreaterThan(0);
@@ -368,9 +374,18 @@ describe("llms.txt", () => {
     }
   });
 
+  it("promises a repair page only once a store offers repairs (#443)", () => {
+    const none = STORES.map((store) => ({ ...store, jewelerServices: undefined }));
+    expect(buildLlmsTxt("https://e.test", STORES)).toContain("https://e.test/az/repair");
+    expect(buildLlmsTxt("https://e.test", none)).not.toContain("/repair");
+    expect(
+      buildLlmsFullTxt("https://e.test", { categories: CATEGORIES, stores: none }),
+    ).not.toContain("/repair");
+  });
+
   it("contains no emoji", () => {
     const all =
-      buildLlmsTxt("https://e.test") +
+      buildLlmsTxt("https://e.test", STORES) +
       buildLlmsFullTxt("https://e.test", { categories: CATEGORIES, stores: STORES });
     expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
   });

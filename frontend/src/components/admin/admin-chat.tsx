@@ -22,7 +22,7 @@ export function AdminChat({
     <div
       role="group"
       aria-label={t("log")}
-      className="flex max-w-3xl flex-col gap-2 rounded-lg border bg-muted/60 px-3 py-4 sm:px-4"
+      className="flex flex-col gap-2 rounded-lg border bg-muted/60 px-3 py-4 sm:px-4"
     >
       <KeptMessages
         messages={messages}

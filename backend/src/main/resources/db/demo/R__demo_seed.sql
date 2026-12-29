@@ -311,16 +311,18 @@ BEGIN
 
     -- pick(n) = pool[n % pool size]; every third product gets a second shot when the pool has one.
     WITH pool AS (SELECT p.id, p.i, nm.name_az, nm.name_en, nm.name_ru, nm.photo_kind AS kind,
-                         CASE WHEN p.metal = 'GOLD' THEN 'gold' ELSE 'silver' END AS tone
+                         CASE WHEN p.metal = 'GOLD' THEN 'gold' ELSE 'silver' END AS tone,
+                         -- The fitted cover photo of gold earrings comes first (FITTED_PHOTOS in fixtures.ts).
+                         CASE WHEN p.metal = 'GOLD' AND p.category_id IN (4, 12) THEN 1 ELSE 0 END AS fitted
                   FROM demo_product p
                            JOIN demo_product_name nm ON nm.id = p.id),
          sized AS (SELECT pool.*, (SELECT count(*) FROM demo_photo ph WHERE ph.kind = pool.kind AND ph.tone = pool.tone)
                                       AS pool_size
                    FROM pool),
-         shot AS (SELECT s.*, 0 AS sort_order, s.i AS n
+         shot AS (SELECT s.*, s.fitted AS sort_order, s.i AS n
                   FROM sized s
                   UNION ALL
-                  SELECT s.*, 1, s.i + 1
+                  SELECT s.*, s.fitted + 1, s.i + 1
                   FROM sized s
                   WHERE s.i % 3 = 0 AND s.pool_size > 1)
     INSERT INTO product_images (product_id, storage_key, alt_az, alt_en, alt_ru, width, height, content_type,
@@ -333,6 +335,27 @@ BEGIN
     FROM shot
              JOIN demo_photo ph ON ph.kind = shot.kind AND ph.tone = shot.tone AND ph.idx = shot.n % shot.pool_size
     ORDER BY shot.id, shot.sort_order;
+
+    INSERT INTO product_images (product_id, storage_key, alt_az, alt_en, alt_ru, width, height, content_type,
+                                size_bytes, ai_generated, sort_order, created_at)
+    SELECT p.id, 'demo/earrings-gold-6.webp#' || p.id || '-0', nm.name_az, nm.name_en, nm.name_ru,
+           800, 1000, 'image/webp', 59316, FALSE, 0, TIMESTAMPTZ '2026-09-01 09:00:00+04'
+    FROM demo_product p
+             JOIN demo_product_name nm ON nm.id = p.id
+    WHERE p.metal = 'GOLD' AND p.category_id IN (4, 12)
+    ORDER BY p.id;
+
+    -- The on-model picture of the first silver necklace (#318, AI_IMAGE_PRODUCT_ID in fixtures.ts), after its photos.
+    INSERT INTO product_images (product_id, storage_key, alt_az, alt_en, alt_ru, width, height, content_type,
+                                size_bytes, ai_generated, on_model, sort_order, created_at)
+    SELECT p.id, 'demo/models/model-0.webp#' || p.id, nm.name_az, nm.name_en, nm.name_ru,
+           600, 750, 'image/webp', 14474, TRUE, TRUE,
+           (SELECT max(im.sort_order) + 1 FROM product_images im WHERE im.product_id = p.id), TIMESTAMPTZ '2026-09-01 09:00:00+04'
+    FROM demo_product p
+             JOIN demo_product_name nm ON nm.id = p.id
+    WHERE p.metal = 'SILVER' AND nm.photo_kind = 'necklace'
+    ORDER BY p.id
+    LIMIT 1;
 
     -- ------------------------------------------------------------ bijouterie product 60 (#128)
     -- i = 59: store 59 % 6 + 1 = 6, weight 1.2 + 23 / 10 = 3.5 g, IN_STOCK, published 2026-10-30.

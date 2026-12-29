@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { chatMessages } from "@/components/chat/chat-messages";
 import { ProductChat } from "@/components/chat/product-chat";
 import { SignupChat } from "@/components/chat/signup-chat";
+import { chatViewport } from "@/components/chat/viewport";
 import { IntlProvider } from "@/components/i18n/intl-provider";
 import { merchantMetadata } from "@/components/merchant/merchant-shell";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +17,8 @@ import { chatOptions } from "@/lib/merchant/chat/options";
 import { catalogNews, restorable } from "@/lib/merchant/chat/product";
 import { hasNoStore, merchantContext } from "@/lib/merchant/server";
 import { normalizePhone } from "@/lib/seller/schemas";
+
+export const viewport = chatViewport;
 
 export const generateMetadata = () => merchantMetadata("chat");
 
@@ -87,10 +90,17 @@ function ChatSkeleton() {
       className="fixed inset-0 z-50 flex flex-col bg-background"
     >
       <div className="h-14 border-b bg-card" />
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-end gap-3 px-3 py-4">
-        <Skeleton className="h-20 w-3/4 rounded-2xl" />
+      <div className="mx-auto flex min-h-0 w-full flex-1 lg:max-w-7xl xl:border-x">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex-1 bg-muted/60">
+            <div className="mx-auto flex h-full w-full max-w-3xl flex-col justify-end px-3 py-4 sm:px-4 md:justify-start md:py-6">
+              <Skeleton className="h-20 w-3/4 rounded-2xl" />
+            </div>
+          </div>
+          <div className="h-15 border-t bg-card md:h-17" />
+        </div>
+        <div className="hidden w-80 shrink-0 border-l bg-card lg:block xl:w-96" />
       </div>
-      <div className="h-15 border-t bg-card" />
     </div>
   );
 }

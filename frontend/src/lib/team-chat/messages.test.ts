@@ -13,7 +13,10 @@ const m = (seq: number, from: TeamMessage["from"], text = `${seq}`): TeamMessage
 
 describe("team chat messages", () => {
   it("joins pages in order and keeps a message that came twice once", () => {
-    const all = merge([m(3, "TEAM"), m(5, "WRITER")], [m(1, "WRITER"), m(5, "WRITER"), m(9, "TEAM")]);
+    const all = merge(
+      [m(3, "TEAM"), m(5, "WRITER")],
+      [m(1, "WRITER"), m(5, "WRITER"), m(9, "TEAM")],
+    );
     expect(all.map((x) => x.seq)).toEqual([1, 3, 5, 9]);
   });
 

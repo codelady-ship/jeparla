@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { apiFetch, isNotFound, postImageSearch, type Query } from "./http";
 import { relayHeaders } from "@/lib/auth/tokens";
-import type { SampleStore } from "@/types/sample";
+import type { FoundSample, SampleStore } from "@/types/sample";
 import type { JeparlaApi } from "./types";
 
 /**
@@ -78,6 +78,7 @@ export const liveApi: JeparlaApi = {
   getSiteStats: () => cached("/site-stats", undefined, "catalog"),
   listAiModels: () => cached("/ai-models", undefined, "catalog"),
   listPromoStores: () => cached("/promo-stores", undefined, "catalog"),
+  listMaterials: () => cached("/materials", undefined, "catalog"),
   listFinenesses: () => cached("/finenesses", undefined, "catalog"),
   listSampleStores: sampleStores,
   listStores: (params = {}) => cached("/stores", params, "catalog"),
@@ -90,6 +91,11 @@ export const liveApi: JeparlaApi = {
     apiFetch("/search", { query: { q, type, page }, headers: await visitorHeaders() }),
   suggest: async (q) =>
     apiFetch("/search/suggest", { query: { q }, headers: await visitorHeaders() }),
+  searchSamples: async (q) =>
+    apiFetch<FoundSample[]>("/search/samples", {
+      query: { q },
+      headers: await visitorHeaders(),
+    }).catch(() => null),
   // Search by photo (#163): never cached, the photo goes straight to the backend, which
   // counts its limit per visitor (#222).
   imageSearchStatus: () => apiFetch("/search/image/status"),

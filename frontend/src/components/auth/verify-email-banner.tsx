@@ -1,14 +1,12 @@
 "use client";
 
 import { MailWarning } from "lucide-react";
-import { lazy, Suspense } from "react";
 import { useSession } from "@/lib/auth/client";
+import { useOwnChunk } from "@/lib/use-chunk";
 import type { ResendLabels } from "./resend-verification";
 
 // Only accounts with an unconfirmed address load the button code.
-const ResendVerification = lazy(() =>
-  import("./resend-verification").then((m) => ({ default: m.ResendVerification })),
-);
+const load = () => import("./resend-verification");
 
 /**
  * "Confirm your e-mail" reminder under the header (#131). Shown only when the session says the
@@ -27,7 +25,9 @@ export function VerifyEmailBanner({
 }) {
   const state = useSession();
   const session = state.status === "ready" ? state.session : null;
-  if (session?.emailVerified !== false) return null;
+  const wanted = session?.emailVerified === false;
+  const chunk = useOwnChunk(load, wanted);
+  if (!wanted) return null;
   return (
     <aside aria-label={text} className="border-b bg-muted text-foreground">
       <div className="container-page flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 text-sm">
@@ -36,9 +36,7 @@ export function VerifyEmailBanner({
           <span className="font-medium">{text}</span>
           <span className="text-muted-foreground">{detail}</span>
         </p>
-        <Suspense fallback={null}>
-          <ResendVerification labels={resend} compact />
-        </Suspense>
+        {chunk && <chunk.ResendVerification labels={resend} compact />}
       </div>
     </aside>
   );

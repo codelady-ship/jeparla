@@ -30,6 +30,8 @@ const labels = (submit: string, sentNotice?: string): AuthFormLabels => ({
   pending: A.pending,
   showPassword: A.showPassword,
   hidePassword: A.hidePassword,
+  showConfirm: A.showConfirm,
+  hideConfirm: A.hideConfirm,
   sentNotice,
 });
 

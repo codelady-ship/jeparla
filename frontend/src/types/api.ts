@@ -48,6 +48,35 @@ export type FashionMaterial =
   | "CERAMIC"
   | "RESIN"
   | "NATURAL_STONE"
+  | "BRONZE"
+  | "CUPRONICKEL"
+  | "COBALT_CHROME"
+  | "IRON"
+  | "ROSE_GOLD_PLATED"
+  | "RHODIUM_PLATED"
+  | "AGATE"
+  | "AMETHYST"
+  | "TURQUOISE"
+  | "LAPIS_LAZULI"
+  | "MALACHITE"
+  | "JADE"
+  | "ONYX"
+  | "QUARTZ"
+  | "TIGER_EYE"
+  | "HEMATITE"
+  | "MOONSTONE"
+  | "PEARL"
+  | "MOTHER_OF_PEARL"
+  | "AMBER"
+  | "SHELL"
+  | "FAUX_LEATHER"
+  | "SILK"
+  | "CORD"
+  | "CRYSTAL"
+  | "FAUX_PEARL"
+  | "ENAMEL"
+  | "POLYMER_CLAY"
+  | "SILICONE"
   | "OTHER";
 /** Who a piece is for (#121). */
 export type Audience = "WOMEN" | "MEN" | "KIDS" | "UNISEX";
@@ -422,6 +451,13 @@ export type Page<T> = {
 
 export type ProductSort = "relevance" | "newest" | "price_asc" | "price_desc" | "weight_asc";
 
+/** Listed products of one metal or one bijouterie material (#640); the other one is null. */
+export type MaterialCount = {
+  metal: MetalType | null;
+  material: FashionMaterial | null;
+  productCount: number;
+};
+
 /** Query params of GET /api/v1/products (PLAN 5.5). */
 export type ProductFilters = {
   q?: string;
@@ -430,6 +466,8 @@ export type ProductFilters = {
   collection?: string;
   store?: string[];
   metal?: MetalType;
+  /** Bijouterie materials (#640); a precious piece has none. */
+  material?: FashionMaterial[];
   fineness?: number[];
   minWeight?: Decimal;
   maxWeight?: Decimal;
@@ -494,8 +532,8 @@ export type Suggestions = {
   query: string;
   stores: Pick<StoreSummary, "slug" | "name" | "city">[];
   categories: Pick<Category, "slug" | "name">[];
-  products: Pick<
-    ProductSummary,
-    "slug" | "name" | "priceFrom" | "material" | "metal" | "fineness"
-  >[];
+  products: (Pick<ProductSummary, "slug" | "name" | "material" | "metal" | "fineness"> & {
+    /** Null: the buyer asks the store (#646). */
+    priceFrom: Money | null;
+  })[];
 };

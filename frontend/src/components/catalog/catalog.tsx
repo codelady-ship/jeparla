@@ -1,12 +1,20 @@
 import { getTranslations } from "next-intl/server";
 import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid";
-import { SampleProductSection } from "@/components/samples/sample-sections";
-import { sampleItems } from "@/lib/samples/catalog";
+import { countSampleMaterials, countSamples, isSample } from "@/lib/samples/catalog";
+import { listCatalog, preparedStores } from "@/lib/samples/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { itemList } from "@/lib/seo/json-ld";
-import { activeFilters, PAGE_SIZE, parseFilters, type SearchParams } from "@/lib/catalog/filters";
+import {
+  activeFilters,
+  PAGE_SIZE,
+  parseFilters,
+  toQuery,
+  type SearchParams,
+} from "@/lib/catalog/filters";
+import type { ProductFilters } from "@/types/api";
+import { pageOrLast } from "@/lib/catalog/page-or-last";
 import { getLocale } from "next-intl/server";
 import { ActiveFilterChips, Pagination, SortForm } from "./catalog-toolbar";
 import { FilterFields, type FilterData } from "./filter-fields";
@@ -17,6 +25,8 @@ export type CatalogProps = {
   action?: string;
   category?: string;
   collection?: string;
+  /** The page of one metal or material (#640): it is fixed there, and the filters of what a piece is made of are hidden. */
+  madeOf?: Pick<ProductFilters, "metal" | "material">;
   listName?: string;
   /**
    * The unfiltered list shown in the static shell while the real one streams
@@ -37,44 +47,55 @@ export async function Catalog({
   action: ACTION = "/products",
   category,
   collection,
+  madeOf,
   listName: fixedListName,
   preview = false,
 }: CatalogProps) {
   const parsed = parseFilters(await searchParams);
   // UI state (chips, links) leaves the fixed category out; the API query includes it. The
   // collection is never a URL parameter (parseFilters drops it): it is the page itself.
-  const filters = category ? { ...parsed, category: undefined } : parsed;
-  const [t, tc, locale, page, categories, stores, finenesses, prepared] = await Promise.all([
+  const filters = {
+    ...parsed,
+    ...(category && { category: undefined }),
+    ...(madeOf && { kind: undefined, metal: undefined, material: undefined }),
+  };
+  const [t, tc, locale, real, stores, finenesses, listed, prepared] = await Promise.all([
     getTranslations("Catalog"),
     getTranslations("Common"),
     getLocale(),
-    api.listProducts({
-      ...filters,
-      ...(category && { category }),
-      ...(collection && { collection }),
-      size: PAGE_SIZE,
-    }),
     api.listCategories(),
     api.listStores(),
     api.listFinenesses(),
-    // Extra (#646): the catalog never fails because of it. Not in the preview, which has only the first results.
-    preview || collection ? [] : api.listSampleStores().catch(() => []),
+    api.listMaterials().catch(() => null),
+    preparedStores(),
   ]);
+  const page = await pageOrLast(filters.page, (n) =>
+    listCatalog(
+      {
+        ...filters,
+        ...(category && { category }),
+        ...(collection && { collection }),
+        ...madeOf,
+        page: n,
+        size: PAGE_SIZE,
+      },
+      real,
+    ),
+  );
+  const categories = countSamples(real, prepared);
   const data: FilterData = {
     categories,
-    stores,
+    stores: [...stores, ...prepared],
     finenesses,
-    cities: [...new Set(stores.map((s) => s.city))].sort((a, b) => a.localeCompare(b, locale)),
+    // Without the real counts (#640) the filter is left out rather than half true.
+    materials: listed ? countSampleMaterials(listed, prepared) : [],
+    cities: [...new Set([...stores, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
+      a.localeCompare(b, locale),
+    ),
   };
-  const samples = sampleItems(
-    prepared,
-    { ...filters, ...(category && { category }) },
-    categories,
-    PAGE_SIZE,
-  );
   const activeCount = activeFilters(filters).length;
   const suggestions = categories
-    .filter((c) => c.parentId === null && c.productCount > 0)
+    .filter((c) => c.parentId === null && c.productCount > 0 && c.slug !== category)
     .slice(0, 6);
 
   const listName =
@@ -83,16 +104,18 @@ export async function Catalog({
   return (
     <FiltersProvider>
       <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
-        {/* The products on this page of results, in order (schema.org ItemList). */}
+        {/* The products on this page of results, in order (schema.org ItemList), without the prepared ones, whose
+            pages are not indexed. */}
         {!preview && (
           <JsonLd
             data={[
               itemList(
                 listName,
-                page.content.map((p) => ({
-                  name: p.name[locale],
-                  path: `/${locale}/products/${p.slug}`,
-                })),
+                page.content.flatMap((p) =>
+                  isSample(p)
+                    ? []
+                    : { name: p.name[locale], path: `/${locale}/products/${p.slug}` },
+                ),
               ),
             ]}
           />
@@ -102,8 +125,14 @@ export async function Catalog({
               preview leaves them out: they are hidden on phones, and the column keeps its
               width on wide screens until the streamed list brings them. */}
           {!preview && (
-            <FilterSlot action={ACTION}>
-              <FilterFields id="f" filters={filters} data={data} hideCategory={Boolean(category)} />
+            <FilterSlot action={ACTION} applied={toQuery({ ...filters, page: undefined })}>
+              <FilterFields
+                id="f"
+                filters={filters}
+                data={data}
+                hideCategory={Boolean(category)}
+                hideMaterial={Boolean(madeOf)}
+              />
             </FilterSlot>
           )}
         </aside>
@@ -135,7 +164,9 @@ export async function Catalog({
                   {suggestions.map((c) => (
                     <li key={c.id}>
                       <Link
-                        href={`${ACTION}?category=${c.slug}`}
+                        // A category page drops ?category= (it is fixed there): go to the
+                        // other category's own page (#545).
+                        href={category ? `/categories/${c.slug}` : `${ACTION}?category=${c.slug}`}
                         className="inline-flex h-8 items-center rounded-full border px-3 text-sm hover:bg-muted pointer-coarse:h-11 pointer-coarse:px-4"
                       >
                         {c.name[locale]}
@@ -158,8 +189,6 @@ export async function Catalog({
             page={page.page}
             totalPages={page.totalPages}
           />
-
-          <SampleProductSection items={samples} />
         </div>
       </div>
     </FiltersProvider>

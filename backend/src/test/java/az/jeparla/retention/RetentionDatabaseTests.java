@@ -196,6 +196,18 @@ class RetentionDatabaseTests {
         assertThat(auditExists(storeRow)).isFalse();
     }
 
+    @Test
+    void theHashOfAPromoPhoneGoesAfterThreeYears() {
+        String insert = "INSERT INTO promo_used_phones (phone_hash, created_at) VALUES (?, now() - ?::interval)";
+        String old = "hmac-sha256:" + "a".repeat(64);
+        String recent = "hmac-sha256:" + "b".repeat(64);
+        app.update(insert, old, "3 years 1 day");
+        app.update(insert, recent, "2 years 364 days");
+
+        assertThat(retention.deletePromoPhones()).isOne();
+        assertThat(app.queryForList("SELECT phone_hash FROM promo_used_phones", String.class)).containsExactly(recent);
+    }
+
     // ------------------------------------------------------------------ fixtures
 
     private static void deleteDueDocuments() {

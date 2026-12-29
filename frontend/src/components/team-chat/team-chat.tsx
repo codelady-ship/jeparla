@@ -344,7 +344,8 @@ function GuestForm({
     const value = (name: string) => String(form.get(name) ?? "").trim();
     const input = { name: value("name"), contact: value("contact"), text: value("text") };
     const missing = Object.entries(input).filter(([, v]) => !v);
-    if (missing.length > 0) return setErrors(Object.fromEntries(missing.map(([k]) => [k, "required"])));
+    if (missing.length > 0)
+      return setErrors(Object.fromEntries(missing.map(([k]) => [k, "required"])));
     setBusy(true);
     setErrors({});
     messageId.current ||= crypto.randomUUID();
@@ -408,7 +409,13 @@ function GuestForm({
         {problem("text")}
       </div>
       {problem("form")}
-      <Button type="submit" size="lg" disabled={busy} aria-busy={busy || undefined} className="h-11">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={busy}
+        aria-busy={busy || undefined}
+        className="h-11"
+      >
         {t("guest.send")}
       </Button>
     </form>

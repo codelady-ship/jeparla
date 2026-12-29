@@ -38,16 +38,18 @@ public class AdminSampleService {
     private final SampleViews views;
     private final SampleFiles files;
     private final SampleLinks links;
+    private final SampleRemoval removal;
     private final StoreRepository stores;
     private final AuditService audit;
     private final TransactionTemplate tx;
 
     public AdminSampleService(SampleStores samples, SampleViews views, SampleFiles files, SampleLinks links,
-            StoreRepository stores, AuditService audit, PlatformTransactionManager transactions) {
+            SampleRemoval removal, StoreRepository stores, AuditService audit, PlatformTransactionManager transactions) {
         this.samples = samples;
         this.views = views;
         this.files = files;
         this.links = links;
+        this.removal = removal;
         this.stores = stores;
         this.audit = audit;
         this.tx = new TransactionTemplate(transactions);
@@ -110,14 +112,26 @@ public class AdminSampleService {
         return views.admin(row);
     }
 
-    /** For good, with the photos, videos and requests. What a store took over already is its own and stays. */
+    /** Takes one product off the page for good, with its photos and video: an import is undone this way. */
+    @Transactional
+    public void deleteProduct(long id, long productId) {
+        StoreRow row = locked(id);
+        ProductRow product = samples.product(productId).filter(p -> p.sampleStoreId() == id)
+                .orElseThrow(ApiException::notFound);
+        if (row.claimedAt() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "sample.claimed");
+        }
+        files.deleteAfterCommit(samples.images(id).stream().filter(i -> i.productId() == productId).toList());
+        files.deleteVideosAfterCommit(samples.videos(id).stream().filter(v -> v.productId() == productId).toList());
+        samples.deleteProduct(productId);
+        audit.record("SAMPLE_PRODUCT_DELETED", AuditTargetType.SAMPLE_STORE, id, row.data().name(), null,
+                AuditDetails.of("ref", product.data().ref()));
+    }
+
+    /** For good, with the photos, videos and requests. What an approved store took over is its own and stays. */
     @Transactional
     public void delete(long id) {
-        StoreRow row = locked(id);
-        files.deleteAfterCommit(samples.images(id));
-        files.deleteVideosAfterCommit(samples.videos(id));
-        samples.delete(id);
-        audit.record("SAMPLE_STORE_DELETED", AuditTargetType.SAMPLE_STORE, id, row.data().name(), null, null);
+        removal.remove(locked(id));
     }
 
     /**
@@ -167,9 +181,9 @@ public class AdminSampleService {
     public void attach(long productId, SampleImageAttachRequest request) {
         long sampleStoreId = tx.execute(status -> product(productId).sampleStoreId());
         String key = request.key().strip();
-        ImageInfo info = files.publish(sampleStoreId, key, request.sha256(), !request.aiGenerated());
         boolean saved = false;
         try {
+            ImageInfo info = files.publish(sampleStoreId, key, request.sha256(), !request.aiGenerated());
             saved = Boolean.TRUE.equals(tx.execute(status -> {
                 // The page may be deleted or taken over meanwhile.
                 StoreRow row = locked(sampleStoreId);
@@ -177,12 +191,16 @@ public class AdminSampleService {
                 if (row.claimedAt() != null) {
                     throw new ApiException(HttpStatus.CONFLICT, "sample.claimed");
                 }
-                return samples.insertImage(productId, request.position(), request.sha256(), key, info,
-                        request.aiGenerated());
+                if (!samples.insertImage(productId, request.position(), request.sha256(), key, info,
+                        request.aiGenerated())) {
+                    return false;
+                }
+                files.saved(key);
+                return true;
             }));
         } finally {
             if (!saved) {
-                files.delete(key, !request.aiGenerated());
+                files.discard(key);
             }
         }
     }
@@ -196,20 +214,24 @@ public class AdminSampleService {
     public void attachVideo(long productId, SampleVideoAttachRequest request) {
         long sampleStoreId = tx.execute(status -> product(productId).sampleStoreId());
         String key = request.key().strip();
-        VideoInfo info = files.publishVideo(sampleStoreId, key, request.sha256());
         boolean saved = false;
         try {
+            VideoInfo info = files.publishVideo(sampleStoreId, key, request.sha256());
             saved = Boolean.TRUE.equals(tx.execute(status -> {
                 StoreRow row = locked(sampleStoreId);
                 product(productId);
                 if (row.claimedAt() != null) {
                     throw new ApiException(HttpStatus.CONFLICT, "sample.claimed");
                 }
-                return samples.insertVideo(productId, request.sha256(), key, info, request.aiGenerated());
+                if (!samples.insertVideo(productId, request.sha256(), key, info, request.aiGenerated())) {
+                    return false;
+                }
+                files.saved(key);
+                return true;
             }));
         } finally {
             if (!saved) {
-                files.delete(key, false);
+                files.discard(key);
             }
         }
     }

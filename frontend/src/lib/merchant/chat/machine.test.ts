@@ -288,7 +288,7 @@ describe("sending", () => {
   it("bijouterie needs the seller's own tick", () => {
     const options: ChatOptions = { ...TEST_OPTIONS, sellerKind: "FASHION" };
     const c = chat(options);
-    c.photos(1, "Polad qolbaq 40 azn");
+    c.photos(1, "Paslanmayan polad qolbaq 40 azn");
     if (c.state.question?.kind === "field") c.pick("qolbaqlar");
     expect(missingFields(c.item(), options)).toEqual([]);
     const body = (tick: boolean) => ({
@@ -348,6 +348,40 @@ describe("sending", () => {
     // The next photo starts a new product.
     c.photos(1, FULL);
     expect(openItems(c.state)).toHaveLength(1);
+  });
+});
+
+describe("what the store tests left over (#619)", () => {
+  it("a fineness after the metal was left for later brings the metal back", () => {
+    const c = chat();
+    c.photos(1, "Sırğa, 3,2 q, 450 azn");
+    expect(c.said()).toBe("ask.metal");
+    c.text("sonra");
+    c.text("585");
+    expect(c.said()).toBe("ask.metal");
+    c.pick("GOLD");
+    expect(c.values().fineness).toBe(
+      TEST_OPTIONS.finenesses.find((f) => f.metal === "GOLD" && f.fineness === 585)!.value,
+    );
+    expect(c.said()).toBe("ask.name");
+  });
+
+  it("the metal and the fineness alone go on on another phone", () => {
+    const first = chat();
+    first.photos(1, "585 qızıl");
+    const text = toDraftText(first.values(), TEST_OPTIONS);
+    const c = chat();
+    c.run({
+      type: "start",
+      name: "Test",
+      restore: [{ key: "d1", draftId: 1, text, name: null }],
+    });
+    expect(c.values()).toMatchObject({
+      metal: "GOLD",
+      fineness: first.values().fineness,
+      name: "",
+    });
+    expect(c.values().fineness).not.toBe("");
   });
 });
 

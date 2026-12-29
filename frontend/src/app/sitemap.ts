@@ -3,17 +3,19 @@ import { LEGAL_DOCS, LEGAL_UPDATED } from "@/content/legal";
 import { SITE_URL } from "@/i18n/alternates";
 import { defaultLocale, locales } from "@/i18n/routing";
 import { api, USING_MOCK } from "@/lib/api";
+import { materialPagesWithProducts } from "@/lib/catalog/material-pages";
 import { offersService, REPAIR_PATH } from "@/lib/stores/services";
 import { GUIDE_DATES, GUIDE_SLUGS, GUIDES_MODIFIED, guidePath } from "@/lib/guides";
 
 /** Every public page in all three languages, each entry listing its translations. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, stores, categories, collections] = await Promise.all([
+  const [products, stores, categories, collections, materials] = await Promise.all([
     api.listProducts({ size: 96 }),
     api.listStores(),
     api.listCategories(),
     // Optional section (#115): the sitemap never fails because of it.
     api.listCollections().catch(() => []),
+    api.listMaterials().catch(() => []),
   ]);
 
   const entry = (
@@ -48,8 +50,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/about", 0.5),
     entry("/contact", 0.4),
     ...LEGAL_DOCS.map((doc) => entry(`/legal/${doc}`, 0.3, LEGAL_UPDATED)),
-    ...categories.map((c) => entry(`/categories/${c.slug}`, 0.7)),
-    // Occasion collections (#115): an empty one is an honest empty page, not listed.
+    // An empty category or occasion collection (#115) is an honest empty page, not listed (#601).
+    ...categories.filter((c) => c.productCount > 0).map((c) => entry(`/categories/${c.slug}`, 0.7)),
+    ...materialPagesWithProducts(materials).map((p) => entry(`/materials/${p.slug}`, 0.7)),
     entry("/collections", 0.7),
     ...collections
       .filter((c) => c.productCount > 0)

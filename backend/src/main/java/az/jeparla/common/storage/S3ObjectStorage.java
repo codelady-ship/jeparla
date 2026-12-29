@@ -256,6 +256,12 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     }
 
     @Override
+    public void putStaged(String key, byte[] bytes, String contentType) {
+        client.putObject(PutObjectRequest.builder().bucket(privateBucket).key(STAGING_PREFIX + key)
+                .contentType(contentType).contentLength((long) bytes.length).build(), RequestBody.fromBytes(bytes));
+    }
+
+    @Override
     public void putPrivate(String key, byte[] bytes, String contentType) {
         if (key.startsWith(STAGING_PREFIX)) {
             throw new IllegalArgumentException("Not a private object key: " + key);
@@ -275,9 +281,18 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     @Override
     public Optional<StoredObject> headPrivate(String key) {
         requirePrivateKey(key);
+        return head(privateBucket, key);
+    }
+
+    @Override
+    public Optional<StoredObject> headPublic(String key) {
+        return head(publicBucket, key);
+    }
+
+    private Optional<StoredObject> head(String bucket, String key) {
         try {
             HeadObjectResponse response = client.headObject(
-                    HeadObjectRequest.builder().bucket(privateBucket).key(key).build());
+                    HeadObjectRequest.builder().bucket(bucket).key(key).build());
             return Optional.of(new StoredObject(response.contentLength(), response.contentType(), response.eTag()));
         } catch (NoSuchKeyException e) {
             return Optional.empty();

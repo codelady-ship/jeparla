@@ -19,6 +19,11 @@ const PAGES: { path: string; canonical: string; types: string[] }[] = [
   },
   { path: "/az/categories", canonical: "/az/categories", types: ["ItemList"] },
   {
+    path: "/en/materials/qizil",
+    canonical: "/en/materials/qizil",
+    types: ["BreadcrumbList", "ItemList"],
+  },
+  {
     path: "/ru/categories/uzukler",
     canonical: "/ru/categories/uzukler",
     types: ["ItemList", "BreadcrumbList", "FAQPage"],
@@ -101,6 +106,16 @@ test.describe("SEO metadata and structured data", () => {
       }
     });
   }
+
+  test("pages carry the security headers, token pages send no Referer", async ({ request }) => {
+    const home = (await request.get("/az")).headers();
+    expect(home["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(home["x-frame-options"]).toBe("DENY");
+    expect(home["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(home["x-powered-by"]).toBeUndefined();
+    const reset = (await request.get("/az/reset-password")).headers();
+    expect(reset["referrer-policy"]).toBe("no-referrer");
+  });
 
   test("the product facts table shows the same price as the JSON-LD offer", async ({ page }) => {
     await page.goto("/en/products/nisan-uzukleri-gold-585-1");

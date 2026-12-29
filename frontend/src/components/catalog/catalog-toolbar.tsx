@@ -13,7 +13,12 @@ export function SortForm({ action, filters }: { action: string; filters: Product
   const { sort, page: _page, ...rest } = filters;
   const hidden = [...new URLSearchParams(toQuery(rest))];
   return (
-    <FilterForm action={action} auto className="flex items-center gap-2">
+    <FilterForm
+      action={action}
+      applied={toQuery({ sort })}
+      auto
+      className="flex items-center gap-2"
+    >
       {hidden.map(([k, v], i) => (
         <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
       ))}
@@ -70,6 +75,8 @@ export function ActiveFilterChips({
         return t(`kinds.${value as "FASHION"}`);
       case "metal":
         return tp(`metal.${value as "GOLD"}`);
+      case "material":
+        return tp(`material.${value as "PEARL"}`);
       case "shape":
         return t(`shapes.${value as "ROUND"}`);
       case "minPrice":

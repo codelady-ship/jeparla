@@ -40,6 +40,24 @@ describe("ChangePassword (#491)", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/account/password");
   });
 
+  /** #493: the window leaves the page, and with it the form next to it. */
+  it("warns only about a form with unsaved changes", () => {
+    const form = document.body.appendChild(document.createElement("form"));
+    open("", "");
+    expect(screen.queryByText(P.unsaved)).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: P.cancel }).at(-1)!);
+    form.setAttribute("data-unsaved", "");
+    fireEvent.click(screen.getByRole("button", { name: P.button }));
+    expect(screen.getByText(P.unsaved)).toBeTruthy();
+    form.remove();
+  });
+
+  it("gives every eye button its own name", () => {
+    open("", "");
+    for (const name of Object.values(P.showOf))
+      expect(screen.getAllByRole("button", { name })).toHaveLength(1);
+  });
+
   it("does not send a different repeat", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
     open("parol123", "yeniparol456", "yeniparol457");

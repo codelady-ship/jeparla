@@ -140,7 +140,7 @@ test.describe("seller chat", () => {
     await shot(page, "05-question");
     await expectNoA11yViolations(page);
     await hand.tap("Nişan üzükləri");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
     // A correction in plain words.
     await page.getByRole("textbox", { name: "Mesaj" }).fill("yox, qiymət 480");
     await page.getByRole("button", { name: "Göndər", exact: true }).click();
@@ -157,7 +157,7 @@ test.describe("seller chat", () => {
       if (kind) await hand.tap(kind);
       await expect(page.getByText("Hamısı budursa").last()).toBeVisible();
     }
-    await expect(page.getByText("Tamdır")).toHaveCount(5);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(5);
     await shot(page, "06-cards");
     await hand.tap("Bitdi");
     const send = page.getByRole("button", { name: "5 məhsulu yoxlamaya göndər" });
@@ -223,7 +223,7 @@ test.describe("seller chat", () => {
     await hand.say("3,2");
     // A line with a phone number never becomes the name: the bot offers one.
     await hand.tap("Sırğa, qızıl 585");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(
       "123 45 67",
     );
@@ -242,6 +242,8 @@ test.describe("seller chat", () => {
     const keys = () =>
       page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("jeparla-product")));
     expect(await keys()).toHaveLength(1);
+    // Links still being read ahead would be answered for a guest (#650).
+    await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "Hesab menyusu" }).filter({ visible: true }).click();
     await page.getByRole("menuitem", { name: "Çıxış" }).click();
     await page.waitForURL(/\/az\/?$/);
@@ -296,6 +298,19 @@ test.describe("seller chat", () => {
     await page.waitForURL(/\/az\/login/);
   });
 
+  test("a cabinet link read ahead for a guest is empty, the page itself leads to the login", async ({
+    request,
+  }) => {
+    const ask = (dest: string) =>
+      request.get("/az/merchant/profile", { headers: { "Sec-Fetch-Dest": dest }, maxRedirects: 0 });
+    const ahead = await ask("empty");
+    expect(ahead.status()).toBe(200);
+    expect(await ahead.text()).toBe("");
+    const page = await ask("document");
+    expect(page.status()).toBe(307);
+    expect(page.headers().location).toContain("/az/login?next=%2Fmerchant%2Fprofile");
+  });
+
   test("a blurry photo is told at once and may be kept", async ({ page }) => {
     await stubApi(page);
     await signIn(page);
@@ -310,7 +325,7 @@ test.describe("seller chat", () => {
     await shot(page, "09-blurry");
     await expect(page.getByRole("button", { name: "Yenidən çək" })).toBeVisible();
     await hand.tap("Belə saxla");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
   });
 
   test("a lost connection is said clearly and the products stay", async ({ page }) => {
@@ -319,7 +334,7 @@ test.describe("seller chat", () => {
     const hand = new Hand(page);
     await hand.photo(PHOTOS[3]);
     await hand.say("Qızıl sırğa 585, 3 q, 450 azn");
-    await expect(page.getByText("Tamdır")).toHaveCount(1);
+    await expect(page.getByRole("log").getByText("Tamdır")).toHaveCount(1);
     await hand.tap("Bitdi");
     await page.unroute("**/api/merchant/products");
     await page.route("**/api/merchant/products", (r) => r.abort());

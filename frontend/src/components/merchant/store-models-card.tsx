@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { isMessage } from "@/lib/api/problem";
 import { sendJson } from "@/lib/merchant/client";
 import { notices } from "@/lib/notice";
 import type { AiModel, ModelChoice } from "@/types/ai";
@@ -42,14 +43,10 @@ export function StoreModelsCard({
     });
     setBusy(false);
     if (!result.ok) {
-      const code = result.errors.form;
-      setError(
-        code === "ai.store_models"
-          ? t("errors.store_models")
-          : code === "ai.model_inactive"
-            ? t("errors.model_inactive")
-            : t("errors.server"),
-      );
+      const code = result.errors.form ?? "server";
+      const key = `errors.${code.replace(/^ai\./, "")}` as "errors.server";
+      // The backend's own sentence (already in the page language) is shown as it is.
+      setError(isMessage(code) ? code : t(t.has(key) ? key : "errors.server"));
       return;
     }
     const ids = result.data.map((m) => m.id);
@@ -81,7 +78,7 @@ export function StoreModelsCard({
           </p>
         )}
         <div>
-          <Button type="button" onClick={save} disabled={busy || !changed}>
+          <Button type="button" className="max-sm:h-11" onClick={save} disabled={busy || !changed}>
             {busy && <Loader2 aria-hidden className="animate-spin" />}
             {t("save")}
           </Button>

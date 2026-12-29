@@ -33,6 +33,7 @@ public class FakeObjectStorage implements ObjectStorage {
     private final Map<String, Stored> staged = new ConcurrentHashMap<>();
     private final Map<String, Stored> published = new ConcurrentHashMap<>();
     private final Map<String, Stored> privateObjects = new ConcurrentHashMap<>();
+    private volatile boolean deletesFail;
     private final AtomicReference<Runnable> beforeNextPublish = new AtomicReference<>();
     private final AtomicReference<RuntimeException> failNextPublishAfterCopy = new AtomicReference<>();
 
@@ -54,6 +55,11 @@ public class FakeObjectStorage implements ObjectStorage {
     /** Whether {@code key} waits in the private staging area. */
     public boolean isStaged(String key) {
         return staged.containsKey(key);
+    }
+
+    /** While true, {@link #delete} throws, as when the storage does not answer. */
+    public void failDeletes(boolean fail) {
+        deletesFail = fail;
     }
 
     /** Runs {@code action} once, at the start of the next {@link #publishStaged}, before its condition. */
@@ -114,6 +120,9 @@ public class FakeObjectStorage implements ObjectStorage {
 
     @Override
     public void delete(String key) {
+        if (deletesFail) {
+            throw new IllegalStateException("storage down");
+        }
         published.remove(key);
     }
 
@@ -155,8 +164,20 @@ public class FakeObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public Optional<StoredObject> headPublic(String key) {
+        Stored stored = published.get(key);
+        return stored == null ? Optional.empty()
+                : Optional.of(new StoredObject(stored.bytes().length, stored.contentType(), stored.etag()));
+    }
+
+    @Override
     public Optional<byte[]> readPrivate(String key, int maxBytes) {
         return Optional.ofNullable(privateObjects.get(key)).map(Stored::bytes).filter(b -> b.length <= maxBytes);
+    }
+
+    @Override
+    public void putStaged(String key, byte[] bytes, String contentType) {
+        put(key, bytes, contentType);
     }
 
     @Override

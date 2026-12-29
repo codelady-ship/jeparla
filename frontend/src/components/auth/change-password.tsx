@@ -53,6 +53,7 @@ export function ChangePassword() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
 
   const message = (code: string) => {
     if (isMessage(code)) return code;
@@ -91,6 +92,8 @@ export function ChangePassword() {
         onClick={() => {
           setValues(EMPTY);
           setErrors({});
+          // The page is left afterwards, and with it what another form on it has not saved (#493).
+          setUnsaved(document.querySelector("form[data-unsaved]") !== null);
           setOpen(true);
         }}
       >
@@ -104,6 +107,9 @@ export function ChangePassword() {
               <DialogTitle>{t("button")}</DialogTitle>
               <DialogDescription>{t("note")}</DialogDescription>
             </DialogHeader>
+            {unsaved && (
+              <p className="rounded-md border border-destructive p-3 text-sm">{t("unsaved")}</p>
+            )}
             <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
               {formError && (
                 <p role="alert" className="text-sm text-destructive">
@@ -119,8 +125,8 @@ export function ChangePassword() {
                     <Label htmlFor={fieldId}>{t(f)}</Label>
                     <PasswordInput
                       id={fieldId}
-                      showLabel={t("show")}
-                      hideLabel={t("hide")}
+                      showLabel={t(`showOf.${f}`)}
+                      hideLabel={t(`hideOf.${f}`)}
                       autoComplete={f === "currentPassword" ? "current-password" : "new-password"}
                       value={values[f]}
                       onChange={(e) => setValues((v) => ({ ...v, [f]: e.target.value }))}

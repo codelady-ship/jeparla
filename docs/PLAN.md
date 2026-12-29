@@ -134,7 +134,8 @@ price NUMERIC(12,2), currency, stock_status, pricing_mode), product_stones(stone
 natural/lab_grown, shape, carat NUMERIC, color, clarity, cut, certificate_lab,
 certificate_number), favorites (unique user_id+product_id), product_reports, audit_logs,
 verification_documents, metal_price_snapshots, price_history.
-CHECK: qiymət/çəki ≥ 0; sku mağaza daxilində unikal; slug unikal; məhsul silinmir, deaktiv olunur.
+CHECK: qiymət/çəki ≥ 0; sku mağaza daxilində unikal; slug unikal; satıcı məhsulu
+siləndə sətir `deleted_at` ilə qalır və heç yerdə göstərilmir (#669).
 Satıcı: phoneVerified, identityStatus, businessStatus, sellerStatus.
 Məhsul: metalType, purity, weight, verificationStatus, publishedAt.
 
@@ -164,6 +165,11 @@ mağaza, WhatsApp, seçilmiş, müqayisə, brilyant parametrləri, Verified stat
 /categories/[slug], /stores, /stores/[slug], /search.
 Server Components, metadata, canonical, Open Graph, sitemap, hreflang, schema.org Product.
 Mobil: filtrlər ayrıca açılan panel.
+
+Mağaza xidmətləri (#401, #443, #464): mağaza nə aldığını, təmir etdiyini və sifarişlə hazırladığını özü
+bəyan edir. `/stores?service=repair|buy|make` süzür; `/repair` təmir edən mağazaların səhifəsidir və ən azı
+bir belə mağaza olanda sitemap-a və llms.txt-yə düşür. Təmir sualı zərgərin, satmaq istəyi mağazanın öz
+nömrəsinə gedir.
 
 ### 5.5 REST API (/api/v1)
 İctimai: GET products, products/{slug}, categories, finenesses, stores, stores/{slug},
@@ -229,6 +235,14 @@ https://www.cbar.az/currencies/DD.MM.YYYY.xml, "Bank metalları" (XAU, XAG, XPT,
 ### 5.11 Seçilmişlər, müqayisə, WhatsApp (P1)
 Qonaq: localStorage; hesablı: DB; girişdən sonra birləşdirmə. Müqayisə 2–4 məhsul
 (çəki, əyar, qiymət, mağaza, daş) — məhsul/variant səviyyəsi qərarı issue-da.
+
+### 5.11a Promo kodlar (#399)
+Hər müştəriyə və nömrəyə bir kod, bir mağazada bir dəfə keçir; endirimi qoşulmuş mağaza təyin edir və ödəyir.
+Satışı hər iki tərəf ayrıca təsdiqləyir, yalnız ikitərəfli təsdiq "müştəri" sayılır. Mağaza alıcının adını və
+nömrəsini görmür. Admin hesabatı (son 3 ay): təsdiqlənmiş müştəri (ikinci təsdiqin tarixi ilə), birtərəfli
+təsdiqlər, influenserlə gələnlər, müraciət (məhsulların WhatsApp klikləri, müştəri adlandırılmır) və paylaşılan
+linklərin mənbəyi. Zənglər və mağaza səhifəsindəki WhatsApp düyməsi sayılmır. Hesab silinəndə ad və nömrə
+silinir; kod istifadə olunubsa, nömrənin açarlı heşi 3 il qalır ki, eyni nömrə ikinci endirim almasın (#441).
 
 ### 5.12 AI Studio (P2, MVP-dən sonra)
 /merchant/products/[id]/ai-studio: AI_PHOTOSHOOT və VIRTUAL_TRY_ON (əvvəl boyunbağı, sırğa).

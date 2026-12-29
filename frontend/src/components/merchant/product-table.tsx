@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, Pause, Pencil, Play, Search, Send, Sparkles, TableProperties } from "lucide-react";
+import { Coins, Eye, EyeOff, Pencil, Search, Send, Sparkles, TableProperties } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -14,11 +14,13 @@ import {
   type QuickSaved,
 } from "./draft-quick-edit";
 import { AiReviewBadge } from "./ai-review-badge";
+import { ProductDeleteButton } from "./product-delete-button";
 import { StatusBadge } from "./status-badge";
 import type { Locale } from "@/i18n/routing";
 import type { BulkStatusResult } from "@/lib/merchant/bulk";
 import { bulkPricingBody } from "@/lib/merchant/bulk-pricing";
 import { sendJson } from "@/lib/merchant/client";
+import { isMessage } from "@/lib/api/problem";
 import { bakuDateTime } from "@/lib/merchant/intake";
 import {
   filterRows,
@@ -31,6 +33,8 @@ import { formatDecimal, formatPrice } from "@/lib/money";
 import { notices } from "@/lib/notice";
 import type { PricingMode, ProductStatus } from "@/types/api";
 import type { MerchantProductRow } from "@/types/merchant";
+
+const REASONS = ["unavailable", "network", "sessionExpired", "rateLimited"] as const;
 
 /**
  * Product list with search and status filter. Both live in the URL
@@ -51,6 +55,7 @@ export function ProductTable({
 }) {
   const t = useTranslations("Merchant.products");
   const ts = useTranslations("Merchant.status");
+  const te = useTranslations("Merchant.errors");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [rows, setRows] = useState(initial);
@@ -87,6 +92,13 @@ export function ProductTable({
     window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
   }
 
+  /** Why a call failed: the backend's own sentence, a known reason, or `fallback`. */
+  function reason(error: string | undefined, fallback: string) {
+    if (error && isMessage(error)) return error;
+    const known = REASONS.find((k) => k === error);
+    return known ? te(known) : fallback;
+  }
+
   async function toggle(row: MerchantProductRow) {
     const next = toggledStatus(row.status);
     if (!next) return;
@@ -97,11 +109,13 @@ export function ProductTable({
     });
     setBusy(null);
     if (!result.ok) {
-      notices.show(t("toggleFailed"));
+      notices.show(reason(result.errors.form, t("toggleFailed")));
       return;
     }
     setRows((all) => all.map((r) => (r.id === row.id ? { ...r, status: next } : r)));
     notices.show(t(`toggled.${next}`, { name }));
+    // Also drops the public pages this browser keeps.
+    router.refresh();
   }
 
   /** Sends the drafts in view to review (#109); each one succeeds or fails on its own. */
@@ -119,7 +133,7 @@ export function ProductTable({
     );
     setBulkBusy(false);
     if (!result.ok) {
-      notices.show(t("bulkFailed"));
+      notices.show(reason(result.errors.form, t("bulkFailed")));
       return;
     }
     const done = new Map(
@@ -172,7 +186,7 @@ export function ProductTable({
     );
     setBulkBusy(false);
     if (!result.ok) {
-      setPricingError(result.errors.form ?? t("bulkFailed"));
+      setPricingError(reason(result.errors.form, t("bulkFailed")));
       return;
     }
     const names = new Map(rows.map((r) => [r.id, r.name[locale]]));
@@ -299,10 +313,15 @@ export function ProductTable({
             })}
             onClick={() => void toggle(row)}
           >
-            {next === "INACTIVE" ? <Pause aria-hidden /> : <Play aria-hidden />}
+            {next === "INACTIVE" ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
             {next === "INACTIVE" ? t("deactivate") : t("activate")}
           </Button>
         )}
+        <ProductDeleteButton
+          id={row.id}
+          name={name}
+          onDeleted={() => setRows((all) => all.filter((r) => r.id !== row.id))}
+        />
       </div>
     );
   }

@@ -19,6 +19,8 @@ public class RetentionStore {
     public static final int REJECTED_DOCUMENT_DAYS = 90;
     /** Years a closed complaint is kept after the decision. */
     public static final int REPORT_YEARS = 3;
+    /** Years the hash of a used promo code's phone number is kept after the account was deleted (#441). */
+    public static final int PROMO_PHONE_YEARS = 3;
     /** Years the audit log is kept (the database function refuses less). */
     public static final int AUDIT_YEARS = 7;
 
@@ -110,6 +112,12 @@ public class RetentionStore {
     public int deleteGuestChats() {
         return jdbc.update("DELETE FROM team_chats WHERE user_id IS NULL AND last_at < now() - make_interval(years => ?)",
                 GUEST_CHAT_YEARS);
+    }
+
+    /** Deletes the hashes of promo code numbers older than {@link #PROMO_PHONE_YEARS} (V110); the number deleted. */
+    public int deletePromoPhones() {
+        return jdbc.update("DELETE FROM promo_used_phones WHERE created_at < now() - make_interval(years => ?)",
+                PROMO_PHONE_YEARS);
     }
 
     /** Purges the audit log older than {@link #AUDIT_YEARS} (V57); the number of rows deleted. */
