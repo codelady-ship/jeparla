@@ -75,12 +75,20 @@ Canlı bazanı həqiqətən bərpa etmək lazım olsa: backend-i dayandırın (`
 `pg_restore --no-owner --no-acl` edin, rolları `docker/postgres/10-jeparla-roles.sh` və V16 qrantları ilə yoxlayın,
 sonra backend-i başladın. Bu addımlar ilk real bərpa testindən sonra dəqiqləşdiriləcək.
 
+### Kənar surət (#356)
+
+Sahibin qərarı (2026-12-30): kənar surət Oracle Object Storage-də yox, onun öz kompüterindədir. Windows tapşırığı
+"Jeparla backup" hər gün 11:00-da (kompüter sönülü idisə, yananda) VM-dəki ən son gündəlik surəti (baza və fayllar)
+`jeparla-backup` qovluğuna endirir, SHA-256 ilə yoxlayır və son 14 surəti saxlayır. Qovluq yalnız sahibin Windows
+hesabına açıqdır, surət əlavə şifrələnmir. Nəticə qovluqdakı `backup.log`-dadır (`ok` və ya `FAILED`). `.env`-in
+surəti bu qovluqda **yoxdur**, o ayrıca parol menecerində saxlanılmalıdır.
+
 ### Bərpa jurnalı
 
 | Tarix (UTC) | Backup | Yoxlama | Müddət | Nəticə |
 |---|---|---|---|---|
 | 2026-12-30 | `db-20261230T0200Z.dump` (VM-dəki gündəlik surət, kənar backup deyil) | Müvəqqəti `postgres:16-alpine`-a bərpa əl ilə edildi: Flyway V107, 25 məhsul; üzərinə V108-V117 də xətasız tətbiq olundu | ölçülməyib | Uğurlu |
-| _kənar backup_ | | `pg-restore-test.sh` | | Hələ aparılmayıb: bucket və açar qurulmayıb (#356) |
+| 2026-12-31 | `db-20261230T1942Z.dump` (sahibin kompüterindəki kənar surət) | Kompüterdən götürülüb müvəqqəti `postgres:16-alpine`-a xətasız bərpa edildi: 3 mağaza, 25 məhsul, 4 istifadəçi | ölçülməyib | Uğurlu |
 
 ## 5. Hüquqi səhifələr
 

@@ -97,6 +97,8 @@ describe("VideoSlide", () => {
     render(slide());
     fireEvent.click(screen.getByRole("button", { name: "Videonu oynat: Üzük" }));
     const player = await screen.findByLabelText<HTMLVideoElement>("Üzük: qısa video, səssiz");
+    // The player starts itself in an effect: only the keys are counted after this.
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
     const paused = vi.spyOn(player, "paused", "get");
 
     paused.mockReturnValue(false);

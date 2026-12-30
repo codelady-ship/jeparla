@@ -25,8 +25,11 @@ export function StoreHeader({
 }) {
   return (
     <header className="flex flex-col gap-6 border-b pb-8 lg:flex-row lg:items-start lg:justify-between">
-      <div className="flex items-start gap-5">
-        <StoreMonogram name={name} size="lg" />
+      {/* On a phone only the name stands beside the logo; the rest takes the whole width. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] items-center gap-x-4 gap-y-4 sm:items-start sm:gap-x-5 sm:gap-y-2">
+        <div className="sm:row-span-2">
+          <StoreMonogram name={name} size="lg" />
+        </div>
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-3xl break-words sm:text-4xl">{name}</h1>
           {city && (
@@ -35,6 +38,8 @@ export function StoreHeader({
               {city}
             </p>
           )}
+        </div>
+        <div className="col-span-2 flex min-w-0 flex-col gap-2 sm:col-span-1 sm:col-start-2">
           <div className="flex flex-wrap items-center gap-2 text-sm">{marks}</div>
           {children}
         </div>

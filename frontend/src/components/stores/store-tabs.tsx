@@ -85,7 +85,7 @@ export function StoreTabs({
               }}
               onKeyDown={onKeyDown}
               className={cn(
-                "-mb-px flex h-12 flex-1 items-center justify-center gap-2 border-b-2 px-4 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:flex-none",
+                "-mb-px flex h-12 flex-1 items-center justify-center gap-2 border-b-2 px-1 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 min-[22.5rem]:text-base sm:flex-none sm:px-4",
                 selected
                   ? "border-primary font-semibold text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",

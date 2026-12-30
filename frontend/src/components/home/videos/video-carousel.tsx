@@ -264,8 +264,11 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
           >
             <ChevronLeft aria-hidden className="size-5" />
           </button>
-          {/* On a phone the dots wrap; rows that touch share the pixel between them. */}
-          <ul className="flex flex-wrap justify-center gap-y-1">
+          {/* Dots of a finger's size do not fit one row of a phone: there it is a count. */}
+          <span aria-hidden className="min-w-16 text-center text-sm tabular-nums sm:hidden">
+            {at + 1} / {videos.length}
+          </span>
+          <ul className="hidden justify-center sm:flex">
             {videos.map((v, i) => (
               <li key={v.id}>
                 <button
@@ -273,7 +276,7 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
                   onClick={() => show(i)}
                   aria-label={t("goTo", { n: i + 1, total: videos.length, title: v.title })}
                   aria-current={i === at ? "true" : undefined}
-                  className="group flex h-11 min-w-11 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:min-w-7"
+                  className="group flex h-11 min-w-7 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <span
                     className={cn(
