@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.merchant.MerchantApiTestBase;
 import az.jeparla.product.Metal;
 import az.jeparla.store.SellerKind;
@@ -29,6 +30,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MvcResult;
@@ -41,6 +43,9 @@ class SampleApiTests extends MerchantApiTestBase {
 
     private static final String ADMIN = "/api/v1/admin/sample-stores";
     private static final String PUBLIC = "/api/v1/sample-stores";
+
+    @Autowired
+    private SampleCleanupJob cleanup;
 
     private long admin;
     private String slug;
@@ -286,6 +291,17 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.page.products", hasSize(open ? 1 : 0)));
     }
 
+    @Test
+    void anUndoneImportLeavesADraftThatTheNextOneMayOpen() throws Exception {
+        long id = openPage();
+        String url = ADMIN + "/" + id + "/status";
+        mvc.perform(json(put(url), "{\"open\": false, \"draft\": true}").with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DRAFT"));
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        mvc.perform(json(put(url), "{\"open\": false}").with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("HIDDEN"));
+    }
+
     /** The same store, its only product waiting for a photo. */
     private String waitingPackage(boolean dryRun) {
         return """
@@ -335,6 +351,13 @@ class SampleApiTests extends MerchantApiTestBase {
                 + " WHERE sample_store_id = ?", id);
         mvc.perform(get("/api/v1/search/samples").param("q", "bijuteriya"))
                 .andExpect(jsonPath(ours, contains("01")));
+        // The words of the material, though the name has none (#700); a coating is not gold.
+        jdbc.update("UPDATE sample_products SET material = 'PEARL' WHERE sample_store_id = ?", id);
+        for (String q : List.of("mirvari", "pearl", "жемчуг")) {
+            mvc.perform(get("/api/v1/search/samples").param("q", q)).andExpect(jsonPath(ours, contains("01")));
+        }
+        jdbc.update("UPDATE sample_products SET material = 'GOLD_PLATED' WHERE sample_store_id = ?", id);
+        mvc.perform(get("/api/v1/search/samples").param("q", "qızıl")).andExpect(jsonPath(ours, hasSize(0)));
 
         jdbc.update("UPDATE sample_products SET hidden_by = 'ADMIN' WHERE sample_store_id = ?", id);
         mvc.perform(get("/api/v1/search/samples").param("q", "kulonlu")).andExpect(jsonPath(ours, hasSize(0)));
@@ -350,6 +373,9 @@ class SampleApiTests extends MerchantApiTestBase {
 
         assertThat(state(runImport(waitingPackage(false)))).isEqualTo("CHANGED");
         mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isNotFound());
+        // The page an import is undone to says so, or the undo would show it (#686).
+        mvc.perform(json(post(ADMIN + "/intake/match"), "{\"slug\": \"" + slug + "\"}").with(admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.page.waiting", contains("01")));
         assertThat(state(runImport(waitingPackage(false)))).isEqualTo("SAME");
 
         MvcResult back = runImport(packageJson(false, ""));
@@ -849,5 +875,97 @@ class SampleApiTests extends MerchantApiTestBase {
                 .with(merchant(newMerchant()))).andExpect(status().isCreated())
                 .andExpect(content().string(not(org.hamcrest.Matchers.containsString("\"" + address + "\""))));
         jdbc.update("DELETE FROM sample_stores WHERE slug = ?", address);
+    }
+
+    private long waitingFiles(long id) {
+        return jdbc.queryForObject("SELECT count(*) FROM sample_file_deletions WHERE storage_key LIKE ?", Long.class,
+                "samples/" + id + "/%");
+    }
+
+    /** #657: the storage does not answer while a page is deleted. */
+    @Test
+    void filesTheStorageDidNotDeleteAreTriedAgain() throws Exception {
+        long id = pageWithVideo();
+        assertThat(waitingFiles(id)).as("saved files wait for nothing").isZero();
+        String files = "samples/" + id + "/";
+        int all = storage.publicKeys(files).size();
+        assertThat(all).isEqualTo(3);
+        storage.failDeletes(true);
+        try {
+            mvc.perform(delete(ADMIN + "/" + id).with(admin())).andExpect(status().isNoContent());
+            assertThat(cleanup.run().failed()).isGreaterThanOrEqualTo(all);
+            assertThat(storage.publicKeys(files)).hasSize(all);
+        } finally {
+            storage.failDeletes(false);
+        }
+
+        assertThat(cleanup.run().files()).isGreaterThanOrEqualTo(all);
+
+        assertThat(storage.publicKeys(files)).isEmpty();
+        assertThat(waitingFiles(id)).isZero();
+    }
+
+    /** #657: of two files for one product the second one does not stay in the storage. */
+    @Test
+    void aSecondVideoOfAProductLeavesNoFile() throws Exception {
+        long id = pageWithVideo();
+        Long product = jdbc.queryForObject("SELECT id FROM sample_products WHERE sample_store_id = ?", Long.class, id);
+        List<String> before = storage.publicKeys("samples/" + id + "/video/");
+        byte[] second = TestVideos.mp4(8_000, 720, 900);
+        attachVideo(product, second, sha256(second));
+        assertThat(storage.publicKeys("samples/" + id + "/video/")).isEqualTo(before).hasSize(1);
+
+        // Published, but the server stopped before it was saved: the job finds it once its hour is over.
+        storage.failNextPublishAfterCopy(new IllegalStateException("stopped"));
+        storage.failDeletes(true);
+        try {
+            attachVideo(product, second, sha256(second));
+        } catch (Exception stopped) {
+            assertThat(stopped).hasRootCauseMessage("stopped");
+        } finally {
+            storage.failDeletes(false);
+        }
+        assertThat(storage.publicKeys("samples/" + id + "/video/")).hasSize(2);
+        jdbc.update("UPDATE sample_file_deletions SET not_before = now() - INTERVAL '1 minute'");
+        cleanup.run();
+        assertThat(storage.publicKeys("samples/" + id + "/video/")).isEqualTo(before);
+    }
+
+    /** #657: a page goes 90 days after its store has it for good; a waiting or refused store does not start the time. */
+    @Test
+    void aTakenOverPageIsDeletedAfterNinetyDays() throws Exception {
+        long id = pageWithVideo();
+        Seller seller = claim(id);
+        long product = finish(seller, onlyDraft(seller, "PHOTO"));
+        jdbc.update("UPDATE sample_stores SET claimed_at = now() - INTERVAL '200 days' WHERE id = ?", id);
+        cleanup.run();
+        assertThat(sampleId()).as("the store is not approved").isEqualTo(id);
+
+        decide(seller.storeId(), "APPROVED");
+        jdbc.update("UPDATE stores SET approved_at = now() - INTERVAL '89 days' WHERE id = ?", seller.storeId());
+        cleanup.run();
+        assertThat(sampleId()).as("89 days").isEqualTo(id);
+
+        jdbc.update("UPDATE stores SET approved_at = now() - INTERVAL '91 days' WHERE id = ?", seller.storeId());
+        assertThat(cleanup.run().pages()).isOne();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM sample_stores WHERE id = ?", Long.class, id)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_images WHERE product_id = ?", Long.class, product))
+                .as("the store keeps its photos, the prepared one too").isEqualTo(2);
+        for (Map<String, Object> photo : jdbc.queryForList(
+                "SELECT storage_key FROM product_images WHERE product_id = ?", product)) {
+            assertThat(storage.contains((String) photo.get("storage_key"))).isTrue();
+        }
+    }
+
+    /** #657: reading the pages again and again ends with 429; the limit is per address. */
+    @Test
+    void thePagesHaveARequestLimit() throws Exception {
+        int limit = RateLimitPolicy.SAMPLE_PAGE_IP.defaultLimit();
+        for (int i = 0; i < limit; i++) {
+            mvc.perform(get(PUBLIC + "/no-such-page").with(from("198.51.100.57"))).andExpect(status().isNotFound());
+        }
+        mvc.perform(get(PUBLIC + "/no-such-page").with(from("198.51.100.57"))).andExpect(status().isTooManyRequests());
+        mvc.perform(get(PUBLIC).with(from("198.51.100.57"))).andExpect(status().isTooManyRequests());
+        mvc.perform(get(PUBLIC).with(from("198.51.100.58"))).andExpect(status().isOk());
     }
 }

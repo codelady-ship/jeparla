@@ -111,6 +111,11 @@ public final class ProductSpecifications {
         return (root, query, cb) -> cb.equal(root.get("metal"), metal);
     }
 
+    /** Bijouterie made of any of these materials (#640). */
+    public static Specification<Product> ofMaterials(Collection<FashionMaterial> materials) {
+        return (root, query, cb) -> root.get("material").in(materials);
+    }
+
     /** "Jeparla Verified" filter: the seller check of the store passed. */
     public static Specification<Product> verifiedSeller() {
         return (root, query, cb) -> cb.equal(root.get("store").get("sellerStatus"), CheckStatus.VERIFIED);

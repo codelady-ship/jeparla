@@ -144,7 +144,11 @@ for (const [width, height] of SIZES)
 
       test("admin", async ({ page }) => {
         await signIn(page, "admin@example.com", "/admin");
+        // Letters to the team come first (#641); the product chats are the other tab.
         await page.goto("/az/admin/chats");
+        await expect(page.locator("a[href*='/admin/chats/team/']").first()).toBeVisible();
+        await expectFits(page);
+        await page.goto("/az/admin/chats?tab=products");
         const open = page.locator("a[href*='/admin/chats/']").first();
         await expect(open).toBeVisible();
         await expectFits(page);

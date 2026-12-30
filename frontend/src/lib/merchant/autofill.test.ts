@@ -274,6 +274,7 @@ describe("only what the text says (#594)", () => {
     ["Paslanmayan polad qolbaq, 316L", "STAINLESS_STEEL", "qolbaqlar"],
     ["Polad zəncir, qızılı rəng", "STAINLESS_STEEL", "zencirler"],
     ["Mis sırğa", "COPPER", "sirgalar"],
+    ["Bürünc sırğa", "BRONZE", "sirgalar"],
     ["Titanium wedding band", "TITANIUM", "toy-uzukleri"],
     ["Обручальное кольцо из вольфрама", "TUNGSTEN", "toy-uzukleri"],
     ["Стальные запонки", "STAINLESS_STEEL", "zaponkalar"],
@@ -290,7 +291,6 @@ describe("only what the text says (#594)", () => {
     "Polad deyil",
     "Titan rəngli üzük",
     "Misal üçün üzük",
-    "Bürünc üzük",
   ])("leaves metal and material empty for %j", (text) => {
     expect(read(text)).toMatchObject({ metal: null, material: null, fineness: null });
   });
@@ -742,4 +742,41 @@ it.each([
   ["Qızıl üzük 585, 450 azn hissə-hissə ödəniş var", "450"],
 ])("a part of the price is no price (#622): %s", (text, price) => {
   expect(readProductText(text, { categories, finenesses }).price ?? null).toBe(price);
+});
+
+describe("materials that are no metal (#640)", () => {
+  it.each([
+    ["Mirvari boyunbağı", "PEARL"],
+    ["Süni mirvari boyunbağı", "FAUX_PEARL"],
+    ["Imitation pearl necklace", "FAUX_PEARL"],
+    ["Колье из искусственного жемчуга", "FAUX_PEARL"],
+    ["Колье из жемчуга", "PEARL"],
+    ["Dəri qolbaq", "LEATHER"],
+    ["Süni dəri qolbaq", "FAUX_LEATHER"],
+    ["Mother of pearl pendant", "MOTHER_OF_PEARL"],
+    ["Əqiq təsbeh qolbaq", "AGATE"],
+    ["Pələng gözü qolbaq", "TIGER_EYE"],
+    ["Браслет из янтаря", "AMBER"],
+    ["Bürünc üzük", "BRONZE"],
+    ["Кулон из мельхиора", "CUPRONICKEL"],
+    ["Çəhrayı qızıl suyuna salınmış sırğa", "ROSE_GOLD_PLATED"],
+    ["Rose gold plated earrings", "ROSE_GOLD_PLATED"],
+    ["Rodium örtüklü sırğa", "RHODIUM_PLATED"],
+  ])("reads %j as %s", (text, material) => {
+    expect(read(text)).toMatchObject({ metal: null, material });
+  });
+
+  it.each([
+    "Mirvarili sırğa",
+    "Sırğa, 585 əyar, mirvari",
+    "Earrings with pearls",
+    "Yalançı firuzə üzük",
+    "Dəri və ağac qolbaq",
+    "Üzük, dəri qutuda",
+    "Həssas dəri üçün sırğa",
+    "Firuzə rəngli sırğa",
+    "Gümüş üzük, əqiq daşı",
+  ])("leaves the material of %j to the seller", (text) => {
+    expect(read(text).material).toBeNull();
+  });
 });

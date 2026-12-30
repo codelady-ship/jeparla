@@ -13,9 +13,10 @@ type SP = PageProps<"/[locale]/merchant/pricing">["searchParams"];
 
 async function Pricing({ searchParams }: { searchParams: SP }) {
   const [{ api }, sp] = await Promise.all([merchantContext(), searchParams]);
-  const [rows, campaigns, example, t] = await Promise.all([
+  const [rows, campaigns, holidays, example, t] = await Promise.all([
     api.products(),
     api.campaigns(),
+    api.holidays(),
     // No metal price yet (409): the explanation says so instead of showing a number.
     api.pricingExample().catch(() => null),
     getTranslations("Merchant.dashboard"),
@@ -34,8 +35,10 @@ async function Pricing({ searchParams }: { searchParams: SP }) {
           <PricingManager
             rows={rows}
             campaigns={campaigns}
+            holidays={holidays}
             today={bakuDay(new Date())}
             initialProduct={Number.isInteger(product) ? product : null}
+            initialHoliday={Number(sp.holiday) || null}
           />
         </MerchantIntl>
       )}

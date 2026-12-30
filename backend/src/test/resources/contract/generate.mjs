@@ -122,6 +122,8 @@ await add("products of a collection up to a budget", (api) =>
   api.listProducts({ collection: "toy", maxPrice: "1000", sort: "price_asc", size: 50 }),
 );
 await add("products of an unknown collection", (api) => api.listProducts({ collection: "no-such-collection" }));
+await add("materials", (api) => api.listMaterials());
+await add("products of two materials", (api) => api.listProducts({ material: ["STAINLESS_STEEL", "PEARL"] }));
 await add("finenesses", (api) => api.listFinenesses());
 await add("stores", (api) => api.listStores());
 await add("stores of a city", (api) => api.listStores({ city: "Bakı" }));

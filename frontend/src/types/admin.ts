@@ -15,6 +15,7 @@ import type {
   Page,
   Money,
   ProductStatus,
+  StoreBranch,
 } from "./api";
 
 /** Admin panel data (PLAN 5.8). The backend checks the ADMIN role on every call. */
@@ -39,6 +40,9 @@ export type AdminStore = {
   /** Street address and the map point the seller set (#116); the admin checks one against the other. */
   address?: string;
   geo?: { lat: string; lng: string } | null;
+  /** The manager at the main address and the other addresses (#474), public on the store's page. */
+  contactName?: string | null;
+  branches?: StoreBranch[];
   /** When an admin placed a legal hold on the store's evidence (#138, #249); null without one, absent in the sample data. */
   legalHoldAt?: IsoDate | null;
   /** VOEN, or null for a store without one (#638); when the seller last changed it (#469). */
@@ -99,6 +103,8 @@ export type VerificationRequest = {
   owner?: { name: string; contact: string | null; taxId: string | null };
   /** Store documents: the store's VOEN now, to compare with the file (#469). */
   taxId?: string | null;
+  /** Set when the VOEN changed after the document was sent (#479). */
+  taxIdChangedAt?: IsoDate;
   documents: VerificationDocument[];
   submittedAt: IsoDate;
   status: CheckStatus;
@@ -168,6 +174,15 @@ export type AdminCollection = {
   productCount: number;
 };
 
+/** A holiday stores are reminded of a week before (#360); yearly: the same day every year. */
+export type AdminHoliday = {
+  id: number;
+  name: LocalizedText;
+  day: string;
+  yearly: boolean;
+  active: boolean;
+};
+
 /** Search treats the two words as the same query, in both directions (PLAN 5.4). */
 export type SynonymPair = {
   id: number;
@@ -221,7 +236,8 @@ export type AuditTarget =
   | "CATALOG"
   | "PRICE"
   | "REPORT"
-  | "SAMPLE_STORE";
+  | "SAMPLE_STORE"
+  | "TEAM_CHAT";
 
 export type AuditEntry = {
   id: number;
@@ -232,6 +248,8 @@ export type AuditEntry = {
   /** Demo: a key under Admin.auditAction. API: its action code (Admin.auditCode), e.g. STORE_APPROVED. */
   action: AuditAction | string;
   reason: string | null;
+  /** Only for a changed VOEN (#479); null = none. */
+  taxId?: { from: string | null; to: string | null };
 };
 
 export type AuditAction =

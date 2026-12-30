@@ -133,6 +133,8 @@ export type SampleStoreCells = Cells<
   | "descriptionEn"
   | "descriptionRu"
 > & {
+  /** Numbers of the products hidden until they have a photo. */
+  waiting?: string[];
   products: (Cells<
     | "ref"
     | "nameAz"

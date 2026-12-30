@@ -12,5 +12,7 @@ public enum AuditTargetType {
     /** A verification document (#40, #138); the id is its UUID. */
     DOCUMENT,
     /** A sample store page (#646). */
-    SAMPLE_STORE
+    SAMPLE_STORE,
+    /** A conversation with the team (#641); the label is its number only. */
+    TEAM_CHAT
 }

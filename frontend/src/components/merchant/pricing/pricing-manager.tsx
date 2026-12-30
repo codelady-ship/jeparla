@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { MerchantProductRow } from "@/types/merchant";
-import type { Campaign } from "@/types/smart-pricing";
+import type { Campaign, Holiday } from "@/types/smart-pricing";
 import { CampaignList } from "./campaign-list";
 import { DiscountForm } from "./discount-form";
 import { ProductPicker } from "./product-picker";
@@ -14,14 +14,20 @@ import { RuleForm } from "./rule-form";
 export function PricingManager({
   rows,
   campaigns,
+  holidays = [],
   today,
   initialProduct,
+  initialHoliday = null,
 }: {
   rows: MerchantProductRow[];
   campaigns: Campaign[];
+  /** Coming holidays, the nearest first. */
+  holidays?: Holiday[];
   today: string;
   /** From the product form (?product=<id>). */
   initialProduct: number | null;
+  /** From the notice about a holiday (?holiday=<id>). */
+  initialHoliday?: number | null;
 }) {
   const t = useTranslations("Merchant.smartPricing");
   const locale = useLocale() as Locale;
@@ -50,7 +56,13 @@ export function PricingManager({
         <h2 id="pricing-discount" className="text-2xl">
           {t("discount.title")}
         </h2>
-        <DiscountForm products={chosen} names={names} today={today} />
+        <DiscountForm
+          products={chosen}
+          names={names}
+          today={today}
+          holidays={holidays}
+          initialHoliday={initialHoliday}
+        />
       </section>
       <CampaignList campaigns={campaigns} names={names} />
     </div>

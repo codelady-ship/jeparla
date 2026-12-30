@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.contentstream.PDFGraphicsStreamEngine;
+import org.apache.pdfbox.contentstream.operator.Operator;
 import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -36,6 +37,10 @@ import org.springframework.http.HttpStatus;
 public final class CatalogPages {
 
     private static final int DECORATION_PAGES = 3;
+    /** A page with more pieces of text is no product page: its tables are not read. */
+    private static final int MAX_TABLE_WORDS = 3000;
+    /** A longer row is cut into pieces. */
+    private static final int MAX_ROW = 500;
     /** A table of a catalog page: the word above, its value below. */
     private static final Set<String> LABELS = Set.of("metal", "eyar", "olcu", "ceki", "qiymet", "das", "qas", "material",
             "proba", "fineness", "purity", "size", "weight", "price", "stone", "металл", "проба", "размер", "вес", "цена",
@@ -81,6 +86,16 @@ public final class CatalogPages {
 
     /** @throws ApiException 400 when the file cannot be read, is encrypted or has too many pages */
     public static Catalog read(byte[] pdf) {
+        return PdfLimits.alone(() -> readAlone(pdf));
+    }
+
+    private static Catalog readAlone(byte[] pdf) {
+        PdfLimits limits = new PdfLimits();
+        try {
+            limits.check(pdf);
+        } catch (PdfLimits.TooMuch e) {
+            throw refused("merchant.pdf_invalid");
+        }
         try (PDDocument document = Loader.loadPDF(pdf)) {
             if (document.isEncrypted()) {
                 throw refused("merchant.pdf_encrypted");
@@ -88,18 +103,19 @@ public final class CatalogPages {
             if (document.getNumberOfPages() > CatalogPdf.MAX_PAGES) {
                 throw refused("merchant.pdf_pages").withArgs(CatalogPdf.MAX_PAGES);
             }
+            limits.check(document);
             Map<COSBase, Image> images = new IdentityHashMap<>();
             Map<COSBase, Integer> uses = new IdentityHashMap<>();
             List<List<Placed>> placed = new ArrayList<>();
             for (PDPage page : document.getPages()) {
-                Pictures pictures = new Pictures(page, images);
+                Pictures pictures = new Pictures(page, images, limits);
                 pictures.processPage(page);
                 pictures.found.forEach(p -> uses.merge(p.key(), 1, Integer::sum));
                 placed.add(pictures.found);
             }
             List<Page> pages = new ArrayList<>();
             for (int i = 0; i < placed.size(); i++) {
-                List<Words> words = words(document, i + 1);
+                List<Words> words = words(document, i + 1, limits);
                 List<Placed> photos = placed.get(i).stream().filter(p -> uses.get(p.key()) < DECORATION_PAGES).toList();
                 pages.add(new Page(i + 1, join(words), photos.stream().map(p -> {
                     Image image = images.get(p.key());
@@ -142,9 +158,9 @@ public final class CatalogPages {
     // ------------------------------------------------------------------ text
 
     /** The page's words in rows; what stands far apart in a row is apart here too, and tables are "label: value". */
-    private static List<Words> words(PDDocument document, int page) throws IOException {
+    private static List<Words> words(PDDocument document, int page, PdfLimits limits) throws IOException {
         List<Words> found = new ArrayList<>();
-        PDFTextStripper stripper = new PDFTextStripper() {
+        PDFTextStripper stripper = limits.new Text() {
             @Override
             protected void writeString(String text, List<TextPosition> positions) {
                 TextPosition first = positions.getFirst();
@@ -158,14 +174,15 @@ public final class CatalogPages {
         stripper.setStartPage(page);
         stripper.setEndPage(page);
         stripper.getText(document);
-        return labelled(found);
+        return found.size() > MAX_TABLE_WORDS ? found : labelled(found);
     }
 
     private static void add(List<Words> row, Words next) {
         if (!row.isEmpty()) {
             Words last = row.getLast();
             double size = Math.max(last.size(), next.size());
-            if (Math.abs(last.y() - next.y()) < size / 2 && next.x() >= last.x() && next.x() - last.right() < 1.2 * size) {
+            if (last.text().length() < MAX_ROW && Math.abs(last.y() - next.y()) < size / 2
+                    && next.x() >= last.x() && next.x() - last.right() < 1.2 * size) {
                 row.set(row.size() - 1, new Words(last.text() + " " + next.text(), last.x(), next.right(), last.y(), size));
                 return;
             }
@@ -195,6 +212,7 @@ public final class CatalogPages {
     private static final class Pictures extends PDFGraphicsStreamEngine {
 
         private final Map<COSBase, Image> images;
+        private final PdfLimits limits;
         private final PDRectangle box;
         private final List<Placed> found = new ArrayList<>();
         private final GeneralPath path = new GeneralPath();
@@ -202,10 +220,20 @@ public final class CatalogPages {
         private int rule;
         private Rectangle2D filled;
 
-        Pictures(PDPage page, Map<COSBase, Image> images) {
+        Pictures(PDPage page, Map<COSBase, Image> images, PdfLimits limits) {
             super(page);
             this.box = page.getCropBox();
             this.images = images;
+            this.limits = limits;
+        }
+
+        @Override
+        protected void processOperator(Operator operator, List<COSBase> operands) throws IOException {
+            limits.inTime();
+            // A picture inside the text of the page is never a product photo, and reading it would unpack it.
+            if (operator.getImageData() == null) {
+                super.processOperator(operator, operands);
+            }
         }
 
         @Override
@@ -234,15 +262,16 @@ public final class CatalogPages {
             if (images.containsKey(key)) {
                 return images.get(key) != null;
             }
-            long pixels = (long) image.getWidth() * image.getHeight();
             if (image.getWidth() < CatalogPdf.MIN_SIDE || image.getHeight() < CatalogPdf.MIN_SIDE
-                    || pixels > CatalogPdf.MAX_PIXELS || images.size() >= CatalogPdf.MAX_IMAGES) {
+                    || images.size() >= CatalogPdf.MAX_IMAGES) {
                 return false;
             }
             Image decoded = null;
             try {
-                var rgb = CatalogPdf.fitted(image.getImage());
-                decoded = new Image(CatalogPdf.jpeg(rgb), rgb.getWidth(), rgb.getHeight());
+                if (PdfLimits.decodable(image)) {
+                    var rgb = CatalogPdf.fitted(image.getImage());
+                    decoded = new Image(CatalogPdf.jpeg(rgb), rgb.getWidth(), rgb.getHeight());
+                }
             } catch (IOException | RuntimeException e) {
                 // JBIG2, JPEG 2000 or a broken stream: the page is read without it.
             }

@@ -118,6 +118,11 @@ export function VerificationList({
                   <span className="tabular-nums">{row.taxId ?? t("stores.taxIdNone")}</span>
                 </p>
               )}
+              {row.taxIdChangedAt && (
+                <p className="text-sm font-medium text-gold-text">
+                  {t("checks.taxIdChanged", { date: shortDate(row.taxIdChangedAt) })}
+                </p>
+              )}
 
               {row.documents.length > 0 && (
                 <div className="flex flex-col gap-2">

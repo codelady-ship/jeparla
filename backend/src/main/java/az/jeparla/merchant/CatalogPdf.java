@@ -33,8 +33,8 @@ import org.apache.pdfbox.text.PDFTextStripper;
  * only when its declared size is at most {@value #MAX_PIXELS} pixels, images under {@value #MIN_SIDE} px on a
  * side (icons, logos, decorations) are skipped, the same image object is taken once (a logo on every page),
  * and at most {@value #MAX_IMAGES} images per file. A page without a usable embedded image (a scanned or
- * vector page) is rendered at {@value #RENDER_DPI} DPI instead. Every result is a JPEG at most
- * {@value #MAX_OUTPUT_SIDE} px on its longest side.
+ * vector page) is rendered at {@value #RENDER_DPI} DPI instead, unless a picture of it had to be left out. Every result is a JPEG at most
+ * {@value #MAX_OUTPUT_SIDE} px on its longest side. Memory and time are limited by {@link PdfLimits}.
  */
 final class CatalogPdf {
 
@@ -48,6 +48,15 @@ final class CatalogPdf {
 
     /** One photo: JPEG bytes, its size, the 1-based page and the text of that page. */
     record Photo(byte[] jpeg, int width, int height, int page, String pageText, boolean onlyOneOnPage) {
+    }
+
+    /** A picture as it is kept: packed at once, because many decoded ones do not fit into memory. */
+    private record Image(byte[] jpeg, int width, int height) {
+
+        static Image of(BufferedImage image) throws IOException {
+            BufferedImage rgb = fitted(image);
+            return new Image(CatalogPdf.jpeg(rgb), rgb.getWidth(), rgb.getHeight());
+        }
     }
 
     /** The file is not a readable PDF, is encrypted or has too many pages. */
@@ -69,6 +78,12 @@ final class CatalogPdf {
     }
 
     static List<Photo> photos(byte[] pdf) throws Refused {
+        PdfLimits limits = new PdfLimits();
+        try {
+            limits.check(pdf);
+        } catch (PdfLimits.TooMuch e) {
+            throw new Refused("merchant.pdf_invalid", e);
+        }
         try (PDDocument document = Loader.loadPDF(pdf)) {
             if (document.isEncrypted()) {
                 throw new Refused("merchant.pdf_encrypted", null);
@@ -77,8 +92,9 @@ final class CatalogPdf {
             if (pages > MAX_PAGES) {
                 throw new Refused("merchant.pdf_pages", null);
             }
-            PDFTextStripper text = new PDFTextStripper();
-            PDFRenderer renderer = new PDFRenderer(document);
+            limits.check(document);
+            PDFTextStripper text = limits.new Text();
+            PDFRenderer renderer = limits.renderer(document);
             Map<COSBase, Boolean> seen = new IdentityHashMap<>();
             List<Photo> photos = new ArrayList<>();
             for (int i = 0; i < pages && photos.size() < MAX_IMAGES; i++) {
@@ -86,20 +102,21 @@ final class CatalogPdf {
                 text.setStartPage(i + 1);
                 text.setEndPage(i + 1);
                 String pageText = text.getText(document);
-                List<BufferedImage> images = new ArrayList<>();
-                collect(page.getResources(), seen, images, 0);
+                List<Image> images = new ArrayList<>();
+                collect(page.getResources(), seen, images, 0, limits);
                 if (images.isEmpty()) {
+                    limits.leftOut();
                     BufferedImage rendered = render(renderer, page, i);
-                    if (rendered != null) {
-                        images.add(rendered);
+                    // Without its picture, or empty, the page shows no product (#698).
+                    if (rendered != null && !limits.leftOut() && !blank(rendered)) {
+                        images.add(Image.of(rendered));
                     }
                 }
-                for (BufferedImage image : images) {
+                for (Image image : images) {
                     if (photos.size() >= MAX_IMAGES) {
                         break;
                     }
-                    BufferedImage rgb = fitted(image);
-                    photos.add(new Photo(jpeg(rgb), rgb.getWidth(), rgb.getHeight(), i + 1, pageText,
+                    photos.add(new Photo(image.jpeg(), image.width(), image.height(), i + 1, pageText,
                             images.size() == 1));
                 }
             }
@@ -109,12 +126,16 @@ final class CatalogPdf {
         }
     }
 
-    private static void collect(PDResources resources, Map<COSBase, Boolean> seen, List<BufferedImage> images,
-            int depth) throws IOException {
+    private static void collect(PDResources resources, Map<COSBase, Boolean> seen, List<Image> images,
+            int depth, PdfLimits limits) throws IOException {
         if (resources == null || depth > MAX_FORM_DEPTH) {
             return;
         }
         for (COSName name : resources.getXObjectNames()) {
+            limits.inTime();
+            if (images.size() >= MAX_IMAGES) {
+                return;
+            }
             PDXObject object;
             try {
                 object = resources.getXObject(name);
@@ -125,20 +146,19 @@ final class CatalogPdf {
                 continue;
             }
             if (object instanceof PDImageXObject image) {
-                long pixels = (long) image.getWidth() * image.getHeight();
-                if (image.getWidth() < MIN_SIDE || image.getHeight() < MIN_SIDE || pixels > MAX_PIXELS) {
+                if (image.getWidth() < MIN_SIDE || image.getHeight() < MIN_SIDE) {
                     continue;
                 }
                 try {
-                    BufferedImage decoded = image.getImage();
+                    BufferedImage decoded = PdfLimits.decodable(image) ? image.getImage() : null;
                     if (decoded != null) {
-                        images.add(decoded);
+                        images.add(Image.of(decoded));
                     }
                 } catch (IOException | RuntimeException e) {
                     // A format without a decoder here (JBIG2, JPEG 2000) or a broken stream: skip this image.
                 }
             } else if (object instanceof PDFormXObject form) {
-                collect(form.getResources(), seen, images, depth + 1);
+                collect(form.getResources(), seen, images, depth + 1, limits);
             }
         }
     }
@@ -151,6 +171,21 @@ final class CatalogPdf {
             return null;
         }
         return renderer.renderImageWithDPI(index, RENDER_DPI, ImageType.RGB);
+    }
+
+    /** Whether every pixel has the same colour. */
+    private static boolean blank(BufferedImage image) {
+        int[] row = new int[image.getWidth()];
+        int first = image.getRGB(0, 0);
+        for (int y = 0; y < image.getHeight(); y++) {
+            image.getRGB(0, y, row.length, 1, row, 0, row.length);
+            for (int pixel : row) {
+                if (pixel != first) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** An RGB copy at most {@link #MAX_OUTPUT_SIDE} px on its longest side (JPEG has no alpha). */

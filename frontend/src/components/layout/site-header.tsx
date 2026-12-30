@@ -35,7 +35,11 @@ export function SiteHeader() {
       </a>
       <div className="container-page flex h-16 items-center gap-1 min-[22.5rem]:gap-2">
         <MobileNav
-          items={[...items, { href: "/cart", label: t("Nav.cart") }]}
+          items={[
+            ...items,
+            { href: "/cart", label: t("Nav.cart") },
+            { href: "/contact/chat", label: t("TeamChat.write") },
+          ]}
           groups={groups}
           labels={{
             menu: t("Nav.menu"),
@@ -51,7 +55,7 @@ export function SiteHeader() {
           translate="no"
           className="touch-target relative inline-flex items-center"
         >
-          <Wordmark className="h-8 min-[23.5rem]:h-10" />
+          <Wordmark source className="h-8 min-[23.5rem]:h-10" />
         </Link>
         <nav aria-label={t("Nav.mainNav")} className="ml-6 hidden lg:block xl:ml-8">
           <ul className="flex items-center gap-5 text-sm font-medium xl:gap-6">

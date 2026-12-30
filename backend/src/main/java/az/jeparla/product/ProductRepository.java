@@ -78,6 +78,11 @@ public interface ProductRepository extends NoDeleteRepository<Product, Long>, Pr
     List<Object[]> listedMaterialsOfStores(@Param("storeIds") Collection<Long> storeIds,
             @Param("categoryIds") Collection<Long> categoryIds);
 
+    /** {@code [metal, material, count]} of listed products in the given (visible) categories (#640). */
+    @Query("select p.metal, p.material, count(p) from Product p join p.store s where " + PUBLIC + " and "
+            + HAS_LIVE_VARIANT + " and p.category.id in :categoryIds group by p.metal, p.material")
+    List<Object[]> countListedByMaterial(@Param("categoryIds") Collection<Long> categoryIds);
+
     /** {@code [collectionId, count]} of listed products in the given (visible) categories, per collection (#115). */
     @Query("select c.id, count(p) from Product p join p.store s join p.collections c where " + PUBLIC + " and "
             + HAS_LIVE_VARIANT + " and p.category.id in :categoryIds group by c.id")

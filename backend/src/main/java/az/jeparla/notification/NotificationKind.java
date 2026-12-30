@@ -35,6 +35,10 @@ public enum NotificationKind {
     PRICE_TARGET_REACHED(false),
     /** PRICE_DROPPED by the store's running campaign, below the lowest price of the last 30 days (#360). */
     PRICE_DISCOUNT_TODAY(false),
+    /** The last day of a store's campaign on a product the buyer saved or put in the cart (#360); once a campaign. */
+    PRICE_DISCOUNT_ENDS(false),
+    /** To the seller, in-app only (#360): a holiday is a week away, a campaign can be planned. */
+    HOLIDAY_COMING(false),
     /** The seller marked a product the buyer saved or put in the cart out of stock (#360). */
     PRODUCT_OUT_OF_STOCK(false),
     /** A product the buyer saved or put in the cart is in stock again (#360). */
@@ -66,7 +70,11 @@ public enum NotificationKind {
     /** To the admins (#633): a store uploaded a document to check. */
     ADMIN_DOCUMENT_SENT(false),
     /** To the admins (#633): a seller wrote in the product chat (#632) for the first time. */
-    ADMIN_CHAT_WRITTEN(false);
+    ADMIN_CHAT_WRITTEN(false),
+    /** To the admins (#641): somebody wrote to the team. */
+    ADMIN_TEAM_CHAT(false),
+    /** In-app only (#641): the team answered. */
+    TEAM_CHAT_ANSWERED(false);
 
     private final boolean supportContact;
 
@@ -85,19 +93,20 @@ public enum NotificationKind {
      */
     public boolean buyerNotice() {
         return switch (this) {
-            case PRICE_DROPPED, PRICE_TARGET_REACHED, PRICE_DISCOUNT_TODAY, PRODUCT_OUT_OF_STOCK,
-                    PRODUCT_BACK_IN_STOCK, STORE_NEW_PRODUCT -> true;
+            case PRICE_DROPPED, PRICE_TARGET_REACHED, PRICE_DISCOUNT_TODAY, PRICE_DISCOUNT_ENDS,
+                    PRODUCT_OUT_OF_STOCK, PRODUCT_BACK_IN_STOCK, STORE_NEW_PRODUCT -> true;
             default -> false;
         };
     }
 
-    /** Where an admin acts on a notice about a store (#633); null for every other kind. */
-    String adminLink(long storeId) {
+    /** Where an admin acts on a notice about a store (#633) or a conversation (#641); null for every other kind. */
+    String adminLink(long id) {
         return switch (this) {
             case ADMIN_STORE_APPLIED -> "/admin/stores?status=PENDING";
-            case ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT -> "/admin/intake/" + storeId;
+            case ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT -> "/admin/intake/" + id;
             case ADMIN_DOCUMENT_SENT -> "/admin/verification";
-            case ADMIN_CHAT_WRITTEN -> "/admin/chats/" + storeId;
+            case ADMIN_CHAT_WRITTEN -> "/admin/chats/" + id;
+            case ADMIN_TEAM_CHAT -> "/admin/chats/team/" + id;
             default -> null;
         };
     }
@@ -105,7 +114,8 @@ public enum NotificationKind {
     /** Whether the notice is about work that an admin decides and that can be done. */
     public boolean adminTask() {
         return switch (this) {
-            case ADMIN_STORE_APPLIED, ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT, ADMIN_DOCUMENT_SENT -> true;
+            case ADMIN_STORE_APPLIED, ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT, ADMIN_DOCUMENT_SENT,
+                    ADMIN_TEAM_CHAT -> true;
             default -> false;
         };
     }

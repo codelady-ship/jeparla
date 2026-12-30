@@ -40,7 +40,7 @@ olmayan endpoint-i adı ilə göstərib düşür.
 | `/api/v1/favorites`, `/api/v1/favorites/**` (`GET` də) | daxil olmuş istifadəçi (`USER`, ierarxiya ilə hamı), yalnız öz siyahısı (#41) |
 | `POST /api/v1/email/unsubscribe` | hamı, girişsiz: emaildəki imzalı token yalnız həmin istifadəçinin qiymət və mağaza emaillərini söndürür (#365) |
 | `/api/v1/push`, `/api/v1/push/**` (`GET` də) | daxil olmuş istifadəçi (`USER`), yalnız öz brauzer abunəlikləri (#365) |
-| `GET` ictimai kataloq: `/api/v1/products/**`, `/variants`, `/stores/**`, `/categories/**`, `/collections` (#115), `/ai-models` (#582: aktiv AI modellərin id, adı və şəkli), `/finenesses`, `/search/**`, `/metal-prices/**`, `/share/{code}` (#100; `/stores/{slug}/facts` və `/preview` `/stores/**`-dədir, #108) | hamı, anonim (açıq siyahı; siyahıda olmayan `GET` ictimai deyil) |
+| `GET` ictimai kataloq: `/api/v1/products/**`, `/variants`, `/stores/**`, `/categories/**`, `/collections` (#115), `/ai-models` (#582: aktiv AI modellərin id, adı və şəkli), `/finenesses`, `/materials` (#640), `/search/**`, `/metal-prices/**`, `/share/{code}` (#100; `/stores/{slug}/facts` və `/preview` `/stores/**`-dədir, #108) | hamı, anonim (açıq siyahı; siyahıda olmayan `GET` ictimai deyil) |
 | `POST /api/v1/products/{id}/reports`, `/products/{id}/contact-click`, `/stores/{id}/reports` | hamı, qonaq da (rate limit ilə, #37, #40) |
 | `POST /api/v1/search/image` (şəkillə axtarış) | hamı, qonaq da (rate limit ilə; şəkil saxlanılmır, #163) |
 | `POST /api/v1/stores/{slug}/visits` | hamı, qonaq da: paylaşılmış linklə gələn baxış (#100), `referral-*` limitləri ilə |
@@ -91,6 +91,10 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   Bütün yazışmaları (`/api/v1/admin/chats/**`) yalnız `ADMIN` oxuyur, heç nə dəyişə bilmir, hər açılış `CHAT_VIEWED` kimi
   audit jurnalına yazılır. Uzun nömrələr gizlədilir, şifrə olan qeydiyyat yazışması serverə göndərilmir. Test:
   `ChatApiTests`.
+- Jeparla komandası ilə yazışma (V109, #641): `/api/v1/team-chat/**` yalnız öz söhbətini verir; sahib access token-dən,
+  qonaq üçün isə saytın HttpOnly cookie-də saxladığı 256 bitlik təsadüfi açardan tapılır (bazada yalnız heşi var), sorğuda
+  id yoxdur. `/api/v1/admin/team-chats/**` yalnız `ADMIN` üçündür; oxumaq, cavab, bağlamaq və silmək audit jurnalındadır.
+  Şifrə, kod və kart nömrəsinə oxşayan yazılar saxlanılmazdan əvvəl ulduzla əvəz olunur.
 - Admin bildirişləri (#633, `AdminNotices`): hər aktiv admin öz sətrini alır və yalnız özü üçün oxunmuş edir
   (`/api/v1/notifications/**` yalnız token sahibinindir, başqasınınkı `404`). Test: `AdminNoticesApiTests`.
 - Məhsulu yoxlamaya yalnız `APPROVED` mağaza və `VERIFIED` satıcı göndərir (`409 merchant.seller_not_verified`);
@@ -173,7 +177,8 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
 - `/api/v1/merchant/promo` (`MERCHANT`): mağaza token sahibininkidir. Mağaza kodu görür, müştərinin adını və nömrəsini
   görmür. Öz kodunu öz mağazasında istifadə etmək olmur. Faiz dəyişikliyi auditə düşür (`PROMO_SETTINGS`).
 - `/api/v1/admin/promo` (`ADMIN`): satışlar ad və nömrə ilə, 3 aylıq hesabat, influenser kodları (auditlə).
-- Hesab silinəndə ad və nömrə silinir, satış adsız qalır. Limitlər: `promo-customer-account`, `promo-enter-account`.
+- Hesab silinəndə ad və nömrə silinir, satış adsız qalır; istifadə olunmuş kodun nömrəsindən yalnız açarlı heş 3 il qalır
+  (`promo_used_phones`, #441). Limitlər: `promo-customer-account`, `promo-enter-account`.
 - Testlər: `PromoApiTests`, `PromoCodeTextTests`.
 
 ### Mağaza paylaşımları (#349)
@@ -397,6 +402,7 @@ Redis-də deyil (#151).
 | `draft-text-account` | 120 / dəq. | şəkil qaralamasının hər mətni | user id (#611): `PUT /merchant/drafts/{id}/text` |
 | `product-create-account` | 120 / saat | tək-tək yaradılan hər məhsul, təkrarı da | user id (#460): `POST /merchant/products`. Cədvəl idxalı `product-import-account` ilə sayılır |
 | `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
+| `sample-page-ip` | 600 / dəq. | qoşulmamış mağaza səhifələrinin hər oxunuşu | IP: `GET /sample-stores`, `GET /sample-stores/{slug}` (#657) |
 | `store-change-account` | 60 / 10 dəq. | öz mağazasının hər dəyişikliyi | user id (#413): `PUT /merchant/store`, `/store/code-acceptance`, `PUT /merchant/promo`, `PUT /merchant/ai/store-models`, mağaza paylaşımı yaratma, sıralama, silmə, `POST /merchant/documents`; sayğac ortaqdır. Presign sorğuları öz limitləri ilə sayılır |
 | `plan-request-account` | 10 / saat | hər premium plan sorğusu, təkrarı da | user id: `POST /merchant/store/plan-request` (#397) |
 

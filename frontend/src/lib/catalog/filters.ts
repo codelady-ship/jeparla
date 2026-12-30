@@ -1,4 +1,13 @@
-import type { Audience, MaterialKind, MetalType, ProductFilters, ProductSort } from "@/types/api";
+import type {
+  Audience,
+  FashionMaterial,
+  MaterialCount,
+  MaterialKind,
+  MetalType,
+  ProductFilters,
+  ProductSort,
+} from "@/types/api";
+import { FASHION_MATERIALS, MATERIAL_GROUPS } from "@/types/merchant";
 
 /**
  * Catalog filters live in the URL so a filtered list can be shared and restored.
@@ -29,6 +38,15 @@ export const CLARITIES = ["FL", "IF", "VVS1", "VVS2", "VS1", "VS2", "SI1", "SI2"
  * /products about twice as heavy as a category page on phones (#160).
  */
 export const PAGE_SIZE = 12;
+
+/** The bijouterie materials in the filter: those with products, and those already chosen (#640). */
+export function offeredMaterials(counts: MaterialCount[], chosen: FashionMaterial[] = []) {
+  const has = new Set<string>([...counts.flatMap((c) => c.material ?? []), ...chosen]);
+  return MATERIAL_GROUPS.map(({ group, materials }) => ({
+    group,
+    materials: (materials as readonly FashionMaterial[]).filter((m) => has.has(m)),
+  })).filter((g) => g.materials.length > 0);
+}
 
 /** What the API accepts (ProductQuery.java); anything past it would answer 400 (#542). */
 const PRICE = /^\d{1,9}(\.\d{1,2})?$/;
@@ -87,6 +105,7 @@ export function parseFilters(sp: SearchParams): ProductFilters {
     kind: oneOf(KINDS, first(sp.kind)),
     audience: oneOf(AUDIENCES, first(sp.audience)),
     metal: oneOf(METALS, first(sp.metal)),
+    material: someOf<FashionMaterial>(FASHION_MATERIALS, sp.material),
     fineness: fineness.length ? fineness : undefined,
     minWeight,
     maxWeight,
@@ -134,6 +153,7 @@ const CHIP_KEYS: (keyof ProductFilters)[] = [
   "kind",
   "audience",
   "metal",
+  "material",
   "fineness",
   "minWeight",
   "maxWeight",

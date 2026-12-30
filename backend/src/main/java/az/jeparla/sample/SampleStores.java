@@ -118,6 +118,22 @@ public class SampleStores {
         jdbc.update("DELETE FROM sample_stores WHERE id = ?", id);
     }
 
+    /** The store of page m has it for good: approved (however it stands now), or gone with its account. */
+    private static final String OVER = """
+            FROM sample_stores m LEFT JOIN stores s ON s.id = m.store_id
+            WHERE m.claimed_at IS NOT NULL AND (s.id IS NULL OR s.approved_at IS NOT NULL)
+              AND GREATEST(m.claimed_at, s.approved_at) < ?""";
+
+    /** Pages that were taken over for good before {@code before}. */
+    public List<Long> overSince(Instant before) {
+        return jdbc.queryForList("SELECT m.id " + OVER + " ORDER BY m.id", Long.class, timestamp(before));
+    }
+
+    public boolean isOverSince(long id, Instant before) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 " + OVER + " AND m.id = ?)",
+                Boolean.class, timestamp(before), id));
+    }
+
     // ------------------------------------------------------------------ take-over link
 
     /** Replaces the link before it; both null revoke it. */

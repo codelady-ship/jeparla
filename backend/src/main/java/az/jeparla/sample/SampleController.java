@@ -39,13 +39,15 @@ public class SampleController {
     @Operation(summary = "Sample pages with their products",
             description = "Never part of /stores, /products, search or any price figure. An approved store that took its"
                     + " page over is here with joined = true and only the products it has not finished yet.")
-    public List<SampleStoreDto> list() {
+    public List<SampleStoreDto> list(HttpServletRequest request) {
+        limitReads(request);
         return samples.list();
     }
 
     @GetMapping("/{slug}")
     @Operation(summary = "One sample page", description = "404 when it is hidden or the store's own page is public.")
-    public SampleStoreDto bySlug(@PathVariable String slug) {
+    public SampleStoreDto bySlug(@PathVariable String slug, HttpServletRequest request) {
+        limitReads(request);
         return samples.bySlug(slug);
     }
 
@@ -63,5 +65,9 @@ public class SampleController {
     public SampleInviteDto invite(@Valid @RequestBody SampleTokenRequest body, HttpServletRequest request) {
         rateLimits.check(RateLimitPolicy.SAMPLE_LINK_IP, IpAddresses.rateLimitKey(request.getRemoteAddr()));
         return samples.invite(body.token());
+    }
+
+    private void limitReads(HttpServletRequest request) {
+        rateLimits.check(RateLimitPolicy.SAMPLE_PAGE_IP, IpAddresses.rateLimitKey(request.getRemoteAddr()));
     }
 }

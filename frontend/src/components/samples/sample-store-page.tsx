@@ -15,6 +15,7 @@ import type { Locale } from "@/i18n/routing";
 import type { SearchParams } from "@/lib/catalog/filters";
 import { mapHref } from "@/lib/geo/map-link";
 import { asStoreSummary } from "@/lib/samples/catalog";
+import { fromPost } from "@/lib/samples/item";
 import type { SampleStore } from "@/types/sample";
 import { SampleRequests } from "./sample-requests";
 
@@ -72,7 +73,7 @@ export async function SampleStorePage({
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
-          {t(store.instagram ? "source" : "sourceOwn")}
+          {t(store.products.some(fromPost) ? "source" : "sourceOwn")}
         </p>
         {!preview && (
           <IntlProvider locale={locale} messages={{ Samples: messages.Samples }}>

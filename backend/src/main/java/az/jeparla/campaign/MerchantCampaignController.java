@@ -4,6 +4,7 @@ import az.jeparla.auth.CurrentUser;
 import az.jeparla.campaign.dto.CampaignDto;
 import az.jeparla.campaign.dto.CampaignPreviewDto;
 import az.jeparla.campaign.dto.CampaignRequest;
+import az.jeparla.campaign.dto.HolidayDto;
 import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -39,6 +40,12 @@ public class MerchantCampaignController {
     @Operation(summary = "The store's campaigns (at most 200): running and planned first, then newest")
     public List<CampaignDto> list() {
         return campaigns.list();
+    }
+
+    @GetMapping("/holidays")
+    @Operation(summary = "Holidays of the next 60 days a campaign can be planned for, the nearest first")
+    public List<HolidayDto> holidays() {
+        return campaigns.holidays();
     }
 
     @GetMapping("/{id}")

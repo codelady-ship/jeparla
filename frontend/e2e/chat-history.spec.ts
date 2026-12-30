@@ -202,7 +202,7 @@ test.describe("chat history", () => {
       await signIn(page, "admin@example.com", "/admin");
       const languages = theme === "dark" ? ["az", "en", "ru"] : ["az"];
       for (const locale of languages) {
-        await page.goto(`/${locale}/admin/chats`);
+        await page.goto(`/${locale}/admin/chats?tab=products`);
         await expect(page.locator("main h2, h2").first()).toBeVisible();
         await expect(page.getByRole("list").last()).toBeVisible();
         await expectNoA11yViolations(page);
@@ -230,7 +230,7 @@ test.describe("chat history", () => {
       for (const locale of theme === "dark" ? ["az", "en", "ru"] : ["az"]) {
         await page.goto(`/${locale}/admin/notifications`);
         await expect(page.locator("main li, li").filter({ has: page.locator("time") })).toHaveCount(
-          5,
+          6,
         );
         await expectNoA11yViolations(page);
         expect(
@@ -241,8 +241,11 @@ test.describe("chat history", () => {
         await expect(page.getByText("Həll olunub")).toHaveCount(1);
         await shot(page, `05-admin-bildirisler-${theme}`);
       }
-      // The chat notice leads to that chat.
+      // The chat notices lead to their chats.
       await page.locator("a[href*='/admin/chats/']").first().click();
+      await page.waitForURL(/\/admin\/chats\/team\/1$/);
+      await page.goBack();
+      await page.locator("a[href*='/admin/chats/']:not([href*='/team/'])").first().click();
       await page.waitForURL(/\/admin\/chats\/\d+$/);
     });
 });

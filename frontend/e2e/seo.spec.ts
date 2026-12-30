@@ -19,6 +19,11 @@ const PAGES: { path: string; canonical: string; types: string[] }[] = [
   },
   { path: "/az/categories", canonical: "/az/categories", types: ["ItemList"] },
   {
+    path: "/en/materials/qizil",
+    canonical: "/en/materials/qizil",
+    types: ["BreadcrumbList", "ItemList"],
+  },
+  {
     path: "/ru/categories/uzukler",
     canonical: "/ru/categories/uzukler",
     types: ["ItemList", "BreadcrumbList", "FAQPage"],

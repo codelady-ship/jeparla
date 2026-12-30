@@ -15,6 +15,7 @@ import { operatorDetails } from "@/lib/operator";
  */
 
 // Periods and references the texts may name, with where each is enforced or sourced:
+// 1 (year: a guest's chat with the team after its last message, RetentionStore.GUEST_CHAT_YEARS, and its cookie),
 // 3 (years: documents, reports; analysis.md 5), 5 (working days: refusal, law art. 12.6), 7 (working days: answer,
 // law art. 12.4; days: session cookie, SESSION_MAX_AGE; years: declaration pseudonymisation, V56 and
 // DeclarationRetentionProperties; years: audit log), 14 (days: backups, docker/backup; days: exchange, consumer
@@ -22,6 +23,7 @@ import { operatorDetails } from "@/lib/operator";
 // counter, RateLimitPolicy; notice of fees), 90 (days: refresh family; rejected documents), 2010 and 998 (the
 // law's date and number), 8.1, 9.6.1, 11, 14 (articles of the personal data law).
 const ALLOWED_NUMBERS = new Set([
+  "1",
   "3",
   "5",
   "7",

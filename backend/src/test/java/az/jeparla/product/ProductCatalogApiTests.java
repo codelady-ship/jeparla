@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,6 +94,8 @@ class ProductCatalogApiTests {
                 // Shape and carat must hold for the same stone: round demo diamonds are 0.10 ct.
                 Arguments.of("shape=ROUND&minCarat=0.2", DIAMOND + "d.shape = 'ROUND' AND d.carat >= 0.2)"),
                 Arguments.of("metal=SILVER", "p.metal = 'SILVER'"),
+                // #640: any of the materials; a precious piece has none.
+                Arguments.of("material=STAINLESS_STEEL&material=PEARL", "p.material IN ('STAINLESS_STEEL', 'PEARL')"),
                 // #121: women and men lists include UNISEX pieces, kids only children's pieces.
                 Arguments.of("audience=MEN", "p.audience IN ('MEN', 'UNISEX')"),
                 Arguments.of("audience=WOMEN", "p.audience IN ('WOMEN', 'UNISEX')"),
@@ -435,7 +438,66 @@ class ProductCatalogApiTests {
         Set<String> urls = new HashSet<>();
         JSON.readTree(all).get("content").forEach(card -> card.get("images")
                 .forEach(image -> urls.add(image.get("url").stringValue())));
-        assertThat(urls).isNotEmpty().allSatisfy(url -> assertThat(url).matches("/demo/[a-z]+-(gold|silver)-\\d\\.jpg"));
+        assertThat(urls).isNotEmpty().allSatisfy(url -> assertThat(url).matches("/demo/([a-z]+-(gold|silver)|models/model)-\\d\\.(jpg|webp)"));
+    }
+
+    /** #640: a plated piece is counted and found under its own material, never under gold. */
+    @Test
+    void materialsCountOnlyWhatIsListedAndPlatedIsNoGold() throws Exception {
+        long gold = materialCount("metal", "GOLD");
+        assertThat(gold).isEqualTo(jdbc.queryForObject(LISTED + " AND p.metal = 'GOLD'", Long.class));
+        assertThat(materialCount("material", "ROSE_GOLD_PLATED")).isZero();
+        assertThat(materialCount("material", "OTHER")).isZero();
+
+        Product piece = data.publicFashionProduct(data.approvedStore(data.merchant()), data.category(), "45.00");
+        piece.setMaterial(FashionMaterial.ROSE_GOLD_PLATED);
+        em.flush();
+        assertThat(materialCount("material", "ROSE_GOLD_PLATED")).isOne();
+        assertThat(materialCount("metal", "GOLD")).isEqualTo(gold);
+        assertThat(jdbc.queryForObject("SELECT search_text FROM products WHERE id = ?", String.class, piece.getId()))
+                .contains("rose plated").doesNotContain("gold").doesNotContain("qizil").doesNotContain("золот ");
+
+        piece.setMaterial(FashionMaterial.PEARL);
+        em.flush();
+        String slug = piece.getSlug();
+        for (String word : List.of("mirvari", "pearl", "%D0%B6%D0%B5%D0%BC%D1%87%D1%83%D0%B3")) {
+            assertThat(getJson("/api/v1/products?size=96&q=" + word).get("content").findValuesAsString("slug"))
+                    .as(word).contains(slug);
+        }
+        mvc.perform(get("/api/v1/products?material=PLASTIC_GOLD")).andExpect(status().isBadRequest());
+    }
+
+    /** The database and the application know the same materials (V112). */
+    @ParameterizedTest
+    @EnumSource(FashionMaterial.class)
+    void everyMaterialCanBeStoredAndSearched(FashionMaterial material) {
+        Product piece = data.publicFashionProduct(data.approvedStore(data.merchant()), data.category(), "45.00");
+        piece.setMaterial(material);
+        em.flush();
+        String words = jdbc.queryForObject("SELECT jeparla_material_words(material) FROM products WHERE id = ?",
+                String.class, piece.getId());
+        assertThat(words.isEmpty()).isEqualTo(material == FashionMaterial.OTHER);
+    }
+
+    /** No material is a typo match (0.5 in SearchSql) for a precious metal, a plated one least of all. */
+    @ParameterizedTest
+    @ValueSource(strings = {"qizil", "gold", "золото", "золота", "gumus", "silver", "серебро", "серебра"})
+    void aSearchForAPreciousMetalFindsNoMaterial(String word) {
+        for (FashionMaterial material : FashionMaterial.values()) {
+            assertThat(jdbc.queryForObject(
+                    "SELECT word_similarity(?, jeparla_fold(jeparla_material_words(?))) < 0.5", Boolean.class, word,
+                    material.name())).as(material.name()).isTrue();
+        }
+    }
+
+    private long materialCount(String key, String value) throws Exception {
+        for (JsonNode row : getJson("/api/v1/materials")) {
+            assertThat(row.get("productCount").longValue()).isPositive();
+            if (value.equals(row.get(key).asString(""))) {
+                return row.get("productCount").longValue();
+            }
+        }
+        return 0;
     }
 
     @Test
@@ -452,7 +514,7 @@ class ProductCatalogApiTests {
 
     @ParameterizedTest
     @ValueSource(strings = {"/api/v1/products", "/api/v1/products/nisan-uzukleri-gold-585-1", "/api/v1/products?ids=1,2",
-            "/api/v1/variants?ids=10", "/api/v1/categories", "/api/v1/finenesses", "/api/v1/stores",
+            "/api/v1/variants?ids=10", "/api/v1/categories", "/api/v1/finenesses", "/api/v1/materials", "/api/v1/stores",
             "/api/v1/stores/ayzer-zerger", "/api/v1/stores/ayzer-zerger/products", "/api/v1/metal-prices/latest",
             "/api/v1/metal-prices/history?metal=GOLD"})
     void publicResponsesAreCacheableByACdnWithAnEtag(String request) throws Exception {

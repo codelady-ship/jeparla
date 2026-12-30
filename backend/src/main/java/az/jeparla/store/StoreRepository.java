@@ -13,6 +13,11 @@ import org.springframework.data.repository.query.Param;
 
 public interface StoreRepository extends JpaRepository<Store, Long> {
 
+    /** Marks the row as changed when only a collection of the store did (#485). */
+    @Modifying
+    @Query(value = "UPDATE stores SET updated_at = now() WHERE id = :storeId", nativeQuery = true)
+    void touch(@Param("storeId") long storeId);
+
     /**
      * History row of a code of conduct and seller terms acceptance (#107, V51, V58); the store row keeps the latest.
      */

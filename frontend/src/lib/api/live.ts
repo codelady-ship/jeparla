@@ -78,6 +78,7 @@ export const liveApi: JeparlaApi = {
   getSiteStats: () => cached("/site-stats", undefined, "catalog"),
   listAiModels: () => cached("/ai-models", undefined, "catalog"),
   listPromoStores: () => cached("/promo-stores", undefined, "catalog"),
+  listMaterials: () => cached("/materials", undefined, "catalog"),
   listFinenesses: () => cached("/finenesses", undefined, "catalog"),
   listSampleStores: sampleStores,
   listStores: (params = {}) => cached("/stores", params, "catalog"),

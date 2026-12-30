@@ -167,10 +167,19 @@ public enum RateLimitPolicy {
      * stops a left-open session from being used to guess it.
      */
     ACCOUNT_DELETE_ACCOUNT("account-delete-account", 5, Duration.ofHours(1)),
+    /**
+     * Sample pages read from one IP address (#657): every page is built anew. The site keeps the answer and reads it from
+     * its own address, so the limit is far above what one visitor opens.
+     */
+    SAMPLE_PAGE_IP("sample-page-ip", 600, Duration.ofMinutes(1)),
     /** "This is my store" and "remove this page" from one IP address (#646): each tells the admins. */
     SAMPLE_REQUEST_IP("sample-request-ip", 5, Duration.ofHours(1)),
     /** Take-over links opened from one IP address (#646). A token cannot be guessed; this keeps a script off. */
     SAMPLE_LINK_IP("sample-link-ip", 30, Duration.ofMinutes(10)),
+    /** Conversations with the team started by guests from one IP address (#641): each tells the admins. */
+    TEAM_CHAT_START_IP("team-chat-start-ip", 5, Duration.ofHours(1)),
+    /** Messages of one writer to the team (#641): more than a person types, too few for a script to fill anything. */
+    TEAM_CHAT_SEND("team-chat-send", 40, Duration.ofHours(1)),
     /** Password changes tried by one signed-in account (#491), for the same reason as the deletions. */
     PASSWORD_CHANGE_ACCOUNT("password-change-account", 5, Duration.ofHours(1));
 

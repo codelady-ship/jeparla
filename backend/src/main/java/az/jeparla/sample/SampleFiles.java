@@ -21,8 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -36,16 +34,16 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Component
 class SampleFiles {
 
-    private static final Logger log = LoggerFactory.getLogger(SampleFiles.class);
-
     private static final String PDF = "samples/pdf/";
     /** Photos taken out of a catalog PDF, before it is known whose they are. */
     private static final String FROM_PDF = PDF + "photos/";
 
     private final ObjectStorage storage;
+    private final SampleFileDeletions deletions;
 
-    SampleFiles(ObjectStorage storage) {
+    SampleFiles(ObjectStorage storage, SampleFileDeletions deletions) {
         this.storage = storage;
+        this.deletions = deletions;
     }
 
     ImageUploadDto upload(long sampleStoreId, ImageUploadRequest request) {
@@ -103,7 +101,10 @@ class SampleFiles {
         return key;
     }
 
-    /** Checks the uploaded file and publishes it; whatever is refused is deleted. */
+    /**
+     * Checks the uploaded file and publishes it; whatever is refused is deleted. Then {@link #saved} or {@link #discard},
+     * also after an exception.
+     */
     ImageInfo publish(long sampleStoreId, String key, String sha256, boolean keepPrivate) {
         if (!Pattern.matches(Pattern.quote(prefix(sampleStoreId)) + "[0-9a-f-]{36}\\.(jpg|png|webp)", key)
                 && !Pattern.matches(FROM_PDF + "[0-9a-f-]{36}\\.jpg", key)) {
@@ -126,6 +127,7 @@ class SampleFiles {
             if (!storage.sha256Staged(key, stored).equals(sha256)) {
                 throw invalid("sample.image_changed", "key");
             }
+            deletions.publishing(key, keepPrivate);
             if (keepPrivate) {
                 storage.keepStagedPrivate(key, stored);
                 storage.publishPrivate(key, key);
@@ -178,6 +180,7 @@ class SampleFiles {
             if (!storage.sha256Staged(key, stored).equals(sha256)) {
                 throw invalid("sample.video_changed", "key");
             }
+            deletions.publishing(key, false);
             storage.publishStaged(key, stored);
             return info;
         } catch (StagedUploadChangedException e) {
@@ -189,38 +192,39 @@ class SampleFiles {
         }
     }
 
+    /** Call with the rows locked, before they are deleted: the files go only when the rows are really gone. */
     void deleteVideosAfterCommit(List<VideoRow> videos) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                videos.stream().filter(video -> !video.handedOver())
-                        .forEach(video -> delete(video.storageKey(), false));
-            }
-        });
+        videos.stream().filter(video -> !video.handedOver())
+                .forEach(video -> deleteAfterCommit(video.storageKey(), false));
     }
 
-    /** The files go only when the rows are really gone. */
+    /** The same for photos. */
     void deleteAfterCommit(List<ImageRow> images) {
+        // A handed over AI photo is the same file as the store's product photo; an own one was copied.
+        images.stream().filter(image -> !image.aiGenerated() || !image.handedOver())
+                .forEach(image -> deleteAfterCommit(image.storageKey(), !image.aiGenerated() && !image.handedOver()));
+    }
+
+    private void deleteAfterCommit(String key, boolean privateToo) {
+        deletions.removed(key, privateToo);
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                // A handed over AI photo is the same file as the store's product photo; an own one was copied.
-                images.stream().filter(image -> !image.aiGenerated() || !image.handedOver())
-                        .forEach(image -> delete(image.storageKey(), !image.aiGenerated() && !image.handedOver()));
+                deletions.delete(key);
             }
         });
     }
 
-    /** Best effort: nothing points at the file any more. */
-    void delete(String key, boolean privateToo) {
-        try {
-            storage.delete(key);
-            if (privateToo) {
-                storage.deletePrivate(key);
-            }
-        } catch (RuntimeException e) {
-            log.warn("Could not delete the sample file {}: {}", key, e.toString());
+    /** In the transaction that saves a published file; 400 when it was given up meanwhile. */
+    void saved(String key) {
+        if (!deletions.saved(key)) {
+            throw invalid("merchant.image_missing", "key");
         }
+    }
+
+    /** A published file that was not saved. */
+    void discard(String key) {
+        deletions.delete(key);
     }
 
     private static String prefix(long sampleStoreId) {

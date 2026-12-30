@@ -158,4 +158,37 @@ test.describe("catalog filter -> product page -> WhatsApp", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectNoA11yViolations(page);
   });
+
+  test("a material page lists only its material and an unused one is a 404 (#640)", async ({
+    page,
+  }) => {
+    await page.goto("/az/categories");
+    const steel = page.getByRole("main").getByRole("link", { name: /^Paslanmayan polad\s*\d+$/ });
+    await expect(steel).toHaveAttribute("href", "/az/materials/polad");
+    await page.goto("/az/materials/polad");
+    await expect(page.getByRole("heading", { level: 1, name: "Paslanmayan polad" })).toBeVisible();
+    const total = page.getByRole("main").getByText(/^\d+ məhsul$/);
+    await expect(total).toBeVisible();
+    await waitForHydration(total);
+    const cards = page
+      .getByRole("heading", { level: 2, name: "Nəticələr" })
+      .locator("xpath=following-sibling::ul[1]");
+    await expect(cards.getByText("Paslanmayan polad").first()).toBeVisible();
+    await expect(cards.getByText(/^(Qızıl|Gümüş) \d+/)).toHaveCount(0);
+    // No filter that could only find nothing (#701), nor one from the address.
+    const filterFields = "input[name=fineness], input[name=shape], input[name=hallmarkPhoto]";
+    await expect(page.locator("input[name=verified]")).toHaveCount(1);
+    await expect(page.locator(filterFields)).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    await page.goto("/az/materials/polad?fineness=585");
+    await expect(cards.getByText("Paslanmayan polad").first()).toBeVisible();
+    // A metal's page offers only its own finenesses.
+    await page.goto("/az/materials/qizil");
+    await expect(page.locator("input[name=fineness][value='585']")).toHaveCount(1);
+    await expect(page.locator("input[name=fineness][value='925']")).toHaveCount(0);
+
+    allowNotFound();
+    for (const slug of ["volfram", "yoxdur"])
+      expect((await page.goto(`/az/materials/${slug}`))?.status(), slug).toBe(404);
+  });
 });

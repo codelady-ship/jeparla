@@ -44,7 +44,7 @@ class CampaignLimitTests {
     private final CampaignPrices prices = mock(CampaignPrices.class);
     private final MerchantCampaignService service = new MerchantCampaignService(mock(CampaignRepository.class),
             mock(CampaignRefresher.class), prices, stores, products, mock(CatalogLocks.class),
-            mock(AuditService.class), Clock.fixed(NOW, ZoneOffset.UTC));
+            mock(AuditService.class), mock(HolidayNotices.class), Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
     void signIn() {

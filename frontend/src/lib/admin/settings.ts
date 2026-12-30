@@ -53,6 +53,14 @@ export const collectionOrderSchema = z.object({
     .refine((ids) => new Set(ids).size === ids.length, "invalid"),
 });
 
+/** A holiday for store campaigns (#360): three names and its day. */
+export const holidaySchema = z.object({
+  name: z.object({ az: text(60), en: text(60), ru: text(60) }),
+  day: z.iso.date("required"),
+  yearly: z.boolean(),
+  active: z.boolean(),
+});
+
 export const finenessSchema = z.object({
   metal: z.enum(METALS),
   value: z.number("valueRange").int("valueRange").min(1, "valueRange").max(999, "valueRange"),
@@ -97,6 +105,7 @@ export function priceJump(current: Decimal, next: Decimal): { change: Decimal; l
 
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type CollectionInput = z.infer<typeof collectionSchema>;
+export type HolidayInput = z.infer<typeof holidaySchema>;
 export type FinenessInput = z.infer<typeof finenessSchema>;
 export type SynonymInput = z.infer<typeof synonymSchema>;
 export type RoleInput = z.infer<typeof roleSchema>;

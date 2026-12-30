@@ -26,11 +26,13 @@ public class PromoService {
     private static final int ATTEMPTS = 5;
 
     private final PromoStore promo;
+    private final PromoPhoneTraces traces;
     private final StoreRepository stores;
     private final Clock clock;
 
-    public PromoService(PromoStore promo, StoreRepository stores, Clock clock) {
+    public PromoService(PromoStore promo, PromoPhoneTraces traces, StoreRepository stores, Clock clock) {
         this.promo = promo;
+        this.traces = traces;
         this.stores = stores;
         this.clock = clock;
     }
@@ -63,6 +65,10 @@ public class PromoService {
             promo.insertCode(PromoCodeText.customer(), userId, request.name().strip(), phone);
             Optional<Code> code = promo.codeOf(userId);
             if (code.isPresent()) {
+                // Read after the insert: it waits for an account with this number that is being deleted right now.
+                if (traces.used(phone)) {
+                    throw new ApiException(HttpStatus.CONFLICT, "promo.phone_used");
+                }
                 return view(code);
             }
             if (promo.phoneTaken(phone)) {

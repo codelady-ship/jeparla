@@ -38,4 +38,12 @@ public record StoreRequest(
     public String taxIdOrNull() {
         return taxId == null || taxId.isEmpty() ? null : taxId;
     }
+
+    /** Numbers, the VOEN, the address and the token stay out of logs and error texts (#657). */
+    @Override
+    public String toString() {
+        return "StoreRequest[name=" + name + ", city=" + city + ", legalType=" + legalType + ", sellerKind="
+                + sellerKind + ", codeAccepted=" + codeAccepted + ", whatsapp=***, phone=***, address=***, taxId=***,"
+                + " sampleToken=***]";
+    }
 }

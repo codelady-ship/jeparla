@@ -1,6 +1,6 @@
 import { haversineKm, parseNear, type LatLng } from "@/lib/geo/near";
 import { compareDecimal } from "@/lib/pricing";
-import { audienceMatches } from "@/lib/catalog/filters";
+import { audienceMatches, METALS } from "@/lib/catalog/filters";
 import { matchesQuery } from "@/lib/search/normalize";
 import { offersService } from "@/lib/stores/services";
 import type {
@@ -13,6 +13,7 @@ import type {
   Stone,
 } from "@/types/api";
 import { modelChoice } from "@/types/ai";
+import { FASHION_MATERIALS } from "@/types/merchant";
 import type { StoreFacts, StorePreview } from "@/types/share";
 import type { JeparlaApi } from "../types";
 import { SAMPLE_AI_MODELS } from "./ai";
@@ -175,6 +176,7 @@ function filterProducts(f: ProductFilters): Product[] {
     // The demo catalog is UNISEX throughout, as in the backend seed (V42 default).
     if (f.audience && !audienceMatches("UNISEX", f.audience)) return false;
     if (f.metal && p.metal !== f.metal) return false;
+    if (f.material?.length && !(p.material && f.material.includes(p.material))) return false;
     if (f.fineness?.length && (p.fineness === null || !f.fineness.includes(p.fineness)))
       return false;
     if (f.minWeight && (!p.weightGrams || compareDecimal(p.weightGrams, f.minWeight) < 0))
@@ -282,6 +284,18 @@ export const mockApi: JeparlaApi = {
   async listPromoStores() {
     return [];
   },
+  async listMaterials() {
+    const listed = PRODUCTS.filter((p) => p.status === "APPROVED");
+    return [
+      ...METALS.map((metal) => ({ metal, material: null })),
+      ...FASHION_MATERIALS.map((material) => ({ metal: null, material })),
+    ]
+      .map((m) => ({
+        ...m,
+        productCount: listed.filter((p) => p.metal === m.metal && p.material === m.material).length,
+      }))
+      .filter((m) => m.productCount > 0);
+  },
   async listFinenesses() {
     return FINENESSES;
   },
@@ -309,6 +323,9 @@ export const mockApi: JeparlaApi = {
         returnPolicy: _r,
         madeToOrder: _m,
         seller: _sl,
+        // On the store's own page only, as in the API.
+        contactName: _cn,
+        branches: _b,
         ...summary
       }) => ({ ...summary, ...madeOf(summary) }),
     );

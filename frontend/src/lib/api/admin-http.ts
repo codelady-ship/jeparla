@@ -1,12 +1,20 @@
 import type { AdminSampleStore } from "@/types/sample";
 import { userFetch } from "@/lib/auth/backend";
 import type { Role } from "@/lib/auth/session";
-import type { CheckStatus, LocalizedText, MetalType, Money, ProductStatus } from "@/types/api";
+import type {
+  CheckStatus,
+  LocalizedText,
+  MetalType,
+  Money,
+  ProductStatus,
+  StoreBranch,
+} from "@/types/api";
 import type {
   AdminCategory,
   AdminChat,
   AdminChatDetail,
   AdminCollection,
+  AdminHoliday,
   AdminFineness,
   AdminIntake,
   AdminIntakeDetail,
@@ -27,6 +35,7 @@ import type {
   UserStatus,
   VerificationRequest,
 } from "@/types/admin";
+import type { AdminTeamChatDetail, AdminTeamChatList } from "@/types/team-chat";
 import type { PlanPeriod } from "@/lib/store-plan";
 import type { AdminInterestRow } from "@/types/interest";
 import { toMerchantProduct, type BackendProduct as CabinetProduct } from "@/lib/merchant/backend";
@@ -62,6 +71,8 @@ type BackendStore = {
   productCount: number;
   address?: string;
   geo?: { lat: string; lng: string } | null;
+  contactName?: string | null;
+  branches?: StoreBranch[];
   legalHoldAt?: string | null;
 } & PlanPeriod;
 
@@ -103,6 +114,7 @@ type BackendDocument = {
   createdAt: string;
   /** The store's VOEN now (#469). */
   taxId?: string | null;
+  taxIdChangedAt?: string | null;
 };
 
 type BackendAudit = {
@@ -113,6 +125,7 @@ type BackendAudit = {
   targetName: string | null;
   targetId: string | null;
   reason: string | null;
+  details?: Record<string, unknown> | null;
   createdAt: string;
 };
 
@@ -225,6 +238,8 @@ export const toAdminStore = (s: BackendStore): AdminStore => ({
   productCount: s.productCount ?? null,
   address: s.address,
   geo: s.geo ?? null,
+  contactName: s.contactName ?? null,
+  branches: s.branches ?? [],
   legalHoldAt: s.legalHoldAt ?? null,
   taxId: s.taxId,
   taxIdChangedAt: s.taxIdChangedAt ?? null,
@@ -272,6 +287,11 @@ export const toVerification = (d: BackendDocument): VerificationRequest => ({
   product: d.productId ? { id: d.productId, name: d.productName ?? "" } : null,
   // An expertise document is about the product: no VOEN belongs to its row, not even "none".
   ...(d.checkKind === "DOCUMENTS" && { taxId: d.taxId ?? null }),
+  // Back in the queue because the number changed after it was sent (#479).
+  ...(d.checkKind === "DOCUMENTS" &&
+    d.status === "PENDING" &&
+    d.taxIdChangedAt &&
+    d.taxIdChangedAt > d.createdAt && { taxIdChangedAt: d.taxIdChangedAt }),
   documents: [{ id: d.id, kind: d.kind, fileName: d.fileName, pages: null }],
   submittedAt: d.createdAt,
   status: CHECK_OF[d.status],
@@ -292,6 +312,14 @@ export const toSellerCheck = (s: BackendStore): VerificationRequest => ({
   note: null,
 });
 
+const digits = (value: unknown) => (typeof value === "string" ? value : null);
+
+/** The old and the new VOEN of a change (#479). */
+const taxIdChange = (details: BackendAudit["details"]) => ({
+  from: digits(details?.from),
+  to: digits(details?.to),
+});
+
 export const toAuditEntry = (a: BackendAudit): AuditEntry => ({
   id: a.id,
   at: a.createdAt,
@@ -300,6 +328,7 @@ export const toAuditEntry = (a: BackendAudit): AuditEntry => ({
   targetName: a.targetName ?? a.targetId ?? "",
   action: a.action,
   reason: a.reason,
+  ...(a.action === "STORE_TAX_ID_CHANGED" && { taxId: taxIdChange(a.details) }),
 });
 
 /** The API sorts the roles by name, so an admin is ADMIN first, a seller MERCHANT. */
@@ -405,6 +434,9 @@ export const httpAdminApi: AdminApi = {
   async collections() {
     return userFetch<AdminCollection[]>("/admin/collections");
   },
+  async holidays() {
+    return userFetch<AdminHoliday[]>("/admin/holidays");
+  },
   async finenesses() {
     return userFetch<AdminFineness[]>("/admin/finenesses");
   },
@@ -433,6 +465,12 @@ export const httpAdminApi: AdminApi = {
     userFetch<ApiPage<AdminSellerWithoutStore>>("/admin/chats/without-store", {
       query: { page, size: ADMIN_PAGE_SIZE },
     }),
+  teamChats: ({ q, page = 0, stores }) =>
+    userFetch<AdminTeamChatList>("/admin/team-chats", {
+      query: { page, size: ADMIN_PAGE_SIZE, ...(q ? { q } : {}), stores },
+    }),
+  teamChat: (id, page) =>
+    orNull(userFetch<AdminTeamChatDetail>(`/admin/team-chats/${id}`, { query: { page } })),
   intake: ({ page, size }) =>
     userFetch<ApiPage<AdminIntake>>("/admin/intake", { query: { page, size } }),
   async intakeStore(storeId, categories) {

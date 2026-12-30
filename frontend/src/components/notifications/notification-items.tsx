@@ -2,8 +2,10 @@ import {
   ArrowRight,
   BadgePercent,
   Bell,
+  CalendarDays,
   Check,
   FileText,
+  MessageCircle,
   MessagesSquare,
   PackageCheck,
   PackageX,
@@ -24,6 +26,8 @@ const ICONS: Partial<Record<PriceNotificationKind | (string & {}), typeof Bell>>
   PRICE_DROPPED: TrendingDown,
   PRICE_TARGET_REACHED: Target,
   PRICE_DISCOUNT_TODAY: BadgePercent,
+  PRICE_DISCOUNT_ENDS: BadgePercent,
+  HOLIDAY_COMING: CalendarDays,
   PRODUCT_OUT_OF_STOCK: PackageX,
   PRODUCT_BACK_IN_STOCK: PackageCheck,
   STORE_NEW_PRODUCT: Store,
@@ -32,6 +36,8 @@ const ICONS: Partial<Record<PriceNotificationKind | (string & {}), typeof Bell>>
   ADMIN_PRODUCTS_RESENT: PackageCheck,
   ADMIN_DOCUMENT_SENT: FileText,
   ADMIN_CHAT_WRITTEN: MessagesSquare,
+  ADMIN_TEAM_CHAT: MessageCircle,
+  TEAM_CHAT_ANSWERED: MessageCircle,
 };
 
 /**

@@ -100,12 +100,12 @@ final class SearchSql {
     }
 
     /**
-     * {@code [store slug, ref]} of the shown products of the prepared pages (#675), matched like listed products. No
-     * pre-filter: there are a few hundred at most, and they have no search index.
+     * {@code [store slug, ref]} of the shown products of the prepared pages (#675), matched like listed products,
+     * also by the words of their material (#700). No pre-filter: there are a few hundred at most, and they have no search index.
      */
     String sampleProducts(int limit) {
         param("limit", limit);
-        String names = "jeparla_fold(concat_ws(' ', p.name_az, p.name_en, p.name_ru))";
+        String names = "jeparla_fold(concat_ws(' ', p.name_az, p.name_en, p.name_ru, jeparla_material_words(p.material)))";
         StringBuilder sql = new StringBuilder("SELECT x.slug, x.ref FROM (SELECT p.id, m.slug, p.ref, 0 AS bonus");
         for (int i = 0; i < terms.words().size(); i++) {
             sql.append(", GREATEST(").append(wordScore(i, names))

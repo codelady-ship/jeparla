@@ -42,6 +42,8 @@ class RetentionJobTests {
         assertThat(RetentionStore.APPROVED_DOCUMENT_YEARS).isEqualTo(3);
         assertThat(RetentionStore.REJECTED_DOCUMENT_DAYS).isEqualTo(90);
         assertThat(RetentionStore.REPORT_YEARS).isEqualTo(3);
+        assertThat(RetentionStore.GUEST_CHAT_YEARS).isEqualTo(1);
+        assertThat(RetentionStore.PROMO_PHONE_YEARS).isEqualTo(3);
         assertThat(RetentionStore.AUDIT_YEARS).isEqualTo(7);
     }
 
@@ -55,15 +57,17 @@ class RetentionJobTests {
         // Two was no longer due when the delete re-checked it (e.g. a legal hold was placed meanwhile).
         when(store.deleteDocument(two)).thenReturn(Optional.empty());
         when(store.deleteReports()).thenReturn(4);
+        when(store.deleteGuestChats()).thenReturn(2);
+        when(store.deletePromoPhones()).thenReturn(2);
         when(store.purgeAuditLogs()).thenReturn(10L);
 
         RetentionJob.Result result = job.run();
 
-        assertThat(result).isEqualTo(new RetentionJob.Result(1, 0, 4, 10));
+        assertThat(result).isEqualTo(new RetentionJob.Result(1, 0, 4, 2, 2, 10));
         verify(storage).deletePrivate("documents/1/a.pdf");
         verify(storage, never()).deletePrivate("documents/1/b.pdf");
         verify(audit).record(eq("RETENTION_APPLIED"), eq(AuditTargetType.STORE), isNull(), isNull(), isNull(),
-                contains("\"documents\":1,\"reports\":4,\"auditRows\":10"));
+                contains("\"documents\":1,\"reports\":4,\"promoPhones\":2,\"guestChats\":2,\"auditRows\":10"));
     }
 
     @Test
@@ -85,7 +89,7 @@ class RetentionJobTests {
     void nothingDueWritesNoAuditRow() {
         when(store.dueDocuments(anyInt())).thenReturn(List.of());
 
-        assertThat(job.run()).isEqualTo(new RetentionJob.Result(0, 0, 0, 0));
+        assertThat(job.run()).isEqualTo(new RetentionJob.Result(0, 0, 0, 0, 0, 0));
         verifyNoInteractions(storage, audit);
     }
 }

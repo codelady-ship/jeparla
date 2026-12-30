@@ -6,6 +6,7 @@ import az.jeparla.auth.CurrentUser;
 import az.jeparla.campaign.dto.CampaignDto;
 import az.jeparla.campaign.dto.CampaignPreviewDto;
 import az.jeparla.campaign.dto.CampaignRequest;
+import az.jeparla.campaign.dto.HolidayDto;
 import az.jeparla.common.dto.MoneyDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.product.CatalogLocks;
@@ -62,11 +63,12 @@ public class MerchantCampaignService {
     private final ProductAccess products;
     private final CatalogLocks locks;
     private final AuditService audit;
+    private final HolidayNotices holidays;
     private final Clock clock;
 
     public MerchantCampaignService(CampaignRepository campaigns, CampaignRefresher refresher, CampaignPrices prices,
             StoreRepository stores, ProductAccess products, CatalogLocks locks, AuditService audit,
-            Clock clock) {
+            HolidayNotices holidays, Clock clock) {
         this.campaigns = campaigns;
         this.refresher = refresher;
         this.prices = prices;
@@ -74,6 +76,7 @@ public class MerchantCampaignService {
         this.products = products;
         this.locks = locks;
         this.audit = audit;
+        this.holidays = holidays;
         this.clock = clock;
     }
 
@@ -82,6 +85,11 @@ public class MerchantCampaignService {
         LocalDate today = today();
         return campaigns.findForList(ownStore().getId(), today, Limit.of(MAX_LISTED)).stream()
                 .map(campaign -> CampaignDto.of(campaign, today)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<HolidayDto> holidays() {
+        return holidays.coming(today());
     }
 
     @Transactional(readOnly = true)

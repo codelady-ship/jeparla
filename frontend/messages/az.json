@@ -121,8 +121,6 @@
     "cancel": "Ləğv et",
     "done": "Şifrəniz dəyişdirildi. Yeni şifrə ilə daxil olun.",
     "hint": "Ən azı {min} simvol, hərf və rəqəm olsun.",
-    "show": "Şifrəni göstər",
-    "hide": "Şifrəni gizlət",
     "errors": {
       "required": "Bu sahəni doldurun.",
       "passwordShort": "Şifrə ən azı {min} simvol olmalıdır.",
@@ -135,12 +133,23 @@
       "network": "Bağlantı alınmadı. İnterneti yoxlayıb yenidən cəhd edin.",
       "server": "Nəsə alınmadı. Yenidən cəhd edin.",
       "unavailable": "Hazırda şifrəni dəyişmək olmur. Bir az sonra yenidən yoxlayın."
-    }
+    },
+    "showOf": {
+      "currentPassword": "Hazırkı şifrəni göstər",
+      "newPassword": "Yeni şifrəni göstər",
+      "confirm": "Təkrarı göstər"
+    },
+    "hideOf": {
+      "currentPassword": "Hazırkı şifrəni gizlət",
+      "newPassword": "Yeni şifrəni gizlət",
+      "confirm": "Təkrarı gizlət"
+    },
+    "unsaved": "Bu səhifədə yadda saxlanılmamış dəyişikliklər var. Şifrəni dəyişsəniz, onlar itəcək. Əvvəlcə pəncərəni bağlayıb onları yadda saxlayın."
   },
   "Account": {
     "title": "Hesabım",
-    "description": "Hesab məlumatları və hesabın silinməsi.",
-    "intro": "Daxil olduğunuz hesab və onu silmək imkanı.",
+    "description": "Hesab məlumatları, şifrənin dəyişdirilməsi və hesabın silinməsi.",
+    "intro": "Daxil olduğunuz hesab. Burada şifrəni dəyişə və ya hesabı silə bilərsiniz.",
     "name": "Ad",
     "contact": "E-poçt və ya telefon",
     "deleteTitle": "Hesabı silmək",
@@ -278,6 +287,35 @@
       "CERAMIC": "Keramika",
       "RESIN": "Qatran",
       "NATURAL_STONE": "Təbii daş",
+      "BRONZE": "Bürünc",
+      "CUPRONICKEL": "Melxior",
+      "COBALT_CHROME": "Kobalt-xrom",
+      "IRON": "Dəmir",
+      "ROSE_GOLD_PLATED": "Çəhrayı qızıl örtüklü",
+      "RHODIUM_PLATED": "Rodium örtüklü",
+      "AGATE": "Əqiq",
+      "AMETHYST": "Ametist",
+      "TURQUOISE": "Firuzə",
+      "LAPIS_LAZULI": "Lazurit",
+      "MALACHITE": "Malaxit",
+      "JADE": "Yəşəm",
+      "ONYX": "Oniks",
+      "QUARTZ": "Kvars",
+      "TIGER_EYE": "Pələng gözü",
+      "HEMATITE": "Hematit",
+      "MOONSTONE": "Ay daşı",
+      "PEARL": "Mirvari",
+      "MOTHER_OF_PEARL": "Sədəf",
+      "AMBER": "Kəhrəba",
+      "SHELL": "Balıqqulağı",
+      "FAUX_LEATHER": "Süni dəri",
+      "SILK": "İpək",
+      "CORD": "İp və kordon",
+      "CRYSTAL": "Büllur",
+      "FAUX_PEARL": "Süni mirvari",
+      "ENAMEL": "Mina",
+      "POLYMER_CLAY": "Polimer gil",
+      "SILICONE": "Silikon",
       "OTHER": "Bijuteriya"
     },
     "fashionSpecs": "{material}",
@@ -300,7 +338,49 @@
       "CERAMIC": "Keramika",
       "RESIN": "Qatran",
       "NATURAL_STONE": "Təbii daş",
+      "BRONZE": "Bürünc",
+      "CUPRONICKEL": "Melxior",
+      "COBALT_CHROME": "Kobalt-xrom",
+      "IRON": "Dəmir",
+      "ROSE_GOLD_PLATED": "Çəhrayı qızıl suyu",
+      "RHODIUM_PLATED": "Rodium örtük",
+      "AGATE": "Əqiq",
+      "AMETHYST": "Ametist",
+      "TURQUOISE": "Firuzə",
+      "LAPIS_LAZULI": "Lazurit",
+      "MALACHITE": "Malaxit",
+      "JADE": "Yəşəm",
+      "ONYX": "Oniks",
+      "QUARTZ": "Kvars",
+      "TIGER_EYE": "Pələng gözü",
+      "HEMATITE": "Hematit",
+      "MOONSTONE": "Ay daşı",
+      "PEARL": "Mirvari",
+      "MOTHER_OF_PEARL": "Sədəf",
+      "AMBER": "Kəhrəba",
+      "SHELL": "Balıqqulağı",
+      "FAUX_LEATHER": "Süni dəri",
+      "SILK": "İpək",
+      "CORD": "İp və kordon",
+      "CRYSTAL": "Büllur",
+      "FAUX_PEARL": "Süni mirvari",
+      "ENAMEL": "Mina",
+      "POLYMER_CLAY": "Polimer gil",
+      "SILICONE": "Silikon",
       "OTHER": "Digər material"
+    },
+    "materialSearch": "Material axtar",
+    "materialNone": "Belə material tapılmadı.",
+    "materialGroups": "Bütün qruplar",
+    "materialGroup": {
+      "PRECIOUS": "Qiymətli metal",
+      "METAL": "Metal",
+      "PLATED": "Örtüklü metal",
+      "STONE": "Daş",
+      "ORGANIC": "Üzvi material",
+      "FABRIC": "Dəri və parça",
+      "MANMADE": "Şüşə, keramika və süni material",
+      "OTHER": "Digər"
     },
     "cartAdd": "Səbətə əlavə et",
     "cartRemove": "Səbətdən çıxar",
@@ -321,6 +401,7 @@
     "store": "Mağaza",
     "storeSearch": "Mağaza axtar",
     "metal": "Metal",
+    "material": "Bijuteriya materialı",
     "any": "Fərqi yoxdur",
     "fineness": "Əyar",
     "finenessHint": "Əyar təmiz metalın payıdır: 585 əyar 58,5% qızıl deməkdir.",
@@ -636,7 +717,8 @@
       "message": "Salam! Jeparla-da bu məhsulu bəyəndim: {product}. {url} Oxşarını qızıldan hazırlatmaq istəyirəm. Mümkündürmü? Qiyməti və müddəti necə olar?",
       "note": "Xidməti mağaza özü bəyan edib. Əyarı, çəkini, qiyməti və müddəti əvvəlcədən yazılı razılaşdırın.",
       "all": "Sifarişlə hazırlayan bütün mağazalar"
-    }
+    },
+    "teamChat": "Jeparla-ya yazın"
   },
   "Stores": {
     "title": "Mağazalar",
@@ -931,6 +1013,8 @@
     "title": "Kateqoriyalar",
     "description": "Zərgərlik kateqoriyaları: üzük, sırğa, boyunbağı, qolbaq və digərləri.",
     "intro": "Kateqoriya seçin, sonra metal, əyar, çəki və qiymətə görə süzün.",
+    "materialsTitle": "Material üzrə",
+    "materialsIntro": "Bu materiallardan hazırlanmış məhsullar var. Örtüklü metal qızıl və ya gümüş sayılmır.",
     "productCount": "{count, plural, =0 {Məhsul yoxdur} other {# məhsul}}",
     "categoryDescription": "{name}: Azərbaycan zərgərlik mağazalarından qızıl, gümüş və brilyant modellər, əyar, çəki və qiymətlə.",
     "breadcrumb": "Naviqasiya yolu",
@@ -955,6 +1039,20 @@
         "q": "Bəyəndiyim modeli necə alım?",
         "a": "Məhsul səhifəsində WhatsApp düyməsi ilə mağazaya yazın; mesajda məhsulun adı, kodu və linki olacaq. Alış birbaşa mağaza ilə razılaşdırılır."
       }
+    }
+  },
+  "Materials": {
+    "title": "{name}: zərgərlik və bijuteriya",
+    "titlePrecious": "{name}: zərgərlik məmulatları",
+    "description": {
+      "PRECIOUS": "{name}: Azərbaycan mağazalarının zərgərlik məmulatları, əyar, çəki və qiymətlə.",
+      "METAL": "{name}: Azərbaycan mağazalarından bijuteriya, qiymət və şəkillərlə. Bu, əyarı olan qiymətli metal deyil.",
+      "PLATED": "{name}: üzəri nazik təbəqə ilə örtülmüş bijuteriya. Belə məmulat qızıl və ya gümüş sayılmır və əyarı yoxdur.",
+      "STONE": "{name}: satıcının əsas material kimi bu daşı göstərdiyi bijuteriya. Daşlı qızıl və gümüş məmulatlar öz metalının səhifəsindədir.",
+      "ORGANIC": "{name}: satıcının əsas material kimi göstərdiyi bijuteriya. Bu materialla bəzədilmiş qızıl və gümüş məmulatlar öz metalının səhifəsindədir.",
+      "FABRIC": "{name}: bu materialdan hazırlanmış qolbaq, boyunbağı və başqa bijuteriya, qiymət və şəkillərlə.",
+      "MANMADE": "{name}: Azərbaycan mağazalarından bijuteriya, qiymət və şəkillərlə. Bu material təbii daş və ya təbii mirvari sayılmır.",
+      "OTHER": "{name}: Azərbaycan mağazalarından bijuteriya."
     }
   },
   "SizeGuide": {
@@ -1337,7 +1435,9 @@
       "text": "E-poçt ünvanınızı təsdiqləyin: sizə link göndərmişik.",
       "detail": "Hesabınız indi də tam işləyir. Təsdiqlənmiş ünvana şifrə bərpası linkləri və bildirişlər etibarlı çatır."
     },
-    "recoveryDemo": "Demo rejimi: heç bir məktub göndərilmir və şifrə dəyişmir."
+    "recoveryDemo": "Demo rejimi: heç bir məktub göndərilmir və şifrə dəyişmir.",
+    "showConfirm": "Təkrarı göstər",
+    "hideConfirm": "Təkrarı gizlət"
   },
   "Sell": {
     "title": "Satıcı kimi qoşulun",
@@ -1585,7 +1685,8 @@
       "share": "Paylaş",
       "posts": "Paylaşımlar",
       "interest": "Maraq",
-      "promo": "Promo kodlar"
+      "promo": "Promo kodlar",
+      "jeparla": "Jeparla-ya yaz"
     },
     "demoNote": "Demo rejimi: statistika nümunədir və dəyişikliklər serverdə saxlanılmır. Qaralamalar bu brauzerdə qalır.",
     "status": {
@@ -2841,6 +2942,10 @@
           "SPECIAL": {
             "title": "Hər gün eyni",
             "text": "Bütün günlərdə eyni endirim olur."
+          },
+          "HOLIDAY": {
+            "title": "Bayram endirimi",
+            "text": "Bayrama bir həftə qalmış başlayır, bayram günü bitir. Bütün günlərdə eyni endirim olur."
           }
         },
         "type": "Endirim növü",
@@ -2891,7 +2996,8 @@
           "day": "Gün",
           "price": "Qiymət",
           "atFloor": "ən aşağı qiymət"
-        }
+        },
+        "holiday": "Hansı bayram?"
       },
       "campaigns": {
         "title": "Endirimləriniz",
@@ -3050,7 +3156,10 @@
         "confirm": "Yoxladım, təsdiqlə",
         "done": "{store}: VÖEN təsdiqləndi",
         "count": "Yoxlanılmalı VÖEN: {count}"
-      }
+      },
+      "taxIdChangedSeen": "Dəyişib, baxılıb: {date}",
+      "manager": "Menecer: {name}",
+      "branches": "Filiallar ({count})"
     },
     "storeStatus": {
       "ALL": "Hamısı",
@@ -3100,7 +3209,8 @@
       "viewFailed": "Sənəd açılmadı. Yenidən cəhd edin.",
       "owner": "Sahibi",
       "contact": "Əlaqə",
-      "taxId": "VÖEN"
+      "taxId": "VÖEN",
+      "taxIdChanged": "VÖEN dəyişib: {date}. Sənədi yeni nömrə ilə müqayisə edin."
     },
     "checkStatus": {
       "ALL": "Hamısı",
@@ -3250,7 +3360,8 @@
       "PRICE": "Metal qiyməti",
       "REPORT": "Şikayət",
       "DOCUMENT": "Sənəd",
-      "SAMPLE_STORE": "Nümunə mağaza"
+      "SAMPLE_STORE": "Nümunə mağaza",
+      "TEAM_CHAT": "Komanda söhbəti"
     },
     "auditAction": {
       "approve": "Təsdiqləndi",
@@ -3267,7 +3378,12 @@
       "dismiss": "Rədd edildi",
       "accept": "Qiymət tətbiq edildi",
       "discard": "Qiymət atıldı",
-      "override": "Qiymət əl ilə dəyişdi"
+      "override": "Qiymət əl ilə dəyişdi",
+      "TEAM_CHAT_VIEWED": "Komanda söhbəti oxundu",
+      "TEAM_CHAT_ANSWERED": "Komanda söhbətində cavab yazıldı",
+      "TEAM_CHAT_CLOSED": "Komanda söhbəti bağlandı",
+      "TEAM_CHAT_REOPENED": "Komanda söhbəti yenidən açıldı",
+      "TEAM_CHAT_DELETED": "Komanda söhbəti silindi"
     },
     "catalog": {
       "title": "Kataloq",
@@ -3326,7 +3442,17 @@
       "moved": "{name} yeri dəyişdi",
       "moveUp": "{name}: yuxarı",
       "moveDown": "{name}: aşağı",
-      "searchSynonyms": "Sinonim axtar"
+      "searchSynonyms": "Sinonim axtar",
+      "holidays": "Bayramlar",
+      "holidaysIntro": "Bayrama bir həftə qalmış mağazalara kabinetdə bildiriş gedir. Mağaza istəsə endirim planlaşdırır.",
+      "addHoliday": "Bayram əlavə et",
+      "editHoliday": "Bayramı redaktə et",
+      "holidayText": "Adlar üç dildə yazılır. Tarixi hər il dəyişən bayram üçün \"hər il\" seçimini söndürün və növbəti tarixi yazın.",
+      "noHolidays": "Hələ bayram yoxdur.",
+      "day": "Tarix",
+      "yearly": "Hər il eyni gündə",
+      "holidayShown": "Mağazalara göstər",
+      "once": "bir dəfə"
     },
     "users": {
       "title": "İstifadəçilər",
@@ -3377,7 +3503,9 @@
       "colTime": "Vaxt",
       "colAction": "Əməliyyat",
       "colTarget": "Obyekt",
-      "colActor": "Admin"
+      "colActor": "Admin",
+      "taxId": "VÖEN: {from} → {to}",
+      "noTaxId": "yoxdur"
     },
     "prices": {
       "title": "Metal qiymətləri",
@@ -3495,6 +3623,8 @@
       "COLLECTION_CREATED": "Münasibət seçimi əlavə edildi",
       "COLLECTION_UPDATED": "Münasibət seçimi dəyişdirildi",
       "COLLECTIONS_REORDERED": "Münasibət seçimlərinin sırası dəyişdi",
+      "HOLIDAY_CREATED": "Bayram əlavə edildi",
+      "HOLIDAY_UPDATED": "Bayram dəyişdirildi",
       "EVIDENCE_PHOTO_ADDED": "Damğa və ya etiket şəkli əlavə edildi",
       "EVIDENCE_PHOTO_REMOVED": "Damğa və ya etiket şəkli silindi",
       "EVIDENCE_PHOTO_VERIFIED": "Damğa və ya etiket şəkli təsdiqləndi",
@@ -3520,7 +3650,12 @@
       "SAMPLE_LINK_REVOKED": "Nümunə səhifənin linki ləğv edildi",
       "SAMPLE_REQUEST_CLOSED": "Nümunə səhifə sorğusu bağlandı",
       "SAMPLE_STORE_CLAIMED": "Mağaza nümunə səhifəni öz hesabına keçirdi",
-      "CHAT_VIEWED": "Yazışma oxundu"
+      "CHAT_VIEWED": "Yazışma oxundu",
+      "TEAM_CHAT_VIEWED": "Komanda ilə yazışma oxundu",
+      "TEAM_CHAT_ANSWERED": "Komanda yazışmaya cavab verdi",
+      "TEAM_CHAT_CLOSED": "Komanda ilə yazışma bağlandı",
+      "TEAM_CHAT_REOPENED": "Komanda ilə yazışma yenidən açıldı",
+      "TEAM_CHAT_DELETED": "Komanda ilə yazışma silindi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -3942,7 +4077,7 @@
     },
     "chats": {
       "title": "Söhbətlər",
-      "intro": "Məhsulları yazışaraq əlavə edən satıcılar. Açdığınız hər yazışma audit jurnalına yazılır.",
+      "intro": "Bizə yazanlar və məhsulları yazışaraq əlavə edən satıcılar. Açdığınız hər yazışma audit jurnalına yazılır.",
       "stores": "Mağazalar",
       "search": "Mağaza, satıcı və ya yazılan söz",
       "find": "Axtar",
@@ -3962,7 +4097,42 @@
       "page": "Səhifə {page} / {total}",
       "prev": "Əvvəlki",
       "next": "Növbəti",
-      "pick": "Oxumaq üçün soldan yazışma seçin."
+      "pick": "Oxumaq üçün soldan yazışma seçin.",
+      "tabs": "Söhbət növləri",
+      "productsTab": "Məhsul söhbətləri",
+      "team": {
+        "tab": "Bizə yazanlar",
+        "title": "Bizə yazanlar",
+        "waiting": "{count, plural, =0 {Cavab gözləyən yoxdur.} other {# söhbət cavab gözləyir.}}",
+        "filter": "Kim yazıb",
+        "from": {
+          "all": "Hamısı",
+          "stores": "Mağazalar",
+          "customers": "Müştərilər"
+        },
+        "writer": {
+          "STORE": "Mağaza",
+          "CUSTOMER": "Müştəri",
+          "GUEST": "Qonaq"
+        },
+        "search": "Ad və ya yazılan söz",
+        "empty": "Hələ heç kim yazmayıb.",
+        "unanswered": "Cavab gözləyir",
+        "closed": "Bağlanıb",
+        "we": "Biz:",
+        "open": "Aç",
+        "openNamed": "{name}: söhbəti aç",
+        "unconfirmed": "(əlaqə təsdiqlənməyib)",
+        "answer": "Cavab",
+        "hint": "Cavab yazanın səhifəsində görünür və ona saytda bildiriş gedir.",
+        "hintGuest": "Qonaq cavabı yalnız yazdığı brauzerdə görür. Vacibdirsə, onunla yuxarıdakı əlaqə ilə də danışın.",
+        "send": "Cavabı göndər",
+        "close": "Söhbəti bağla",
+        "reopen": "Yenidən aç",
+        "delete": "Sil",
+        "deleteTitle": "Söhbət silinsin?",
+        "deleteText": "Bütün mesajlar həmişəlik silinəcək. Bunu yazan silinməsini istəyəndə edin."
+      }
     }
   },
   "MetalPrices": {
@@ -4430,6 +4600,7 @@
     "admin": {
       "report": "Son 3 ay üzrə hesabat",
       "reportHint": "Müştəri yalnız həm mağaza, həm də alıcı təsdiqləyəndə sayılır. Birtərəfli təsdiqlər ayrıca göstərilir.",
+      "contactsHint": "Müraciət: mağazanın məhsul səhifəsindən və səbətdən WhatsApp düyməsinə kliklərin sayı. Bu, müştəri sayı deyil. Mağaza səhifəsindəki WhatsApp düyməsi və zənglər sayılmır. Mənbə: mağazanın paylaşılan linkləri ilə baxışlar.",
       "period": "{from} - {to}",
       "noStores": "Hələ promo kod qəbul edən mağaza yoxdur.",
       "store": "Mağaza",
@@ -4437,6 +4608,9 @@
       "storeOnly": "Yalnız mağaza",
       "customerOnly": "Yalnız müştəri",
       "viaInfluencer": "İnfluenserlə gələn",
+      "contacts": "Müraciət",
+      "sources": "Haradan gəliblər",
+      "sourceValue": "{source}: {count}",
       "uses": "Satışlar",
       "noUses": "Hələ promo kodla satış yoxdur.",
       "customer": "Müştəri",
@@ -4779,5 +4953,42 @@
     },
     "sourceOwn": "Mağaza hələ təsdiqləməyib.",
     "priceOwn": "Qiyməti mağazadan dəqiqləşdirin."
+  },
+  "TeamChat": {
+    "title": "Jeparla komandası",
+    "description": "Jeparla komandasına yazın: sayt, hesab və mağaza ilə bağlı suallar.",
+    "write": "Bizə yazın",
+    "unread": "Oxunmamış cavab",
+    "contactText": "Sayt, hesab və ya mağazanızla bağlı sualı buradan yazın. Cavab həmin söhbətdə görünəcək.",
+    "back": "Geri",
+    "log": "Jeparla komandası ilə yazışma",
+    "you": "Siz",
+    "team": "Jeparla komandası",
+    "intro": "Burada Jeparla komandasına yazırsınız, cavabı komandanın üzvü verir. Məhsulun qiyməti, ölçüsü və çatdırılması barədə mağazaya məhsul səhifəsindəki WhatsApp düyməsi ilə yazın. Şifrə, SMS kodu və kart nömrəsi göndərməyin.",
+    "older": "Əvvəlki yazışmalar",
+    "loading": "Yazışma açılır",
+    "reload": "Yenidən yoxla",
+    "sent": "Göndərildi",
+    "sending": "Göndərilir",
+    "again": "Yenidən göndər",
+    "received": "Avtomatik bildiriş: mesajınız komandaya çatdı. Cavab bu səhifədə görünəcək.",
+    "aboutProduct": "Məhsul: {name}",
+    "removeProduct": "Məhsulu çıxar",
+    "stop": {
+      "title": "Sonuncu burada qalmışdıq",
+      "mine": "Son mesajınız:",
+      "team": "Komandanın son cavabı:",
+      "waits": "Cavab hələ yazılmayıb.",
+      "answered": "Əlavə sualınız varsa, aşağıda yazın.",
+      "closed": "Komanda bu söhbəti bağlayıb. Yazsanız, yenidən açılacaq."
+    },
+    "guest": {
+      "text": "Adınızı və sizə çatmaq üçün bir əlaqə yazın. Cavabı bu brauzerdə görəcəksiniz.",
+      "name": "Adınız",
+      "contact": "Telefon və ya e-poçt",
+      "message": "Mesajınız",
+      "send": "Göndər",
+      "required": "Bu sahəni doldurun."
+    }
   }
 }

@@ -50,11 +50,12 @@ describe("material badge (#639)", () => {
       expect(materialLabel(piece({ material }), t), material).toBeTruthy();
     for (const [material, metal] of [
       ["GOLD_PLATED", "GOLD"],
+      ["ROSE_GOLD_PLATED", "GOLD"],
       ["SILVER_PLATED", "SILVER"],
     ] as const) {
       const label = materialLabel(piece({ material }), t);
       expect(label).not.toBe(labels.metal[metal]);
-      expect(label).toMatch(/örtüklü|plated|покрытием/);
+      expect(label).toMatch(/örtüklü|plated|покрытием|позолота/i);
     }
   });
 });

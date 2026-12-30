@@ -21,6 +21,14 @@ jeparla:
   merchant:
     images:
       cleanup-cron: "-"
+  # SampleCleanupTests run the cleanup of the sample pages themselves.
+  samples:
+    cleanup-cron: "-"
+  # A placeholder key, as the JWT key above: used promo codes leave a hash of their number (PromoPhoneTraces).
+  verification:
+    declarations:
+      pseudonym-key: test-test-test-test-test-test-test-test
+      cron: "-"
   # RetentionJobTests and RetentionDatabaseTests run the retention themselves.
   retention:
     cron: "-"
@@ -38,6 +46,9 @@ jeparla:
     cron: "-"
   # StorePlanNoticeJobTests run the plan notices themselves.
   store-plans:
+    cron: "-"
+  # CampaignNoticeJobTests run the campaign notices themselves.
+  campaign-notices:
     cron: "-"
   # CampaignJobTests run the campaign job themselves.
   campaigns:

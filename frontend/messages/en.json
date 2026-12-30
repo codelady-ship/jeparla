@@ -121,8 +121,6 @@
     "cancel": "Cancel",
     "done": "Your password was changed. Sign in with the new one.",
     "hint": "At least {min} characters, with a letter and a digit.",
-    "show": "Show password",
-    "hide": "Hide password",
     "errors": {
       "required": "Please fill in this field.",
       "passwordShort": "The password needs at least {min} characters.",
@@ -135,12 +133,23 @@
       "network": "Could not connect. Check your internet and try again.",
       "server": "Something went wrong. Please try again.",
       "unavailable": "The password cannot be changed right now. Try again later."
-    }
+    },
+    "showOf": {
+      "currentPassword": "Show current password",
+      "newPassword": "Show new password",
+      "confirm": "Show repeated password"
+    },
+    "hideOf": {
+      "currentPassword": "Hide current password",
+      "newPassword": "Hide new password",
+      "confirm": "Hide repeated password"
+    },
+    "unsaved": "This page has changes that are not saved. They will be lost if you change the password. Close this window and save them first."
   },
   "Account": {
     "title": "My account",
-    "description": "Account details and account deletion.",
-    "intro": "The account you are signed in with, and the option to delete it.",
+    "description": "Account details, password change and account deletion.",
+    "intro": "The account you are signed in with. Here you can change the password or delete the account.",
     "name": "Name",
     "contact": "Email or phone",
     "deleteTitle": "Delete the account",
@@ -278,6 +287,35 @@
       "CERAMIC": "Ceramic",
       "RESIN": "Resin",
       "NATURAL_STONE": "Natural stone",
+      "BRONZE": "Bronze",
+      "CUPRONICKEL": "Cupronickel",
+      "COBALT_CHROME": "Cobalt chrome",
+      "IRON": "Iron",
+      "ROSE_GOLD_PLATED": "Rose gold plated",
+      "RHODIUM_PLATED": "Rhodium plated",
+      "AGATE": "Agate",
+      "AMETHYST": "Amethyst",
+      "TURQUOISE": "Turquoise",
+      "LAPIS_LAZULI": "Lapis lazuli",
+      "MALACHITE": "Malachite",
+      "JADE": "Jade",
+      "ONYX": "Onyx",
+      "QUARTZ": "Quartz",
+      "TIGER_EYE": "Tiger's eye",
+      "HEMATITE": "Hematite",
+      "MOONSTONE": "Moonstone",
+      "PEARL": "Pearl",
+      "MOTHER_OF_PEARL": "Mother of pearl",
+      "AMBER": "Amber",
+      "SHELL": "Shell",
+      "FAUX_LEATHER": "Faux leather",
+      "SILK": "Silk",
+      "CORD": "Cord",
+      "CRYSTAL": "Crystal",
+      "FAUX_PEARL": "Imitation pearl",
+      "ENAMEL": "Enamel",
+      "POLYMER_CLAY": "Polymer clay",
+      "SILICONE": "Silicone",
       "OTHER": "Fashion jewelry"
     },
     "fashionSpecs": "{material}",
@@ -300,7 +338,49 @@
       "CERAMIC": "Ceramic",
       "RESIN": "Resin",
       "NATURAL_STONE": "Natural stone",
+      "BRONZE": "Bronze",
+      "CUPRONICKEL": "Cupronickel",
+      "COBALT_CHROME": "Cobalt chrome",
+      "IRON": "Iron",
+      "ROSE_GOLD_PLATED": "Rose gold plated",
+      "RHODIUM_PLATED": "Rhodium plated",
+      "AGATE": "Agate",
+      "AMETHYST": "Amethyst",
+      "TURQUOISE": "Turquoise",
+      "LAPIS_LAZULI": "Lapis lazuli",
+      "MALACHITE": "Malachite",
+      "JADE": "Jade",
+      "ONYX": "Onyx",
+      "QUARTZ": "Quartz",
+      "TIGER_EYE": "Tiger's eye",
+      "HEMATITE": "Hematite",
+      "MOONSTONE": "Moonstone",
+      "PEARL": "Pearl",
+      "MOTHER_OF_PEARL": "Mother of pearl",
+      "AMBER": "Amber",
+      "SHELL": "Shell",
+      "FAUX_LEATHER": "Faux leather",
+      "SILK": "Silk",
+      "CORD": "Cord",
+      "CRYSTAL": "Crystal",
+      "FAUX_PEARL": "Imitation pearl",
+      "ENAMEL": "Enamel",
+      "POLYMER_CLAY": "Polymer clay",
+      "SILICONE": "Silicone",
       "OTHER": "Other material"
+    },
+    "materialSearch": "Search materials",
+    "materialNone": "No such material.",
+    "materialGroups": "All groups",
+    "materialGroup": {
+      "PRECIOUS": "Precious metal",
+      "METAL": "Metal",
+      "PLATED": "Plated metal",
+      "STONE": "Stone",
+      "ORGANIC": "Organic material",
+      "FABRIC": "Leather and textile",
+      "MANMADE": "Glass, ceramic and man-made",
+      "OTHER": "Other"
     },
     "cartAdd": "Add to cart",
     "cartRemove": "Remove from cart",
@@ -321,6 +401,7 @@
     "store": "Store",
     "storeSearch": "Search stores",
     "metal": "Metal",
+    "material": "Fashion jewellery material",
     "any": "Any",
     "fineness": "Fineness",
     "finenessHint": "Fineness is the share of pure metal: 585 means 58.5% gold.",
@@ -636,7 +717,8 @@
       "message": "Hello! I like this piece on Jeparla: {product}. {url} I would like a similar one made in gold. Is it possible? What would the price and the time be?",
       "note": "The store itself states this service. Agree on the fineness, weight, price and time in writing first.",
       "all": "All stores that make jewelry to order"
-    }
+    },
+    "teamChat": "Write to Jeparla"
   },
   "Stores": {
     "title": "Stores",
@@ -931,6 +1013,8 @@
     "title": "Categories",
     "description": "Jewelry categories: rings, earrings, necklaces, bracelets and more.",
     "intro": "Pick a category, then filter by metal, fineness, weight and price.",
+    "materialsTitle": "By material",
+    "materialsIntro": "Materials with products in the catalogue. Plated metal does not count as gold or silver.",
     "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
     "categoryDescription": "{name}: gold, silver and diamond pieces from jewelry stores in Azerbaijan, with fineness, weight and price.",
     "breadcrumb": "Breadcrumb",
@@ -955,6 +1039,20 @@
         "q": "How do I buy a piece I like?",
         "a": "Use the WhatsApp button on the product page; the message includes the product name, code and link. The purchase is agreed directly with the store."
       }
+    }
+  },
+  "Materials": {
+    "title": "{name}: jewellery and bijouterie",
+    "titlePrecious": "{name} jewellery",
+    "description": {
+      "PRECIOUS": "{name}: jewellery from stores in Azerbaijan, with fineness, weight and price.",
+      "METAL": "{name}: bijouterie from stores in Azerbaijan, with prices and photos. It is not a precious metal with a fineness.",
+      "PLATED": "{name}: bijouterie covered with a thin layer. Such a piece does not count as gold or silver and has no fineness.",
+      "STONE": "{name}: bijouterie whose seller names this stone as the main material. Gold and silver pieces set with stones are on the page of their metal.",
+      "ORGANIC": "{name}: bijouterie whose seller names this as the main material. Gold and silver pieces decorated with it are on the page of their metal.",
+      "FABRIC": "{name}: bracelets, necklaces and other bijouterie made of this material, with prices and photos.",
+      "MANMADE": "{name}: bijouterie from stores in Azerbaijan, with prices and photos. This material does not count as a natural stone or a natural pearl.",
+      "OTHER": "{name}: bijouterie from stores in Azerbaijan."
     }
   },
   "SizeGuide": {
@@ -1337,7 +1435,9 @@
       "text": "Please confirm your e-mail address: we sent you a link.",
       "detail": "Your account already works in full. A confirmed address is where password reset links and notices reliably reach you."
     },
-    "recoveryDemo": "Demo mode: no e-mail is sent and no password is changed."
+    "recoveryDemo": "Demo mode: no e-mail is sent and no password is changed.",
+    "showConfirm": "Show repeated password",
+    "hideConfirm": "Hide repeated password"
   },
   "Sell": {
     "title": "Join as a seller",
@@ -1585,7 +1685,8 @@
       "share": "Share",
       "posts": "Posts",
       "interest": "Interest",
-      "promo": "Promo codes"
+      "promo": "Promo codes",
+      "jeparla": "Write to Jeparla"
     },
     "demoNote": "Demo mode: statistics are sample data and changes are not saved on the server. Drafts stay in this browser.",
     "status": {
@@ -2841,6 +2942,10 @@
           "SPECIAL": {
             "title": "The same every day",
             "text": "The discount is the same on all days."
+          },
+          "HOLIDAY": {
+            "title": "Holiday discount",
+            "text": "Starts a week before the holiday and ends on it. The same discount every day."
           }
         },
         "type": "Discount type",
@@ -2891,7 +2996,8 @@
           "day": "Day",
           "price": "Price",
           "atFloor": "lowest price"
-        }
+        },
+        "holiday": "Which holiday?"
       },
       "campaigns": {
         "title": "Your discounts",
@@ -3050,7 +3156,10 @@
         "confirm": "Checked, confirm",
         "done": "{store}: tax ID confirmed",
         "count": "Tax IDs to check: {count}"
-      }
+      },
+      "taxIdChangedSeen": "Changed, checked: {date}",
+      "manager": "Manager: {name}",
+      "branches": "Branches ({count})"
     },
     "storeStatus": {
       "ALL": "All",
@@ -3100,7 +3209,8 @@
       "viewFailed": "The document did not open. Try again.",
       "owner": "Owner",
       "contact": "Contact",
-      "taxId": "Tax ID"
+      "taxId": "Tax ID",
+      "taxIdChanged": "The VÖEN changed on {date}. Compare the document with the new number."
     },
     "checkStatus": {
       "ALL": "All",
@@ -3250,7 +3360,8 @@
       "PRICE": "Metal price",
       "REPORT": "Complaint",
       "DOCUMENT": "Document",
-      "SAMPLE_STORE": "Sample store"
+      "SAMPLE_STORE": "Sample store",
+      "TEAM_CHAT": "Team chat"
     },
     "auditAction": {
       "approve": "Approved",
@@ -3267,7 +3378,12 @@
       "dismiss": "Dismissed",
       "accept": "Price applied",
       "discard": "Price discarded",
-      "override": "Price set by hand"
+      "override": "Price set by hand",
+      "TEAM_CHAT_VIEWED": "Team chat read",
+      "TEAM_CHAT_ANSWERED": "Answered in a team chat",
+      "TEAM_CHAT_CLOSED": "Team chat closed",
+      "TEAM_CHAT_REOPENED": "Team chat opened again",
+      "TEAM_CHAT_DELETED": "Team chat deleted"
     },
     "catalog": {
       "title": "Catalog",
@@ -3326,7 +3442,17 @@
       "moved": "{name} moved",
       "moveUp": "{name}: move up",
       "moveDown": "{name}: move down",
-      "searchSynonyms": "Search synonyms"
+      "searchSynonyms": "Search synonyms",
+      "holidays": "Holidays",
+      "holidaysIntro": "A week before a holiday, stores get a notice in their cabinet. They can plan a discount if they like.",
+      "addHoliday": "Add holiday",
+      "editHoliday": "Edit holiday",
+      "holidayText": "Names are written in three languages. For a holiday whose date moves, turn off \"every year\" and write its next date.",
+      "noHolidays": "No holidays yet.",
+      "day": "Date",
+      "yearly": "The same day every year",
+      "holidayShown": "Show to stores",
+      "once": "once"
     },
     "users": {
       "title": "Users",
@@ -3377,7 +3503,9 @@
       "colTime": "Time",
       "colAction": "Action",
       "colTarget": "Item",
-      "colActor": "Admin"
+      "colActor": "Admin",
+      "taxId": "VÖEN: {from} → {to}",
+      "noTaxId": "none"
     },
     "prices": {
       "title": "Metal prices",
@@ -3495,6 +3623,8 @@
       "COLLECTION_CREATED": "Occasion collection added",
       "COLLECTION_UPDATED": "Occasion collection edited",
       "COLLECTIONS_REORDERED": "Occasion collections reordered",
+      "HOLIDAY_CREATED": "Holiday added",
+      "HOLIDAY_UPDATED": "Holiday changed",
       "EVIDENCE_PHOTO_ADDED": "Hallmark or label photo added",
       "EVIDENCE_PHOTO_REMOVED": "Hallmark or label photo removed",
       "EVIDENCE_PHOTO_VERIFIED": "Hallmark or label photo verified",
@@ -3520,7 +3650,12 @@
       "SAMPLE_LINK_REVOKED": "Link of a sample page revoked",
       "SAMPLE_REQUEST_CLOSED": "Request about a sample page closed",
       "SAMPLE_STORE_CLAIMED": "A store took over its sample page",
-      "CHAT_VIEWED": "Chat was read"
+      "CHAT_VIEWED": "Chat was read",
+      "TEAM_CHAT_VIEWED": "Chat with the team was read",
+      "TEAM_CHAT_ANSWERED": "The team answered a chat",
+      "TEAM_CHAT_CLOSED": "Chat with the team was closed",
+      "TEAM_CHAT_REOPENED": "Chat with the team was opened again",
+      "TEAM_CHAT_DELETED": "Chat with the team was deleted"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -3942,7 +4077,7 @@
     },
     "chats": {
       "title": "Chats",
-      "intro": "Sellers who add products by chat. Every chat you open is written to the audit log.",
+      "intro": "People who write to us, and sellers who add products by chat. Every chat you open is written to the audit log.",
       "stores": "Stores",
       "search": "Store, seller or a word they wrote",
       "find": "Search",
@@ -3962,7 +4097,42 @@
       "page": "Page {page} / {total}",
       "prev": "Previous",
       "next": "Next",
-      "pick": "Choose a conversation on the left to read it."
+      "pick": "Choose a conversation on the left to read it.",
+      "tabs": "Kinds of chats",
+      "productsTab": "Product chats",
+      "team": {
+        "tab": "Wrote to us",
+        "title": "Wrote to us",
+        "waiting": "{count, plural, =0 {Nobody is waiting for an answer.} one {# chat is waiting for an answer.} other {# chats are waiting for an answer.}}",
+        "filter": "Who wrote",
+        "from": {
+          "all": "All",
+          "stores": "Stores",
+          "customers": "Customers"
+        },
+        "writer": {
+          "STORE": "Store",
+          "CUSTOMER": "Customer",
+          "GUEST": "Guest"
+        },
+        "search": "Name or a word written",
+        "empty": "Nobody has written yet.",
+        "unanswered": "Waiting for an answer",
+        "closed": "Closed",
+        "we": "We:",
+        "open": "Open",
+        "openNamed": "{name}: open the chat",
+        "unconfirmed": "(contact not confirmed)",
+        "answer": "Answer",
+        "hint": "The answer appears on the writer's page, and they get a notification on the site.",
+        "hintGuest": "A guest sees the answer only in the browser they wrote from. If it matters, also use the contact above.",
+        "send": "Send the answer",
+        "close": "Close the chat",
+        "reopen": "Open again",
+        "delete": "Delete",
+        "deleteTitle": "Delete this chat?",
+        "deleteText": "All messages will be deleted for good. Do this when the writer asks for it."
+      }
     }
   },
   "MetalPrices": {
@@ -4430,6 +4600,7 @@
     "admin": {
       "report": "Last 3 months",
       "reportHint": "A customer counts only when both the store and the buyer confirmed. One-sided confirmations are shown separately.",
+      "contactsHint": "Contacts are clicks on the WhatsApp button on the store's product pages and in the cart. They are not customers. The WhatsApp button on the store page and calls are not counted. The source is counted from visits through the store's shared links.",
       "period": "{from} - {to}",
       "noStores": "No store takes promo codes yet.",
       "store": "Store",
@@ -4437,6 +4608,9 @@
       "storeOnly": "Store only",
       "customerOnly": "Customer only",
       "viaInfluencer": "Via influencer",
+      "contacts": "Contacts",
+      "sources": "Came from",
+      "sourceValue": "{source}: {count}",
       "uses": "Sales",
       "noUses": "No promo code sales yet.",
       "customer": "Customer",
@@ -4779,5 +4953,42 @@
     },
     "sourceOwn": "The store has not confirmed this page yet.",
     "priceOwn": "Check the price with the store."
+  },
+  "TeamChat": {
+    "title": "Jeparla team",
+    "description": "Write to the Jeparla team: questions about the site, your account or your store.",
+    "write": "Write to us",
+    "unread": "Unread answers",
+    "contactText": "Ask about the site, your account or your store here. The answer will appear in the same chat.",
+    "back": "Back",
+    "log": "Chat with the Jeparla team",
+    "you": "You",
+    "team": "Jeparla team",
+    "intro": "You are writing to the Jeparla team, and a member of the team answers. For the price, size or delivery of a piece, write to the store with the WhatsApp button on the product page. Do not send passwords, SMS codes or card numbers.",
+    "older": "Earlier messages",
+    "loading": "Opening the chat",
+    "reload": "Try again",
+    "sent": "Sent",
+    "sending": "Sending",
+    "again": "Send again",
+    "received": "Automatic notice: your message reached the team. The answer will appear on this page.",
+    "aboutProduct": "Product: {name}",
+    "removeProduct": "Remove the product",
+    "stop": {
+      "title": "This is where we stopped",
+      "mine": "Your last message:",
+      "team": "The team's last answer:",
+      "waits": "There is no answer yet.",
+      "answered": "If you have another question, write it below.",
+      "closed": "The team closed this chat. It opens again when you write."
+    },
+    "guest": {
+      "text": "Give your name and one way to reach you. You will see the answer in this browser.",
+      "name": "Your name",
+      "contact": "Phone or email",
+      "message": "Your message",
+      "send": "Send",
+      "required": "Fill in this field."
+    }
   }
 }

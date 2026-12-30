@@ -1,5 +1,5 @@
 import type { ProductAudience, ProductInput } from "@/types/merchant";
-import type { Autofill, AutofillField } from "./autofill";
+import { surelyFashion, type Autofill, type AutofillField } from "./autofill";
 
 /**
  * What "fill from text" changes: a form patch, the fields filled, the fields kept as typed, and
@@ -60,7 +60,7 @@ export function applyAutofill(
     put("metal", p.metal, metal, !p.metal, () => (patch.metal = metal));
   }
   const choosesKind = mixed && !p.materialKind && !p.metal && !p.fineness;
-  if (a.material && (fashion || choosesKind)) {
+  if (a.material && (fashion || (choosesKind && surelyFashion(a.material)))) {
     const material = a.material;
     if (!fashion) {
       patch.materialKind = "FASHION";
