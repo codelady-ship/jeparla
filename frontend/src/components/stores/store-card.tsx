@@ -71,7 +71,11 @@ export function StoreCard({ store }: { store: StoreSummary }) {
               {tp("verified")}
             </Badge>
           )}
-          <StoreKindBadge kind={store.sellerKind} materials={store.materials} />
+          <StoreKindBadge
+            kind={store.sellerKind}
+            materials={store.materials}
+            metals={store.metals}
+          />
         </div>
         {store.openingHours && (
           <StoreOpenStatus

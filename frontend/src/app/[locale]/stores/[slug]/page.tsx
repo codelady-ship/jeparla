@@ -147,7 +147,11 @@ export default async function StorePage({
         marks={
           <>
             {isVerified(store.verification) && <Badge variant="gold">{tp("verified")}</Badge>}
-            <StoreKindBadge kind={store.sellerKind} materials={store.materials} />
+            <StoreKindBadge
+              kind={store.sellerKind}
+              materials={store.materials}
+              metals={store.metals}
+            />
             {checks.length > 0 && !isVerified(store.verification) && (
               <span className="text-muted-foreground">{t("sellerVerified")}</span>
             )}

@@ -37,6 +37,13 @@ describe("what a store sells (#128)", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("names the metals of a precious-jewelry store (#741)", () => {
+    renderIn(<StoreKindBadge kind="PRECIOUS" metals={["GOLD", "SILVER"]} />);
+    expect(screen.getByText("Zərgərlik, Qızıl, Gümüş")).toBeInTheDocument();
+    renderIn(<StoreKindBadge kind="PRECIOUS" metals={[]} />, "en");
+    expect(screen.getByText("Jewelry")).toBeInTheDocument();
+  });
+
   it("tells the buyer a bijouterie store does not sell precious metal", () => {
     renderIn(both("FASHION"));
     expect(screen.getByText(az.Stores.kind.FASHION.badge)).toBeInTheDocument();

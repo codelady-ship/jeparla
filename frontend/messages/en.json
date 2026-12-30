@@ -764,6 +764,7 @@
     "distance": "{km} km",
     "codeAccepted": "Accepted the code of conduct: {date}",
     "kind": {
+      "PRECIOUS": { "badge": "Jewelry" },
       "FASHION": {
         "badge": "Fashion and handmade jewelry",
         "note": "This store's pieces are not gold, silver or another precious metal: each product page states its material and price."

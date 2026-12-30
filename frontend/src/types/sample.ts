@@ -9,7 +9,13 @@ import type {
 
 /** Sample store pages (#646): backend `az.jeparla.sample.dto`. */
 
-export type SampleImage = { url: string; width: number; height: number };
+export type SampleImage = {
+  url: string;
+  width: number;
+  height: number;
+  /** Where the AI model's skin is (#742), for the skin tone slider; absent without one. */
+  skinMask?: string;
+};
 
 /** A value the store has not given is null: the page says so, nothing is estimated. */
 export type SampleProduct = {

@@ -427,6 +427,20 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$[*].suggestedName", hasItem("Hamar üzük")));
     }
 
+    /** #742: the skin mask of a photo is deleted with it. */
+    @Test
+    void aDeletedPageTakesItsSkinMasksWithIt() throws Exception {
+        long id = openPage();
+        String mask = "samples/" + id + "/skin/mask.png";
+        storage.putPrivate(mask, studio, "image/png");
+        storage.publishPrivate(mask, mask);
+        storage.deletePrivate(mask);
+        jdbc.update("UPDATE sample_images SET skin_mask_key = ?, skin_checked_at = now() WHERE ai_generated"
+                + " AND storage_key LIKE ?", mask, "samples/" + id + "/%");
+        mvc.perform(delete(ADMIN + "/" + id).with(admin())).andExpect(status().isNoContent());
+        assertThat(storage.publicKeys("samples/" + id + "/")).isEmpty();
+    }
+
     /** Better photos of a page that is already on the site: the page and its take-over link stay as they are. */
     @Test
     void aNewPackageReplacesPhotosWhileThePageStaysOpenAndItsLinkWorks() throws Exception {

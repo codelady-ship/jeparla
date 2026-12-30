@@ -6,6 +6,7 @@ import az.jeparla.product.Metal;
 import az.jeparla.product.FashionMaterial;
 import az.jeparla.store.SellerKind;
 import az.jeparla.product.dto.ProductVideoDto;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -30,6 +31,8 @@ public record SampleStoreDto(String slug, String name, String city, String addre
             String postUrl, LocalDate postDate, List<Image> images, ProductVideoDto video) {
     }
 
-    public record Image(String url, int width, int height) {
+    /** @param skinMask where the model's skin is (#672), for the skin tone slider; left out without one */
+    public record Image(String url, int width, int height,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String skinMask) {
     }
 }

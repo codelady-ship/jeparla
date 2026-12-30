@@ -49,7 +49,11 @@ export async function SampleStorePage({
         city={store.city}
         marks={
           <>
-            <StoreKindBadge kind={store.sellerKind} materials={card.materials} />
+            <StoreKindBadge
+              kind={store.sellerKind}
+              materials={card.materials}
+              metals={card.metals}
+            />
             <span className="text-muted-foreground">
               {ts("productCount", { count: card.productCount })}
             </span>

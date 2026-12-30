@@ -47,7 +47,7 @@ public final class SampleRows {
     }
 
     public record ImageRow(long id, long productId, int position, String sha256, String storageKey,
-            String contentType, int width, int height, boolean aiGenerated, boolean handedOver) {
+            String contentType, int width, int height, boolean aiGenerated, boolean handedOver, String skinMaskKey) {
     }
 
     public record VideoRow(long id, long productId, String sha256, String storageKey, String contentType,

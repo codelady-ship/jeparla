@@ -1,3 +1,4 @@
+import { METALS } from "@/lib/catalog/filters";
 import { activeFilters } from "@/lib/catalog/filters";
 import { compareDecimal } from "@/lib/pricing";
 import { matchesQuery } from "@/lib/search/normalize";
@@ -195,6 +196,7 @@ const UNCHECKED = "NONE" as const;
 /** A prepared store as the store card shows it: nothing checked, no hours, no logo. */
 export function asStoreSummary(store: SampleStore): StoreSummary {
   const materials = [...new Set(store.products.map((p) => p.material).filter((m) => m !== null))];
+  const metals = METALS.filter((m) => store.products.some((p) => p.metal === m));
   return {
     id: 0,
     slug: store.slug,
@@ -207,6 +209,7 @@ export function asStoreSummary(store: SampleStore): StoreSummary {
     openingHours: "",
     geo: null,
     ...(materials.length > 0 && { materials }),
+    ...(store.sellerKind === "PRECIOUS" && { metals }),
   };
 }
 

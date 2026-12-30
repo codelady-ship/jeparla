@@ -5,11 +5,13 @@ import az.jeparla.common.error.ApiException;
 import az.jeparla.common.i18n.SearchText;
 import az.jeparla.common.storage.ImageUrls;
 import az.jeparla.product.FashionMaterial;
+import az.jeparla.product.Metal;
 import az.jeparla.product.ProductCatalogService;
 import az.jeparla.product.dto.ProductQuery;
 import az.jeparla.product.dto.ProductSummaryDto;
 import az.jeparla.store.dto.StoreDto;
 import az.jeparla.store.dto.StoreDtos;
+import az.jeparla.store.dto.StoreDtos.MadeOf;
 import az.jeparla.store.dto.StoreSummaryDto;
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -63,10 +65,10 @@ public class StoreCatalogService {
                 .filter(store -> service == null || service.matches(store))
                 .filter(store -> SearchText.matches(SearchText.fold(store.getName() + " " + store.getCity()), words))
                 .toList();
-        Map<Long, List<FashionMaterial>> materials = materials(found);
+        Function<Store, MadeOf> made = madeOf(found);
         if (near == null) {
             return found.stream().map(store -> StoreDtos.summary(store, imageUrls.url(store.getLogoKey()),
-                    counts.getOrDefault(store.getId(), 0L), materials.getOrDefault(store.getId(), List.of()))).toList();
+                    counts.getOrDefault(store.getId(), 0L), made.apply(store))).toList();
         }
         Map<Long, BigDecimal> distances = new HashMap<>();
         for (Store store : found) {
@@ -78,7 +80,7 @@ public class StoreCatalogService {
                 .thenComparing(store -> distances.getOrDefault(store.getId(), BigDecimal.ZERO));
         return found.stream().sorted(nearest)
                 .map(store -> StoreDtos.summary(store, imageUrls.url(store.getLogoKey()),
-                        counts.getOrDefault(store.getId(), 0L), materials.getOrDefault(store.getId(), List.of()),
+                        counts.getOrDefault(store.getId(), 0L), made.apply(store),
                         distances.get(store.getId())))
                 .toList();
     }
@@ -92,10 +94,10 @@ public class StoreCatalogService {
         Map<Long, Store> byId = stores.findAllById(ids).stream()
                 .filter(store -> store.getStatus() == StoreStatus.APPROVED)
                 .collect(Collectors.toMap(Store::getId, Function.identity()));
-        Map<Long, List<FashionMaterial>> materials = materials(byId.values());
+        Function<Store, MadeOf> made = madeOf(byId.values());
         return ids.stream().map(byId::get).filter(Objects::nonNull)
                 .map(store -> StoreDtos.summary(store, imageUrls.url(store.getLogoKey()),
-                        counts.getOrDefault(store.getId(), 0L), materials.getOrDefault(store.getId(), List.of())))
+                        counts.getOrDefault(store.getId(), 0L), made.apply(store)))
                 .toList();
     }
 
@@ -104,7 +106,7 @@ public class StoreCatalogService {
         Store store = requirePublic(slug);
         long count = products.listedCountsByStore().getOrDefault(store.getId(), 0L);
         return StoreDtos.detail(store, imageUrls.url(store.getLogoKey()), count,
-                materials(List.of(store)).getOrDefault(store.getId(), List.of()));
+                madeOf(List.of(store)).apply(store));
     }
 
     /** {@code GET /stores/{slug}/products}: the catalog query limited to this store; 404 for a hidden store. */
@@ -113,11 +115,15 @@ public class StoreCatalogService {
         return products.list(query.inStore(slug));
     }
 
-    /** What the bijouterie of these stores is made of (#639); a store of precious jewelry only has none. */
-    private Map<Long, List<FashionMaterial>> materials(Collection<Store> candidates) {
-        return products.listedMaterialsByStore(candidates.stream()
-                .filter(store -> store.getSellerKind() != SellerKind.PRECIOUS)
-                .map(Store::getId).toList());
+    /** What the products of these stores are made of: materials of bijouterie (#639), metals of a precious store (#741). */
+    private Function<Store, MadeOf> madeOf(Collection<Store> candidates) {
+        Map<Boolean, List<Long>> precious = candidates.stream().collect(Collectors.partitioningBy(
+                store -> store.getSellerKind() == SellerKind.PRECIOUS,
+                Collectors.mapping(Store::getId, Collectors.toList())));
+        Map<Long, List<FashionMaterial>> materials = products.listedMaterialsByStore(precious.get(false));
+        Map<Long, List<Metal>> metals = products.listedMetalsByStore(precious.get(true));
+        return store -> new MadeOf(materials.getOrDefault(store.getId(), List.of()),
+                metals.getOrDefault(store.getId(), List.of()));
     }
 
     private Store requirePublic(String slug) {

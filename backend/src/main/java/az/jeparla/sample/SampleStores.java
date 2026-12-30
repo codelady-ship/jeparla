@@ -515,7 +515,8 @@ public class SampleStores {
     private static ImageRow image(ResultSet rs, int row) throws SQLException {
         return new ImageRow(rs.getLong("id"), rs.getLong("sample_product_id"), rs.getInt("position"),
                 rs.getString("sha256"), rs.getString("storage_key"), rs.getString("content_type"), rs.getInt("width"),
-                rs.getInt("height"), rs.getBoolean("ai_generated"), rs.getBoolean("handed_over"));
+                rs.getInt("height"), rs.getBoolean("ai_generated"), rs.getBoolean("handed_over"),
+                rs.getString("skin_mask_key"));
     }
 
     private static VideoRow video(ResultSet rs, int row) throws SQLException {

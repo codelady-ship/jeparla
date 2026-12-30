@@ -95,7 +95,8 @@ class SampleViews {
     }
 
     private SampleStoreDto.Image image(ImageRow i) {
-        return new SampleStoreDto.Image(urls.url(i.storageKey()), i.width(), i.height());
+        return new SampleStoreDto.Image(urls.url(i.storageKey()), i.width(), i.height(),
+                i.aiGenerated() && i.skinMaskKey() != null ? urls.url(i.skinMaskKey()) : null);
     }
 
     private SampleStoreDto.Product product(String category, ProductData d, List<ImageRow> images,
