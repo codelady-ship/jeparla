@@ -27,6 +27,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -382,6 +383,48 @@ class SampleApiTests extends MerchantApiTestBase {
         assertThat(state(back)).isEqualTo("CHANGED");
         assertThat((List<?>) JsonPath.read(body(back), "$.stores[0].missing")).isEmpty();
         mvc.perform(get(PUBLIC + "/" + slug)).andExpect(status().isOk()).andExpect(jsonPath("$.products", hasSize(1)));
+    }
+
+    /** #735: a product without a photo is not on the page, but its store sees it with the link and in its chat. */
+    @Test
+    void aProductWithoutAPhotoIsKeptForTheStoreAndShownWithItsLink() throws Exception {
+        long id = openPage();
+        String bare = ", {\"ref\": \"02\", \"nameAz\": \"Hamar üzük\", \"category\": \"uzukler\", \"metal\": \"GOLD\","
+                + " \"fineness\": \"585\", \"images\": []}], \"waiting\": [\"02\"]}]}";
+        String both = packageJson(false, "").strip().replaceAll("]}]}$", Matcher.quoteReplacement(bare));
+        assertThat(state(runImport(both.replace("\"waiting\": [\"02\"]", "\"waiting\": []")))).isEqualTo("FAILED");
+        MvcResult imported = runImport(both);
+        assertThat((Integer) JsonPath.read(body(imported), "$.stores[0].productsNew")).isEqualTo(1);
+        assertThat((Integer) JsonPath.read(body(imported), "$.stores[0].photosToUpload")).isZero();
+        assertThat(state(runImport(both))).isEqualTo("SAME");
+        mvc.perform(get(PUBLIC + "/" + slug)).andExpect(jsonPath("$.products[*].ref", contains("01")));
+        long product = jdbc.queryForObject("SELECT id FROM sample_products WHERE sample_store_id = ? AND ref = '02'",
+                Long.class, id);
+        mvc.perform(json(put(ADMIN + "/" + id + "/products/" + product + "/status"), "{\"open\": true}").with(admin()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("sample.empty"));
+
+        // Waiting again, the first product keeps its photos, but the link shows neither product with one.
+        String token = token(id);
+        String url = PUBLIC + "/invite";
+        mvc.perform(json(post(url), "{\"token\": \"" + token + "\"}").with(from("203.0.113.72")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.productCount").value(2))
+                .andExpect(jsonPath("$.products[0].image.width").value(800))
+                .andExpect(jsonPath("$.products[0].ownPhoto").value(true))
+                .andExpect(jsonPath("$.products[0].price.amount").value("185.00"))
+                .andExpect(jsonPath("$.products[1].name.az").value("Hamar üzük"))
+                .andExpect(jsonPath("$.products[1].fineness").value(585))
+                .andExpect(jsonPath("$.products[1].weightGrams").isEmpty())
+                .andExpect(jsonPath("$.products[1].image").isEmpty())
+                .andExpect(jsonPath("$.products[1].ownPhoto").value(false));
+        runImport(waitingPackage(false));
+        mvc.perform(json(post(url), "{\"token\": \"" + token + "\"}").with(from("203.0.113.72")))
+                .andExpect(jsonPath("$.products[0].image").isEmpty());
+
+        long owner = newMerchant();
+        mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(owner)))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner)))
+                .andExpect(jsonPath("$[*].suggestedName", hasItem("Hamar üzük")));
     }
 
     /** Better photos of a page that is already on the site: the page and its take-over link stay as they are. */

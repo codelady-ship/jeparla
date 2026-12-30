@@ -77,7 +77,7 @@ describe("sample package (#646)", () => {
     ]);
   });
 
-  it("leaves out and counts the products that wait for a photo", async () => {
+  it("sends the values of the products that wait for a photo", async () => {
     const pack = await readPackage([
       file("stores.csv", STORES),
       file(
@@ -88,7 +88,9 @@ describe("sample package (#646)", () => {
     ]);
     if ("error" in pack) throw new Error(pack.error);
     expect(pack.broken).toEqual([]);
-    expect(pack.stores.map((s) => s.products.map((p) => p.ref))).toEqual([["01"], []]);
+    expect(pack.stores.map((s) => s.products.map((p) => p.ref))).toEqual([["01", "02"], ["01"]]);
+    // Its values go to the store's chat (#735), the files it does not have are not looked for.
+    expect(pack.stores[0].products[1]).toMatchObject({ nameAz: "Üzük", images: [], video: null });
     expect(pack.stores.map((s) => s.waiting)).toEqual([["02"], ["01"]]);
   });
 

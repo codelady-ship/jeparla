@@ -277,6 +277,18 @@ describe("what the store tests of #611 found", () => {
       "ölçü 17, 45 azn",
     ])
       expect(size(text), text).toBe("17");
+    // Its own number is in front: what follows is a price, carats or a count (#734).
+    for (const text of [
+      "Qızıl üzük 585, 3,2 q, 17 ölçü 1 250 azn",
+      "Qızıl üzük 17 ölçü\n14 karat\n3,2 q\n450 azn",
+      "Qızıl üzük 17 ölçü 14 karat",
+      "Qızıl üzük 585, 17 ölçü\n2 ədəd",
+      "Золотое кольцо 585, 3,2 г, 17 размера, 450 azn",
+      "Qızıl üzük 585, 3,2 q, 17 ölçülü, 450 azn",
+      "kod 12 ölçü 17 450 azn",
+    ])
+      expect(size(text), text).toBe("17");
+    expect(readMessage("Qızıl üzük 585, 3,2 q, 17 ölçü 1 250 azn", options).price).toBe("1250");
     expect(size("16,5 ölçü")).toBe("16.5");
     expect(readMessage("Qızıl üzük 585, 3,2 q, 17 ölçü, 450 azn", options)).toMatchObject({
       name: "Qızıl üzük",

@@ -377,17 +377,20 @@ function ProductList({
                   </span>
                 )}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                disabled={busy}
-                aria-label={t("named", { action, name: title })}
-                onClick={() => onShow(p.id, p.hiddenBy !== null)}
-              >
-                {p.hiddenBy ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
-                {action}
-              </Button>
+              {/* Without a photo there is nothing to show. */}
+              {(p.image || !p.hiddenBy) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={busy}
+                  aria-label={t("named", { action, name: title })}
+                  onClick={() => onShow(p.id, p.hiddenBy !== null)}
+                >
+                  {p.hiddenBy ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
+                  {action}
+                </Button>
+              )}
             </li>
           );
         })}

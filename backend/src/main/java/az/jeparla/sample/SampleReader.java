@@ -82,6 +82,7 @@ final class SampleReader {
 
     List<ProductData> products(SampleImportRequest.Store s) {
         Set<String> refs = new HashSet<>();
+        Set<String> waiting = s.waitingRefs();
         List<ProductData> read = new ArrayList<>();
         for (SampleImportRequest.Product p : s.products()) {
             ProductData product = product(p);
@@ -96,7 +97,7 @@ final class SampleReader {
                     wrong("images", "duplicate");
                 }
             }
-            if (p.images().isEmpty()) {
+            if (p.images().isEmpty() && !waiting.contains(ref)) {
                 wrong("images", "required");
             }
             if (p.video() != null && !SHA256.matcher(p.video().sha256()).matches()) {

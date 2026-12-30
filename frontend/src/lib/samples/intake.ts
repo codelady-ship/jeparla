@@ -100,7 +100,7 @@ export async function planFiles(all: File[]): Promise<{
     parts: pack.stores.map((s) => ({
       facts: s,
       products: s.products,
-      notes: s.waiting.map((ref) => ({ code: "noPhoto" as const, what: ref })),
+      notes: s.waiting.map((ref) => ({ code: "waits" as const, what: ref })),
       hint: s.name,
       strict: s,
     })),
@@ -394,15 +394,20 @@ export function undoParts(before: PackageStore, imported: PackageStore): Package
   const touched = new Set(imported.products.map((p) => p.ref));
   const waiting = new Set(before.waiting);
   // Sending a product shows it. One that waited for a photo is sent only when the import changed it, and is hidden
-  // again by the requests after it; one that never had a photo is not on the page and was not touched.
+  // again by the requests after it. One without a photo gets its old values back there (#735).
   const products = before.products.filter(
     (p) => p.images.length > 0 && (!waiting.has(p.ref) || touched.has(p.ref)),
   );
   const parts: PackageStore[] = [];
   for (let i = 0; i === 0 || i < products.length; i += MAX_PRODUCTS)
     parts.push({ ...before, products: products.slice(i, i + MAX_PRODUCTS), waiting: [] });
-  for (let i = 0; i < before.waiting.length; i += MAX_PRODUCTS)
-    parts.push({ ...before, products: [], waiting: before.waiting.slice(i, i + MAX_PRODUCTS) });
+  for (let i = 0; i < before.waiting.length; i += MAX_PRODUCTS) {
+    const refs = before.waiting.slice(i, i + MAX_PRODUCTS);
+    const bare = before.products.filter(
+      (p) => p.images.length === 0 && refs.includes(p.ref) && touched.has(p.ref),
+    );
+    parts.push({ ...before, products: bare, waiting: refs });
+  }
   return parts;
 }
 

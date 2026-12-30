@@ -59,6 +59,17 @@ export type SampleInvite = {
   /** Masked: "+994 50 *** ** 33". */
   whatsapp: string | null;
   productCount: number;
+  products: InvitedProduct[];
+};
+
+/** A product the link brings, also one that is not on the page; what is not known is null (#735). */
+export type InvitedProduct = Pick<
+  SampleProduct,
+  "ref" | "name" | "metal" | "material" | "fineness" | "weightGrams" | "size" | "price"
+> & {
+  image: SampleImage | null;
+  /** The store's own photo is there; without one the chat asks for it. */
+  ownPhoto: boolean;
 };
 
 export type SampleRequestKind = "OWNER" | "REMOVE";

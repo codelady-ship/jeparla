@@ -78,7 +78,7 @@ export type PackageStore = Record<
   string
 > & {
   products: PackageProduct[];
-  /** Numbers of the products that wait for a photo: the server hides one that is on the page already. */
+  /** Numbers of the products that wait for a photo: the server keeps them off the page, for the store itself (#735). */
   waiting: string[];
 };
 
@@ -92,7 +92,7 @@ export type SamplePackage = {
 
 export type PackageError = "noFiles" | "noStores" | "unknownStore";
 
-/** `photo_status` of a product that has no accepted photo: only its number is sent. */
+/** `photo_status` of a product that has no accepted photo: its values are sent, its files are not. */
 const NO_PHOTO_YET = "sekil gozleyir";
 
 const list = (cell: string | undefined) =>
@@ -144,13 +144,11 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
     const products: PackageProduct[] = [];
     const waiting: string[] = [];
     for (const p of productRows.filter((r) => r.store_slug === s.slug)) {
-      if (p.photo_status === NO_PHOTO_YET) {
-        if (p.no) waiting.push(p.no);
-        continue;
-      }
+      const waits = p.photo_status === NO_PHOTO_YET;
+      if (waits && p.no) waiting.push(p.no);
       const ai = list(p.ai_generated);
       const images: PackageProduct["images"] = [];
-      for (const [i, path] of list(p.images).entries()) {
+      for (const [i, path] of (waits ? [] : list(p.images)).entries()) {
         const sha256 = await take(path);
         if (!sha256) {
           errors.push({ ref: p.no ?? null, field: "images", code: "missing" });
@@ -159,8 +157,9 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
         // A photo without its own mark counts as made by AI: the store must not get it as its own.
         images.push({ sha256, aiGenerated: ai[i]?.toLowerCase() !== "false" });
       }
-      const clip = p.video ? await take(p.video) : null;
-      if (p.video && !clip) errors.push({ ref: p.no ?? null, field: "video", code: "missing" });
+      const clip = p.video && !waits ? await take(p.video) : null;
+      if (p.video && !waits && !clip)
+        errors.push({ ref: p.no ?? null, field: "video", code: "missing" });
       products.push({
         ref: p.no ?? "",
         nameAz: p.name_az ?? "",

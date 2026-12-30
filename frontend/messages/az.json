@@ -4100,6 +4100,7 @@
           "smallPhoto": "Şəkil kiçikdir, götürülmədi: {what}",
           "unclearPage": "Hansı məlumatın hansı şəklə aid olduğu bilinmir, dəyərlər boş qaldı: səhifə {what}",
           "noPhoto": "Şəkli yoxdur, əlavə olunmadı: {what}",
+          "waits": "Şəkil gözləyir: səhifədə görünmür, mağaza linkini açanda çatda görəcək: {what}",
           "unplaced": "Hansı məhsula aid olduğu bilinmir: {what}",
           "badFile": "Oxunmadı: {what}",
           "badVideo": "Video götürülmədi: {what}",
@@ -4958,6 +4959,9 @@
       "sample": {
         "hello": "Salam! {store} üçün bu səhifəni hazırlamışıq: {count} məhsul Instagram paylaşımlarınızdan.",
         "look": "<page>Səhifəyə baxın</page>. Sizindirsə, bir neçə suala cavab verin və onu öz hesabınıza keçirin. İstəmirsinizsə, həmin səhifədə \"Səhifəni silin\" düyməsi var.",
+        "missing": "Çatmır: {fields}",
+        "ownPhoto": "sizin şəkliniz",
+        "all": "Hamısını göstər ({count})",
         "name": "Adınız və soyadınız?",
         "phoneHint": "Səhifəni hazırlayanda mağazanın nömrəsi bizdə {number} idi.",
         "linkGone": "Bu link artıq işləmir. Yeni link istəyin və ya mağazanızı linksiz açın: hazırladığımız məhsullar onda gəlməyəcək."

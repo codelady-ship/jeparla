@@ -88,6 +88,8 @@ const tidy = (text: string) =>
       /(\d\p{L}{0,5}) (?=(?:çəki|ceki|qiymət|qiymet|вес|цена|weight|price)(?!\p{L}))/giu,
       "$1, ",
     )
+    // "17 ölçü 1 250 azn": the price is a number of its own.
+    .replace(/(\d (?:ölçü|olcu|размера?|size)) (?=\d \d{3}\s?(?:azn|manat|ман|₼))/giu, "$1, ")
     // "11.00 qr qaş 0.30 karat": the weight is the piece's, the carats are the stone's.
     .replace(
       /(\d(?:\s?(?:qram|qr|gr|q|g))?) (?=(?:qaş|qas|daş|das|brilyant)\p{L}{0,4}\s?:?\s?\d{1,3}(?:[.,]\d{1,3})?\s?(?:ct|karat|kr)(?!\p{L}))/giu,
@@ -155,10 +157,10 @@ const SIZE = new RegExp(String.raw`${SIZE_WORD}\s*[:\-]?\s*${SIZE_NUMBER}${SIZE_
 /**
  * "17 ölçü" (#730), on one line. Two digits: "3 ölçü" counts the sizes. Not the weight or the price in front of the
  * word ("çəki 12 ölçü yoxdur"), not one of several ("16, 17 ölçü"), and not when a length or a size of its own
- * follows ("95 ölçü 45 sm", #731): only a price, a weight or a longer number may.
+ * follows on the line ("95 ölçü 45 sm", #731): only a price, a weight, carats, a count or a longer number may (#734).
  */
 const SIZE_BEFORE = new RegExp(
-  String.raw`(?<![\d.,])(?<!(?<![\d.,])\d{2}\s?(?:[,\-/]|ve|and|и)\s?)(?<!(?:ceki|qiymet|weight|price|вес|цена)\p{L}{0,4}[ \t]{0,3}:?[ \t]{0,3})(\d{2})(?:[.,](\d))?[ \t]?(?:olcu(?:su)?|size|размер)(?!\p{L})(?![ \t]*(?:var|yox|есть|нет))(?!\s*[:\-]?\s*\d{1,2}(?!\d)(?!(?:[.,]\d{1,3})?\s*(?:azn|manat|ман|₼|(?:qram|gram|qr|gr|q|g|гр|г)(?!\p{L}))))`,
+  String.raw`(?<![\d.,])(?<!(?<![\d.,])\d{2}\s?(?:[,\-/]|ve|and|и)\s?)(?<!(?:ceki|qiymet|weight|price|вес|цена)\p{L}{0,4}[ \t]{0,3}:?[ \t]{0,3})(\d{2})(?:[.,](\d))?[ \t]?(?:olcu(?:su|lu)?|size|размера?)(?!\p{L})(?![ \t]*(?:var|yox|есть|нет))(?![ \t]*[:\-]?[ \t]*(?!\d \d{3}\s?(?:azn|manat|ман|₼))\d{1,2}(?!\d)(?!(?:[.,]\d{1,3})?[ \t]*(?:azn|manat|ман|₼|(?:karat|ct|eded|pcs|шт)(?!\p{L})|(?:qram|gram|qr|gr|q|g|гр|г)(?!\p{L}))))`,
   "u",
 );
 /** Runs of digits as long as a phone or a tax number. */
@@ -235,7 +237,7 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
     out.description = read.description;
   const remark = out.description ? null : REMARK.exec(text)?.[1].trim();
   if (remark) out.description = remark.charAt(0).toLocaleUpperCase("az") + remark.slice(1);
-  const size = SIZE.exec(fold(text)) ?? SIZE_BEFORE.exec(fold(text));
+  const size = SIZE_BEFORE.exec(fold(text)) ?? SIZE.exec(fold(text));
   if (size) out.size = size[1] + (size[2] ? `.${size[2]}` : "");
   const label = NAME_LABEL.exec(text);
   if (label) {

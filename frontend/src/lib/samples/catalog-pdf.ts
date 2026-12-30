@@ -30,6 +30,8 @@ export type IntakeNote = {
     | "smallPhoto"
     | "unclearPage"
     | "noPhoto"
+    /** In a package: kept for the store's chat, not on the page (#735). */
+    | "waits"
     | "unplaced"
     | "badFile"
     | "badVideo"

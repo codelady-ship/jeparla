@@ -103,6 +103,10 @@ public class AdminSampleService {
         StoreRow row = locked(id);
         ProductRow product = samples.product(productId).filter(p -> p.sampleStoreId() == id)
                 .orElseThrow(ApiException::notFound);
+        if (open && samples.images(id).stream().noneMatch(i -> i.productId() == productId)) {
+            // It waits for a photo (#735): shown, it would leave a page with nothing on it.
+            throw new ApiException(HttpStatus.CONFLICT, "sample.empty");
+        }
         SampleHidden hiddenBy = open ? null : SampleHidden.ADMIN;
         if (product.hiddenBy() != hiddenBy) {
             samples.hideProduct(productId, hiddenBy);
