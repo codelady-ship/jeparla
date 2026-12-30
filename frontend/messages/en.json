@@ -1712,13 +1712,13 @@
       }
     },
     "intake": {
-      "title": "Your catalog will be ready within 24 hours",
+      "title": "Your catalog will be ready within {hours} hours",
       "titleNoTime": "We have your uploads",
       "textNoTime": "We are checking the photos and details and preparing them for the catalog. No need to send them again.",
       "overdueTitle": "Your catalog is late",
       "received": "Photos waiting: {photos}. First upload: {since}.",
       "readyBy": "We check the photos and details and prepare them for the catalog by {until}.",
-      "overdueText": "The 24 hours ended on {until}. Your uploads are still in the queue; no need to send them again.",
+      "overdueText": "The {hours} hours ended on {until}. Your uploads are still in the queue; no need to send them again.",
       "private": "Nothing shows in the catalog until the store and the product are approved.",
       "speedUp": "We have 30 of your photos. To speed things up, send only this by WhatsApp to {phone}: “{text}”.",
       "write": "Write on WhatsApp"
@@ -1893,8 +1893,8 @@
       "mm": "{value} mm",
       "state": {
         "inReview": "The product is in review.",
-        "waiting": "Sent: {since}. It will be ready within 24 hours, by {until}.",
-        "overdue": "Sent: {since}. The 24 hours ended on {until}; the product is still in the queue.",
+        "waiting": "Sent: {since}. It will be ready within {hours} hours, by {until}.",
+        "overdue": "Sent: {since}. The {hours} hours ended on {until}; the product is still in the queue.",
         "requested": "Sent: {since}. Your store is being checked; once it is approved the product goes to review by itself.",
         "draft": "This is a draft: only you see it until you send it to review.",
         "draftChecking": "This is a draft. Your store is being checked and the Jeparla team can see the photos you uploaded. Complete the details and send it to review.",
@@ -2039,7 +2039,7 @@
       },
       "review": {
         "title": "Before sending",
-        "ready": "We check the product within 24 hours; once approved it appears in the catalog.",
+        "ready": "We check the product within {hours} hours; once approved it appears in the catalog.",
         "readyNoTime": "We check the product; once approved it appears in the catalog.",
         "checking": "Your store is still being checked. Send the product now: once the store is approved it goes to review by itself, and until then it is not in the catalog.",
         "docsNeeded": "Sending to review needs at least one document. Without one you can save a draft."
@@ -2051,7 +2051,7 @@
         },
         "IN_REVIEW": {
           "title": "Product sent to review",
-          "text": "We check it within 24 hours. Once approved it appears in the catalog; follow the result in the product list.",
+          "text": "We check it within {hours} hours. Once approved it appears in the catalog; follow the result in the product list.",
           "textNoTime": "We are checking it. Once approved it appears in the catalog; follow the result in the product list."
         },
         "REQUESTED": {
@@ -3111,7 +3111,7 @@
     },
     "intake": {
       "title": "Uploads",
-      "intro": "Stores that uploaded photos and products. Every upload should be prepared within 24 hours.",
+      "intro": "Stores that uploaded photos and products. Every upload should be prepared within {hours} hours.",
       "empty": "No uploads are waiting.",
       "nothing": "No uploads of this store are waiting.",
       "count": "{count, plural, one {# store waiting} other {# stores waiting}}",
@@ -3139,6 +3139,14 @@
       "firstOnly": "Showing the first {shown} of {total}.",
       "photosDone": "These photos are prepared",
       "photosDoneHint": "They leave the queue. The seller keeps them and nothing is published.",
+      "studio": {
+        "add": "Add a studio photo",
+        "named": "Add a studio photo: {name}",
+        "ai": "The photo was made or edited with AI",
+        "hint": "It is shown before the seller's photos. The product opens on the site after the usual review.",
+        "done": "The photo is added.",
+        "failed": "The photo was not added. It must be JPEG, PNG or WebP, up to 15 MB; a product has at most 8 photos."
+      },
       "pagination": "Pages",
       "page": "Page {page} of {total}",
       "prev": "Previous",

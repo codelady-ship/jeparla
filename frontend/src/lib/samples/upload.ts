@@ -25,6 +25,10 @@ const product = (id: number) => `/api/admin/sample-stores/products/${id}`;
 export const sendPhoto = ({ productId, ...place }: Store["missing"][number], file: File) =>
   send(`${product(productId)}/images`, file, file.type, place);
 
+/** The team's studio photo of a product that waits in the queue. */
+export const sendStudioPhoto = (productId: number, file: File, aiGenerated: boolean) =>
+  send(`/api/admin/intake/products/${productId}/images`, file, file.type, { aiGenerated });
+
 export const sendVideo = ({ productId, ...place }: Store["missingVideos"][number], file: File) =>
   // Some computers do not know the type of an .mp4; the server checks the file itself.
   send(`${product(productId)}/video`, file, file.type || "video/mp4", place);

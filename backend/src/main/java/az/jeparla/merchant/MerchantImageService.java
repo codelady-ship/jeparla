@@ -135,7 +135,17 @@ public class MerchantImageService {
      */
     @Transactional
     public ImageUploadDto upload(long productId, ImageUploadRequest request) {
-        Product product = productService.ownedWritable(productId);
+        return galleryUpload(productService.ownedWritable(productId), request);
+    }
+
+    /** {@link #upload} by an admin, for the studio photo of a product that waits for the Jeparla team (#646). */
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public ImageUploadDto studioUpload(long productId, ImageUploadRequest request) {
+        return galleryUpload(productService.waiting(productId), request);
+    }
+
+    private ImageUploadDto galleryUpload(Product product, ImageUploadRequest request) {
         String extension = extension(request);
         // Requests of one store count one after another: two at once cannot both take the last place.
         productService.lockStore(product);
@@ -293,6 +303,39 @@ public class MerchantImageService {
                 "{\"imageId\":" + image.getId() + ",\"aiGenerated\":" + image.isAiGenerated() + "}");
         publish(key, checked.stored());
         return new Created<>(views.image(image), true);
+    }
+
+    /**
+     * Puts the uploaded studio photo in front of the seller's own photos (#646): the same checks of the file, but not
+     * its sharpness. The product keeps its status, so it goes on sale only by the usual review.
+     */
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public void attachStudio(long productId, String key, boolean aiGenerated) {
+        Product product = productService.waiting(productId);
+        productService.lockStore(product);
+        MerchantProducts.requireWaiting(product);
+        if (product.getImages().stream().anyMatch(image -> image.getStorageKey().equals(key))) {
+            return;
+        }
+        if (!keyPattern(product).matcher(key).matches()) {
+            throw invalid("merchant.image_key", "key");
+        }
+        if (product.getImages().size() >= MAX_IMAGES) {
+            throw new ApiException(HttpStatus.CONFLICT, "merchant.image_limit");
+        }
+        Instant now = clock.instant();
+        Checked checked = checkStaged(product, key, ImageUploadKind.GALLERY, now);
+        int first = product.getImages().stream().mapToInt(ProductImage::getSortOrder).min().orElse(0);
+        product.getImages().forEach(image -> image.setSortOrder(image.getSortOrder() - first + 1));
+        ProductImage image = new ProductImage(key, checked.width(), checked.height(), checked.contentType(),
+                checked.stored().sizeBytes(), aiGenerated, 0);
+        product.addImage(image);
+        checked.slot().attached(now);
+        productService.flush();
+        audit.record("IMAGE_ADDED", AuditTargetType.PRODUCT, product.getId(), product.getName().az(), null,
+                "{\"imageId\":" + image.getId() + ",\"aiGenerated\":" + aiGenerated + "}");
+        publish(key, checked.stored());
     }
 
     /**

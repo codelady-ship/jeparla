@@ -31,10 +31,16 @@ export const MISSING_TAG = "missing";
 /** Its own tag: a sample page that an admin hides or deletes (#646) leaves the cache at once. */
 export const SAMPLES_TAG = "samples";
 
-async function sampleStores(): Promise<SampleStore[]> {
+/**
+ * A static page keeps what it read while it was rendered, and its streamed part gets the same copy. A page rendered
+ * again just while a store was deleted counts as newer than the deletion, so that copy would show the store for minutes.
+ * The lists that depend on the address therefore read a copy of their own ("request"), which no static page holds.
+ */
+async function sampleStores(copy: "page" | "request" = "page"): Promise<SampleStore[]> {
   "use cache";
   cacheLife("catalog");
-  cacheTag("api", SAMPLES_TAG);
+  // Named here so that the argument is part of the cache key.
+  cacheTag("api", SAMPLES_TAG, `${SAMPLES_TAG}-${copy}`);
   return apiFetch<SampleStore[]>("/sample-stores");
 }
 

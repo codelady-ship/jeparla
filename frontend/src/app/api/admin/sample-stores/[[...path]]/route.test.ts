@@ -1,11 +1,13 @@
 import { expect, it, vi } from "vitest";
 import { DELETE, PUT } from "./route";
 
-const { forwardJson, revalidateTag } = vi.hoisted(() => ({
+const { after, forwardJson, revalidateTag } = vi.hoisted(() => ({
+  after: vi.fn(),
   forwardJson: vi.fn(),
   revalidateTag: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ revalidateTag, cacheLife: vi.fn(), cacheTag: vi.fn() }));
+vi.mock("next/server", () => ({ after }));
 vi.mock("@/lib/api/live", () => ({ SAMPLES_TAG: "samples" }));
 vi.mock("@/lib/api/forward", () => ({ forwardJson }));
 vi.mock("@/lib/admin/server", () => ({
@@ -31,4 +33,13 @@ it("takes a hidden or deleted store, or one hidden product, out of the cache at 
     ["samples", { expire: 0 }],
     ["samples", { expire: 0 }],
   ]);
+
+  // Once more, for a page that was being rendered meanwhile.
+  vi.useFakeTimers();
+  const again = after.mock.calls[2][0]();
+  await vi.advanceTimersByTimeAsync(10_000);
+  await again;
+  vi.useRealTimers();
+  expect(after).toHaveBeenCalledTimes(3);
+  expect(revalidateTag).toHaveBeenCalledTimes(4);
 });

@@ -52,6 +52,7 @@ export async function Catalog({
   preview = false,
 }: CatalogProps) {
   const parsed = parseFilters(await searchParams);
+  const copy = preview ? "page" : "request";
   // UI state (chips, links) leaves the fixed category out; the API query includes it. The
   // collection is never a URL parameter (parseFilters drops it): it is the page itself.
   const filters = {
@@ -77,7 +78,7 @@ export async function Catalog({
     api.listStores(),
     api.listFinenesses(),
     api.listMaterials().catch(() => null),
-    preparedStores(),
+    preparedStores(copy),
   ]);
   const page = await pageOrLast(filters.page, (n) =>
     listCatalog(
@@ -90,6 +91,7 @@ export async function Catalog({
         size: PAGE_SIZE,
       },
       real,
+      copy,
     ),
   );
   const categories = countSamples(real, prepared);

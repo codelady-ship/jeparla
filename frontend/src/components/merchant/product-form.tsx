@@ -43,7 +43,7 @@ import {
   stonesStep,
 } from "@/lib/merchant/schemas";
 import { mixedFields, variantRule, withoutVariant } from "@/lib/merchant/variant-rules";
-import { doneKey, intakePromised, type DoneKey } from "@/lib/merchant/intake";
+import { doneKey, INTAKE_HOURS, intakePromised, type DoneKey } from "@/lib/merchant/intake";
 import type { DocMeta } from "@/lib/seller/schemas";
 import type { AiModel } from "@/types/ai";
 import type { MetalType, ProductStatus, StockStatus, StoneType } from "@/types/api";
@@ -234,7 +234,7 @@ export function ProductForm({
         <p className="max-w-md text-muted-foreground">
           {done === "IN_REVIEW" && !intakePromised()
             ? t("done.IN_REVIEW.textNoTime")
-            : t(`done.${done}.text`)}
+            : t(`done.${done}.text`, { hours: INTAKE_HOURS })}
         </p>
         {savedId !== null && (
           <div className="w-full max-w-xl">
@@ -1027,6 +1027,7 @@ export function ProductForm({
                         : intakePromised()
                           ? "review.ready"
                           : "review.readyNoTime",
+                      { hours: INTAKE_HOURS },
                     )}
                   </p>
                   {requireDocs &&

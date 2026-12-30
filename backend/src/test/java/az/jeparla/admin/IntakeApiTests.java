@@ -386,4 +386,51 @@ class IntakeApiTests extends MerchantApiTestBase {
         assertThat(notices(admin, "STORE_UPLOADS_ARRIVED")).isEqualTo(1);
         mvc.perform(get(MINE).with(seller.token())).andExpect(jsonPath("$.photoCount").value(33));
     }
+
+    private String stagedStudioPhoto(long productId) throws Exception {
+        byte[] png = png(1600, 2000);
+        String key = JsonPath.read(body(mvc.perform(json(post(QUEUE + "/products/" + productId + "/images/uploads"),
+                        "{\"contentType\": \"image/png\", \"sizeBytes\": " + png.length + "}")
+                .with(AdminTestTokens.admin(admin))).andExpect(status().isOk()).andReturn()), "$.key");
+        storage.put(key, png, "image/png");
+        return key;
+    }
+
+    /** #646: the team's photo comes first, and the product still waits for its review. */
+    @Test
+    void aStudioPhotoGoesBeforeTheSellersPhotosAndLeavesTheReviewAsItIs() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long productId = draftWithPhoto(seller);
+        submit(seller, productId).andExpect(status().isOk());
+        String path = QUEUE + "/products/" + productId + "/images";
+        String key = stagedStudioPhoto(productId);
+        String attach = "{\"key\": \"" + key + "\", \"aiGenerated\": true}";
+
+        mvc.perform(json(post(path), attach).with(seller.token())).andExpect(status().isForbidden());
+        mvc.perform(json(post(path), "{\"key\": \"" + key + "\"}").with(AdminTestTokens.admin(admin)))
+                .andExpect(status().isBadRequest());
+        // Twice: a double click adds it once.
+        mvc.perform(json(post(path), attach).with(AdminTestTokens.admin(admin))).andExpect(status().isNoContent());
+        mvc.perform(json(post(path), attach).with(AdminTestTokens.admin(admin))).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForList("SELECT ai_generated FROM product_images WHERE product_id = ? ORDER BY sort_order",
+                Boolean.class, productId)).containsExactly(true, false);
+        assertThat(jdbc.queryForObject("SELECT storage_key FROM product_images WHERE product_id = ? AND sort_order = 0",
+                String.class, productId)).isEqualTo(key);
+        assertThat(productStatus(productId)).isEqualTo("IN_REVIEW");
+    }
+
+    @Test
+    void aPublishedProductGetsNoPhotoPastTheReview() throws Exception {
+        Seller seller = seller(SellerKind.PRECIOUS, true);
+        long productId = draftWithPhoto(seller);
+        String key = stagedStudioPhoto(productId);
+        jdbc.update("UPDATE products SET status = 'APPROVED', published_at = now() WHERE id = ?", productId);
+
+        mvc.perform(json(post(QUEUE + "/products/" + productId + "/images"),
+                        "{\"key\": \"" + key + "\", \"aiGenerated\": true}").with(AdminTestTokens.admin(admin)))
+                .andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_images WHERE product_id = ?", Long.class,
+                productId)).isEqualTo(1);
+    }
 }

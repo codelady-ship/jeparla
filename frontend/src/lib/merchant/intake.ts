@@ -1,11 +1,12 @@
 import type { MerchantStore } from "@/types/merchant";
 
 /**
- * Catalog intake (V79): uploads wait for the Jeparla team, who prepare them within 24 hours.
+ * Catalog intake (V79): uploads wait for the Jeparla team, who prepare them within
+ * INTAKE_HOURS, a build value (JEPARLA_INTAKE_HOURS of the deploy, which the API reads too).
  * Times come from the API; these only turn them into something to show. No client clock: the
  * server renders them, so nothing differs between the server and the browser.
  */
-export const INTAKE_HOURS = 24;
+export const INTAKE_HOURS = Number(process.env.NEXT_PUBLIC_INTAKE_HOURS) || 24;
 
 /**
  * Whether sellers are promised a catalog within 24 hours. On unless NEXT_PUBLIC_INTAKE_PROMISE is

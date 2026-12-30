@@ -1,7 +1,7 @@
 import { Clock, MessageCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
-import { bakuDateTime, intakePromised } from "@/lib/merchant/intake";
+import { bakuDateTime, INTAKE_HOURS, intakePromised } from "@/lib/merchant/intake";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { MerchantIntake } from "@/types/merchant";
 
@@ -13,12 +13,16 @@ export async function IntakeCard({ intake }: { intake: MerchantIntake | null }) 
   if (!intake?.waitingSince || !intake.readyBy) return null;
   const t = await getTranslations("Merchant.intake");
   const { speedUp } = intake;
-  const times = { since: bakuDateTime(intake.waitingSince), until: bakuDateTime(intake.readyBy) };
+  const times = {
+    since: bakuDateTime(intake.waitingSince),
+    until: bakuDateTime(intake.readyBy),
+    hours: INTAKE_HOURS,
+  };
   const [title, text] = !intakePromised()
     ? [t("titleNoTime"), t("textNoTime")]
     : intake.overdue
       ? [t("overdueTitle"), t("overdueText", times)]
-      : [t("title"), t("readyBy", times)];
+      : [t("title", times), t("readyBy", times)];
   return (
     <section
       aria-labelledby="intake"

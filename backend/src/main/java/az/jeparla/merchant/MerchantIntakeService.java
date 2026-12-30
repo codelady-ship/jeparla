@@ -1,5 +1,6 @@
 package az.jeparla.merchant;
 
+import az.jeparla.intake.IntakeProperties;
 import az.jeparla.intake.IntakeService;
 import az.jeparla.intake.IntakeStore;
 import az.jeparla.intake.IntakeStore.Waiting;
@@ -22,9 +23,11 @@ public class MerchantIntakeService {
     private final IntakeStore intake;
     private final SupportProperties support;
     private final Clock clock;
+    private final IntakeProperties properties;
 
     public MerchantIntakeService(MerchantStores merchantStores, IntakeStore intake, SupportProperties support,
-            Clock clock) {
+            Clock clock, IntakeProperties properties) {
+        this.properties = properties;
         this.merchantStores = merchantStores;
         this.intake = intake;
         this.support = support;
@@ -40,7 +43,7 @@ public class MerchantIntakeService {
             return new MerchantIntakeDto(photoCount, 0, 0, null, null, false, null);
         }
         Waiting waiting = found.get();
-        Instant readyBy = waiting.since().plus(IntakeService.DEADLINE);
+        Instant readyBy = waiting.since().plus(properties.deadline());
         SpeedUpDto speedUp = support.phone().isEmpty() || !intake.photoNoticeSent(storeId) ? null
                 : new SpeedUpDto(support.phone(), support.phoneDisplay(), IntakeService.SPEED_UP_TEXT);
         return new MerchantIntakeDto(photoCount, waiting.photos(), waiting.products(), waiting.since(), readyBy,

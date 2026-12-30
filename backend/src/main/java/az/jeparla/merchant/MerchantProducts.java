@@ -1,5 +1,6 @@
 package az.jeparla.merchant;
 
+import az.jeparla.auth.CurrentUser;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.intake.IntakeService;
 import az.jeparla.notification.AdminNotices;
@@ -15,6 +16,7 @@ import az.jeparla.store.StoreStatus;
 import az.jeparla.verification.CheckStatus;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -76,6 +78,29 @@ public class MerchantProducts {
             }
         } else if (product.getStatus() == ProductStatus.INACTIVE) {
             product.backToDraft();
+        }
+    }
+
+    /**
+     * A product that waits for the Jeparla team, for an admin who adds a studio photo (#646): a draft or in review, of
+     * another person's store that is not blocked. 409 {@code merchant.not_waiting} otherwise: a photo on a published
+     * product would go live without a review.
+     */
+    public Product waiting(long productId) {
+        Product product = products.findById(productId).filter(found -> !found.isDeleted())
+                .orElseThrow(ApiException::notFound);
+        if (product.getStore().isOwnedBy(CurrentUser.id())) {
+            throw new AccessDeniedException("An admin does not prepare their own store");
+        }
+        MerchantStores.requireWritable(product.getStore());
+        requireWaiting(product);
+        return product;
+    }
+
+    /** Again after the lock: the product may have been approved meanwhile. */
+    static void requireWaiting(Product product) {
+        if (product.getStatus() != ProductStatus.DRAFT && product.getStatus() != ProductStatus.IN_REVIEW) {
+            throw new ApiException(HttpStatus.CONFLICT, "merchant.not_waiting");
         }
     }
 

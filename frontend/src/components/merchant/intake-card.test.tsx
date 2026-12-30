@@ -28,7 +28,9 @@ afterEach(() => vi.unstubAllEnvs());
 describe("IntakeCard", () => {
   it("promises 24 hours and says when they are over", async () => {
     const { unmount } = render(await IntakeCard({ intake: waiting(false) }));
-    expect(screen.getByRole("heading", { name: t.title })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: t.title.replace("{hours}", "24") }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/16\.12\.2026, 14:00/)).toBeInTheDocument();
     unmount();
     await show(true);

@@ -5,6 +5,7 @@ import az.jeparla.admin.dto.AdminIntakeDto;
 import az.jeparla.auth.CurrentUser;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
+import az.jeparla.intake.IntakeProperties;
 import az.jeparla.intake.IntakeStore;
 import az.jeparla.merchant.StoreUploads;
 import az.jeparla.product.CatalogLocks;
@@ -36,9 +37,11 @@ public class AdminIntakeService {
     private final AuditService audit;
     private final CatalogLocks locks;
     private final Clock clock;
+    private final IntakeProperties properties;
 
     public AdminIntakeService(IntakeStore intake, StoreUploads uploads, StoreRepository stores, AuditService audit,
-            CatalogLocks locks, Clock clock) {
+            CatalogLocks locks, Clock clock, IntakeProperties properties) {
+        this.properties = properties;
         this.intake = intake;
         this.uploads = uploads;
         this.stores = stores;
@@ -52,7 +55,7 @@ public class AdminIntakeService {
         PageRequest request = AdminPages.of(page, size, Sort.unsorted());
         Instant now = clock.instant();
         return PageDto.of(new PageImpl<>(intake.queue(size, request.getOffset()), request, intake.countQueue()),
-                waiting -> AdminIntakeDto.of(waiting, now));
+                waiting -> AdminIntakeDto.of(waiting, now, properties.deadline()));
     }
 
     @Transactional(readOnly = true)
@@ -77,7 +80,7 @@ public class AdminIntakeService {
     private AdminIntakeDetailDto detail(Store store) {
         Instant now = clock.instant();
         return new AdminIntakeDetailDto(store.getId(), store.getName(), store.getStatus(), store.getSellerStatus(),
-                intake.waiting(store.getId()).map(waiting -> AdminIntakeDto.of(waiting, now)).orElse(null),
+                intake.waiting(store.getId()).map(waiting -> AdminIntakeDto.of(waiting, now, properties.deadline())).orElse(null),
                 uploads.products(intake.waitingProducts(store.getId(), MAX_PRODUCTS)),
                 uploads.photos(store.getId(), intake.photosDoneAt(store.getId()).orElse(null)),
                 store.getVideoSharing());

@@ -51,7 +51,7 @@ class IntakeServiceTests {
         when(intake.claimPhotoNotice(anyLong(), any())).thenReturn(true);
         new IntakeService(intake, mock(UserRepository.class), notifications,
                 new SupportProperties("", "", "/help", "https://jeparla.az", phone), messages,
-                mock(EntityManager.class), mock(CatalogLocks.class)).changed(store, false, NOW);
+                mock(EntityManager.class), mock(CatalogLocks.class), new IntakeProperties(24)).changed(store, false, NOW);
 
         ArgumentCaptor<Function<Locale, Object[]>> args = ArgumentCaptor.forClass(Function.class);
         verify(notifications).notify(eq(owner), eq(NotificationKind.CATALOG_PHOTOS_REACHED), args.capture(), isNull(),

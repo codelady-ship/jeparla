@@ -5,6 +5,7 @@ import { AdminPage } from "@/components/admin/admin-page";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
 import { IntakePhotosDone } from "@/components/admin/intake-photos-done";
 import { IntakeTime } from "@/components/admin/intake-time";
+import { StudioPhoto } from "@/components/admin/studio-photo";
 import { ProductSummary } from "@/components/merchant/product-summary";
 import { StatusBadge } from "@/components/merchant/status-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -111,6 +112,9 @@ async function Uploads({ params }: { params: Params }) {
                   </summary>
                   <div className="border-t p-4">
                     <ProductSummary product={p} names={{ categories, finenesses, collections }} />
+                    <AdminIntl>
+                      <StudioPhoto productId={p.id} name={p.input.name} />
+                    </AdminIntl>
                   </div>
                 </details>
               </li>
