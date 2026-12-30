@@ -373,6 +373,9 @@ API özü həmin gün 916 MB tuturdu, konteynerin həddi 3 GB-dır, VM-də 8.8 G
 | 2026-11-18 | `tools/sweep.py` və `tools/contrast.py` | CI-da keçir: frontend workflow-un "contrast and old-name sweep" işi (main `115ad5e`, run 44282861805) və backend workflow-un "old-name sweep" işi |
 | 2026-11-18 | Bütün testlər (CI, main) | `115ad5e`: lint, tiplər, vitest, build, e2e + axe (nümunə data, 390px və 1440px), e2e real API ilə (run 44282861778) yaşıl; backend `0c104ab`: `gradle build`, Testcontainers ilə, atlanmış test yoxdur (run 44276925210) |
 | 2026-11-18 | axe: nadir vəziyyətlər | Bijuteriya məhsulu və bölməsi, damğa və etiket şəkilli məhsul və filtri, admin damğa növbəsində yoxlama gözləyən şəkil, seçilmişlərdə qiymət dəyişikliyi (header qeydi və blok): nümunə dataya əlavə olundu (mock və backend demo seed), `e2e/v1-pages.spec.ts` |
+| 2026-12-30 | Lighthouse, canlı sayt (`6b9e6702`), GitHub Actions `live-lighthouse.yml`, hər səhifə 3 dəfə, median | Mobil: `/az` 99, `/en` 100, `/ru` 99, `/az/products` 97, `/az/stores` 98, `/az/prices` 99. Desktop: hamısı 100. A11y, BP və SEO hər yerdə 100, CLS 0, konsolda xəta yoxdur |
+| 2026-12-30 | JS-siz HTML (`curl`), sitemap | Hazır vitrinin məhsulunda ad, metal, əyar və mağaza, satılan məhsulda qiymət HTML-dədir; sitemap-in 59 URL-i 200 |
+| 2026-12-30 | IndexNow, şəkillə axtarış, studiya görünüşü | Serverdə açıldı; açar faylı 200, başqa ad 404. Nəticələr: `docs/image-search.md`, `docs/ai-providers.md` |
 | _hələ aparılmayıb_ | Bərpa testi (bölmə 13) | Sahib, VM-də (#282) |
 | _hələ aparılmayıb_ | 1 saat istifadəsiz qaldıqdan sonra giriş < 1 s (#45) | Sahib, VM-də (#282) |
 
