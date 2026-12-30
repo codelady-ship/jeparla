@@ -48,7 +48,8 @@ class JpaMappingTests {
             "store_try_on_models", "store_news_queue", "sample_stores", "sample_products", "sample_images",
             "sample_requests", "sample_videos", "sample_file_deletions", "chat_messages", "chat_states",
             "team_chats", "team_messages",
-            "contact_prompts", "contact_prompt_options", "contact_answer_clicks", "store_replies");
+            "contact_prompts", "contact_prompt_options", "contact_answer_clicks", "store_replies",
+            "crm_sales", "crm_expenses", "crm_goals");
 
     @Autowired
     private EntityManagerFactory emf;
