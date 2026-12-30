@@ -128,7 +128,7 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false);
       }}
-      className="flex flex-col items-center gap-5"
+      className="flex w-full flex-col items-center gap-5"
     >
       <div className="flex w-full justify-center">
         <div

@@ -42,7 +42,7 @@ yazı yoxdur.
 | `atelier/*` (8 san. dövrə, səssiz) | Ana səhifə: "Mağazanız var?" tam enli video zolağı | Tima Miroshnichenko | https://www.pexels.com/video/close-up-shot-of-a-person-making-jewelry-6262806/ |
 | `ring/*` (8 san. dövrə, səssiz) | Ana səhifə: "Hər daşa yaxından baxın" tam enli video zolağı (yoxlamalar) | Tima Miroshnichenko | https://www.pexels.com/video/video-of-a-peron-holding-a-ring-6263177/ |
 | `../demo/ring-video.mp4` (`ring/mobile.mp4` faylının surəti) | Nümunə məhsul 2-nin qısa videosu (#117): məhsul səhifəsinin qalereyası, yalnız alıcı oynat düyməsini basanda yüklənir | Tima Miroshnichenko | https://www.pexels.com/video/video-of-a-peron-holding-a-ring-6263177/ |
-| `editorial/hands-*.avif` (videodan kadr) | Ana səhifə: yeni məhsullar bölməsinin yanında, əldə üzüklər və bilərziklər | RDNE Stock project | https://www.pexels.com/video/a-hands-full-of-jewelries-8183385/ |
+| `editorial/film/*` (18 san. dövrə, səssiz, altı klipdən yığılıb) | Ana səhifə: yeni məhsullar bölməsinin yanında, yuxarı axan kadrlar | @ira-po-5078242; @monirathnak (üç klip); @pnw-prod (iki klip) | https://www.pexels.com/video/11057646/, https://www.pexels.com/video/girl-with-necklace-20594247/, https://www.pexels.com/video/girl-with-necklace-20594249/, https://www.pexels.com/video/girl-with-necklace-20594253/, https://www.pexels.com/video/9218078/, https://www.pexels.com/video/9218144/ |
 | `showcase/*` (8 san. dövrə, səssiz) | Ana səhifə: kateqoriyalar bölməsinin arxa fonu | Lara Jameson | https://www.pexels.com/video/jewelries-on-the-display-window-8849053/ |
 | `vitrine/*` (8 san. dövrə, səssiz, yavaşladılmış) | Ana səhifə: mağazalar banneri; `/stores` başlığı | Sururi Ballıdağ | https://www.pexels.com/video/elegant-display-of-gold-jewelry-in-store-36353836/ |
 | `showroom/wide.avif`, `showroom/phone.avif` (poster) | Ana səhifə: mağazalar banneri, video başlamazdan əvvəl və reduced motion-da | Rana Matloob Hussain | https://www.pexels.com/photo/luxurious-modern-jewelry-store-interior-design-33257665/ |
@@ -53,8 +53,9 @@ yolu silinib, telefon və masaüstü üçün ayrıca kəsilib; H.264 MP4 və AV1
 AVIF poster. `vitrine` klipi 50 fps-dən 25 fps-ə yavaşladılıb (2 san. -> 4 san.). İnteryer şəkilləri
 (dizayn vizualizasiyası kimi görünür) yalnız poster kimi istifadə olunur; `counter*` kəsimi
 pəncərədəki küçə yazılarını və ekranı kənarda qoyur. `vitrine` kadrlarında oxunan yazı yoxdur.
-`editorial/hands-*` şəkli videodan bir kadr kimi götürülüb, portret formatda kəsilib və AVIF-ə
-çevrilib (iki en ölçüsü). `showcase` klipində stenddəki kiçik etiket oxunmur.
+`editorial/film` altı klipdən ffmpeg ilə yığılıb: hər klip
+üfüqi kəsilib, irəli və geri birləşdirilib, yumru künclü kadr kimi yaşıl fonda yuxarı axır; ad və loqo yoxdur, üz tam görünmür.
+`showcase` klipində stenddəki kiçik etiket oxunmur.
 
 2026-11-21: `ring`, `showcase` və `atelier` klipləri 4K orijinaldan yenidən kəsilib (masaüstü 1600x900,
 16:9; telefon 720x900, 4:5), çünki bu videolar indi tam ekran arxa fon kimi göstərilir və əvvəlki kiçik
