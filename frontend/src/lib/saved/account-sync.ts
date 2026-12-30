@@ -87,6 +87,9 @@ export async function syncList({
       if (!rows) return;
     }
 
+    // Signed out meanwhile: this browser has let go of the lists (#463).
+    if (!signedIn()) return;
+
     // The buyer may have changed the list while the calls ran: those changes stay.
     const now = list.get();
     const state = mirror.read();

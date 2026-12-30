@@ -15,7 +15,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Keeps no more of the sample pages than needed (#657): deletes the files whose deletion did not work the first time, and
  * a page {@link #KEEP_TAKEN_OVER} after its store took it over and was approved (or was deleted). A page whose store waits
- * for a decision or was refused is still the public one, so it stays. Every 30 minutes, ShedLock lock {@value #LOCK_NAME},
+ * for a decision or was refused is still the public one, so it stays; so does one with a product the store has not
+ * finished (#699). Every 30 minutes, ShedLock lock {@value #LOCK_NAME},
  * idempotent.
  */
 @Service

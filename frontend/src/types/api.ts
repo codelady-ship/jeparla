@@ -144,6 +144,8 @@ export type StoreSummary = {
   jewelerServices?: JewelerServices;
   /** What its bijouterie is made of (#639); absent when there is none. */
   materials?: FashionMaterial[];
+  /** Other cities where it has a branch (#485); absent when there is none. */
+  branchCities?: string[];
 };
 
 /** What a store buys from people, repairs (#401) or makes to order (#464), in the order it is shown. */

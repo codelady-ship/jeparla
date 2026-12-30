@@ -13,6 +13,7 @@ import az.jeparla.support.CatalogApiTest;
 import az.jeparla.support.TestData;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -28,6 +29,9 @@ class StoreCatalogApiTests {
 
     @Autowired
     private EntityManager em;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @Test
     void listsApprovedStoresOldestFirstWithTheirProductCounts() throws Exception {
@@ -49,7 +53,9 @@ class StoreCatalogApiTests {
 
     @Test
     void filtersByCityAndFoldedWords() throws Exception {
-        mvc.perform(get("/api/v1/stores?city=Gəncə")).andExpect(jsonPath("$[*].slug").value("nergiz-gold"));
+        mvc.perform(get("/api/v1/stores?city=Gəncə"))
+                // The second by its branch (#485).
+                .andExpect(jsonPath("$[*].slug", org.hamcrest.Matchers.contains("nergiz-gold", "semender-zerger")));
         mvc.perform(get("/api/v1/stores?q=NƏRGİZ")).andExpect(jsonPath("$[*].slug").value("nergiz-gold"));
         mvc.perform(get("/api/v1/stores?q=xezer inci")).andExpect(jsonPath("$[*].slug").value("xezer-inci"));
         mvc.perform(get("/api/v1/stores?q=zerger&city=Bakı")).andExpect(jsonPath("$", hasSize(2)));
@@ -57,6 +63,23 @@ class StoreCatalogApiTests {
         mvc.perform(get("/api/v1/stores?q=nothing")).andExpect(jsonPath("$", hasSize(0)));
         mvc.perform(get("/api/v1/stores?q=" + "a".repeat(101))).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("q"));
+    }
+
+    /** #485: a branch counts in the city filter of the stores and of the catalog. */
+    @Test
+    void theCityFilterCountsBranches() throws Exception {
+        jdbc.update("""
+                INSERT INTO store_branches (store_id, position, city, address, phone, has_whatsapp)
+                SELECT id, 0, 'Gəncə', 'Test küçəsi 1', '+994500000099', FALSE FROM stores WHERE slug = 'ayzer-zerger'
+                """);
+        em.clear();
+        mvc.perform(get("/api/v1/stores?city=Gəncə"))
+                .andExpect(jsonPath("$[*].slug", org.hamcrest.Matchers.contains("ayzer-zerger", "nergiz-gold", "semender-zerger")))
+                .andExpect(jsonPath("$[0].branchCities[0]").value("Gəncə"))
+                .andExpect(jsonPath("$[1].branchCities").doesNotExist());
+        mvc.perform(get("/api/v1/products?city=Gəncə")).andExpect(jsonPath("$.totalElements").value(30));
+        mvc.perform(get("/api/v1/products?city=Bakı&store=ayzer-zerger"))
+                .andExpect(jsonPath("$.totalElements").value(10));
     }
 
     @Test
@@ -67,7 +90,9 @@ class StoreCatalogApiTests {
                 .andExpect(jsonPath("$[1].jewelerServices.repairContact.phone").value("+994500000011"));
         mvc.perform(get("/api/v1/stores?service=BUY"))
                 .andExpect(jsonPath("$[*].slug").value("semender-zerger"));
-        mvc.perform(get("/api/v1/stores?service=REPAIR&city=Gəncə")).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/v1/stores?service=REPAIR&city=Gəncə"))
+                .andExpect(jsonPath("$[*].slug").value("semender-zerger"));
+        mvc.perform(get("/api/v1/stores?service=REPAIR&city=Şəki")).andExpect(jsonPath("$", hasSize(0)));
         mvc.perform(get("/api/v1/stores")).andExpect(jsonPath("$[0].jewelerServices").doesNotExist());
         mvc.perform(get("/api/v1/stores?service=PAWN")).andExpect(status().isBadRequest());
     }

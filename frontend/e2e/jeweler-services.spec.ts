@@ -26,7 +26,7 @@ test.describe("jeweler services", () => {
   });
 
   test("the repair page filters by city and says so when no store matches", async ({ page }) => {
-    await page.goto("/en/repair?city=Gəncə");
+    await page.goto("/en/repair?city=Şəki");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Find a jeweler: stores that repair jewelry",
     );

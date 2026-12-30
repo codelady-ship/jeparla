@@ -3668,6 +3668,7 @@
       "PROMO_INFLUENCER_ADDED": "Influencer code added",
       "PROMO_INFLUENCER_ON": "Influencer code turned on",
       "PROMO_INFLUENCER_OFF": "Influencer code turned off",
+      "PROMO_PHONE_RELEASED": "Number freed for a promo code",
       "AI_MODEL_CREATED": "AI model created",
       "AI_MODEL_CHANGED": "AI model edited",
       "AI_MODEL_DEACTIVATED": "AI model turned off",
@@ -4694,7 +4695,12 @@
       "turnOff": "Turn off",
       "turnOn": "Turn on",
       "turnOffNamed": "Turn off the code of {name}",
-      "turnOnNamed": "Turn on the code of {name}"
+      "turnOnNamed": "Turn on the code of {name}",
+      "phones": "Blocked number",
+      "phonesHint": "When an account that used a promo code is deleted, its number cannot get a new code for 3 years. If somebody entered another person's number, free it here.",
+      "releasePhone": "Mobile number",
+      "release": "Free the number",
+      "released": "The number is free: it can get a promo code again."
     },
     "note": {
       "text": "This store gives {percent}% off your first purchase with a Jeparla promo code.",

@@ -1,4 +1,5 @@
 import { Search, Store, Wrench } from "lucide-react";
+import { citiesOf } from "@/lib/stores/cities";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { FilterForm } from "@/components/catalog/filter-form";
 import { Reveal } from "@/components/motion/reveal";
@@ -70,9 +71,7 @@ export async function StoreList({
           ),
         )
       : undefined;
-  const cities = [...new Set([...all, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
-    a.localeCompare(b, locale),
-  );
+  const cities = citiesOf([...all, ...prepared], locale);
 
   return (
     <div className="flex flex-col gap-6">

@@ -3668,6 +3668,7 @@
       "PROMO_INFLUENCER_ADDED": "İnfluenser kodu əlavə edildi",
       "PROMO_INFLUENCER_ON": "İnfluenser kodu aktiv edildi",
       "PROMO_INFLUENCER_OFF": "İnfluenser kodu söndürüldü",
+      "PROMO_PHONE_RELEASED": "Promo kod üçün nömrə açıldı",
       "AI_MODEL_CREATED": "AI model yaradıldı",
       "AI_MODEL_CHANGED": "AI model dəyişdirildi",
       "AI_MODEL_DEACTIVATED": "AI model söndürüldü",
@@ -4694,7 +4695,12 @@
       "turnOff": "Dayandır",
       "turnOn": "Aktiv et",
       "turnOffNamed": "{name} kodunu dayandır",
-      "turnOnNamed": "{name} kodunu aktiv et"
+      "turnOnNamed": "{name} kodunu aktiv et",
+      "phones": "Bağlı nömrə",
+      "phonesHint": "Promo kodu istifadə olunmuş hesab silinəndə həmin nömrə 3 il yeni kod ala bilmir. Kimsə başqasının nömrəsini yazıbsa, onu burada açın.",
+      "releasePhone": "Mobil nömrə",
+      "release": "Nömrəni aç",
+      "released": "Nömrə açıldı: onunla yenidən promo kod almaq olar."
     },
     "note": {
       "text": "Bu mağaza Jeparla promo kodu ilə ilk alışa {percent}% endirim edir.",

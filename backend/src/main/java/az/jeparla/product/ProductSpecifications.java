@@ -1,6 +1,8 @@
 package az.jeparla.product;
 
 import az.jeparla.collection.OccasionCollection;
+import az.jeparla.store.Store;
+import az.jeparla.store.StoreBranch;
 import az.jeparla.store.StoreStatus;
 import az.jeparla.verification.CheckStatus;
 import jakarta.persistence.criteria.CommonAbstractCriteria;
@@ -72,8 +74,16 @@ public final class ProductSpecifications {
         };
     }
 
+    /** Of a store with its main address or a branch in the city (#485). */
     public static Specification<Product> inCity(String city) {
-        return (root, query, cb) -> cb.equal(root.get("store").get("city"), city);
+        return (root, query, cb) -> {
+            Subquery<Long> branch = query.subquery(Long.class);
+            Root<Store> store = branch.from(Store.class);
+            Join<Store, StoreBranch> branches = store.join("branches");
+            branch.select(store.get("id")).where(cb.equal(store, root.get("store")),
+                    cb.equal(branches.get("city"), city));
+            return cb.or(cb.equal(root.get("store").get("city"), city), cb.exists(branch));
+        };
     }
 
     /** The "bijouterie and handmade" section ({@code kind=FASHION}) or precious jewelry only (#128). */

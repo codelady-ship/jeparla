@@ -17,6 +17,14 @@ export function readRecent(): number[] {
   }
 }
 
+export function clearRecent(): void {
+  try {
+    globalThis.localStorage?.removeItem(KEY);
+  } catch {
+    // Storage blocked: there is no list.
+  }
+}
+
 /** Moves `id` to the front; returns the ids viewed before it (newest first). */
 export function recordView(id: number): number[] {
   const before = readRecent().filter((x) => x !== id);

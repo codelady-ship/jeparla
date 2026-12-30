@@ -5,7 +5,13 @@ import { openChat } from "./session";
 import { TEST_OPTIONS } from "./test-options";
 import { localPhotos, upload } from "./uploads";
 
-const kept = () => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+/** The buyer's lists are emptied at sign-out (#463), not removed: what says nothing about anybody. */
+const EMPTY = ["[]", "{}", '{"known":[],"removed":[]}'];
+const LISTS = /^jeparla-(favorites|favorite-prices|cart|recent)/;
+const kept = () =>
+  Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).filter(
+    (key) => !(LISTS.test(key) && EMPTY.includes(localStorage.getItem(key)!)),
+  );
 
 describe("sign-out", () => {
   beforeEach(() => {
@@ -53,7 +59,7 @@ describe("sign-out", () => {
     });
     await signOut();
     vi.unstubAllGlobals();
-    expect(told).toEqual(["jeparla-signed-out"]);
+    expect(told.filter((key) => !LISTS.test(key))).toEqual(["jeparla-signed-out"]);
     openChat(1, "Ayzer", TEST_OPTIONS, []);
     productDraft("new", undefined, 1).update((d) => ({ ...d, done: [1] }));
     expect(kept()).toHaveLength(2);

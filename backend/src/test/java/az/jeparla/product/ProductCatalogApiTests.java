@@ -53,6 +53,9 @@ class ProductCatalogApiTests {
             """;
     private static final String DIAMOND = "EXISTS (SELECT 1 FROM product_stones d WHERE d.product_id = p.id"
             + " AND d.stone_type = 'DIAMOND' AND ";
+    /** The store or one of its branches is there (#485). */
+    private static final String IN_CITY = "(s.city = '%1$s' OR EXISTS (SELECT 1 FROM store_branches b"
+            + " WHERE b.store_id = s.id AND b.city = '%1$s'))";
     // LEFT JOIN: a bijouterie variant (demo product 60, #128) has no fineness but a weight and a stock status.
     private static final String VARIANT = "EXISTS (SELECT 1 FROM product_variants v LEFT JOIN finenesses f ON f.id = v.fineness_id"
             + " WHERE v.product_id = p.id AND v.deleted_at IS NULL AND ";
@@ -104,7 +107,7 @@ class ProductCatalogApiTests {
                 Arguments.of("minWeight=2&maxWeight=4", VARIANT + "v.weight_grams BETWEEN 2 AND 4)"),
                 Arguments.of("minPrice=100&maxPrice=500", PRICE_FROM + " BETWEEN 100 AND 500"),
                 Arguments.of("maxPrice=99.99", PRICE_FROM + " <= 99.99"),
-                Arguments.of("city=G%C9%99nc%C9%99", "s.city = 'Gəncə'"),
+                Arguments.of("city=G%C9%99nc%C9%99", IN_CITY.formatted("Gəncə")),
                 Arguments.of("verified=true", "s.documents_status = 'VERIFIED'"),
                 Arguments.of("verified=false", "TRUE"),
                 // #106: the demo seed has one hallmark photo (product 13, VERIFIED).
@@ -119,7 +122,7 @@ class ProductCatalogApiTests {
                         "s.slug = 'nergiz-gold' AND p.metal = 'GOLD' AND " + VARIANT
                                 + "v.stock_status <> 'OUT_OF_STOCK') AND " + PRICE_FROM + " >= 200"),
                 Arguments.of("category=uzukler&metal=GOLD&shape=OVAL&city=Bak%C4%B1",
-                        "p.category_id IN (1, 2, 3) AND p.metal = 'GOLD' AND s.city = 'Bakı' AND " + DIAMOND
+                        "p.category_id IN (1, 2, 3) AND p.metal = 'GOLD' AND " + IN_CITY.formatted("Bakı") + " AND " + DIAMOND
                                 + "d.shape = 'OVAL')"));
     }
 

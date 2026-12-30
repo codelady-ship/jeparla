@@ -37,5 +37,8 @@ public record StoreSummaryDto(
         @JsonInclude(JsonInclude.Include.NON_NULL) JewelerServicesDto jewelerServices,
         @Schema(description = "Materials of the listed bijouterie, for the store's label (#639); left out when "
                 + "there is none", nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials) {
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials,
+        @Schema(description = "Other cities where the store has a branch (#485), for the city filter; left out when "
+                + "there is none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> branchCities) {
 }

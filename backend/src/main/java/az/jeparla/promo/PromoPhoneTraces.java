@@ -51,6 +51,12 @@ public class PromoPhoneTraces {
                 "SELECT EXISTS (SELECT 1 FROM promo_used_phones WHERE phone_hash = ?)", Boolean.class, hash(phone)));
     }
 
+    /** The number may have a code again (#696); whether there was a trace of it. */
+    boolean release(String phone) {
+        return pseudonym != null
+                && jdbc.update("DELETE FROM promo_used_phones WHERE phone_hash = ?", hash(phone)) == 1;
+    }
+
     /** The prefix keeps these hashes apart from those of the seller declarations, which use the same key. */
     private String hash(String phone) {
         return pseudonym.of("promo-phone:" + phone);

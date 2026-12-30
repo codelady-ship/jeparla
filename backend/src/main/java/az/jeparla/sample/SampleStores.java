@@ -118,13 +118,23 @@ public class SampleStores {
         jdbc.update("DELETE FROM sample_stores WHERE id = ?", id);
     }
 
-    /** The store of page m has it for good: approved (however it stands now), or gone with its account. */
+    /** The store has not finished the product p yet: still a draft, or its product r was never published. */
+    private static final String WAITING = """
+            CASE WHEN r.id IS NULL THEN p.draft_id IS NOT NULL
+                 ELSE r.deleted_at IS NULL AND r.published_at IS NULL END""";
+
+    /**
+     * The store of page m has it for good: approved (however it stands now), or gone with its account. A page with a
+     * product the store has not finished waits for it (#699): the site shows it, and it gets its prepared photos.
+     */
     private static final String OVER = """
             FROM sample_stores m LEFT JOIN stores s ON s.id = m.store_id
             WHERE m.claimed_at IS NOT NULL AND (s.id IS NULL OR s.approved_at IS NOT NULL)
-              AND GREATEST(m.claimed_at, s.approved_at) < ?""";
+              AND GREATEST(m.claimed_at, s.approved_at) < ?
+              AND NOT EXISTS (SELECT 1 FROM sample_products p LEFT JOIN products r ON r.id = p.product_id
+                              WHERE p.sample_store_id = m.id AND p.hidden_by IS NULL AND """ + " " + WAITING + ")";
 
-    /** Pages that were taken over for good before {@code before}. */
+    /** Pages that were taken over for good before {@code before} and have nothing left to finish. */
     public List<Long> overSince(Instant before) {
         return jdbc.queryForList("SELECT m.id " + OVER + " ORDER BY m.id", Long.class, timestamp(before));
     }
@@ -284,10 +294,7 @@ public class SampleStores {
     public List<Long> waitingProducts(long id) {
         return jdbc.queryForList("""
                 SELECT p.id FROM sample_products p LEFT JOIN products r ON r.id = p.product_id
-                WHERE p.sample_store_id = ?
-                  AND CASE WHEN r.id IS NULL THEN p.draft_id IS NOT NULL
-                           ELSE r.deleted_at IS NULL AND r.published_at IS NULL END
-                """, Long.class, id);
+                WHERE p.sample_store_id = ? AND """ + " " + WAITING, Long.class, id);
     }
 
     /** How many products a link brings its store: every one, also after a refused store worked on them. */
