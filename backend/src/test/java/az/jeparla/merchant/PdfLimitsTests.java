@@ -169,6 +169,74 @@ class PdfLimitsTests {
         }
     }
 
+    /** One page with one JPEG that says it is 900x900. */
+    private static byte[] withJpeg(byte[] jpeg) throws IOException {
+        try (PDDocument document = new PDDocument()) {
+            COSStream stream = stream(document, jpeg);
+            stream.setItem(COSName.TYPE, COSName.XOBJECT);
+            stream.setItem(COSName.SUBTYPE, COSName.IMAGE);
+            stream.setItem(COSName.FILTER, COSName.DCT_DECODE);
+            stream.setItem(COSName.COLORSPACE, COSName.DEVICERGB);
+            stream.setInt(COSName.BITS_PER_COMPONENT, 8);
+            stream.setInt(COSName.WIDTH, 900);
+            stream.setInt(COSName.HEIGHT, 900);
+            PDPage page = new PDPage(PDRectangle.A4);
+            document.addPage(page);
+            try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+                content.drawImage(new PDImageXObject(new PDStream(stream), null), 50, 50, 300, 300);
+            }
+            return saved(document);
+        }
+    }
+
+    private static byte[] jpeg(int width, int height) throws IOException {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = image.createGraphics();
+        g.setColor(Color.ORANGE);
+        g.fillOval(0, 0, width, height);
+        g.dispose();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "jpg", out);
+        return out.toByteArray();
+    }
+
+    /** With blocks of {@code size} bytes in all before everything else, as a print colour profile is stored. */
+    private static byte[] withProfile(byte[] jpeg, int size) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(jpeg, 0, 2);
+        for (int left = size; left > 0; left -= 65_000) {
+            int length = Math.min(left, 65_000) + 2;
+            out.writeBytes(new byte[] {(byte) 0xFF, (byte) 0xEB, (byte) (length >> 8), (byte) length});
+            out.writeBytes(new byte[length - 2]);
+        }
+        out.write(jpeg, 2, jpeg.length - 2);
+        return out.toByteArray();
+    }
+
+    @Test
+    void aJpegWithALargeProfileOrALineFeedInFrontIsRead() throws Exception {
+        byte[] plain = jpeg(900, 900);
+        byte[] fed = new byte[plain.length + 1];
+        fed[0] = '\n';
+        System.arraycopy(plain, 0, fed, 1, plain.length);
+        for (byte[] jpeg : List.of(plain, withProfile(plain, 200_000), withProfile(plain, 560_000), fed)) {
+            byte[] pdf = withJpeg(jpeg);
+            assertThat(CatalogPdf.photos(pdf)).singleElement()
+                    .satisfies(p -> assertThat(List.of(p.width(), p.height())).containsExactly(900, 900));
+            assertThat(CatalogPages.read(pdf).pages().getFirst().photos()).singleElement()
+                    .satisfies(p -> assertThat(List.of(p.width(), p.height())).containsExactly(900, 900));
+        }
+    }
+
+    @Test
+    void aPageWithoutItsOnlyPictureIsNoDraft() throws Exception {
+        for (byte[] jpeg : List.of(jpeg(7000, 6000), withProfile(jpeg(7000, 6000), 560_000), new byte[] {1, 2, 3})) {
+            byte[] pdf = withJpeg(jpeg);
+            assertThat(CatalogPdf.photos(pdf)).isEmpty();
+            assertThat(CatalogPages.read(pdf).pages().getFirst().photos()).isEmpty();
+        }
+    }
+
     @Test
     void anOrdinaryCatalogIsWithinTheLimits() throws Exception {
         byte[] pdf = CatalogPagesTests.catalog();
