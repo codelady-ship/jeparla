@@ -65,13 +65,14 @@ export function SectionNav<K extends string>({
         className="flex h-12 w-full items-center gap-2 rounded-lg border bg-card px-4 text-left text-base font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:hidden"
       >
         <now.icon aria-hidden className="size-4 shrink-0 text-gold-text" />
-        <span className="shrink-0">{labels[now.key]}</span>
+        {/* A long name is cut only after the list's own name has given up its room (#732). */}
+        <span className="min-w-0 truncate">{labels[now.key]}</span>
         {!open && (
           <span className="flex shrink-0 items-center gap-1 text-xs">
             {items.map((i) => badges[i.key] && <Fragment key={i.key}>{badges[i.key]}</Fragment>)}
           </span>
         )}
-        <span className="ml-auto min-w-0 truncate pl-2 text-sm font-normal text-muted-foreground">
+        <span className="ml-auto min-w-0 shrink-[999] truncate pl-2 text-sm font-normal text-muted-foreground">
           {label}
         </span>
         <ChevronDown
