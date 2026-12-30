@@ -84,7 +84,8 @@ public class SampleService {
         StoreRow row = links.find(token)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "sample.link_invalid"));
         return new SampleInviteDto(row.data().slug(), row.data().name(), row.data().kind(), row.data().city(),
-                row.data().address(), masked(row.data().whatsapp()), samples.handedByLink(row));
+                row.data().address(), masked(row.data().whatsapp()), samples.handedByLink(row),
+                views.invited(row));
     }
 
     /** "+994 50 *** ** 33": enough for the store to know its number, not for a stranger with the link to type it. */

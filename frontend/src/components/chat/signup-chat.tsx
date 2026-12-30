@@ -32,6 +32,7 @@ import { dropInviteToken, inviteAnswers, takeInviteToken } from "@/lib/samples/i
 import { SELLER_KINDS } from "@/types/merchant";
 import type { SampleInvite } from "@/types/sample";
 import { Composer } from "./composer";
+import { InvitedProducts } from "./invited-products";
 import { Bubble, ChatFrame, Chips, type ChipOption } from "./frame";
 import { useErrorText } from "./use-error-text";
 
@@ -368,11 +369,17 @@ function Signup({
     >
       {linkGone && <Bubble who={t("bot")}>{ts("sample.linkGone")}</Bubble>}
       {invite && (
-        <Bubble who={t("bot")}>
+        <Bubble who={t("bot")} wide>
           <div className="flex flex-col gap-2">
             <p>
               {ts("sample.hello", { store: invite.page.name, count: invite.page.productCount })}
             </p>
+            {invite.page.products.length > 0 && (
+              <InvitedProducts
+                products={invite.page.products}
+                sellerKind={invite.page.sellerKind}
+              />
+            )}
             <p>{ts.rich("sample.look", { page: code(`/stores/${invite.page.slug}`) })}</p>
           </div>
         </Bubble>

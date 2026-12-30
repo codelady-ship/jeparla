@@ -303,6 +303,12 @@ describe("prices and sources of an import (#683, #685)", () => {
     expect(sent).toContain("3");
     // Hidden again after it was put back.
     expect(parts.at(-1)!.waiting).toEqual(["2", "3"]);
+    const bare = piece({ ref: "4", images: [], price: "90" });
+    const undone = undoParts(page([bare], ["4"]), page([piece({ ref: "4", images: [] })]));
+    expect(undone.map((p) => [p.products, p.waiting])).toEqual([
+      [[], []],
+      [[bare], ["4"]],
+    ]);
     expect(undoParts(page(many), page([])).map((p) => p.products.length)).toEqual([60, 1]);
   });
 });

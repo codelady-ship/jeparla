@@ -116,6 +116,7 @@ describe("take-over link", () => {
       address: "Nizami küçəsi 10",
       whatsapp: null,
       productCount: 2,
+      products: [],
     };
     expect(inviteAnswers(invite)).toEqual({
       kind: "PRECIOUS",

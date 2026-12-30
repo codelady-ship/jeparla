@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * A package of sample stores (#646), read from its CSV files in the admin's browser. The values are the raw text of
@@ -24,12 +26,18 @@ public record SampleImportRequest(boolean dryRun, Boolean ownFiles,
     /**
      * One line of stores.csv with its products.
      *
-     * @param waiting numbers of the products that wait for a photo: one that is on the page already is hidden
+     * @param waiting numbers of the products that wait for a photo: one that is on the page already is hidden. A line of
+     *                {@code products} with such a number may come without photos: its values are kept off the page, for
+     *                the store itself (#735)
      */
     public record Store(String slug, String name, String instagram, String whatsapp, String city, String address,
             String kind, String descriptionAz, String descriptionEn, String descriptionRu,
             @NotNull @Size(max = 60) List<@NotNull @Valid Product> products,
             @Size(max = 60) List<@NotNull @Size(max = 20) String> waiting) {
+
+        public Set<String> waitingRefs() {
+            return waiting == null ? Set.of() : waiting.stream().map(String::strip).collect(Collectors.toSet());
+        }
     }
 
     /** One line of products.csv. */

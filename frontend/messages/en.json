@@ -4100,6 +4100,7 @@
           "smallPhoto": "The photo is too small and was left out: {what}",
           "unclearPage": "It is not clear which details belong to which photo, so the values are empty: page {what}",
           "noPhoto": "No photo, not added: {what}",
+          "waits": "Waits for a photo: not on the page, the store sees it in the chat of its link: {what}",
           "unplaced": "It is not clear which product this belongs to: {what}",
           "badFile": "Could not be read: {what}",
           "badVideo": "The video was left out: {what}",
@@ -4958,6 +4959,9 @@
       "sample": {
         "hello": "Hello! We have prepared this page for {store}: {count, plural, one {# product} other {# products}} from your Instagram posts.",
         "look": "<page>See the page</page>. If it is yours, answer a few questions and move it to your own account. If you do not want it, that page has a \"Remove this page\" button.",
+        "missing": "Missing: {fields}",
+        "ownPhoto": "your own photo",
+        "all": "Show all ({count})",
         "name": "Your first and last name?",
         "phoneHint": "The store's number we had when we prepared the page: {number}.",
         "linkGone": "This link no longer works. Ask us for a new one, or open your store without it: the products we prepared will not come with it."

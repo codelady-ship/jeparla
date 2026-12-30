@@ -400,7 +400,19 @@ test("the link opens the chat with the page's answers and leaves the address bar
         city: "Bakı",
         address: "Nizami küçəsi 10",
         whatsapp: "+994 50 *** ** 33",
-        productCount: 2,
+        productCount: 4,
+        products: ["01", "02", "03", "04"].map((ref) => ({
+          ref,
+          name: { az: `Uydurma üzük ${ref}`, en: "", ru: "" },
+          metal: "GOLD",
+          material: null,
+          fineness: ref === "02" ? null : 585,
+          weightGrams: "3.200",
+          size: "17",
+          price: ref === "02" ? null : { amount: "450.00", currency: "AZN" },
+          image: null,
+          ownPhoto: ref === "01",
+        })),
       },
     });
   });
@@ -410,7 +422,12 @@ test("the link opens the chat with the page's answers and leaves the address bar
     await route.fulfill({ json: { storeSaved: false, errors: { sampleToken: "Link işləmir" } } });
   });
   await page.goto(`/az/sell/chat#token=${token}`);
-  await expect(page.getByText(/üçün bu səhifəni hazırlamışıq: 2 məhsul/)).toBeVisible();
+  await expect(page.getByText(/üçün bu səhifəni hazırlamışıq: 4 məhsul/)).toBeVisible();
+  // What the store has to add to each product is said before the sign-up (#735).
+  await expect(page.getByText("Çatmır: sizin şəkliniz, əyar, qiymət")).toBeVisible();
+  await expect(page.getByText("Uydurma üzük 04")).toHaveCount(0);
+  await page.getByRole("button", { name: "Hamısını göstər (4)" }).click();
+  await expect(page.getByText("Uydurma üzük 04")).toBeVisible();
   expect(page.url()).not.toContain("token");
   await expectNoA11yViolations(page);
 

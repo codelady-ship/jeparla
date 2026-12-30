@@ -125,6 +125,18 @@ public class SampleImportService {
             } else if (!dryRun && otherValues) {
                 samples.updateProduct(productId, product);
             }
+            if (raw.products().get(i).images().isEmpty()) {
+                // It waits for a photo (#735): only its values are kept. Photos it had stay, hidden with it.
+                if (old == null) {
+                    added++;
+                    if (!dryRun) {
+                        samples.hideProduct(productId, SampleHidden.WAITING);
+                    }
+                } else if (otherValues) {
+                    edited++;
+                }
+                continue;
+            }
             boolean back = old != null && old.hiddenBy() == SampleHidden.WAITING;
             if (back && !dryRun) {
                 samples.hideProduct(productId, null);
@@ -152,7 +164,7 @@ public class SampleImportService {
                 edited++;
             }
         }
-        int hidden = hideWaiting(raw, products, before, dryRun);
+        int hidden = hideWaiting(raw, before, dryRun);
         State state = found.isEmpty() ? State.NEW : changed || added + edited + hidden > 0 ? State.CHANGED : State.SAME;
         if (!dryRun && state != State.SAME) {
             audit.record("SAMPLE_STORE_IMPORTED", AuditTargetType.SAMPLE_STORE, id, data.name(), null,
@@ -164,13 +176,9 @@ public class SampleImportService {
     }
 
     /** Products of the page whose row says that they wait for a photo. */
-    private int hideWaiting(SampleImportRequest.Store raw, List<ProductData> sent, Map<String, ProductRow> before,
-            boolean dryRun) {
-        Set<String> waiting = new HashSet<>();
-        if (raw.waiting() != null) {
-            raw.waiting().forEach(ref -> waiting.add(ref.strip()));
-        }
-        sent.forEach(product -> waiting.remove(product.ref()));
+    private int hideWaiting(SampleImportRequest.Store raw, Map<String, ProductRow> before, boolean dryRun) {
+        Set<String> waiting = new HashSet<>(raw.waitingRefs());
+        raw.products().stream().filter(p -> !p.images().isEmpty()).forEach(p -> waiting.remove(p.ref().strip()));
         int hidden = 0;
         for (String ref : waiting) {
             ProductRow product = before.get(ref);
