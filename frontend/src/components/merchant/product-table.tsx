@@ -391,6 +391,7 @@ export function ProductTable({
               size="lg"
               disabled={bulkBusy}
               onClick={() => void sendDrafts()}
+              className="h-auto min-h-10 max-w-full shrink py-1.5 whitespace-normal pointer-coarse:h-auto pointer-coarse:min-h-11"
             >
               <Send aria-hidden />
               {targets.selection

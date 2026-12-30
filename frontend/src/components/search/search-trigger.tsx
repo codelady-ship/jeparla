@@ -9,6 +9,8 @@ import { cn } from "cn";
  */
 export const SEARCH_TRIGGER = cn(
   buttonVariants({ variant: "ghost", size: "icon" }),
+  // A wide tablet is a touch screen too: the finger-size square must not win over the field.
+  "lg:pointer-coarse:w-44 xl:pointer-coarse:w-52",
   "lg:h-9 lg:w-44 lg:justify-start xl:w-52 lg:gap-2 lg:rounded-full lg:bg-muted lg:px-3.5 lg:text-sm lg:font-normal lg:text-muted-foreground",
 );
 

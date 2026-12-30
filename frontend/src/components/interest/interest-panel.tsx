@@ -78,6 +78,10 @@ export async function InterestTotals({ ns, totals }: { ns: Ns; totals: InterestC
   );
 }
 
+/** A cell on a phone: its column name on the left, the value on the right. */
+const LABELLED =
+  "max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:p-0 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]";
+
 export async function InterestTable({
   ns,
   rows,
@@ -101,33 +105,48 @@ export async function InterestTable({
         })
       : t("none");
   return (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <table className="w-full min-w-[40rem] text-sm">
-        <caption className="mb-2 text-left font-medium">{t("table")}</caption>
-        <thead className="text-muted-foreground">
-          <tr className="border-b">
-            <th scope="col" className="py-2 pr-3 text-left font-normal">
+    <div className="sm:overflow-x-auto">
+      {/* On a phone every row is a card with its own labels. The roles are written out, because
+          a table that is not laid out as one loses them. */}
+      <table role="table" className="w-full text-sm max-sm:block sm:min-w-[40rem]">
+        <caption className="mb-2 text-left font-medium max-sm:block">{t("table")}</caption>
+        <thead role="rowgroup" className="text-muted-foreground max-sm:sr-only">
+          <tr role="row" className="border-b">
+            <th role="columnheader" scope="col" className="py-2 pr-3 text-left font-normal">
               {t("product")}
             </th>
             {showStore && (
-              <th scope="col" className="py-2 pr-3 text-left font-normal">
+              <th role="columnheader" scope="col" className="py-2 pr-3 text-left font-normal">
                 {t("store")}
               </th>
             )}
             {INTEREST_KEYS.map((key) => (
-              <th key={key} scope="col" className="px-2 py-2 text-right font-normal">
+              <th
+                key={key}
+                role="columnheader"
+                scope="col"
+                className="px-2 py-2 text-right font-normal"
+              >
                 {t(key)}
               </th>
             ))}
-            <th scope="col" className="py-2 pl-3 text-right font-normal">
+            <th role="columnheader" scope="col" className="py-2 pl-3 text-right font-normal">
               {t("lastActivity")}
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup" className="max-sm:flex max-sm:flex-col max-sm:gap-3">
           {rows.map((r) => (
-            <tr key={r.productId} className="border-b last:border-0">
-              <th scope="row" className="py-2 pr-3 text-left font-medium">
+            <tr
+              key={r.productId}
+              role="row"
+              className="border-b last:border-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6 max-sm:gap-y-1 max-sm:rounded-lg max-sm:border max-sm:bg-card max-sm:p-4 max-sm:last:border"
+            >
+              <th
+                role="rowheader"
+                scope="row"
+                className="py-2 pr-3 text-left font-medium max-sm:col-span-2 max-sm:pt-0 max-sm:pr-0"
+              >
                 <div className="flex items-center gap-3">
                   <span className="relative inline-flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
                     {r.imageUrl ? (
@@ -153,7 +172,11 @@ export async function InterestTable({
                 </div>
               </th>
               {showStore && (
-                <td className="py-2 pr-3 text-left">
+                <td
+                  role="cell"
+                  data-label={t("store")}
+                  className={cn("py-2 pr-3 text-left max-sm:col-span-2", LABELLED)}
+                >
                   {r.store && (
                     <Link
                       href={`/stores/${r.store.slug}`}
@@ -166,11 +189,23 @@ export async function InterestTable({
                 </td>
               )}
               {INTEREST_KEYS.map((key) => (
-                <td key={key} className="px-2 py-2 text-right tabular-nums">
+                <td
+                  key={key}
+                  role="cell"
+                  data-label={t(key)}
+                  className={cn("px-2 py-2 text-right tabular-nums", LABELLED)}
+                >
                   {format.number(r[key])}
                 </td>
               ))}
-              <td className="py-2 pl-3 text-right whitespace-nowrap text-muted-foreground">
+              <td
+                role="cell"
+                data-label={t("lastActivity")}
+                className={cn(
+                  "py-2 pl-3 text-right whitespace-nowrap text-muted-foreground max-sm:col-span-2",
+                  LABELLED,
+                )}
+              >
                 {r.lastActivityAt ? (
                   <time dateTime={r.lastActivityAt}>{when(r.lastActivityAt)}</time>
                 ) : (
