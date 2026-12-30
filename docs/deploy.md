@@ -270,6 +270,9 @@ Skriptlər: `docker/backup/pg-backup.sh` və `docker/backup/pg-restore-test.sh` 
 compose faylı ilə işə salan `deploy/scripts/backup.sh`. Dump `gpg` (AES256) ilə şifrələnir və VM-dən kənar
 S3 uyğun bucket-ə yüklənir.
 
+Hazırda bucket qurulmayıb: kənar surət sahibin öz kompüterinə enir (docs/operations.md, "Kənar surət"). Aşağıdakı
+addımlar sonra bucket seçilsə lazımdır.
+
 **Bucket: Oracle Object Storage (pulsuz 20 GB, əlavə kart tələbi yoxdur) və ya Cloudflare R2.**
 
 Oracle Object Storage:

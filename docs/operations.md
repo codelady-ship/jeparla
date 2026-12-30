@@ -77,11 +77,9 @@ sonra backend-i başladın. Bu addımlar ilk real bərpa testindən sonra dəqiq
 
 ### Kənar surət (#356)
 
-Sahibin qərarı (2026-12-30): kənar surət Oracle Object Storage-də yox, onun öz kompüterindədir. Windows tapşırığı
-"Jeparla backup" hər gün 11:00-da (kompüter sönülü idisə, yananda) VM-dəki ən son gündəlik surəti (baza və fayllar)
-`jeparla-backup` qovluğuna endirir, SHA-256 ilə yoxlayır və son 14 surəti saxlayır. Qovluq yalnız sahibin Windows
-hesabına açıqdır, surət əlavə şifrələnmir. Nəticə qovluqdakı `backup.log`-dadır (`ok` və ya `FAILED`). `.env`-in
-surəti bu qovluqda **yoxdur**, o ayrıca parol menecerində saxlanılmalıdır.
+Sahibin qərarı (2026-12-30): kənar surət Oracle Object Storage-də yox, onun öz kompüterindədir. Gündəlik tapşırıq VM-dəki
+ən son surəti (baza və fayllar) endirir, SHA-256 ilə yoxlayır və köhnələri silir. `.env`-in surəti orada **yoxdur**, o
+ayrıca parol menecerində saxlanılmalıdır.
 
 ### Bərpa jurnalı
 
