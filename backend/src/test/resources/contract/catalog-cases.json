@@ -813,7 +813,8 @@
                 "width": 600,
                 "height": 750,
                 "aiGenerated": true,
-                "onModel": true
+                "onModel": true,
+                "skinMask": "/demo/models/model-0-skin.png"
               }
             ],
             "hasStones": false,
@@ -7190,7 +7191,8 @@
                 "width": 600,
                 "height": 750,
                 "aiGenerated": true,
-                "onModel": true
+                "onModel": true,
+                "skinMask": "/demo/models/model-0-skin.png"
               }
             ],
             "hasStones": false,
@@ -13365,7 +13367,8 @@
                 "width": 600,
                 "height": 750,
                 "aiGenerated": true,
-                "onModel": true
+                "onModel": true,
+                "skinMask": "/demo/models/model-0-skin.png"
               }
             ],
             "hasStones": false,
@@ -16443,7 +16446,8 @@
                   "width": 600,
                   "height": 750,
                   "aiGenerated": true,
-                  "onModel": true
+                  "onModel": true,
+                  "skinMask": "/demo/models/model-0-skin.png"
                 }
               ],
               "hasStones": false,

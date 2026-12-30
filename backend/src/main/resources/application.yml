@@ -240,6 +240,12 @@ jeparla:
     ffmpeg: ${JEPARLA_FFMPEG:ffmpeg}
     threads: ${JEPARLA_CLIPS_THREADS:1}
     models-dir: ${jeparla.models.dir}
+  skin-tone:
+    # Skin masks of the AI photos of approved products (V116, az.jeparla.skin), for the skin tone slider of the product
+    # page: free, on this server's CPU, a few seconds a photo. Off: nothing is downloaded, photos wait, no slider.
+    enabled: ${JEPARLA_SKIN_TONE_ENABLED:false}
+    threads: ${JEPARLA_SKIN_TONE_THREADS:1}
+    models-dir: ${jeparla.models.dir}
   support:
     # Contact at the end of every notification that asks the seller to contact support (#138), also in the
     # email. Empty both: the help page is named instead, /{lang}/help in the app and its absolute URL on

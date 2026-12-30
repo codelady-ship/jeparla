@@ -691,6 +691,13 @@
       "show": "Modeldə bax",
       "back": "Orijinal şəklə bax"
     },
+    "skinTone": {
+      "label": "Modelin dəri tonu",
+      "reset": "Orijinal dəri tonuna qayıt",
+      "original": "Şəkildəki ton",
+      "lighter": "{n}% açıq",
+      "darker": "{n}% tünd"
+    },
     "otherStores": {
       "title": "Oxşar məhsullar digər mağazalarda",
       "note": "Eyni məhsul deyil: növü, metalı və qiyməti yaxın olanlardır.",
