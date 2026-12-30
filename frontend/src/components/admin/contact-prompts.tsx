@@ -193,19 +193,21 @@ export function ContactPrompts({
               <legend className="mb-2 text-sm font-semibold">{t("catalog.promptAnswers")}</legend>
               {draft.options.map((o, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  {LANGS.map((l) => (
-                    <input
-                      key={l}
-                      lang={l}
-                      aria-label={t("catalog.answer", { n: i + 1, lang: l })}
-                      aria-invalid={form.errors[`options.${i}.label.${l}`] ? true : undefined}
-                      placeholder={l}
-                      value={o.label[l]}
-                      maxLength={80}
-                      onChange={(e) => setOption(i, { ...o.label, [l]: e.target.value })}
-                      className={`${fieldClass} min-w-0`}
-                    />
-                  ))}
+                  <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
+                    {LANGS.map((l) => (
+                      <input
+                        key={l}
+                        lang={l}
+                        aria-label={t("catalog.answer", { n: i + 1, lang: l })}
+                        aria-invalid={form.errors[`options.${i}.label.${l}`] ? true : undefined}
+                        placeholder={l}
+                        value={o.label[l]}
+                        maxLength={80}
+                        onChange={(e) => setOption(i, { ...o.label, [l]: e.target.value })}
+                        className={`${fieldClass} min-w-0`}
+                      />
+                    ))}
+                  </div>
                   <Button
                     type="button"
                     variant="ghost"

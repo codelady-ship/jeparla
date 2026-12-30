@@ -62,6 +62,11 @@ test.describe("guided WhatsApp message (#361)", () => {
     const reply = page.getByRole("textbox", { name: "Hazır cavab: Büdcə" });
     await expect(reply).toHaveValue(/^Salam!/);
     await expectNoA11yViolations(page);
+    if (process.env.SHOTS)
+      await page.screenshot({
+        fullPage: true,
+        path: `${process.env.SHOTS}/guided-store-${page.viewportSize()!.width}.png`,
+      });
     if (!REAL_API) return;
     const save = page
       .getByRole("listitem")
@@ -86,7 +91,11 @@ test.describe("guided WhatsApp message (#361)", () => {
     await waitForHydration(edit);
     await edit.click();
     const dialog = page.getByRole("dialog", { name: "Sualı redaktə et" });
-    await expect(dialog.getByRole("textbox", { name: /^1/ }).first()).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Cavab 1 (az)" })).toBeVisible();
     await expectNoA11yViolations(page);
+    if (process.env.SHOTS)
+      await page.screenshot({
+        path: `${process.env.SHOTS}/guided-admin-${page.viewportSize()!.width}.png`,
+      });
   });
 });
