@@ -1,3 +1,5 @@
+import type { AdminPrompt } from "@/types/contact-prompts";
+import { CONTACT_PROMPTS } from "./mock/contact-prompts";
 import type { AdminSampleStore } from "@/types/sample";
 import { ADMIN_SAMPLES } from "./mock/samples";
 import Big from "big.js";
@@ -13,6 +15,7 @@ import type {
   AdminChat,
   AdminChatDetail,
   AdminCollection,
+  AdminHoliday,
   AdminFineness,
   AdminIntake,
   AdminIntakeDetail,
@@ -71,6 +74,10 @@ export interface AdminApi {
   categories(): Promise<AdminCategory[]>;
   /** Occasion collections (#115), hidden ones too, in order. */
   collections(): Promise<AdminCollection[]>;
+  /** Questions of the guided WhatsApp message (#361), hidden ones too. */
+  contactPrompts(): Promise<AdminPrompt[]>;
+  /** Holidays stores can plan a campaign for (#360), hidden ones too. */
+  holidays(): Promise<AdminHoliday[]>;
   finenesses(): Promise<AdminFineness[]>;
   synonyms(query?: ListQuery): Promise<Page<SynonymPair>>;
   users(query?: ListQuery & { role?: Role }): Promise<Page<AdminUser>>;
@@ -653,6 +660,20 @@ const mockAdminApi: AdminApi = {
   async collections() {
     // The demo list as V63 creates it; every demo product counts (all are approved).
     return OCCASIONS.map((o, i) => ({ ...o, sortOrder: (i + 1) * 10, active: true }));
+  },
+  async contactPrompts() {
+    return CONTACT_PROMPTS;
+  },
+  async holidays() {
+    return [
+      {
+        id: 1,
+        name: { az: "Novruz bayramı", en: "Novruz", ru: "Новруз" },
+        day: "2027-03-20",
+        yearly: true,
+        active: true,
+      },
+    ];
   },
   async finenesses() {
     return ADMIN_FINENESSES;

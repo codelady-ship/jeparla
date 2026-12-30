@@ -11,7 +11,9 @@ import type {
 } from "@/types/merchant";
 import type { InterestDays, MerchantInterest } from "@/types/interest";
 import type { ReferralDays, ReferralStats, ShareLink } from "@/types/share";
-import type { Campaign, PricingExample } from "@/types/smart-pricing";
+import type { StorePrompt } from "@/types/contact-prompts";
+import { CONTACT_PROMPTS } from "./mock/contact-prompts";
+import type { Campaign, Holiday, PricingExample } from "@/types/smart-pricing";
 import { SITE_URL } from "@/i18n/alternates";
 import { DEMO_SHARE_CODE } from "@/lib/share-link";
 import { suggestAudience } from "@/lib/merchant/audience";
@@ -51,6 +53,10 @@ export interface MerchantApi {
   interest(days: InterestDays): Promise<MerchantInterest>;
   /** GET /api/v1/merchant/campaigns (#360): the store's discounts, open ones first. */
   campaigns(): Promise<Campaign[]>;
+  /** GET /api/v1/merchant/campaigns/holidays (#360): holidays of the next 60 days, the nearest first. */
+  holidays(): Promise<Holiday[]>;
+  /** GET /api/v1/merchant/contact-prompts (#361): what buyers chose in the last 30 days and the own replies. */
+  contactPrompts(): Promise<StorePrompt[]>;
   /** GET /api/v1/merchant/pricing/example (#360): one worked price at today's metal price. */
   pricingExample(): Promise<PricingExample>;
 }
@@ -232,6 +238,20 @@ function mockMerchantApi(session: Session): MerchantApi {
     async campaigns() {
       return [];
     },
+    async holidays() {
+      return [];
+    },
+    // The sample data counts no answers.
+    async contactPrompts() {
+      return CONTACT_PROMPTS.map(({ id, title, reply }) => ({
+        id,
+        title,
+        clicks: 0,
+        answers: [],
+        suggestion: reply,
+        reply: null,
+      }));
+    },
     async pricingExample() {
       const quote = (await publicApi.latestMetalPrices()).find((q) => q.metal === "GOLD")!;
       const piece = { weightGrams: "3.000", fineness: 585 };
@@ -311,6 +331,8 @@ function httpMerchantApi(): MerchantApi {
     interest: (days) =>
       userFetch<MerchantInterest>("/merchant/store/interest", { query: { days } }),
     campaigns: () => userFetch<Campaign[]>("/merchant/campaigns"),
+    contactPrompts: () => userFetch<StorePrompt[]>("/merchant/contact-prompts"),
+    holidays: () => userFetch<Holiday[]>("/merchant/campaigns/holidays"),
     pricingExample: () => userFetch<PricingExample>("/merchant/pricing/example"),
     async product(id) {
       try {

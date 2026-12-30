@@ -47,6 +47,9 @@ jeparla:
   # StorePlanNoticeJobTests run the plan notices themselves.
   store-plans:
     cron: "-"
+  # CampaignNoticeJobTests run the campaign notices themselves.
+  campaign-notices:
+    cron: "-"
   # CampaignJobTests run the campaign job themselves.
   campaigns:
     cron: "-"

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
@@ -36,6 +37,20 @@ const cormorant = Cormorant({
   // No preload: it would fetch every subset (Cyrillic on az pages too). The browser
   // downloads only the subsets a page uses, so each page stays at two font files.
   preload: false,
+});
+
+// The same letters Ğ İ Ş Ə (and lower case) in a file of 3 KB. Google's Latin Extended file has them among 300
+// others and weighs 30 KB, on every Azerbaijani page (#697); it now loads only for a letter that is not here.
+// Made with: pyftsubset <that file> --unicodes=<the range below> --flavor=woff2 --layout-features='*'
+const cormorantAz = localFont({
+  src: "../../fonts/cormorant-az.woff2",
+  variable: "--font-cormorant-az",
+  weight: "300 700",
+  display: "swap",
+  preload: false,
+  // Its fallback would come before the main file in the list of families.
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+11E-11F, U+130, U+15E-15F, U+18F, U+259" }],
 });
 
 /** Sets <html data-motion>: scripts run, so scroll reveals may hide content until seen. */
@@ -112,7 +127,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   return (
     <html
       lang={locale}
-      className={`${cormorant.variable} h-full antialiased`}
+      className={`${cormorantAz.variable} ${cormorant.variable} h-full antialiased`}
       // Smooth scrolling is for in-page anchors only; route changes jump (Next 16 opt-in).
       data-scroll-behavior="smooth"
       suppressHydrationWarning

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { RadioGroupField, TextField } from "@/components/sell/fields";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { sendJson } from "@/lib/merchant/client";
 import {
   addDays,
@@ -25,10 +26,11 @@ import type {
   CampaignPreviewVariant,
   DiscountType,
   FloorType,
+  Holiday,
 } from "@/types/smart-pricing";
 import { useErrorText } from "./use-error-text";
 
-const KINDS = ["DAILY_DECREASE", "SPECIAL"] as const satisfies readonly CampaignKind[];
+const KINDS = ["DAILY_DECREASE", "SPECIAL", "HOLIDAY"] as const satisfies readonly CampaignKind[];
 
 /**
  * The small daily discount with its lowest price (#360). The plan shows every day as the backend
@@ -38,16 +40,34 @@ export function DiscountForm({
   products,
   names,
   today,
+  holidays,
+  initialHoliday,
 }: {
   products: MerchantProductRow[];
   names: Map<number, string>;
   /** The business day in Baku (yyyy-MM-dd). */
   today: string;
+  /** Coming holidays, the nearest first; without one the holiday choice is left out. */
+  holidays: Holiday[];
+  initialHoliday: number | null;
 }) {
   const t = useTranslations("Merchant.smartPricing.discount");
+  const locale = useLocale() as Locale;
   const errorText = useErrorText();
   const router = useRouter();
-  const [form, setForm] = useState<Form>({
+  /** The week up to the holiday, its day included; the seller can change both days. */
+  const forHoliday = (h: Holiday): Partial<Form> => {
+    const week = addDays(h.date, -6);
+    return {
+      kind: "HOLIDAY",
+      name: h.name[locale] || h.name.az,
+      startsOn: week < today ? today : week,
+      endsOn: h.date,
+    };
+  };
+  const invited = holidays.find((h) => h.id === initialHoliday);
+  const [holiday, setHoliday] = useState(invited ?? holidays[0]);
+  const [form, setForm] = useState<Form>(() => ({
     name: t("defaultName", { date: dayLabel(today) }),
     kind: "DAILY_DECREASE",
     discountType: "PERCENT",
@@ -56,7 +76,8 @@ export function DiscountForm({
     floorValue: "10",
     startsOn: today,
     endsOn: addDays(today, 9),
-  });
+    ...(invited && forHoliday(invited)),
+  }));
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<{
@@ -138,13 +159,35 @@ export function DiscountForm({
         id="discount-kind"
         label={t("kind")}
         value={form.kind}
-        onChange={(v) => set({ kind: v as CampaignKind })}
-        options={KINDS.map((k) => ({
+        onChange={(v) =>
+          set(v === "HOLIDAY" && holiday ? forHoliday(holiday) : { kind: v as CampaignKind })
+        }
+        options={KINDS.filter((k) => k !== "HOLIDAY" || holidays.length > 0).map((k) => ({
           value: k,
           label: t(`kinds.${k}.title`),
           hint: t(`kinds.${k}.text`),
         }))}
       />
+      {form.kind === "HOLIDAY" && holiday && (
+        <label className="flex flex-col gap-2 text-sm font-medium">
+          {t("holiday")}
+          <select
+            value={holiday.id}
+            onChange={(e) => {
+              const next = holidays.find((h) => h.id === Number(e.target.value))!;
+              setHoliday(next);
+              set(forHoliday(next));
+            }}
+            className="h-11 rounded-lg border border-input bg-background px-2.5 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+          >
+            {holidays.map((h) => (
+              <option key={h.id} value={h.id}>
+                {`${h.name[locale] || h.name.az}, ${dayLabel(h.date)}`}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-2 text-sm font-medium">
           {t("type")}
@@ -159,7 +202,7 @@ export function DiscountForm({
         </label>
         {text(
           "discountValue",
-          t(`value.${form.kind === "SPECIAL" ? "SPECIAL" : "DAILY"}`, { unit }),
+          t(`value.${form.kind === "DAILY_DECREASE" ? "DAILY" : "SPECIAL"}`, { unit }),
           {
             inputMode: "decimal",
           },
