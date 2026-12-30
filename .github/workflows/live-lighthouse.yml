@@ -1,0 +1,61 @@
+# Lighthouse of the live site, started by hand after a deploy (#282, docs/geo-check.md):
+#   gh workflow run live-lighthouse.yml
+# It only measures: each page three times, the median goes to the summary of the run. The gates are in frontend.yml.
+name: live lighthouse
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-lighthouse
+
+jobs:
+  measure:
+    name: ${{ matrix.preset }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [mobile, desktop]
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SITE: https://jeparla.duckdns.org
+      PAGES: /az /en /ru /az/products /az/stores /az/prices
+      PRESET: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: measure
+        run: |
+          mkdir -p "$RUNNER_TEMP/lh"
+          for page in $PAGES; do
+            for run in 1 2 3; do
+              npx lighthouse "$SITE$page" --quiet --output=json $([ "$PRESET" = desktop ] && echo --preset=desktop) \
+                --output-path="$RUNNER_TEMP/lh/${page//\//_}.$run.json" --chrome-flags="--no-sandbox --headless=new"
+            done
+          done
+      - name: summary
+        run: |
+          node -e '
+            const { readdirSync, readFileSync } = require("node:fs");
+            const dir = process.argv[1], pages = {};
+            for (const f of readdirSync(dir)) (pages[f.split(".")[0].replaceAll("_", "/")] ??= []).push(JSON.parse(readFileSync(`${dir}/${f}`)));
+            const mid = (runs, get) => runs.map(get).sort((a, b) => a - b)[Math.floor(runs.length / 2)];
+            console.log(`### ${process.env.PRESET}, median of 3\n\n| Page | Performance | Accessibility | Best Practices | SEO | LCP, s | TBT, ms | CLS | Console errors |\n|---|---|---|---|---|---|---|---|---|`);
+            for (const [page, runs] of Object.entries(pages)) {
+              const score = (c) => Math.round(100 * mid(runs, (r) => r.categories[c].score));
+              const value = (a, n) => mid(runs, (r) => r.audits[a].numericValue).toFixed(n);
+              const errors = runs[0].audits["errors-in-console"].details?.items?.length ?? 0;
+              console.log(`| ${page} | ${["performance", "accessibility", "best-practices", "seo"].map(score).join(" | ")} | ${(value("largest-contentful-paint", 0) / 1000).toFixed(1)} | ${value("total-blocking-time", 0)} | ${value("cumulative-layout-shift", 3)} | ${errors} |`);
+            }' "$RUNNER_TEMP/lh" | tee -a "$GITHUB_STEP_SUMMARY"
