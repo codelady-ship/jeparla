@@ -10,8 +10,9 @@ export async function UnreadCount() {
     getTranslations("Merchant.nav"),
   ]);
   if (count === 0) return null;
+  // relative: the hidden words stay inside the scrolling tabs and do not widen the page (#716).
   return (
-    <span className="rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">
+    <span className="relative rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">
       <span aria-hidden>{count > 99 ? "99+" : count}</span>
       <span className="sr-only">{t("unread", { count })}</span>
     </span>
