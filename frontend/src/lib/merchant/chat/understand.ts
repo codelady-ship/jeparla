@@ -145,8 +145,21 @@ const STONE =
   /brilyant|almaz|zumrud|yaqut|sapfir|mirvari|diamond|emerald|ruby|sapphire|pearl|бриллиант|алмаз|изумруд|рубин|сапфир|жемчуг|(?<!\p{L})(?:qas|das)(?:l[iu]|i|lar\p{L}*)?(?!\p{L})|\d\s?ct(?!\p{L})/u;
 export const namesStone = (text: string) => STONE.test(fold(text));
 
-const SIZE =
-  /(?:olcu\p{L}{0,3}|size|размер\p{L}{0,2})\s*[:\-]?\s*(\d{1,2})(?:[.,](\d))?(?![\d.,]|\s*(?:mm|cm|sm|мм|см))/u;
+const SIZE_WORD = String.raw`(?:olcu\p{L}{0,3}|size|размер\p{L}{0,2})`;
+const OTHER_UNIT = String.raw`\s*(?:mm|cm|sm|мм|см|azn|manat|ман|₼|(?:qram|gram|qr|gr|q|g|гр|г)(?!\p{L}))`;
+/** Not a size: millimetres, a weight or a price ("17 ölçü 45 azn"), or the first of several ("ölçü 16, 17"). */
+const SIZE_END = String.raw`(?!\d|[.,]\d|${OTHER_UNIT}|\s?(?:[,\-/]|ve|and|и)\s?\d{2}(?!\d|[.,]\d|${OTHER_UNIT}))`;
+const SIZE_NUMBER = String.raw`(\d{1,2})(?:[.,](\d))?`;
+/** "ölçü 17" */
+const SIZE = new RegExp(String.raw`${SIZE_WORD}\s*[:\-]?\s*${SIZE_NUMBER}${SIZE_END}`, "u");
+/**
+ * "17 ölçü" (#730). Two digits: "3 ölçü" counts the sizes. Not after another one ("16, 17 ölçü"), and not before a
+ * number of its own ("çəki 12 ölçü 17").
+ */
+const SIZE_BEFORE = new RegExp(
+  String.raw`(?<![\d.,])(?<!(?<![\d.,])\d{2}\s?(?:[,\-/]|ve|and|и)\s?)(\d{2})(?:[.,](\d))?\s?${SIZE_WORD}(?!\p{L})(?!\s*[:\-]?\s*\d{1,2}(?:[.,]\d)?${SIZE_END})`,
+  "u",
+);
 /** Runs of digits as long as a phone or a tax number. */
 export const LONG_NUMBER = /\+?\d(?:[\s()-]{0,3}\d){8,}/g;
 
@@ -221,7 +234,7 @@ export function readMessage(raw: string, options: ChatOptions): Partial<ChatValu
     out.description = read.description;
   const remark = out.description ? null : REMARK.exec(text)?.[1].trim();
   if (remark) out.description = remark.charAt(0).toLocaleUpperCase("az") + remark.slice(1);
-  const size = SIZE.exec(fold(text));
+  const size = SIZE.exec(fold(text)) ?? SIZE_BEFORE.exec(fold(text));
   if (size) out.size = size[1] + (size[2] ? `.${size[2]}` : "");
   const label = NAME_LABEL.exec(text);
   if (label) {

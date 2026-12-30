@@ -263,6 +263,36 @@ describe("what the store tests of #611 found", () => {
       expect(readMessage(text, options).weight, text).toBe("3.2");
   });
 
+  it("reads the size before and after its word (#730)", () => {
+    const size = (text: string) => readMessage(text, options).size;
+    for (const text of [
+      "Qızıl üzük 585, 3,2 q, 17 ölçü, 450 azn",
+      "Qızıl üzük 585, 3,2 q, ölçü 17, 450 azn",
+      "qızıl üzük 585 3,2 q 17 olcu 450 azn",
+      "qızıl üzük, 17 ölçü 45 azn",
+      "17 размер, золотое кольцо",
+      "çəki 12 ölçü 17",
+      "ölçü 17, 45 azn",
+    ])
+      expect(size(text), text).toBe("17");
+    expect(size("16,5 ölçü")).toBe("16.5");
+    expect(readMessage("Qızıl üzük 585, 3,2 q, 17 ölçü, 450 azn", options)).toMatchObject({
+      name: "Qızıl üzük",
+      weight: "3.2",
+      price: "450",
+      fineness: "2",
+    });
+    for (const text of [
+      "3 ölçü var",
+      "16, 17 ölçü",
+      "ölçü 16, 17",
+      "16 və 17 ölçü",
+      "ölçü 45 azn",
+      "ölçüsü 20 mm",
+    ])
+      expect(size(text), text).toBeUndefined();
+  });
+
   it("the stone's carats do not take the weight away", () => {
     expect(readMessage("ceki 11.00 qas 0.30 karat", options).weight).toBe("11.00");
     expect(namesStone("qaş 0.30 karat")).toBe(true);
