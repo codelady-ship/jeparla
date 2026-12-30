@@ -5,7 +5,8 @@ import {
   InterestTable,
   InterestTotals,
 } from "@/components/interest/interest-panel";
-import { merchantMetadata } from "@/components/merchant/merchant-shell";
+import { StoreReplies } from "@/components/merchant/store-replies";
+import { MerchantIntl, merchantMetadata } from "@/components/merchant/merchant-shell";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { USING_MOCK } from "@/lib/api";
@@ -55,6 +56,18 @@ async function Interest({ searchParams }: { searchParams: SP }) {
   );
 }
 
+/** What buyers choose in the guided WhatsApp message and the store's ready replies (#361). */
+async function Replies() {
+  const { api } = await merchantContext();
+  // Without a store there is nobody to write to; the rest of the page works without this part.
+  const prompts = await api.contactPrompts().catch(() => []);
+  return prompts.length === 0 ? null : (
+    <MerchantIntl>
+      <StoreReplies initial={prompts} />
+    </MerchantIntl>
+  );
+}
+
 function InterestSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">
@@ -81,6 +94,9 @@ export default async function MerchantInterestPage({
       </div>
       <Suspense fallback={<InterestSkeleton />}>
         <Interest searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<Skeleton className="h-72 rounded-lg" />}>
+        <Replies />
       </Suspense>
     </div>
   );

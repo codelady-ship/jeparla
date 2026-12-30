@@ -7,6 +7,7 @@ import az.jeparla.common.net.IpAddresses;
 import az.jeparla.common.ratelimit.RateLimitPolicy;
 import az.jeparla.common.ratelimit.RateLimitService;
 import az.jeparla.common.web.CachePolicy;
+import az.jeparla.contact.dto.ContactPromptDto;
 import az.jeparla.product.dto.CompareItemDto;
 import az.jeparla.product.dto.ProductDto;
 import az.jeparla.product.dto.ProductQuery;
@@ -47,6 +48,8 @@ public class ProductController {
     static final int MAX_IDS = 100;
     /** Compare page: at most this many variants (frontend MAX_COMPARE). */
     static final int MAX_COMPARE = 4;
+    /** Answers of one guided message (#361). */
+    static final int MAX_ANSWERS = 10;
 
     private final ProductCatalogService catalog;
     private final ProductFeedbackService feedback;
@@ -101,6 +104,14 @@ public class ProductController {
         return ResponseEntity.ok().cacheControl(CachePolicy.CATALOG).body(catalog.compare(parsed));
     }
 
+    @GetMapping("/products/{id}/contact-prompts")
+    @Operation(summary = "Questions the buyer answers by choosing before writing to the store (#361)",
+            description = "Of the product's category, its parents and every product, in order.")
+    @ApiResponse(responseCode = "404", description = "Unknown or not listed")
+    public ResponseEntity<List<ContactPromptDto>> contactPrompts(@PathVariable long id) {
+        return ResponseEntity.ok().cacheControl(CachePolicy.CATALOG).body(feedback.contactPrompts(id));
+    }
+
     @PostMapping("/products/{id}/contact-click")
     @Operation(summary = "Count a WhatsApp contact click",
             description = "Anonymous. Statistics for the store dashboard; clicks over the per-IP limit are "
@@ -115,6 +126,9 @@ public class ProductController {
             String utmSource,
             @Parameter(description = "Ready question the buyer picked (#111); the click is also counted for it")
             @RequestParam(required = false) ContactQuestion question,
+            @Parameter(description = "Answers chosen in the guided message (#361), option ids, comma-separated, at most 10; "
+                    + "unknown ones are ignored")
+            @RequestParam(required = false) List<String> answers,
             @RequestHeader(name = HttpHeaders.USER_AGENT, required = false) String userAgent,
             HttpServletRequest request) {
         try {
@@ -123,7 +137,8 @@ public class ProductController {
             catalog.requireListed(id);
             return ResponseEntity.noContent().build();
         }
-        feedback.contactClick(id, question, new ReferralService.Hit(ref, utmSource, userAgent, null, request.getRemoteAddr()));
+        feedback.contactClick(id, question, answers == null ? List.of() : IdsParameter.parse(answers, MAX_ANSWERS),
+                new ReferralService.Hit(ref, utmSource, userAgent, null, request.getRemoteAddr()));
         return ResponseEntity.noContent().build();
     }
 

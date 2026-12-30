@@ -16,6 +16,7 @@ import { useDisplayCurrency } from "@/lib/use-display-currency";
 import { useSavedIds } from "@/lib/use-saved";
 import { cn } from "cn";
 import { ContactLinks, type ContactLink } from "./contact-links";
+import { GuidedContactButton } from "./guided-contact-button";
 import { StoreOpenStatus, type StoreStatusLabels } from "./store-open-status";
 import type { DisplayCurrency, Money } from "@/types/api";
 
@@ -42,6 +43,8 @@ type Labels = {
   priceUpdated: string;
   whatsapp: string;
   questionLegend: string;
+  /** The guided message (#361); null without a store to write to. */
+  guided: string | null;
   status: StoreStatusLabels;
   metalLinkedNote: string | null;
   /** Currency switch (#53); null when no rate is available. */
@@ -168,6 +171,14 @@ export function VariantPanel({
           sendContactClick({ productId, question, ref: referralSourceFor(storeSlug) })
         }
       />
+      {labels.guided && (
+        <GuidedContactButton
+          productId={productId}
+          storeSlug={storeSlug}
+          label={labels.guided}
+          href={v.whatsapp[0].href}
+        />
+      )}
       {openingHours && (
         <StoreOpenStatus openingHours={openingHours} labels={labels.status} className="-mt-3" />
       )}

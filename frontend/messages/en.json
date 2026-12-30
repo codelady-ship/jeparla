@@ -711,6 +711,13 @@
       "note": "The store itself states this service. Agree on the fineness, weight, price and time in writing first.",
       "all": "All stores that make jewelry to order"
     },
+    "guided": {
+      "open": "Choose answers and write",
+      "title": "What shall we write to the store?",
+      "text": "Choose, and a ready message opens in WhatsApp. You do not have to answer everything.",
+      "sizeGuide": "How do I find my size?",
+      "send": "Open in WhatsApp"
+    },
     "teamChat": "Write to Jeparla"
   },
   "Stores": {
@@ -3047,6 +3054,26 @@
       "goalDone": "Great, at least 30 products are in the cabinet. You can add as many as you like.",
       "goalCount": "{count} of {goal} products added",
       "bulk": "Add in bulk"
+    },
+    "replies": {
+      "title": "What buyers ask",
+      "intro": "Answers buyers chose for their WhatsApp message in the last 30 days. Keep your ready reply to each question here.",
+      "clicks": "Chosen {count} times",
+      "none": "Not chosen yet",
+      "reply": "Ready reply: {question}",
+      "suggested": "This is our suggestion. You can put it in your own words.",
+      "own": "Your own reply.",
+      "save": "Save",
+      "copy": "Copy",
+      "back": "Back to the suggestion",
+      "saved": "Reply saved",
+      "copied": "Reply copied",
+      "copyFailed": "Not copied. Select the text by hand.",
+      "privacy": "Only counts are kept: we do not have the buyer’s name, number or message.",
+      "tipsTitle": "When you reply",
+      "tip1": "Answer the question first, then ask your own.",
+      "tip2": "Send the product’s own photo together with its price.",
+      "tip3": "If the product is gone, say so and offer a similar one."
     }
   },
   "Admin": {
@@ -3313,7 +3340,8 @@
       "ownsStore": "This user owns a store: hand it over or block the store first.",
       "resetNotAllowed": "No link for this account: its email is verified, it is an admin, or it is blocked.",
       "fourEyes": "You opened this request. Another admin has to decide on suspending the store (four-eyes rule).",
-      "planEnd": "This date is not valid: today or later for premium, after the join date for the free plan, at most 5 years ahead."
+      "planEnd": "This date is not valid: today or later for premium, after the join date for the free plan, at most 5 years ahead.",
+      "promptOptions": "Write at least 2 and at most 20 answers."
     },
     "metal": {
       "GOLD": "Gold",
@@ -3446,7 +3474,25 @@
       "day": "Date",
       "yearly": "The same day every year",
       "holidayShown": "Show to stores",
-      "once": "once"
+      "once": "once",
+      "prompts": "WhatsApp questions",
+      "promptsIntro": "The buyer answers these by choosing before writing to a store. The counter of an answer you take away stays.",
+      "addPrompt": "Add question",
+      "editPrompt": "Edit question",
+      "promptText": "The question and its answers are written in three languages.",
+      "noPrompts": "No questions yet.",
+      "everyProduct": "Every product",
+      "promptCategory": "For which products",
+      "promptReply": "Ready reply for stores ({lang})",
+      "promptSizeGuide": "Link the size guide under it",
+      "promptPrecious": "Do not ask about bijouterie",
+      "promptShown": "Show to buyers",
+      "promptOrder": "Position",
+      "promptAnswers": "Answers",
+      "answer": "Answer {n} ({lang})",
+      "addAnswer": "Add answer",
+      "removeAnswer": "Answer {n}: take away",
+      "answersCount": "{count} answers"
     },
     "users": {
       "title": "Users",
@@ -3617,6 +3663,8 @@
       "COLLECTION_CREATED": "Occasion collection added",
       "COLLECTION_UPDATED": "Occasion collection edited",
       "COLLECTIONS_REORDERED": "Occasion collections reordered",
+      "CONTACT_PROMPT_CREATED": "WhatsApp question added",
+      "CONTACT_PROMPT_UPDATED": "WhatsApp question changed",
       "HOLIDAY_CREATED": "Holiday added",
       "HOLIDAY_UPDATED": "Holiday changed",
       "EVIDENCE_PHOTO_ADDED": "Hallmark or label photo added",
