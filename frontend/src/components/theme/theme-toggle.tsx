@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -9,11 +10,19 @@ type Props = {
   labels: { toDark: string; toLight: string };
 };
 
+const never = () => () => {};
+
 // Both icons are rendered and CSS picks one from the `.dark` class, so the server
-// HTML matches the client and there is no hydration flash.
+// HTML matches the client and there is no hydration flash. The server does not know the theme, so the
+// name for the dark one is set right after hydration: React would not correct it otherwise.
 export function ThemeToggle({ labels }: Props) {
   const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const hydrated = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+  const isDark = hydrated && resolvedTheme === "dark";
 
   return (
     <Button

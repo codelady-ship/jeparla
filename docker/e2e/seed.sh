@@ -65,6 +65,11 @@ SELECT u.id,
 FROM users u
 WHERE u.email ~ '^e2e-(reset|verify)-';
 
+-- An unread notification for the seller, so that the badge in the cabinet's tabs is on every page that is
+-- checked for sideways scrolling, at any hour (#716).
+INSERT INTO notifications (user_id, kind, language, title, body)
+SELECT id, 'STORE_APPROVED', 'az', 'Test bildirişi', 'Test bildirişi' FROM users WHERE email = 'e2e-merchant@jeparla.test';
+
 -- Metal price history: the demo profile has one quote day (2026-11-03), and the price chart with its
 -- "show as table" toggle needs a series. 30 earlier business days with a gentle swing; the latest
 -- quote (the one products are priced from) stays as the demo seed set it.
