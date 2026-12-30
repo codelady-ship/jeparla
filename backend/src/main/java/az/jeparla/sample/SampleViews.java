@@ -53,7 +53,7 @@ class SampleViews {
         StoreData d = row.data();
         return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
                 d.instagram() == null ? null : InstagramHandle.url(d.instagram()), whatsapp, d.kind(), LocalizedTextDto.of(d.description()), joined,
-                products);
+                products, d.openingHours());
     }
 
     private List<SampleStoreDto.Product> products(StoreRow row, Predicate<ProductRow> wanted) {

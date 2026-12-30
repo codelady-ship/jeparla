@@ -138,7 +138,8 @@ public class SampleIntakeService {
                 d.whatsapp(), d.city(), d.address(), d.kind().name(), d.descriptionAz(), d.descriptionEn(),
                 d.descriptionRu(), products.stream().map(p -> cells(p, images.getOrDefault(p.id(), List.of()),
                         videos.get(p.id()))).toList(),
-                products.stream().filter(p -> p.hiddenBy() == SampleHidden.WAITING).map(p -> p.data().ref()).toList());
+                products.stream().filter(p -> p.hiddenBy() == SampleHidden.WAITING).map(p -> p.data().ref()).toList(),
+                d.openingHours());
         return new SampleMatchDto(state, d.slug(), otherSlug, d.name(), row.id(), row.status(), page,
                 products.stream().map(ProductRow::id).toList());
     }

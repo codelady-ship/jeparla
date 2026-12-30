@@ -253,6 +253,7 @@ export function mergeStore(
       descriptionAz: text(before?.descriptionAz),
       descriptionEn: text(before?.descriptionEn),
       descriptionRu: text(before?.descriptionRu),
+      openingHours: text(before?.openingHours),
       products: products.slice(0, MAX_PRODUCTS),
       waiting: [],
     },

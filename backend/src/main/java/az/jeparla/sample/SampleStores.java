@@ -36,7 +36,8 @@ public class SampleStores {
 
     private static final String SELECT_STORE = """
             SELECT m.id, m.slug, m.name, m.instagram, m.whatsapp, m.city, m.address, m.seller_kind, m.description_az,
-                   m.description_en, m.description_ru, m.status, m.link_expires_at, m.store_id, m.claimed_at
+                   m.description_en, m.description_ru, m.status, m.link_expires_at, m.store_id, m.claimed_at,
+                   m.opening_hours
             FROM sample_stores m LEFT JOIN stores s ON s.id = m.store_id
             """;
 
@@ -96,19 +97,21 @@ public class SampleStores {
     public long insert(StoreData d) {
         return jdbc.queryForObject("""
                 INSERT INTO sample_stores (slug, name, instagram, whatsapp, city, address, seller_kind,
-                                           description_az, description_en, description_ru)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                                           description_az, description_en, description_ru, opening_hours)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
                 """, Long.class, d.slug(), d.name(), d.instagram(), d.whatsapp(), d.city(), d.address(),
-                d.kind().name(), d.descriptionAz(), d.descriptionEn(), d.descriptionRu());
+                d.kind().name(), d.descriptionAz(), d.descriptionEn(), d.descriptionRu(), d.openingHours());
     }
 
+    /** Hours that the package does not name stay: older packages have no such column. */
     public void update(long id, StoreData d) {
         jdbc.update("""
                 UPDATE sample_stores SET name = ?, instagram = ?, whatsapp = ?, city = ?, address = ?, seller_kind = ?,
-                       description_az = ?, description_en = ?, description_ru = ?
+                       description_az = ?, description_en = ?, description_ru = ?,
+                       opening_hours = coalesce(?, opening_hours)
                 WHERE id = ?
                 """, d.name(), d.instagram(), d.whatsapp(), d.city(), d.address(), d.kind().name(),
-                d.descriptionAz(), d.descriptionEn(), d.descriptionRu(), id);
+                d.descriptionAz(), d.descriptionEn(), d.descriptionRu(), d.openingHours(), id);
     }
 
     public void setStatus(long id, SampleStatus status) {
@@ -498,7 +501,8 @@ public class SampleStores {
                 new StoreData(rs.getString("slug"), rs.getString("name"), rs.getString("instagram"),
                         rs.getString("whatsapp"), rs.getString("city"), rs.getString("address"),
                         SellerKind.valueOf(rs.getString("seller_kind")), rs.getString("description_az"),
-                        rs.getString("description_en"), rs.getString("description_ru")),
+                        rs.getString("description_en"), rs.getString("description_ru"),
+                        rs.getString("opening_hours")),
                 SampleStatus.valueOf(rs.getString("status")), instant(rs, "link_expires_at"),
                 rs.getObject("store_id", Long.class), instant(rs, "claimed_at"));
     }

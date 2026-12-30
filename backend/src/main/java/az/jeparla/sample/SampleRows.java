@@ -16,7 +16,7 @@ public final class SampleRows {
 
     /** What an import may set of a store. */
     public record StoreData(String slug, String name, String instagram, String whatsapp, String city, String address,
-            SellerKind kind, String descriptionAz, String descriptionEn, String descriptionRu) {
+            SellerKind kind, String descriptionAz, String descriptionEn, String descriptionRu, String openingHours) {
 
         public LocalizedText description() {
             return descriptionAz == null ? null : LocalizedText.of(descriptionAz, descriptionEn, descriptionRu);

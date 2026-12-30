@@ -25,13 +25,19 @@ export function formatOpeningHours(value: string, locale: string): string[] {
     .filter(Boolean)
     .map((rule) => {
       const m = RULE.exec(rule);
-      if (!m) return rule;
+      if (!m) return timeOnly(rule) ?? rule;
       const [, from, to, open, close] = m;
       const a = dayName(DAYS.indexOf(from as (typeof DAYS)[number]), locale);
       const days = to ? `${a}–${dayName(DAYS.indexOf(to as (typeof DAYS)[number]), locale)}` : a;
       return `${days} ${open}–${close}`;
     });
 }
+
+/** One time without days ("10:00-18:00"): it says nothing about today, so no page may say open or closed. */
+export const timeOnly = (value: string) => {
+  const m = /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(value.trim());
+  return m && `${m[1]}–${m[2]}`;
+};
 
 const MINUTES_PER_DAY = 24 * 60;
 const WEEK = 7 * MINUTES_PER_DAY;

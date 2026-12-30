@@ -15,10 +15,11 @@ import java.util.List;
  *
  * @param whatsapp the number of the store's public Instagram page, or null: buyers write to the store itself
  * @param joined   an approved store took the page over: these are the products it has not finished yet
+ * @param openingHours as the store announces them ("Mo-Sa 10:00-18:00", or only the time); left out when not known
  */
 public record SampleStoreDto(String slug, String name, String city, String address, String instagram,
         String instagramUrl, String whatsapp, SellerKind sellerKind, LocalizedTextDto description, boolean joined,
-        List<Product> products) {
+        List<Product> products, @JsonInclude(JsonInclude.Include.NON_NULL) String openingHours) {
 
     /**
      * @param ref  the product's number on the page

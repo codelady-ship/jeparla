@@ -11,6 +11,8 @@ import type {
   ProductFilters,
   ProductSummary,
   Stone,
+  MetalType,
+  SellerKind,
 } from "@/types/api";
 import { modelChoice } from "@/types/ai";
 import { FASHION_MATERIALS } from "@/types/merchant";
@@ -238,9 +240,19 @@ function listProducts(f: ProductFilters = {}): Page<ProductSummary> {
   return paginate(sorted.map(toSummary), f.page, f.size);
 }
 
-/** What the store's bijouterie is made of (#639), as the API counts it; no key without any. */
-function madeOf(store: { id: number }): { materials?: FashionMaterial[] } {
-  const found = PRODUCTS.filter((p) => p.store.id === store.id).map((p) => p.material);
+/** What the store's bijouterie (#639) or its precious jewelry (#741) is made of, as the API counts it; no key without any. */
+function madeOf(store: { id: number; sellerKind?: SellerKind }): {
+  materials?: FashionMaterial[];
+  metals?: MetalType[];
+} {
+  const listed = PRODUCTS.filter((p) => p.store.id === store.id);
+  if (store.sellerKind !== "FASHION" && store.sellerKind !== "MIXED") {
+    const metals = METALS.filter((m) =>
+      listed.some((p) => p.status === "APPROVED" && p.metal === m),
+    );
+    return metals.length > 0 ? { metals } : {};
+  }
+  const found = listed.map((p) => p.material);
   const materials = [...new Set(found.filter((m): m is FashionMaterial => m !== null))];
   return materials.length > 0 ? { materials } : {};
 }

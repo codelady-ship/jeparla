@@ -9,6 +9,7 @@ import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
 import { buttonVariants } from "@/components/ui/button";
 import { SITE_URL } from "@/i18n/alternates";
+import { OpeningHours } from "@/components/stores/opening-hours";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { clipLength } from "@/lib/merchant/video";
@@ -276,6 +277,7 @@ export async function SampleProductPage({
               {store.address ?? store.city}
             </p>
           )}
+          {store.openingHours && <OpeningHours value={store.openingHours} locale={locale} />}
           {store.description[locale] && (
             <p className="text-sm text-muted-foreground">{store.description[locale]}</p>
           )}

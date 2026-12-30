@@ -1,4 +1,4 @@
-import { MapIcon, MapPin, ShieldCheck } from "lucide-react";
+import { Clock, MapIcon, MapPin, ShieldCheck } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { StoreOpenStatus } from "@/components/pdp/store-open-status";
 import { StoreKindBadge } from "@/components/stores/store-kind";
@@ -6,7 +6,7 @@ import { isVerified } from "@/components/product/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { mapHref } from "@/lib/geo/map-link";
-import { dayNames } from "@/lib/opening-hours";
+import { dayNames, timeOnly } from "@/lib/opening-hours";
 import type { StoreSummary } from "@/types/api";
 
 /** Monogram stands in until stores upload logos (#30); no invented artwork. */
@@ -32,6 +32,8 @@ export function StoreCard({ store }: { store: StoreSummary }) {
   const format = useFormatter();
   // Only the seller's own point: a city name alone would open the wrong place.
   const map = mapHref(store.geo);
+  // A store that names no days: only its time is shown, never open or closed.
+  const hours = timeOnly(store.openingHours);
   return (
     <article className="relative flex h-full items-center gap-4 rounded-lg border bg-card p-4 transition-colors hover:bg-muted/50">
       <StoreMonogram name={store.name} />
@@ -77,7 +79,13 @@ export function StoreCard({ store }: { store: StoreSummary }) {
             metals={store.metals}
           />
         </div>
-        {store.openingHours && (
+        {hours && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Clock aria-hidden className="size-4 shrink-0" />
+            {hours}
+          </p>
+        )}
+        {store.openingHours && !hours && (
           <StoreOpenStatus
             openingHours={store.openingHours}
             labels={{

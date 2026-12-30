@@ -49,6 +49,8 @@ export type SampleStore = {
   description: LocalizedText;
   /** An approved store took the page over: `products` are those it has not finished yet (#662). */
   joined?: boolean;
+  /** As the store announces them: "Mo-Sa 10:00-18:00", or only the time; absent when not known. */
+  openingHours?: string;
   products: SampleProduct[];
 };
 
@@ -157,6 +159,7 @@ export type SampleStoreCells = Cells<
   | "descriptionAz"
   | "descriptionEn"
   | "descriptionRu"
+  | "openingHours"
 > & {
   /** Numbers of the products hidden until they have a photo. */
   waiting?: string[];

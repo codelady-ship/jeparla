@@ -12698,7 +12698,10 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "metals": [
+            "GOLD"
+          ]
         },
         {
           "id": 2,
@@ -12725,7 +12728,12 @@
               "name": null,
               "phone": "+994500000002"
             }
-          }
+          },
+          "metals": [
+            "GOLD",
+            "SILVER",
+            "PLATINUM"
+          ]
         },
         {
           "id": 3,
@@ -12741,7 +12749,10 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "metals": [
+            "GOLD"
+          ]
         },
         {
           "id": 4,
@@ -12757,7 +12768,12 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "metals": [
+            "GOLD",
+            "SILVER",
+            "PLATINUM"
+          ]
         },
         {
           "id": 5,
@@ -12791,6 +12807,9 @@
               "phone": "+994500000011"
             }
           },
+          "metals": [
+            "GOLD"
+          ],
           "branchCities": [
             "Gəncə"
           ]
@@ -12836,7 +12855,10 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "metals": [
+            "GOLD"
+          ]
         },
         {
           "id": 2,
@@ -12863,7 +12885,12 @@
               "name": null,
               "phone": "+994500000002"
             }
-          }
+          },
+          "metals": [
+            "GOLD",
+            "SILVER",
+            "PLATINUM"
+          ]
         },
         {
           "id": 5,
@@ -12897,6 +12924,9 @@
               "phone": "+994500000011"
             }
           },
+          "metals": [
+            "GOLD"
+          ],
           "branchCities": [
             "Gəncə"
           ]
@@ -12923,7 +12953,10 @@
           "productCount": 10,
           "sellerKind": "PRECIOUS",
           "openingHours": "Mo-Sa 10:00-20:00",
-          "geo": null
+          "geo": null,
+          "metals": [
+            "GOLD"
+          ]
         },
         {
           "id": 5,
@@ -12957,6 +12990,9 @@
               "phone": "+994500000011"
             }
           },
+          "metals": [
+            "GOLD"
+          ],
           "branchCities": [
             "Gəncə"
           ]
@@ -12994,7 +13030,12 @@
               "name": null,
               "phone": "+994500000002"
             }
-          }
+          },
+          "metals": [
+            "GOLD",
+            "SILVER",
+            "PLATINUM"
+          ]
         },
         {
           "id": 5,
@@ -13028,6 +13069,9 @@
               "phone": "+994500000011"
             }
           },
+          "metals": [
+            "GOLD"
+          ],
           "branchCities": [
             "Gəncə"
           ]
@@ -13098,6 +13142,9 @@
             "phone": "+994500000022",
             "hasWhatsapp": false
           }
+        ],
+        "metals": [
+          "GOLD"
         ]
       }
     },
@@ -13138,7 +13185,10 @@
         "madeToOrder": {
           "offered": true,
           "days": 10
-        }
+        },
+        "metals": [
+          "GOLD"
+        ]
       }
     },
     {
@@ -14372,7 +14422,10 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "metals": [
+              "GOLD"
+            ]
           }
         ],
         "categories": []
@@ -15491,7 +15544,10 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "metals": [
+              "GOLD"
+            ]
           },
           {
             "id": 5,
@@ -15525,6 +15581,9 @@
                 "phone": "+994500000011"
               }
             },
+            "metals": [
+              "GOLD"
+            ],
             "branchCities": [
               "Gəncə"
             ]
@@ -17054,7 +17113,10 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "metals": [
+              "GOLD"
+            ]
           },
           {
             "id": 2,
@@ -17081,7 +17143,12 @@
                 "name": null,
                 "phone": "+994500000002"
               }
-            }
+            },
+            "metals": [
+              "GOLD",
+              "SILVER",
+              "PLATINUM"
+            ]
           },
           {
             "id": 3,
@@ -17097,7 +17164,10 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "metals": [
+              "GOLD"
+            ]
           },
           {
             "id": 4,
@@ -17113,7 +17183,12 @@
             "productCount": 10,
             "sellerKind": "PRECIOUS",
             "openingHours": "Mo-Sa 10:00-20:00",
-            "geo": null
+            "geo": null,
+            "metals": [
+              "GOLD",
+              "SILVER",
+              "PLATINUM"
+            ]
           },
           {
             "id": 5,
@@ -17147,6 +17222,9 @@
                 "phone": "+994500000011"
               }
             },
+            "metals": [
+              "GOLD"
+            ],
             "branchCities": [
               "Gəncə"
             ]

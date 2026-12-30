@@ -193,7 +193,7 @@ export const sampleStoresFor = (
 
 const UNCHECKED = "NONE" as const;
 
-/** A prepared store as the store card shows it: nothing checked, no hours, no logo. */
+/** A prepared store as the store card shows it: nothing checked, no logo. */
 export function asStoreSummary(store: SampleStore): StoreSummary {
   const materials = [...new Set(store.products.map((p) => p.material).filter((m) => m !== null))];
   const metals = METALS.filter((m) => store.products.some((p) => p.metal === m));
@@ -206,7 +206,7 @@ export function asStoreSummary(store: SampleStore): StoreSummary {
     verification: { seller: UNCHECKED, documents: UNCHECKED, expertise: UNCHECKED },
     productCount: store.products.length,
     sellerKind: store.sellerKind,
-    openingHours: "",
+    openingHours: store.openingHours ?? "",
     geo: null,
     ...(materials.length > 0 && { materials }),
     ...(store.sellerKind === "PRECIOUS" && { metals }),

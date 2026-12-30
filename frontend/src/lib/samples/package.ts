@@ -74,7 +74,8 @@ export type PackageStore = Record<
   | "kind"
   | "descriptionAz"
   | "descriptionEn"
-  | "descriptionRu",
+  | "descriptionRu"
+  | "openingHours",
   string
 > & {
   products: PackageProduct[];
@@ -198,6 +199,7 @@ export async function readPackage(files: File[]): Promise<SamplePackage | { erro
       descriptionAz: s.description_az ?? "",
       descriptionEn: s.description_en ?? "",
       descriptionRu: s.description_ru ?? "",
+      openingHours: s.opening_hours ?? "",
       products,
       waiting,
     });
