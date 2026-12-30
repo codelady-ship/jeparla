@@ -36,7 +36,8 @@ public final class StoreDtos {
             List<FashionMaterial> materials, BigDecimal distanceKm) {
         return new StoreSummaryDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, store.getSellerKind(), orEmpty(store.getOpeningHours()), geo(store),
-                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store), materials);
+                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store), materials,
+                store.getBranchCities());
     }
 
     public static StoreDto detail(Store store, String logoUrl, long productCount, List<FashionMaterial> materials) {

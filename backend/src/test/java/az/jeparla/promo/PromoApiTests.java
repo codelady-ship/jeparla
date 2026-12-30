@@ -232,6 +232,38 @@ class PromoApiTests extends MerchantApiTestBase {
         assertThat(askForCode(nextPhone())).as("another number").isEqualTo(200);
     }
 
+    /** #696: the admin frees a number somebody else used; only a kept trace, never a number of an existing account. */
+    @Test
+    void theAdminFreesANumberOfADeletedAccount() throws Exception {
+        Seller seller = openStore(10);
+        long buyer = newBuyer();
+        jdbc.update("UPDATE users SET password_hash = ? WHERE id = ?", passwords.encode("parol123"), buyer);
+        String phone = nextPhone();
+        String code = JsonPath.read(body(mvc.perform(json(post(PROMO), person(phone)).with(buyer(buyer)))
+                .andExpect(status().isOk()).andReturn()), "$.code");
+        assertThat(enter(seller, code)).isEqualTo(200);
+        long admin = newBuyer();
+        jdbc.update("UPDATE users SET role = 'ADMIN' WHERE id = ?", admin);
+        String release = "{\"phone\": \"%s\"}".formatted(phone);
+
+        mvc.perform(json(post(ADMIN + "/phones/release"), release).with(admin(admin)))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("promo.phone_in_account"));
+        deletion.delete(buyer, new DeleteAccountRequest("parol123"));
+        assertThat(askForCode(phone)).isEqualTo(409);
+
+        mvc.perform(json(post(ADMIN + "/phones/release"), release).with(buyer(newBuyer())))
+                .andExpect(status().isForbidden());
+        mvc.perform(json(post(ADMIN + "/phones/release"), "{\"phone\": \"12\"}").with(admin(admin)))
+                .andExpect(status().isBadRequest());
+        mvc.perform(json(post(ADMIN + "/phones/release"), release).with(admin(admin)))
+                .andExpect(status().isNoContent());
+        mvc.perform(json(post(ADMIN + "/phones/release"), release).with(admin(admin)))
+                .andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'PROMO_PHONE_RELEASED' "
+                + "AND actor_id = ? AND target_name IS NULL", Long.class, admin)).isOne();
+        assertThat(askForCode(phone)).isEqualTo(200);
+    }
+
     @Test
     void anUnusedNumberIsFreeAgainAfterTheAccountIsDeleted() throws Exception {
         long buyer = newBuyer();

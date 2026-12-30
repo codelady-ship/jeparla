@@ -601,6 +601,11 @@ public class Store extends TimestampedEntity {
         return List.copyOf(branches);
     }
 
+    /** The cities of the branches other than the store's own city, each once. */
+    public List<String> getBranchCities() {
+        return branches.stream().map(StoreBranch::city).filter(c -> !c.equals(city)).distinct().toList();
+    }
+
     /**
      * Replaces the whole list; the same list is left alone, so saving the rest of the profile rewrites nothing.
      *

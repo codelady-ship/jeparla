@@ -2,6 +2,7 @@ package az.jeparla.promo;
 
 import az.jeparla.admin.AuditService;
 import az.jeparla.admin.AuditTargetType;
+import az.jeparla.auth.PhoneNumbers;
 import az.jeparla.common.dto.PageDto;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.promo.dto.AdminPromoUseDto;
@@ -27,11 +28,13 @@ public class AdminPromoService {
     private static final int ATTEMPTS = 5;
 
     private final PromoStore promo;
+    private final PromoPhoneTraces traces;
     private final AuditService audit;
     private final Clock clock;
 
-    public AdminPromoService(PromoStore promo, AuditService audit, Clock clock) {
+    public AdminPromoService(PromoStore promo, PromoPhoneTraces traces, AuditService audit, Clock clock) {
         this.promo = promo;
+        this.traces = traces;
         this.audit = audit;
         this.clock = clock;
     }
@@ -70,6 +73,21 @@ public class AdminPromoService {
             }
         }
         throw new IllegalStateException("No free influencer code");
+    }
+
+    /** Somebody else used a code with this number and deleted the account: its owner may have one again (#696). */
+    @Transactional
+    public void releasePhone(String number) {
+        String phone = PhoneNumbers.normalize(number);
+        if (phone == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "promo.phone");
+        }
+        if (!traces.release(phone)) {
+            throw promo.phoneTaken(phone) ? new ApiException(HttpStatus.CONFLICT, "promo.phone_in_account")
+                    : new ApiException(HttpStatus.NOT_FOUND, "promo.phone_free");
+        }
+        // The number itself is not written down: nothing else of the deleted account is kept.
+        audit.record("PROMO_PHONE_RELEASED", AuditTargetType.CATALOG, null, null, null, null);
     }
 
     @Transactional

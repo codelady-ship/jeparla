@@ -51,6 +51,16 @@ export function markPricesSeen(products: Pick<ProductSummary, "id" | "priceFrom"
   globalThis.dispatchEvent?.(new Event(SEEN_EVENT));
 }
 
+/** At sign-out (#463). */
+export function clearSeen() {
+  try {
+    globalThis.localStorage?.removeItem(SEEN_KEY);
+    globalThis.sessionStorage?.removeItem(CHECK_KEY);
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
+}
+
 export function readCheck(ids: string, now = Date.now()): PriceCheck | null {
   try {
     const raw = globalThis.sessionStorage?.getItem(CHECK_KEY);

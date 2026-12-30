@@ -44,7 +44,7 @@ public class StoreCatalogService {
     }
 
     /**
-     * {@code GET /stores}: every public store, oldest first, optionally of one city (exact) and
+     * {@code GET /stores}: every public store, oldest first, optionally of one city (exact, a branch counts: #485) and
      * matching the words of {@code q} (each word starts a word of the name or city, Azerbaijani letters
      * folded), like the frontend mock, and only the stores that offer {@code service} (V81). Not paged: the store
      * list is short.
@@ -58,7 +58,8 @@ public class StoreCatalogService {
         String cityFilter = city == null || city.isBlank() ? null : city.strip();
         Map<Long, Long> counts = products.listedCountsByStore();
         List<Store> found = stores.findAllPublic().stream()
-                .filter(store -> cityFilter == null || cityFilter.equals(store.getCity()))
+                .filter(store -> cityFilter == null || cityFilter.equals(store.getCity())
+                        || store.getBranchCities().contains(cityFilter))
                 .filter(store -> service == null || service.matches(store))
                 .filter(store -> SearchText.matches(SearchText.fold(store.getName() + " " + store.getCity()), words))
                 .toList();

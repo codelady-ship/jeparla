@@ -5,6 +5,7 @@ import az.jeparla.promo.dto.AdminPromoUseDto;
 import az.jeparla.promo.dto.InfluencerActiveRequest;
 import az.jeparla.promo.dto.InfluencerDto;
 import az.jeparla.promo.dto.InfluencerRequest;
+import az.jeparla.promo.dto.PromoPhoneRequest;
 import az.jeparla.promo.dto.PromoReportDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,6 +61,15 @@ public class AdminPromoController {
     @Operation(summary = "Make a code for an influencer")
     public InfluencerDto addInfluencer(@Valid @RequestBody InfluencerRequest request) {
         return promo.addInfluencer(request);
+    }
+
+    @PostMapping("/phones/release")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Let a number have a promo code again",
+            description = "Deletes what is kept of a number whose account used a code and was deleted. Audited without "
+                    + "the number. 404 when nothing is kept, 409 when an existing account has a code with it.")
+    public void releasePhone(@Valid @RequestBody PromoPhoneRequest request) {
+        promo.releasePhone(request.phone());
     }
 
     @PutMapping("/influencers/{id}")

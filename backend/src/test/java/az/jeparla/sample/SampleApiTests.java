@@ -947,6 +947,10 @@ class SampleApiTests extends MerchantApiTestBase {
         assertThat(sampleId()).as("89 days").isEqualTo(id);
 
         jdbc.update("UPDATE stores SET approved_at = now() - INTERVAL '91 days' WHERE id = ?", seller.storeId());
+        cleanup.run();
+        assertThat(sampleId()).as("the product was never published (#699)").isEqualTo(id);
+
+        jdbc.update("UPDATE products SET published_at = now() WHERE id = ?", product);
         assertThat(cleanup.run().pages()).isOne();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM sample_stores WHERE id = ?", Long.class, id)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM product_images WHERE product_id = ?", Long.class, product))
@@ -955,6 +959,22 @@ class SampleApiTests extends MerchantApiTestBase {
                 "SELECT storage_key FROM product_images WHERE product_id = ?", product)) {
             assertThat(storage.contains((String) photo.get("storage_key"))).isTrue();
         }
+    }
+
+    /** #699: an unfinished draft keeps the page and its prepared photos; a draft the store deleted does not. */
+    @Test
+    void aPageWaitsForTheProductItsStoreHasNotFinished() throws Exception {
+        long id = pageWithVideo();
+        Seller seller = claim(id);
+        decide(seller.storeId(), "APPROVED");
+        jdbc.update("UPDATE sample_stores SET claimed_at = now() - INTERVAL '400 days' WHERE id = ?", id);
+        jdbc.update("UPDATE stores SET approved_at = now() - INTERVAL '400 days' WHERE id = ?", seller.storeId());
+        cleanup.run();
+        assertThat(sampleId()).as("the draft waits").isEqualTo(id);
+        waiting(1);
+
+        jdbc.update("DELETE FROM product_drafts WHERE store_id = ?", seller.storeId());
+        assertThat(cleanup.run().pages()).isOne();
     }
 
     /** #657: reading the pages again and again ends with 429; the limit is per address. */

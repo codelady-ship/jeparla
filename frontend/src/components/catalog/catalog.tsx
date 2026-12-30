@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { citiesOf } from "@/lib/stores/cities";
 import { ProductGrid, ProductGridEmpty } from "@/components/product/product-grid";
 import { countSampleMaterials, countSamples, isSample } from "@/lib/samples/catalog";
 import { listCatalog, preparedStores } from "@/lib/samples/server";
@@ -99,9 +100,7 @@ export async function Catalog({
     finenesses: madeOf?.metal ? finenesses.filter((f) => f.metal === madeOf.metal) : finenesses,
     // Without the real counts (#640) the filter is left out rather than half true.
     materials: listed ? countSampleMaterials(listed, prepared) : [],
-    cities: [...new Set([...stores, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
-      a.localeCompare(b, locale),
-    ),
+    cities: citiesOf([...stores, ...prepared], locale),
   };
   const activeCount = activeFilters(filters).length;
   const suggestions = categories

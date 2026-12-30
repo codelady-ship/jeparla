@@ -3,11 +3,16 @@
 import type { Session } from "./session";
 import type { ApplyResult } from "@/lib/seller/apply";
 import { setSession } from "./client";
-import { cartMirror } from "@/lib/cart/cart";
+import { cart, cartMirror, writeCartPrices } from "@/lib/cart/cart";
 import { tellSignedOut } from "./tabs";
 import { syncCart } from "@/lib/cart/sync";
 import { favoritesMirror } from "@/lib/saved/account";
 import { syncFavorites } from "@/lib/saved/account-sync";
+import { favorites } from "@/lib/saved-list";
+import { writeSavedPrices } from "@/lib/saved-prices";
+import { clearSeen } from "@/lib/price-seen";
+import { clearRecent as clearViewed } from "@/lib/recently-viewed";
+import { clearRecent as clearSearches } from "@/lib/search/recent";
 import { forgetChats, leaveChats } from "@/lib/merchant/chat/forget";
 import { sellerDraft } from "@/lib/seller/draft";
 import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-session";
@@ -20,10 +25,11 @@ import { currentPushSubscription, releaseForeignPush } from "@/lib/pwa/push-sess
  * account's row for it and the browser drops the subscription, so nobody else using this
  * browser sees the account's notices. The seller form's draft holds a phone, VOEN and address, so it
  * goes as well, and so do the seller chats (#611) after their last messages reached the server (#632), and the
- * unfinished product forms (#648), in every open tab.
+ * unfinished product forms (#648), in every open tab. The buyer's lists leave this browser too (#463); the cart and
+ * the favourites stay in the account, so what it has not seen yet is sent first.
  */
 export async function signOut() {
-  const [push] = await Promise.all([currentPushSubscription(), leaveChats()]);
+  const [push] = await Promise.all([currentPushSubscription(), leaveChats(), sendLists()]);
   await fetch("/api/auth/logout", {
     method: "POST",
     ...(push && {
@@ -32,11 +38,32 @@ export async function signOut() {
     }),
   }).catch(() => undefined);
   await push?.unsubscribe().catch(() => false);
-  forgetAccountLists();
+  clearLists();
   sellerDraft.clear();
   forgetChats();
   tellSignedOut();
   setSession(null);
+}
+
+/** A slow or missing connection does not hold up the sign-out longer than this. */
+const SEND_LISTS_MS = 3000;
+
+const sendLists = () =>
+  Promise.race([
+    Promise.all([syncFavorites(), syncCart()]),
+    new Promise((done) => setTimeout(done, SEND_LISTS_MS)),
+  ]);
+
+/** Whoever uses this browser next sees nothing of what the last account looked at or wanted (#463). */
+function clearLists() {
+  forgetAccountLists();
+  favorites.clear();
+  writeSavedPrices({});
+  clearSeen();
+  cart.clear();
+  writeCartPrices({});
+  clearViewed();
+  clearSearches();
 }
 
 /**

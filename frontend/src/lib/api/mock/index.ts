@@ -112,6 +112,10 @@ const MOCK_CITY_CENTRES: Record<string, LatLng> = {
   Sumqayıt: { lat: 40.5897, lng: 49.6686 },
 };
 
+/** The main address or a branch is there (#485). */
+const inCity = (s: { city: string; branches?: { city: string }[] }, city: string) =>
+  s.city === city || !!s.branches?.some((b) => b.city === city);
+
 const DEFAULT_SIZE = 24;
 const MAX_SIZE = 96;
 
@@ -189,7 +193,7 @@ function filterProducts(f: ProductFilters): Product[] {
     // Hallmark photos come from sellers; the demo catalog has one, as in the backend seed.
     if (f.hallmarkPhoto && !hasHallmarkPhoto(p)) return false;
     if (f.inStock && p.stockStatus === "OUT_OF_STOCK") return false;
-    if (f.city && p.store.city !== f.city) return false;
+    if (f.city && !inCity(STORES.find((s) => s.id === p.store.id) ?? p.store, f.city)) return false;
     if (hasDiamondFilter(f) && !p.stones.some((s) => diamondMatches(s, f))) return false;
     if (f.q && !matchesQuery(productText(p), f.q)) return false;
     return true;
@@ -309,7 +313,7 @@ export const mockApi: JeparlaApi = {
   async listStores(params = {}) {
     const found = STORES.filter(
       (s) =>
-        (!params.city || s.city === params.city) &&
+        (!params.city || inCity(s, params.city)) &&
         (!params.q || matchesQuery(`${s.name} ${s.city}`, params.q)) &&
         (!params.service || offersService(s, params.service)),
     ).map(
@@ -325,9 +329,16 @@ export const mockApi: JeparlaApi = {
         seller: _sl,
         // On the store's own page only, as in the API.
         contactName: _cn,
-        branches: _b,
+        branches = [],
         ...summary
-      }) => ({ ...summary, ...madeOf(summary) }),
+      }) => {
+        const cities = [...new Set(branches.map((b) => b.city))].filter((c) => c !== summary.city);
+        return {
+          ...summary,
+          ...madeOf(summary),
+          ...(cities.length > 0 && { branchCities: cities }),
+        };
+      },
     );
     const near = parseNear(params.near);
     if (!near) return found;

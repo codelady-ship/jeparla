@@ -4,6 +4,7 @@ import { AdminPage, first } from "@/components/admin/admin-page";
 import { adminMetadata } from "@/components/admin/admin-shell";
 import { Influencers } from "@/components/promo/influencers";
 import { PromoIntl } from "@/components/promo/promo-intl";
+import { ReleasePhone } from "@/components/promo/release-phone";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { adminContext } from "@/lib/admin/server";
@@ -188,6 +189,16 @@ async function Promo({ searchParams }: { searchParams: SP }) {
         <p className="max-w-2xl text-sm text-muted-foreground">{t("influencersHint")}</p>
         <PromoIntl>
           <Influencers rows={influencers} />
+        </PromoIntl>
+      </section>
+
+      <section aria-labelledby="phones" className="flex flex-col gap-3">
+        <h2 id="phones" className="text-2xl">
+          {t("phones")}
+        </h2>
+        <p className="max-w-2xl text-sm text-muted-foreground">{t("phonesHint")}</p>
+        <PromoIntl>
+          <ReleasePhone />
         </PromoIntl>
       </section>
     </div>
