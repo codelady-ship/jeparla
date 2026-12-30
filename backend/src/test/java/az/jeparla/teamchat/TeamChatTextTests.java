@@ -24,6 +24,11 @@ class TeamChatTextTests {
         "482193 | ***",
         "Kart 4169 7388 1234 5678 | Kart ***",
         "4169738812345678 | ***",
+        "482 193 | ***",
+        "482-193 | ***",
+        "Məhsul üçün SMS kodu 482193 | Məhsul üçün SMS kodu ***",
+        "Poçt kodu 1000, SMS kodu 482193 | Poçt kodu 1000, SMS kodu ***",
+        "Product verification code 4821 | Product verification code ***",
     })
     void secretsBecomeStars(String said, String kept) {
         assertThat(TeamChatText.kept(said)).isEqualTo(kept);
@@ -37,6 +42,20 @@ class TeamChatTextTests {
         "Pink gold 585 olar?",
         "Qiymət 1250 AZN, 3,2 q",
         "Promo kod işləmir",
+        "Məhsulun kodu 4521, qiyməti neçədir?",
+        "MƏHSUL KODU: 10234",
+        "Üzüyün kodu 4521",
+        "Product code 10234",
+        "код товара 10234",
+        "Poçt kodu 1000",
+        "Почтовый код 1000",
+        "Promo kodunuz: 20261231",
+        "Sifarişin kodu 10234",
+        "451234 kodlu üzük",
+        "150 000",
+        "150000",
+        "125 500",
+        "150 000 AZN",
         "<b>salam</b>",
     })
     void everythingElseStays(String said) {

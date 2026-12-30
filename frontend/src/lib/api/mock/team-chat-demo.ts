@@ -51,7 +51,6 @@ export function demoTeamChats(): AdminTeamChatDetail[] {
         status: "OPEN",
         waiting: last.from === "WRITER",
         lastAt: last.at,
-        lastText: last.text,
         lastFrom: last.from,
         messages: content.length,
       },

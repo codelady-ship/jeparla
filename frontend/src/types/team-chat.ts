@@ -22,6 +22,8 @@ export type TeamChat = {
   messages: TeamMessage[];
   hasOlder: boolean;
   unread: number;
+  /** Unread answers in the conversation a guest started in this browser; only for a signed-in writer who has one. */
+  guestUnread?: number | null;
 };
 
 export type AdminTeamChat = {
@@ -34,7 +36,6 @@ export type AdminTeamChat = {
   status: "OPEN" | "CLOSED";
   waiting: boolean;
   lastAt: string;
-  lastText: string;
   lastFrom: TeamMessage["from"];
   messages: number;
 };
