@@ -63,7 +63,7 @@ public class ProductImage extends CreatedEntity {
     @Column(name = "ai_model_id")
     private Long aiModelId;
 
-    /** Where the model's skin is (#672, V112); written by the skin mask worker only, never by an update here. */
+    /** Where the model's skin is (#672, V116); written by the skin mask worker only, never by an update here. */
     @Column(name = "skin_mask_key", insertable = false, updatable = false)
     private String skinMaskKey;
 

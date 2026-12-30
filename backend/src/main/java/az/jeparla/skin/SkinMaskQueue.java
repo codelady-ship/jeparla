@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The photos that wait for a skin mask, in {@code product_images.skin_*} (V112). Nothing puts a photo here: an
+ * The photos that wait for a skin mask, in {@code product_images.skin_*} (V116). Nothing puts a photo here: an
  * AI-made photo of an APPROVED product waits until it was looked at once, so photos from before #672 are done too.
  */
 @Component

@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 
-/** The queue of skin masks (V112) on PostgreSQL, with fake models. */
+/** The queue of skin masks (V116) on PostgreSQL, with fake models. */
 @AuthIntegrationTest
 class SkinMaskWorkerTests extends MerchantApiTestBase {
 
