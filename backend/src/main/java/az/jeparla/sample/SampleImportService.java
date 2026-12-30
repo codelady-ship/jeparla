@@ -125,7 +125,8 @@ public class SampleImportService {
             } else if (!dryRun && otherValues) {
                 samples.updateProduct(productId, product);
             }
-            if (raw.products().get(i).images().isEmpty()) {
+            boolean waits = raw.products().get(i).images().isEmpty();
+            if (waits && (old == null || !request.undoing())) {
                 // It waits for a photo (#735): only its values are kept. Photos it had stay, hidden with it.
                 if (old == null) {
                     added++;
@@ -137,7 +138,7 @@ public class SampleImportService {
                 }
                 continue;
             }
-            boolean back = old != null && old.hiddenBy() == SampleHidden.WAITING;
+            boolean back = !waits && old != null && old.hiddenBy() == SampleHidden.WAITING;
             if (back && !dryRun) {
                 samples.hideProduct(productId, null);
             }

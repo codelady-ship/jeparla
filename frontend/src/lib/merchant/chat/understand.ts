@@ -73,6 +73,14 @@ export const cleanMessage = (text: string) =>
     .replace(/\n{2,}/g, "\n")
     .trim();
 
+/** Not a size in front of "ölçü": "çəki 12 ölçü 17", "kod 12 ölçü 17". */
+const OTHER_NUMBER = String.raw`(?<!(?<!\p{L})(?:çəki|ceki|qiymət|qiymet|weight|price|вес|цена|kod|code|model|код|модель|art|арт|№)\p{L}{0,4}[ \t]{0,3}:?[ \t]{0,3})`;
+/** "17 ölçü 1 250 azn", "17 ölçülü 12 500 azn". */
+const PRICE_AFTER_SIZE = new RegExp(
+  String.raw`(?<![\d.,])${OTHER_NUMBER}(\d{2}(?:[.,]\d)? ?(?:(?:ölçü|olcu)(?:lü|sü|lu|su)?|размера?|size)) (?=\d{1,3} \d{3}(?:[.,]\d{1,2})?\s?(?:azn|manat|ман|₼))`,
+  "giu",
+);
+
 /** Everyday spellings the product reader does not know: "eyyar", "450 man". */
 const tidy = (text: string) =>
   text
@@ -89,7 +97,7 @@ const tidy = (text: string) =>
       "$1, ",
     )
     // "17 ölçü 1 250 azn": the price is a number of its own.
-    .replace(/(\d (?:ölçü|olcu|размера?|size)) (?=\d \d{3}\s?(?:azn|manat|ман|₼))/giu, "$1, ")
+    .replace(PRICE_AFTER_SIZE, "$1, ")
     // "11.00 qr qaş 0.30 karat": the weight is the piece's, the carats are the stone's.
     .replace(
       /(\d(?:\s?(?:qram|qr|gr|q|g))?) (?=(?:qaş|qas|daş|das|brilyant)\p{L}{0,4}\s?:?\s?\d{1,3}(?:[.,]\d{1,3})?\s?(?:ct|karat|kr)(?!\p{L}))/giu,
@@ -160,7 +168,7 @@ const SIZE = new RegExp(String.raw`${SIZE_WORD}\s*[:\-]?\s*${SIZE_NUMBER}${SIZE_
  * follows on the line ("95 ölçü 45 sm", #731): only a price, a weight, carats, a count or a longer number may (#734).
  */
 const SIZE_BEFORE = new RegExp(
-  String.raw`(?<![\d.,])(?<!(?<![\d.,])\d{2}\s?(?:[,\-/]|ve|and|и)\s?)(?<!(?:ceki|qiymet|weight|price|вес|цена)\p{L}{0,4}[ \t]{0,3}:?[ \t]{0,3})(\d{2})(?:[.,](\d))?[ \t]?(?:olcu(?:su|lu)?|size|размера?)(?!\p{L})(?![ \t]*(?:var|yox|есть|нет))(?![ \t]*[:\-]?[ \t]*(?!\d \d{3}\s?(?:azn|manat|ман|₼))\d{1,2}(?!\d)(?!(?:[.,]\d{1,3})?[ \t]*(?:azn|manat|ман|₼|(?:karat|ct|eded|pcs|шт)(?!\p{L})|(?:qram|gram|qr|gr|q|g|гр|г)(?!\p{L}))))`,
+  String.raw`(?<![\d.,])(?<!(?<![\d.,])\d{2}\s?(?:[,\-/]|ve|and|и)\s?)${OTHER_NUMBER}(\d{2})(?:[.,](\d))?[ \t]?(?:olcu(?:su|lu)?|size|размера?)(?!\p{L})(?![ \t]*(?:var|yox|есть|нет))(?![ \t]*[:\-]?[ \t]*(?!\d \d{3}\s?(?:azn|manat|ман|₼))\d{1,2}(?!\d)(?!(?:[.,]\d{1,3})?[ \t]*(?:azn|manat|ман|₼|(?:karat|карат|ct|eded|dene|pcs|шт|brilyant|бриллиант|qas|das)\p{L}{0,4}(?!\p{L})|(?:qram|gram|qr|gr|q|g|гр|г)(?!\p{L}))))`,
   "u",
 );
 /** Runs of digits as long as a phone or a tax number. */
@@ -190,17 +198,33 @@ export const saysAll = (raw: string) =>
 
 const NAME_LABEL = /(?:^|\n)\s*(?:adı|ad|name|название|имя)\s*(?::|-|—)\s*([^\n]{3,120})/iu;
 
+/** Second line of a prepared product's text (`SampleTakeOver.text`): its category by the address, in any language. */
+const PREPARED = /^[^\n]+\nKateqoriya: ([a-z0-9-]+)(?=\n|$)/u;
+
 /** What a message says; only fields it clearly states are there. */
 export function readMessage(raw: string, options: ChatOptions): Partial<ChatValues> {
   const text = tidy(raw);
   const read = readProductText(text, options);
+  // The text of a prepared product (#737) names each value in a line of its own, so its description cannot change them.
+  const prepared = PREPARED.test(text);
+  if (prepared) {
+    const metal = /\n(Metal: [^\n]+)/u.exec(text);
+    const { metal: named, fineness } = metal
+      ? readProductText(metal[1], options)
+      : { metal: undefined, fineness: undefined };
+    if (named || /\nMaterial: /u.test(text)) Object.assign(read, { metal: named, fineness });
+  }
   const out: Partial<ChatValues> = {};
   // A category written exactly as the site names it, e.g. "Digər üzüklər" in the text kept with a photo.
   const parts = fold(text)
     .split(/[,\n]/u)
     .map((p) => p.trim());
-  const exact = options.categories.find((c) => parts.includes(fold(c.label)))?.value;
-  if (exact ?? read.category) out.category = exact ?? read.category!;
+  const exact = options.categories.find(
+    (c) => parts.includes(fold(c.label)) || (prepared && c.value === PREPARED.exec(text)![1]),
+  )?.value;
+  // "Kateqoriya: uzukler" has kinds of rings under it: the chat asks which, the words are no better.
+  const category = exact ?? (prepared ? undefined : read.category);
+  if (category) out.category = category;
   const fashion = options.sellerKind === "FASHION";
   if (read.metal && !fashion) {
     out.metal = read.metal;

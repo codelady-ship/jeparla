@@ -70,13 +70,15 @@ class SampleViews {
     List<SampleInviteDto.Product> invited(StoreRow row) {
         Map<Long, List<ImageRow>> images = samples.images(row.id()).stream()
                 .collect(Collectors.groupingBy(ImageRow::productId));
+        Set<String> groups = samples.groupCategories();
         return samples.products(row.id()).stream().map(p -> {
+            String category = p.categorySlug() == null || groups.contains(p.categorySlug()) ? null : p.categorySlug();
             ProductData d = p.data();
             List<ImageRow> photos = p.hiddenBy() == null ? images.getOrDefault(p.id(), List.of()) : List.of();
-            return new SampleInviteDto.Product(d.ref(), LocalizedTextDto.of(d.name()), d.metal(), d.material(),
-                    d.fineness(), Decimal.of(d.weightGrams()), d.size(), money(d),
+            return new SampleInviteDto.Product(d.ref(), LocalizedTextDto.of(d.name()), category, d.metal(),
+                    d.material(), d.fineness(), Decimal.of(d.weightGrams()), d.size(), money(d),
                     photos.isEmpty() ? null : image(photos.getFirst()),
-                    photos.stream().anyMatch(i -> !i.aiGenerated()));
+                    photos.stream().anyMatch(i -> !i.aiGenerated() && !i.handedOver()));
         }).toList();
     }
 

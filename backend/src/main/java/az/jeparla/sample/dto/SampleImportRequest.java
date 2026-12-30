@@ -15,12 +15,17 @@ import java.util.stream.Collectors;
  * @param dryRun   only answer what would change
  * @param ownFiles the admin's own files of the store (#646): what they do not say, the Instagram page and the category
  *                 included, stays unknown, and a price needs no post it was seen in
+ * @param undo     puts a page back: a product that waits for a photo loses those the undone import gave it (#738)
  */
-public record SampleImportRequest(boolean dryRun, Boolean ownFiles,
+public record SampleImportRequest(boolean dryRun, Boolean ownFiles, Boolean undo,
         @NotNull @Size(min = 1, max = 100) List<@NotNull @Valid Store> stores) {
 
     public boolean lenient() {
         return Boolean.TRUE.equals(ownFiles);
+    }
+
+    public boolean undoing() {
+        return Boolean.TRUE.equals(undo);
     }
 
     /**

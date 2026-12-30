@@ -212,11 +212,14 @@ export function mergeStore(
     return ref;
   };
   const result = new Map<string, PackageProduct>();
+  const waiting = new Set(before?.waiting);
   for (const p of read.products) {
     const same =
       old.find((o) => o.images.some((i) => p.images.some((n) => n.sha256 === i.sha256))) ??
       old.find((o) => p.ref && o.ref === p.ref && p.nameAz && fold(o.nameAz) === fold(p.nameAz));
     const earlier = same && (result.get(same.ref) ?? same);
+    // Hidden until it has a good photo: the ones it still holds were turned down and do not come back with it (#738).
+    const shown = same && waiting.has(same.ref) && !result.has(same.ref) ? undefined : earlier;
     const ref = same?.ref ?? (p.ref && !taken.has(p.ref) ? p.ref : free());
     taken.add(ref);
     const cells = earlier ? filled(p, earlier) : p;
@@ -227,13 +230,13 @@ export function mergeStore(
       nameAz: cells.nameAz || `Məhsul ${ref}`,
       nameEn: cells.nameEn || (unnamed ? `Item ${ref}` : ""),
       nameRu: cells.nameRu || (unnamed ? `Изделие ${ref}` : ""),
-      images: earlier
+      images: shown
         ? [
-            ...earlier.images,
-            ...p.images.filter((i) => !earlier.images.some((o) => o.sha256 === i.sha256)),
+            ...shown.images,
+            ...p.images.filter((i) => !shown.images.some((o) => o.sha256 === i.sha256)),
           ].slice(0, 8)
         : p.images,
-      video: earlier?.video ?? p.video,
+      video: shown?.video ?? p.video,
     });
   }
   const products = [...result.values()];
@@ -375,6 +378,7 @@ export async function undoImport(done: Imported): Promise<boolean> {
     const back = await sendJson<SampleImportResult>("POST", `${API}/import`, {
       dryRun: false,
       ownFiles: true,
+      undo: true,
       stores: [store],
     });
     if (!back.ok) return false;

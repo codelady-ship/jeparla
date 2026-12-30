@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -335,6 +336,12 @@ public class SampleStores {
                 SELECT p.*, c.slug AS category_slug FROM sample_products p LEFT JOIN categories c ON c.id = p.category_id
                 WHERE p.sample_store_id = ? ORDER BY p.ref, p.id
                 """, SampleStores::product, sampleStoreId);
+    }
+
+    /** Categories that have others under them: a product needs one of those, so the chat asks which. */
+    public Set<String> groupCategories() {
+        return Set.copyOf(jdbc.queryForList(
+                "SELECT DISTINCT g.slug FROM categories g JOIN categories c ON c.parent_id = g.id", String.class));
     }
 
     public Optional<ProductRow> product(long productId) {

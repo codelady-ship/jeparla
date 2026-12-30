@@ -404,6 +404,7 @@ test("the link opens the chat with the page's answers and leaves the address bar
         products: ["01", "02", "03", "04"].map((ref) => ({
           ref,
           name: { az: `Uydurma üzük ${ref}`, en: "", ru: "" },
+          categorySlug: "nisan-uzukleri",
           metal: "GOLD",
           material: null,
           fineness: ref === "02" ? null : 585,

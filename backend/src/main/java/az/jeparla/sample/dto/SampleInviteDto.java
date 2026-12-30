@@ -18,10 +18,11 @@ public record SampleInviteDto(String slug, String name, SellerKind sellerKind, S
     /**
      * A value that is not known is null.
      *
+     * @param categorySlug null also for a category with others under it: the chat asks which of them it is
      * @param image    its first photo on the page, or null
-     * @param ownPhoto a photo of the store itself is among them; without one the chat asks for it
+     * @param ownPhoto a photo of the store itself, not given to another store yet, is among them; without one the chat asks for it
      */
-    public record Product(String ref, LocalizedTextDto name, Metal metal, FashionMaterial material, Integer fineness,
-            String weightGrams, String size, MoneyDto price, SampleStoreDto.Image image, boolean ownPhoto) {
+    public record Product(String ref, LocalizedTextDto name, String categorySlug, Metal metal, FashionMaterial material,
+            Integer fineness, String weightGrams, String size, MoneyDto price, SampleStoreDto.Image image, boolean ownPhoto) {
     }
 }
