@@ -7,8 +7,13 @@ import { WORDMARK } from "./logo-paths";
  * behind the stroke, the near half and its stone in front). Letters take the text colour
  * (currentColor), the ring the gold tokens, so it follows the light and dark theme. The
  * drawing is hidden from assistive tech; the name is read from the visually hidden text.
+ *
+ * The outline of the letters is 7 KB. Only the header, which is on every page, carries it (`source`); the others
+ * point at it, or each page would hold it four times (#697).
  */
-export function Wordmark({ className }: { className?: string }) {
+const LETTERS = "jeparla-letters";
+
+export function Wordmark({ className, source = false }: { className?: string; source?: boolean }) {
   const { ring } = WORDMARK;
   return (
     <>
@@ -24,7 +29,11 @@ export function Wordmark({ className }: { className?: string }) {
           strokeLinecap="round"
           d={ring.back}
         />
-        <path fill="currentColor" d={WORDMARK.letters} />
+        {source ? (
+          <path id={LETTERS} fill="currentColor" d={WORDMARK.letters} />
+        ) : (
+          <use href={`#${LETTERS}`} />
+        )}
         <path
           className="fill-none stroke-gold dark:stroke-scene-gold-light"
           strokeWidth={ring.stroke}

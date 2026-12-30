@@ -200,7 +200,39 @@ writeFileSync(
     ">",
   ),
 );
-const part = (o) => `  letters: "${o.letters}",
+/**
+ * The same outline with each point written from the one before: a third shorter, and it is in every page (#697).
+ * Counted in whole hundredths, so nothing is rounded.
+ */
+function relative(d) {
+  const num = (v) => String(v / 100).replace(/^(-?)0\./, "$1.");
+  const join = (values) =>
+    values.map(num).reduce((all, v) => all + (v.startsWith("-") ? v : ` ${v}`));
+  let out = "";
+  let [x, y, startX, startY] = [0, 0, 0, 0];
+  let last = "";
+  for (const [, command, text] of d.matchAll(/([MLQZ])([^MLQZ]*)/g)) {
+    if (command === "Z") {
+      out += "z";
+      [x, y, last] = [startX, startY, ""];
+      continue;
+    }
+    const points = (text.match(/-?[\d.]+/g) ?? []).map((v) => Math.round(v * 100));
+    const size = command === "Q" ? 4 : 2;
+    for (let i = 0; i < points.length; i += size) {
+      const to = points.slice(i, i + size);
+      const by = join(to.map((v, k) => v - (k % 2 ? y : x)));
+      const letter = command.toLowerCase();
+      out += letter !== last ? letter + by : by.startsWith("-") ? by : ` ${by}`;
+      last = letter;
+      [x, y] = to.slice(-2);
+      if (command === "M") [startX, startY] = [x, y];
+    }
+  }
+  return out;
+}
+
+const part = (o) => `  letters: "${relative(o.letters)}",
   ring: {
     back: "${o.ring.back}",
     front: "${o.ring.front}",
