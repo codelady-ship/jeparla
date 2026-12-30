@@ -35,6 +35,11 @@ kataloqunda oxşar modelləri görür. Mətn axtarışı eyni dialoqda qalır.
   təsadüfi kəsilmiş, fırladılmış, parlaqlığı dəyişdirilmiş variantları, 48 sorğu: düzgün məhsul 46 dəfə 1-ci,
   48 dəfə ilk 3-də. Eyni əşyanın oxşarlığı 0.27-0.93, başqa əşyaların ən yüksəyi 0.77. 30 real cüt şəkil
   testi (#163 meyarı) VM-də sahibin işidir.
+- Canlı saytda 2026-12-30-dan açıqdır. Həmin gün ölçmə (ARM VM, internetdən, 22 real məhsul, 30 sorğu):
+  - Kəsilmiş, 12 dərəcə döndərilmiş və qaraldılmış orijinal (22 sorğu): 22-si 1-ci yerdə. Cavab p50 0.39 s, p95 0.56 s.
+  - Eyni məhsulun başqa, AI ilə hazırlanmış modelli şəkli (8 sorğu): yalnız 1-i ilk 3-də, qalanı tapılmadı. Deməli
+    axtarış eyni və ya oxşar kadrı tapır, tamam başqa kadrı isə çox vaxt tapmır. Alıcının öz çəkdiyi real şəkillərlə
+    test hələ aparılmayıb (#282).
 
 ## Nəticə filtrləri
 
