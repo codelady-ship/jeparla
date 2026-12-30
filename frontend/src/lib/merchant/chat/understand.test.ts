@@ -272,6 +272,8 @@ describe("what the store tests of #611 found", () => {
       "qızıl üzük, 17 ölçü 45 azn",
       "17 размер, золотое кольцо",
       "çəki 12 ölçü 17",
+      "17 ölçü 3,2 q 450 azn",
+      "17 ölçü, 3 qram",
       "ölçü 17, 45 azn",
     ])
       expect(size(text), text).toBe("17");
@@ -289,6 +291,14 @@ describe("what the store tests of #611 found", () => {
       "16 və 17 ölçü",
       "ölçü 45 azn",
       "ölçüsü 20 mm",
+      "Çəki: 12\nÖlçü: 45 sm",
+      "qiymət 95\nölçü 45 sm",
+      "qiymət 95 ölçü 45 sm",
+      "çəki 12\nölçü 16, 17",
+      "Çəki 12\nÖlçü yoxdur",
+      "çəki 12 ölçü yoxdur",
+      "10 ölçüdə var",
+      "95 ölçü 45 sm",
     ])
       expect(size(text), text).toBeUndefined();
   });

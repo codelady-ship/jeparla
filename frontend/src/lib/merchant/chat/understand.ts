@@ -153,11 +153,12 @@ const SIZE_NUMBER = String.raw`(\d{1,2})(?:[.,](\d))?`;
 /** "ölçü 17" */
 const SIZE = new RegExp(String.raw`${SIZE_WORD}\s*[:\-]?\s*${SIZE_NUMBER}${SIZE_END}`, "u");
 /**
- * "17 ölçü" (#730). Two digits: "3 ölçü" counts the sizes. Not after another one ("16, 17 ölçü"), and not before a
- * number of its own ("çəki 12 ölçü 17").
+ * "17 ölçü" (#730), on one line. Two digits: "3 ölçü" counts the sizes. Not the weight or the price in front of the
+ * word ("çəki 12 ölçü yoxdur"), not one of several ("16, 17 ölçü"), and not when a length or a size of its own
+ * follows ("95 ölçü 45 sm", #731): only a price, a weight or a longer number may.
  */
 const SIZE_BEFORE = new RegExp(
-  String.raw`(?<![\d.,])(?<!(?<![\d.,])\d{2}\s?(?:[,\-/]|ve|and|и)\s?)(\d{2})(?:[.,](\d))?\s?${SIZE_WORD}(?!\p{L})(?!\s*[:\-]?\s*\d{1,2}(?:[.,]\d)?${SIZE_END})`,
+  String.raw`(?<![\d.,])(?<!(?<![\d.,])\d{2}\s?(?:[,\-/]|ve|and|и)\s?)(?<!(?:ceki|qiymet|weight|price|вес|цена)\p{L}{0,4}[ \t]{0,3}:?[ \t]{0,3})(\d{2})(?:[.,](\d))?[ \t]?(?:olcu(?:su)?|size|размер)(?!\p{L})(?![ \t]*(?:var|yox|есть|нет))(?!\s*[:\-]?\s*\d{1,2}(?!\d)(?!(?:[.,]\d{1,3})?\s*(?:azn|manat|ман|₼|(?:qram|gram|qr|gr|q|g|гр|г)(?!\p{L}))))`,
   "u",
 );
 /** Runs of digits as long as a phone or a tax number. */
