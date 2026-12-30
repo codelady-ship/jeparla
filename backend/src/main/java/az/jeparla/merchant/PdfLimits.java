@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 import org.apache.pdfbox.contentstream.operator.Operator;
+import org.apache.pdfbox.contentstream.operator.OperatorName;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.cos.COSDictionary;
@@ -329,7 +330,12 @@ final class PdfLimits {
         return high < 0 || low < 0 ? -1 : high << 8 | low;
     }
 
-    /** Whether a picture was left out of a page drawn by {@link #renderer} since the last call. */
+    /** An icon: a page without it still shows its product. As it is measured for a photo, but on both sides. */
+    private static boolean icon(int width, int height) {
+        return width > 0 && height > 0 && width < CatalogPdf.MIN_SIDE && height < CatalogPdf.MIN_SIDE;
+    }
+
+    /** Whether a picture, not an icon, was left out of a page drawn by {@link #renderer} since the last call. */
     boolean leftOut() {
         boolean was = leftOut;
         leftOut = false;
@@ -370,9 +376,25 @@ final class PdfLimits {
                     public void drawImage(PDImage image) throws IOException {
                         if (decodable(image)) {
                             super.drawImage(image);
-                        } else {
+                        } else if (!icon(image.getWidth(), image.getHeight())) {
                             leftOut = true;
                         }
+                    }
+
+                    /** PDFBox logs a picture it cannot read (JPEG 2000, JBIG2, broken) and goes on (#709). */
+                    @Override
+                    protected void operatorException(Operator operator, List<COSBase> operands, IOException e)
+                            throws IOException {
+                        if (OperatorName.DRAW_OBJECT.equals(operator.getName()) && !operands.isEmpty()
+                                && operands.getFirst() instanceof COSName name && getResources() != null) {
+                            COSDictionary objects = getResources().getCOSObject().getCOSDictionary(COSName.XOBJECT);
+                            COSStream drawn = objects == null ? null : objects.getCOSStream(name);
+                            if (drawn != null && COSName.IMAGE.equals(drawn.getCOSName(COSName.SUBTYPE))
+                                    && !icon(drawn.getInt(COSName.WIDTH), drawn.getInt(COSName.HEIGHT))) {
+                                leftOut = true;
+                            }
+                        }
+                        super.operatorException(operator, operands, e);
                     }
                 };
             }
