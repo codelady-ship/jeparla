@@ -49,13 +49,22 @@ public class AdminTeamChatService {
         this.clock = clock;
     }
 
-    /** @param stores true only stores, false only customers and guests, null all */
-    @Transactional(readOnly = true)
+    /**
+     * Without the texts. A search looks into them and its answer tells who wrote the word, so it is audited, never with
+     * the word.
+     *
+     * @param stores true only stores, false only customers and guests, null all
+     */
+    @Transactional
     public AdminTeamChatListDto list(Boolean stores, String q, int page, int size) {
         PageRequest request = page(page, size);
         String text = q == null ? "" : q.strip();
         if (text.length() > MAX_QUERY) {
             text = text.substring(0, MAX_QUERY);
+        }
+        if (!text.isEmpty()) {
+            audit.record("TEAM_CHAT_SEARCHED", AuditTargetType.TEAM_CHAT, null, null, null,
+                    AuditDetails.of("page", page));
         }
         return new AdminTeamChatListDto(chats.waiting(), PageDto.of(new PageImpl<>(
                 chats.chats(stores, text, size, request.getOffset()), request, chats.count(stores, text)),

@@ -14,8 +14,10 @@ import java.util.List;
  * @param messages the oldest first
  * @param hasOlder whether there are messages before these
  * @param unread   answers of the team not seen yet
+ * @param guestUnread the same for the conversation this browser started without an account, told only to a signed-in
+ *                    writer who opens the chat; null when there is none
  */
 @Schema(name = "TeamChat", requiredProperties = {"writer", "messages", "hasOlder", "unread"})
 public record TeamChatDto(TeamChatWriter writer, String name, TeamChatStatus status, List<TeamMessageDto> messages,
-        boolean hasOlder, int unread) {
+        boolean hasOlder, int unread, Integer guestUnread) {
 }

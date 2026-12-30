@@ -146,15 +146,94 @@ class TeamChatApiTests extends MerchantApiTestBase {
         mvc.perform(get(CHAT)).andExpect(jsonPath("$.writer").value("GUEST"))
                 .andExpect(jsonPath("$.messages.length()").value(0));
         mvc.perform(get(CHAT).header(KEY, key + "x")).andExpect(jsonPath("$.messages.length()").value(0));
-        // Signed in on the same browser: the account's own conversation, not the guest's.
-        mvc.perform(get(CHAT).header(KEY, key).with(buyer(newBuyer())))
-                .andExpect(jsonPath("$.messages.length()").value(0));
+        // Signed in on the same browser: the account's own conversation, not the guest's, but told that there is one.
+        long buyer = newBuyer();
+        mvc.perform(get(CHAT).header(KEY, key).with(buyer(buyer)))
+                .andExpect(jsonPath("$.messages.length()").value(0)).andExpect(jsonPath("$.guestUnread").value(0));
+        asAdmin(json(post(ADMIN + "/" + chatId() + "/messages"), message("Buyurun"))).andExpect(status().isOk());
+        mvc.perform(get(CHAT).header(KEY, key).with(buyer(buyer)))
+                .andExpect(jsonPath("$.unread").value(0)).andExpect(jsonPath("$.guestUnread").value(1));
+        mvc.perform(get(CHAT).header(KEY, key + "x").with(buyer(buyer))).andExpect(jsonPath("$.guestUnread").isEmpty());
+        mvc.perform(get(CHAT).header(KEY, key)).andExpect(jsonPath("$.guestUnread").isEmpty());
+        mvc.perform(json(post(CHAT + "/messages"), message("Üçüncü")).header(KEY, key)).andExpect(status().isOk());
 
         asAdmin(get(ADMIN).param("stores", "false")).andExpect(jsonPath("$.waiting").value(1))
                 .andExpect(jsonPath("$.chats.content[0].writer").value("GUEST"))
-                .andExpect(jsonPath("$.chats.content[0].contact").value("+994507654321"))
-                .andExpect(jsonPath("$.chats.content[0].lastText").value("İkinci"));
+                .andExpect(jsonPath("$.chats.content[0].contact").value("+994507654321"));
         asAdmin(get(ADMIN).param("stores", "true")).andExpect(jsonPath("$.chats.content.length()").value(0));
+    }
+
+    @Test
+    void aGuestWhoSendsTheFirstMessageAgainGoesOnWithTheSameConversation() throws Exception {
+        UUID id = UUID.randomUUID();
+        String keys = "";
+        for (String said : List.of("Salam", "Salam", "Salam, düzəliş")) {
+            keys += JsonPath.read(body(mvc.perform(json(post(CHAT + "/guest"), """
+                    {"name": "Leyla", "contact": "leyla@example.com", "message": %s}
+                    """.formatted(message(id, said, null))).with(request -> {
+                        request.setRemoteAddr("203.0.113.75");
+                        return request;
+                    })).andExpect(status().isCreated()).andReturn()), "$.key") + " ";
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM team_chats", Long.class)).isOne();
+        String[] key = keys.split(" ");
+        asAdmin(json(post(ADMIN + "/" + chatId() + "/messages"), message("Buyurun"))).andExpect(status().isOk());
+        mvc.perform(get(CHAT).header(KEY, key[2])).andExpect(jsonPath("$.messages.length()").value(3))
+                .andExpect(jsonPath("$.messages[1].text").value("Salam, düzəliş"))
+                .andExpect(jsonPath("$.messages[2].text").value("Buyurun"));
+        // The key whose answer was lost opens nothing any more.
+        mvc.perform(get(CHAT).header(KEY, key[0])).andExpect(jsonPath("$.messages.length()").value(0));
+
+        // Later the id is only an id: it does not hand out the conversation.
+        jdbc.update("UPDATE team_chats SET created_at = now() - interval '2 hours'");
+        mvc.perform(json(post(CHAT + "/guest"), """
+                {"name": "Leyla", "contact": "leyla@example.com", "message": %s}
+                """.formatted(message(id, "Salam", null))).with(request -> {
+                    request.setRemoteAddr("203.0.113.75");
+                    return request;
+                })).andExpect(status().isCreated()).andExpect(jsonPath("$.chat.messages.length()").value(1));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM team_chats", Long.class)).isEqualTo(2);
+    }
+
+    @Test
+    void whatWasNotSeenIsShownFromEarlierDaysToo() throws Exception {
+        long buyer = newBuyer();
+        for (String said : List.of("Köhnə sual", "Sual")) {
+            write(buyer(buyer), message(said)).andExpect(status().isOk());
+        }
+        int chat = chatId();
+        for (String said : List.of("Bazar ertəsi", "Çərşənbə axşamı")) {
+            asAdmin(json(post(ADMIN + "/" + chat + "/messages"), message(said))).andExpect(status().isOk());
+        }
+        jdbc.update("""
+                UPDATE team_messages SET created_at = now() - CASE text WHEN 'Köhnə sual' THEN interval '9 days'
+                    WHEN 'Sual' THEN interval '5 days' WHEN 'Bazar ertəsi' THEN interval '4 days'
+                    ELSE interval '2 days' END WHERE chat_id = ?""", chat);
+        String shown = body(mvc.perform(get(CHAT).with(buyer(buyer))).andExpect(jsonPath("$.unread").value(2))
+                .andExpect(jsonPath("$.hasOlder").value(true)).andExpect(jsonPath("$.messages.length()").value(3))
+                .andExpect(jsonPath("$.messages[0].text").value("Sual"))
+                .andExpect(jsonPath("$.messages[1].text").value("Bazar ertəsi")).andReturn());
+        int seq = JsonPath.read(shown, "$.messages[2].seq");
+        mvc.perform(json(post(CHAT + "/read"), "{\"seq\": " + seq + "}").with(buyer(buyer)))
+                .andExpect(status().isNoContent());
+        // Seen, the question before the answers is still there.
+        mvc.perform(get(CHAT).with(buyer(buyer))).andExpect(jsonPath("$.unread").value(0))
+                .andExpect(jsonPath("$.messages[0].text").value("Sual"));
+    }
+
+    @Test
+    void theListShowsNoTextAndASearchIsAudited() throws Exception {
+        write(buyer(newBuyer()), message("Gizli söz")).andExpect(status().isOk());
+        String count = "SELECT count(*) FROM audit_logs WHERE action = 'TEAM_CHAT_SEARCHED'";
+        long before = jdbc.queryForObject(count, Long.class);
+        String list = body(asAdmin(get(ADMIN)).andExpect(jsonPath("$.chats.content.length()").value(1)).andReturn());
+        assertThat(list).doesNotContain("Gizli");
+        assertThat(jdbc.queryForObject(count, Long.class)).isEqualTo(before);
+        assertThat(body(asAdmin(get(ADMIN).param("q", "gizli")).andExpect(jsonPath("$.chats.content.length()").value(1))
+                .andReturn())).doesNotContain("Gizli");
+        assertThat(jdbc.queryForObject(count, Long.class)).isEqualTo(before + 1);
+        assertThat(jdbc.queryForObject("SELECT details::text FROM audit_logs WHERE action = 'TEAM_CHAT_SEARCHED'"
+                + " ORDER BY id DESC LIMIT 1", String.class)).doesNotContainIgnoringCase("gizli");
     }
 
     @Test
@@ -199,6 +278,10 @@ class TeamChatApiTests extends MerchantApiTestBase {
         asAdmin(get(ADMIN + "/" + chat)).andExpect(jsonPath("$.messages.content.length()").value(2));
         asAdmin(json(put(ADMIN + "/" + chat + "/status"), "{\"open\": false}"))
                 .andExpect(jsonPath("$.status").value("CLOSED")).andExpect(jsonPath("$.waiting").value(false));
+        // Closed by mistake: nobody has answered yet, so it waits again.
+        asAdmin(json(put(ADMIN + "/" + chat + "/status"), "{\"open\": true}"))
+                .andExpect(jsonPath("$.status").value("OPEN")).andExpect(jsonPath("$.waiting").value(true));
+        asAdmin(json(put(ADMIN + "/" + chat + "/status"), "{\"open\": false}")).andExpect(status().isOk());
         asAdmin(get("/api/v1/notifications")).andExpect(jsonPath(notice + ".handled").value(true));
         write(buyer(buyer), message("Üç")).andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.messages.length()").value(3));
@@ -207,7 +290,8 @@ class TeamChatApiTests extends MerchantApiTestBase {
         mvc.perform(get(CHAT).with(buyer(buyer))).andExpect(jsonPath("$.messages.length()").value(0));
         assertThat(jdbc.queryForList("SELECT action FROM audit_logs WHERE target_type = 'TEAM_CHAT' AND target_id = ?"
                 + " ORDER BY id", String.class, String.valueOf(chat)))
-                .containsExactly("TEAM_CHAT_VIEWED", "TEAM_CHAT_CLOSED", "TEAM_CHAT_DELETED");
+                .containsExactly("TEAM_CHAT_VIEWED", "TEAM_CHAT_CLOSED", "TEAM_CHAT_REOPENED", "TEAM_CHAT_CLOSED",
+                        "TEAM_CHAT_DELETED");
     }
 
     @Test

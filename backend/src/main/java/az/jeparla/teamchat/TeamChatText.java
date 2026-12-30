@@ -23,13 +23,19 @@ final class TeamChatText {
             + "|парол)\\p{L}*|p[iıİ]n(?:[ -]?" + CODE_WORD + "\\p{L}*)?|пин(?:[ -]?код\\p{L}*)?|cvv2?|cvc2?|otp)"
             + "(?!\\p{L})" + IS + ")(?:(\\s*[:=]\\s*)\\S{3,}|([\\s-]+)(?=\\S*\\d)\\S{3,})", FLAGS);
 
-    private static final Pattern CODE = Pattern.compile("(?<!\\p{L})(" + CODE_WORD + "\\p{L}*" + IS
+    /** Codes that are no secret (#708): of a product, an order, a post office or a discount. */
+    private static final String OPEN_CODE = "(?:m[əe]hsul|art[iİ]kul|model|[üu]z[üu][kyğg]|s[ıi]r[ğg]a|boyunba[ğg]"
+            + "|qolbaq|z[əe]nc[iİ]r|kulon|s[iİ]far[iİ][şs]|po[çc]t|promo|end[iİ]r[iİ]m|kupon"
+            + "|product|item|article|ring|earring|necklace|bracelet|pendant|order|post|zip|discount|coupon"
+            + "|товар|издели|артикул|модел|кольц|заказ|почтов|промо|купон|скид)\\p{L}*[\\s-]+";
+
+    private static final Pattern CODE = Pattern.compile("(?<!\\p{L})(" + OPEN_CODE + ")?(" + CODE_WORD + "\\p{L}*" + IS
             + "[\\s:=-]*)\\d{4,8}(?!\\d)", FLAGS);
 
-    private static final Pattern CODE_FIRST = Pattern.compile("(?<![\\d+])\\d{6}(?=\\s+" + CODE_WORD + ")", FLAGS);
+    private static final Pattern CODE_FIRST = Pattern.compile("(?<![\\d+])\\d{6}(?=\\s+" + CODE_WORD + "(?!lu))", FLAGS);
 
-    /** A message that is nothing but six digits. */
-    private static final Pattern ONLY_CODE = Pattern.compile("\\d{3}[ -]?\\d{3}");
+    /** A message that is nothing but six digits, unless they are written like a sum: 150000, 125 500. */
+    private static final Pattern ONLY_CODE = Pattern.compile("(?!\\d{3}(?:000| \\d00)$)\\d{3}[ -]?\\d{3}");
 
     private TeamChatText() {
     }
@@ -47,7 +53,8 @@ final class TeamChatText {
         said = CARD.matcher(said).replaceAll(STARS);
         said = PASSWORD.matcher(said).replaceAll(found -> Matcher.quoteReplacement(found.group(1)
                 + (found.group(2) != null ? found.group(2) : found.group(3)) + STARS));
-        said = CODE.matcher(said).replaceAll("$1" + STARS);
+        said = CODE.matcher(said).replaceAll(found -> Matcher.quoteReplacement(
+                found.group(1) != null ? found.group() : found.group(2) + STARS));
         return CODE_FIRST.matcher(said).replaceAll(STARS);
     }
 }

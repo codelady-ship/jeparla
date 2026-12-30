@@ -53,8 +53,11 @@ public final class DraftDtos {
             String pageText, Instant createdAt) {
     }
 
-    /** The drafts a PDF gave; {@code limited} when the daily draft limit or the image limit cut it short. */
-    @Schema(name = "MerchantPdfImport", requiredProperties = {"drafts", "limited"})
-    public record PdfResultDto(List<DraftDto> drafts, boolean limited) {
+    /**
+     * The drafts a PDF gave; {@code limited} when the daily draft limit or the image limit cut it short,
+     * {@code skippedPages} gave nothing because their picture could not be read (#709).
+     */
+    @Schema(name = "MerchantPdfImport", requiredProperties = {"drafts", "limited", "skippedPages"})
+    public record PdfResultDto(List<DraftDto> drafts, boolean limited, int skippedPages) {
     }
 }

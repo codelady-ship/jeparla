@@ -31,7 +31,12 @@ export type TextDraft = Omit<
   "source" | "imageUrl" | "imageUrlExpiresAt" | "width" | "height"
 > & { source: "TEXT"; imageUrl: null };
 
-export type PdfImportResult = { drafts: MerchantDraft[]; limited: boolean };
+export type PdfImportResult = {
+  drafts: MerchantDraft[];
+  limited: boolean;
+  /** Pages that gave nothing because their picture could not be read (#709); absent from older backends. */
+  skippedPages?: number;
+};
 
 export type ImportRowError = { line: number; column: string | null; code: string; message: string };
 
