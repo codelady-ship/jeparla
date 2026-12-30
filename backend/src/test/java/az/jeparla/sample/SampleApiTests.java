@@ -452,7 +452,7 @@ class SampleApiTests extends MerchantApiTestBase {
                 "\"openingHours\": \"Mo-Su 10:00-18:00\", \"descriptionAz\": \"Qızıl zərgərlik");
         runImport(with);
         assertThat(hours()).isEqualTo("Mo-Su 10:00-18:00");
-        runImport(packageJson(false, "3.2"));
+        assertThat(state(runImport(packageJson(false, "3.2")))).isEqualTo(state(runImport(with)));
         assertThat(hours()).isEqualTo("Mo-Su 10:00-18:00");
         runImport(with.replace("Mo-Su 10:00-18:00", "09:00-19:00"));
         assertThat(hours()).isEqualTo("09:00-19:00");

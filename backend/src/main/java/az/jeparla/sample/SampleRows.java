@@ -21,6 +21,12 @@ public final class SampleRows {
         public LocalizedText description() {
             return descriptionAz == null ? null : LocalizedText.of(descriptionAz, descriptionEn, descriptionRu);
         }
+
+        /** A package that names no hours leaves those of the page (#745). */
+        StoreData keepingHoursOf(StoreData saved) {
+            return openingHours != null ? this : new StoreData(slug, name, instagram, whatsapp, city, address, kind,
+                    descriptionAz, descriptionEn, descriptionRu, saved.openingHours());
+        }
     }
 
     public record StoreRow(long id, StoreData data, SampleStatus status, Instant linkExpiresAt, Long storeId,
