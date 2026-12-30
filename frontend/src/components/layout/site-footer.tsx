@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Wordmark } from "@/components/brand/wordmark";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
+import { TeamChatCount } from "@/components/team-chat/team-chat-count";
 import { Link } from "@/i18n/navigation";
 
 // The buyers and sellers links live in the header menus (nav-items.ts, NAV_GROUPS).
@@ -10,6 +11,7 @@ const COLUMNS = [
     links: [
       { href: "/about", label: "Footer.aboutUs" },
       { href: "/contact", label: "Footer.contact" },
+      { href: "/contact/chat", label: "TeamChat.write" },
       { href: "/help", label: "Footer.help" },
     ],
   },
@@ -51,6 +53,7 @@ export function SiteFooter() {
                     className="link-underline hover:text-foreground pointer-coarse:inline-block pointer-coarse:min-w-11 pointer-coarse:py-3"
                   >
                     {t(l.label)}
+                    {l.href === "/contact/chat" && <TeamChatCount label={t("TeamChat.unread")} />}
                   </Link>
                 </li>
               ))}

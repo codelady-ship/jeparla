@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { MerchantNav } from "@/components/merchant/merchant-nav";
 import { UnreadCount } from "@/components/notifications/unread-count";
+import { UnreadAnswers } from "@/components/team-chat/unread-answers";
 import { Suspense } from "react";
 import { USING_MOCK } from "@/lib/api";
 
@@ -24,9 +25,15 @@ export default async function MerchantLayout({ children }: { children: ReactNode
             share: t("nav.share"),
             profile: t("nav.profile"),
             documents: t("nav.documents"),
+            jeparla: t("nav.jeparla"),
             notifications: t("nav.notifications"),
           }}
           badges={{
+            jeparla: (
+              <Suspense fallback={null}>
+                <UnreadAnswers />
+              </Suspense>
+            ),
             notifications: (
               <Suspense fallback={null}>
                 <UnreadCount />

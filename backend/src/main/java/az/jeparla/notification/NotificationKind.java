@@ -70,7 +70,11 @@ public enum NotificationKind {
     /** To the admins (#633): a store uploaded a document to check. */
     ADMIN_DOCUMENT_SENT(false),
     /** To the admins (#633): a seller wrote in the product chat (#632) for the first time. */
-    ADMIN_CHAT_WRITTEN(false);
+    ADMIN_CHAT_WRITTEN(false),
+    /** To the admins (#641): somebody wrote to the team. */
+    ADMIN_TEAM_CHAT(false),
+    /** In-app only (#641): the team answered. */
+    TEAM_CHAT_ANSWERED(false);
 
     private final boolean supportContact;
 
@@ -95,13 +99,14 @@ public enum NotificationKind {
         };
     }
 
-    /** Where an admin acts on a notice about a store (#633); null for every other kind. */
-    String adminLink(long storeId) {
+    /** Where an admin acts on a notice about a store (#633) or a conversation (#641); null for every other kind. */
+    String adminLink(long id) {
         return switch (this) {
             case ADMIN_STORE_APPLIED -> "/admin/stores?status=PENDING";
-            case ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT -> "/admin/intake/" + storeId;
+            case ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT -> "/admin/intake/" + id;
             case ADMIN_DOCUMENT_SENT -> "/admin/verification";
-            case ADMIN_CHAT_WRITTEN -> "/admin/chats/" + storeId;
+            case ADMIN_CHAT_WRITTEN -> "/admin/chats/" + id;
+            case ADMIN_TEAM_CHAT -> "/admin/chats/team/" + id;
             default -> null;
         };
     }
@@ -109,7 +114,8 @@ public enum NotificationKind {
     /** Whether the notice is about work that an admin decides and that can be done. */
     public boolean adminTask() {
         return switch (this) {
-            case ADMIN_STORE_APPLIED, ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT, ADMIN_DOCUMENT_SENT -> true;
+            case ADMIN_STORE_APPLIED, ADMIN_PRODUCTS_SENT, ADMIN_PRODUCTS_RESENT, ADMIN_DOCUMENT_SENT,
+                    ADMIN_TEAM_CHAT -> true;
             default -> false;
         };
     }

@@ -84,7 +84,7 @@ async function Chat({ params, searchParams }: Pick<Props, "params" | "searchPara
         }
       >
         <Link
-          href={listHref("/admin/chats", { q, page: list })}
+          href={listHref("/admin/chats", { tab: "products", q, page: list })}
           className={buttonVariants({
             variant: "outline",
             size: "lg",

@@ -34,6 +34,7 @@
           "Abuse protection: counters per IP address or account (for example sign-in attempts). Each counter is deleted when its period ends; the longest is 30 days.",
           "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted.",
           "The chat in which a seller adds products on Jeparla: the texts written, the photos sent, the bot's answers and the unfinished products. Purpose: to keep the chat after a sign-out and on another device, and to help the seller. The seller and the Jeparla team can read it; every chat the team opens is written to the audit log (the list and the search are not). Long numbers such as phone, tax ID and card numbers are hidden before the chat is saved, and we never ask for a password in this chat.",
+          "Chat with the Jeparla team: your messages, the product link if you attach one, the team's answers; without an account also your name and the phone number or email address you give. Purpose: to answer you. Only you and the Jeparla team can read it; every time the team opens it is written to the audit log. Text recognised as a password, a one-time code or a card number is replaced by stars before it is stored.",
           "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name. If the code was used, only a keyed hash of the number, which cannot be turned back, is kept for 3 years so that the same number does not get a second code."
         ]
       },
@@ -86,6 +87,7 @@
           "Notifications and the email queue: until the account is deleted.",
           "Names of the repair contact and managers, numbers of the repair contact and branches: until the seller removes them from the profile or the cooperation with the store ends.",
           "The seller's product chat: until the store is deleted; it is deleted together with the store.",
+          "Chat with the Jeparla team: with an account until the account is deleted, without one for 1 year after the last message. You can ask for it to be deleted at any time, in that chat or at the address below.",
           "A page we prepared for a store that has not joined (its name, number, address and products from its public Instagram page): until the store asks to remove it or we delete it. After the store takes the page over and is approved: 90 days. The number of a person who sent a request about the page is deleted when the request is handled.",
           "Approved verification documents: 3 years after the cooperation with the store ends.",
           "A rejected ordinary document (unreadable, expired and so on): 90 days after the decision.",
@@ -346,11 +348,12 @@
       "cookies": {
         "heading": "Cookies",
         "paragraphs": [
-          "Only cookies needed for signing in are used. There are no advertising, analytics or third-party cookies."
+          "Only cookies needed for signing in and for a chat without an account are used. There are no advertising, analytics or third-party cookies."
         ],
         "items": [
           "jeparla_session: the signed-in user's session. The site's own cookie, for 7 days or until you sign out.",
-          "jeparla_refresh: renews the session. Sent only to the API and not readable by JavaScript (httpOnly), for 30 days or until you sign out."
+          "jeparla_refresh: renews the session. Sent only to the API and not readable by JavaScript (httpOnly), for 30 days or until you sign out.",
+          "jeparla_team_chat: only when you write to the Jeparla team without an account. A random key that opens your chat in this browser; JavaScript cannot read it (httpOnly), 1 year."
         ]
       },
       "storage": {
@@ -362,19 +365,20 @@
           "Dark or light theme and the currency.",
           "An unfinished draft of the seller form.",
           "Dismissal of the install-app prompt.",
-          "Whether personal suggestions are off."
+          "Whether personal suggestions are off.",
+          "A note that somebody wrote to the team from this browser (to show unread answers)."
         ]
       },
       "consent": {
         "heading": "Why there is no consent banner",
         "paragraphs": [
-          "The cookies above only provide the service you ask for (signing in), and the browser storage never leaves your device, so we do not ask for separate consent. If analytics or another non-essential cookie is ever added, it will start only after your consent, and this page will be updated beforehand."
+          "The cookies above only provide the service you ask for (signing in, writing to the team), and the browser storage never leaves your device, so we do not ask for separate consent. If analytics or another non-essential cookie is ever added, it will start only after your consent, and this page will be updated beforehand."
         ]
       },
       "control": {
         "heading": "Control",
         "paragraphs": [
-          "Signing out deletes both cookies. You can also delete cookies and browser storage in your browser settings; you will then have to sign in again and your favorites list will be lost."
+          "Signing out deletes both sign-in cookies. The chat cookie stays: if you wrote on somebody else's device, delete it in the browser settings. You can also delete cookies and browser storage in your browser settings; you will then have to sign in again and your favorites list will be lost."
         ]
       }
     }

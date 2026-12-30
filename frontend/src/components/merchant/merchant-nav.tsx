@@ -3,6 +3,7 @@
 import {
   BadgePercent,
   Bell,
+  MessagesSquare,
   Clapperboard,
   FileCheck,
   FileUp,
@@ -28,6 +29,7 @@ const ITEMS = [
   { href: "/merchant/share", key: "share", icon: Share2 },
   { href: "/merchant/profile", key: "profile", icon: Store },
   { href: "/merchant/documents", key: "documents", icon: FileCheck },
+  { href: "/merchant/jeparla", key: "jeparla", icon: MessagesSquare },
   { href: "/merchant/notifications", key: "notifications", icon: Bell },
 ] as const;
 

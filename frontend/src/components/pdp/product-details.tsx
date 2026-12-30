@@ -6,6 +6,7 @@ import {
   CircleX,
   Gift,
   MapPin,
+  MessagesSquare,
   PenLine,
   Ruler,
   Shapes,
@@ -15,10 +16,12 @@ import {
   Undo2,
   type LucideIcon,
 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { approxPrices } from "@/lib/currency";
 import { formatGrams, formatMm, formatPrice } from "@/lib/money";
 import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl/server";
 import { OTHER_STORES_ROWS, OtherStores } from "@/components/pdp/other-stores";
+import { similarTo } from "@/lib/catalog/similar";
 import { goesWith, inOtherStores } from "@/lib/catalog/matching";
 import { RelatedGuides } from "@/components/guides/related-guides";
 import { IntlProvider } from "@/components/i18n/intl-provider";
@@ -88,7 +91,7 @@ export async function ProductDetails({
       getFormatter(),
       getLocale(),
       api.listCategories(),
-      api.listProducts({ category: undefined, size: 96 }),
+      similarTo(p),
       shareLabels(),
       // USD/EUR is an extra (#53): without rates the page shows AZN only.
       api.latestExchangeRates().catch(() => []),
@@ -102,13 +105,13 @@ export async function ProductDetails({
   const category = categories.find((c) => c.id === p.categoryId);
   const parent = category?.parentId ? categories.find((c) => c.id === category.parentId) : null;
   const url = `${SITE_URL}/${locale}/products/${p.slug}`;
-  const elsewhere = inOtherStores(p, similar.content, 8);
-  const matching = goesWith(p, similar.content, categories, 4);
+  const elsewhere = inOtherStores(p, similar, 8);
+  const matching = goesWith(p, similar, categories, 4);
   // A piece is shown once: the sections above already have the others.
   const listedAbove = new Set(
     [...(elsewhere.length > OTHER_STORES_ROWS ? elsewhere : []), ...matching].map((x) => x.id),
   );
-  const related = similar.content
+  const related = similar
     .filter(
       (x) =>
         x.id !== p.id &&
@@ -501,26 +504,41 @@ export async function ProductDetails({
             )}
           </section>
 
-          <ReportButton
-            productId={p.id}
-            labels={{
-              open: t("report.open"),
-              title: t("report.title"),
-              text: t("report.text"),
-              reasonsLegend: t("report.reason"),
-              reasons: REPORT_REASONS.map((r) => ({
-                value: r,
-                label: t(`report.reasons.${r}`),
-              })),
-              details: t("report.details"),
-              submit: t("report.submit"),
-              sending: t("report.sending"),
-              sent: t("report.sent"),
-              rateLimited: t("report.rateLimited"),
-              failed: t("report.failed"),
-              close: tc("close"),
-            }}
-          />
+          <div className="flex flex-wrap items-center gap-x-2">
+            <ReportButton
+              productId={p.id}
+              labels={{
+                open: t("report.open"),
+                title: t("report.title"),
+                text: t("report.text"),
+                reasonsLegend: t("report.reason"),
+                reasons: REPORT_REASONS.map((r) => ({
+                  value: r,
+                  label: t(`report.reasons.${r}`),
+                })),
+                details: t("report.details"),
+                submit: t("report.submit"),
+                sending: t("report.sending"),
+                sent: t("report.sent"),
+                rateLimited: t("report.rateLimited"),
+                failed: t("report.failed"),
+                close: tc("close"),
+              }}
+            />
+            {/* About the site or this listing: the store itself is reached by WhatsApp above (#641). */}
+            <Link
+              href={`/contact/chat?product=${encodeURIComponent(p.slug)}`}
+              prefetch={false}
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "text-muted-foreground pointer-coarse:h-11",
+              })}
+            >
+              <MessagesSquare aria-hidden />
+              {t("teamChat")}
+            </Link>
+          </div>
         </div>
       </div>
 

@@ -47,6 +47,8 @@ export default function MobileNavSheet({
             <Link
               key={item.href}
               href={item.href}
+              // A page few visitors open: its code is not loaded ahead (#641).
+              prefetch={item.href === "/contact/chat" ? false : undefined}
               onClick={() => setOpen(false)}
               className="border-b py-3 text-base font-medium"
             >
