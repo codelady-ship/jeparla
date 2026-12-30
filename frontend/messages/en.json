@@ -1678,6 +1678,7 @@
       "share": "Share",
       "posts": "Posts",
       "interest": "Interest",
+      "crm": "Sales and profit",
       "promo": "Promo codes",
       "jeparla": "Write to Jeparla"
     },
@@ -4982,6 +4983,80 @@
       "message": "Your message",
       "send": "Send",
       "required": "Fill in this field."
+    }
+  },
+  "Crm": {
+    "title": "Sales and profit",
+    "intro": "Write down your sales and expenses and see in plain words what you earned in a month.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "sample": "Sample data",
+    "result": "Result of the month",
+    "notes": {
+      "nothing": "Nothing is written for this month yet.",
+      "sold": "{count, plural, one {# sale} other {# sales}} brought in {amount}.",
+      "more": "That is {amount} more than the month before.",
+      "less": "That is {amount} less than the month before.",
+      "same": "The same as the month before.",
+      "profit": "Profit: {amount}. This is what is left of the revenue after the cost of goods and expenses.",
+      "loss": "Loss: {amount}. The cost of goods and expenses are higher than the revenue.",
+      "zero": "There is neither profit nor loss.",
+      "withoutCost": "The cost is not written for {count, plural, one {# sale} other {# sales}}, so the real profit is lower than shown.",
+      "belowCost": "{count, plural, one {# sale was} other {# sales were}} below cost: {names}.",
+      "topExpense": "The biggest expense: {kind}, {amount}.",
+      "goalLeft": "{amount} left to the goal.",
+      "goalReached": "You reached the goal of {amount}.",
+      "open": "{count, plural, one {# order is} other {# orders are}} not handed over yet and not counted."
+    },
+    "totals": {
+      "revenue": "Revenue",
+      "cost": "Cost of goods",
+      "expenses": "Expenses",
+      "profit": "Profit"
+    },
+    "sales": "Sales and orders",
+    "noSales": "No sales written for this month.",
+    "openMark": "Not handed over",
+    "costMissing": "cost not written",
+    "costLine": "cost {amount}",
+    "expenses": "Expenses",
+    "noExpenses": "No expenses written for this month.",
+    "privacy": "Only you see this page. Do not write customer names or numbers. This is not a tax report.",
+    "kinds": {
+      "RENT": "Rent",
+      "SALARY": "Salaries",
+      "ADS": "Advertising",
+      "DELIVERY": "Delivery",
+      "TAX": "Taxes and fees",
+      "PACKAGING": "Packaging",
+      "OTHER": "Other"
+    },
+    "goal": {
+      "label": "Sales goal of the month, ₼",
+      "save": "Save the goal",
+      "saved": "The goal is saved."
+    },
+    "form": {
+      "addSale": "Add a sale",
+      "editSale": "Change the sale",
+      "addExpense": "Add an expense",
+      "editExpense": "Change the expense",
+      "editNamed": "Change: {name}",
+      "private": "Only you see this.",
+      "title": "What was sold",
+      "titleExample": "For example: 585 gold ring",
+      "day": "Date",
+      "price": "Sale price, ₼",
+      "cost": "Cost, ₼",
+      "costHint": "What the piece cost you. Leave it empty if you do not know.",
+      "open": "This is an order, not handed over yet",
+      "kind": "Kind of expense",
+      "amount": "Amount, ₼",
+      "note": "Note (optional)",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteSure": "Yes, delete",
+      "close": "Close"
     }
   }
 }

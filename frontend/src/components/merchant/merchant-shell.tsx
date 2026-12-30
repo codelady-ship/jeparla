@@ -23,6 +23,7 @@ type PageKey =
   | "posts"
   | "interest"
   | "promo"
+  | "crm"
   | "chat"
   | "jeparla"
   | "aiStudio";
@@ -36,8 +37,8 @@ export async function merchantMetadata(page: PageKey): Promise<Metadata> {
   const title =
     page === "newProduct"
       ? t("form.newTitle")
-      : page === "jeparla"
-        ? t("nav.jeparla")
+      : page === "jeparla" || page === "crm"
+        ? t(`nav.${page}`)
         : page === "aiStudio"
           ? t("ai.title")
           : page === "chat"

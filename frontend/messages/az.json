@@ -1678,6 +1678,7 @@
       "share": "Paylaş",
       "posts": "Paylaşımlar",
       "interest": "Maraq",
+      "crm": "Satış və mənfəət",
       "promo": "Promo kodlar",
       "jeparla": "Jeparla-ya yaz"
     },
@@ -4982,6 +4983,80 @@
       "message": "Mesajınız",
       "send": "Göndər",
       "required": "Bu sahəni doldurun."
+    }
+  },
+  "Crm": {
+    "title": "Satış və mənfəət",
+    "intro": "Satışlarınızı və xərclərinizi yazın, ay üzrə nə qazandığınızı sadə dildə görün.",
+    "previous": "Əvvəlki ay",
+    "next": "Növbəti ay",
+    "sample": "Nümunə data",
+    "result": "Bu ayın nəticəsi",
+    "notes": {
+      "nothing": "Bu ay üçün hələ heç nə yazılmayıb.",
+      "sold": "{count} satışdan {amount} gəlir olub.",
+      "more": "Əvvəlki aydan {amount} çoxdur.",
+      "less": "Əvvəlki aydan {amount} azdır.",
+      "same": "Əvvəlki ayla eynidir.",
+      "profit": "Mənfəət: {amount}. Bu, gəlirdən maya dəyəri və xərclər çıxandan sonra qalandır.",
+      "loss": "Zərər: {amount}. Maya dəyəri və xərclər gəlirdən çoxdur.",
+      "zero": "Nə mənfəət, nə zərər var.",
+      "withoutCost": "{count} satışın maya dəyəri yazılmayıb, ona görə əsl mənfəət göstəriləndən azdır.",
+      "belowCost": "{count} satış maya dəyərindən ucuz olub: {names}.",
+      "topExpense": "Ən böyük xərc: {kind}, {amount}.",
+      "goalLeft": "Hədəfə {amount} qalıb.",
+      "goalReached": "Hədəfə çatmısınız: {amount}.",
+      "open": "{count} sifariş hələ təhvil verilməyib, hesaba daxil deyil."
+    },
+    "totals": {
+      "revenue": "Gəlir",
+      "cost": "Maya dəyəri",
+      "expenses": "Xərclər",
+      "profit": "Mənfəət"
+    },
+    "sales": "Satış və sifarişlər",
+    "noSales": "Bu ay satış yazılmayıb.",
+    "openMark": "Təhvil verilməyib",
+    "costMissing": "maya dəyəri yazılmayıb",
+    "costLine": "maya dəyəri {amount}",
+    "expenses": "Xərclər",
+    "noExpenses": "Bu ay xərc yazılmayıb.",
+    "privacy": "Bu səhifəni yalnız siz görürsünüz. Müştərinin adını və nömrəsini yazmayın. Bu, vergi hesabatı deyil.",
+    "kinds": {
+      "RENT": "İcarə",
+      "SALARY": "Maaş",
+      "ADS": "Reklam",
+      "DELIVERY": "Çatdırılma",
+      "TAX": "Vergi və rüsum",
+      "PACKAGING": "Qablaşdırma",
+      "OTHER": "Digər"
+    },
+    "goal": {
+      "label": "Ayın satış hədəfi, ₼",
+      "save": "Hədəfi saxla",
+      "saved": "Hədəf yadda saxlanıldı."
+    },
+    "form": {
+      "addSale": "Satış əlavə et",
+      "editSale": "Satışı dəyiş",
+      "addExpense": "Xərc əlavə et",
+      "editExpense": "Xərci dəyiş",
+      "editNamed": "Dəyiş: {name}",
+      "private": "Yalnız siz görürsünüz.",
+      "title": "Nə satılıb",
+      "titleExample": "Məsələn: 585 qızıl üzük",
+      "day": "Tarix",
+      "price": "Satış qiyməti, ₼",
+      "cost": "Maya dəyəri, ₼",
+      "costHint": "Malın sizə neçəyə başa gəldiyi. Bilmirsinizsə, boş saxlayın.",
+      "open": "Sifarişdir, hələ təhvil verilməyib",
+      "kind": "Xərcin növü",
+      "amount": "Məbləğ, ₼",
+      "note": "Qeyd (istəyə bağlı)",
+      "save": "Yadda saxla",
+      "delete": "Sil",
+      "deleteSure": "Bəli, sil",
+      "close": "Bağla"
     }
   }
 }

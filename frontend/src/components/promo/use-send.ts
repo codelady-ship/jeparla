@@ -13,7 +13,11 @@ export function useSend() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function send(path: string, method: "POST" | "PUT", body: unknown): Promise<boolean> {
+  async function send(
+    path: string,
+    method: "POST" | "PUT" | "DELETE",
+    body?: unknown,
+  ): Promise<boolean> {
     setBusy(true);
     setError(null);
     try {

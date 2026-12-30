@@ -35,6 +35,7 @@
           "Satıcının yüklədiyi məhsul şəkilləri və PDF kataloqlar: şəkillər qaralama və ya məhsul şəkli kimi saxlanılır, PDF bir dəfə oxunur və silinir.",
           "Satıcının məhsul əlavə etdiyi yazışma (Jeparla-dakı söhbət): yazılan mətnlər, göndərilən şəkillər, botun cavabları və yarımçıq məhsullar. Məqsəd: yazışmanın çıxışdan sonra və başqa cihazda qalması, satıcıya kömək. Yazışmanı satıcının özü və Jeparla komandası oxuya bilər; komandanın açdığı hər yazışma audit jurnalına yazılır (siyahı və axtarış yazılmır). Telefon, VÖEN və kart nömrəsi kimi uzun nömrələr saxlanmazdan əvvəl gizlədilir, bu söhbətdə şifrəni heç vaxt soruşmuruq.",
           "Jeparla komandası ilə yazışma: mesajlarınız, istəsəniz əlavə etdiyiniz məhsul linki, komandanın cavabları; hesabsız yazanda adınız və yazdığınız telefon nömrəsi və ya e-poçt. Məqsəd: sualınıza cavab vermək. Yazışmanı yalnız siz və Jeparla komandası oxuya bilər; komandanın hər baxışı audit jurnalına yazılır. Şifrə, birdəfəlik kod və kart nömrəsi kimi tanınan yazılar saxlanılmazdan əvvəl ulduzlarla əvəz olunur.",
+          "Satıcının satış və xərc qeydləri (\"Satış və mənfəət\" bölməsi): yazdığınız satışlar, maya dəyəri, xərclər və aylıq hədəf. Məqsəd: ayın nəticəsini sizə göstərmək. Başqa mağaza və alıcı onları görmür.",
           "Promo kod: yalnız siz kod istəyəndə yazdığınız ad, soyad və mobil nömrə, kodun hansı mağazada və nə vaxt istifadə olunduğu. Məqsəd: hər müştəriyə bir kod vermək və Jeparla-dan mağazaya gələn müştəriləri saymaq. Mağaza adınızı və nömrənizi görmür. Hesabı siləndə ad və nömrə silinir, satış qeydi adsız qalır. Kod istifadə olunubsa, eyni nömrəyə ikinci kod verməmək üçün nömrənin yalnız geri qaytarıla bilməyən açarlı heşi 3 il saxlanılır."
         ]
       },
@@ -94,6 +95,7 @@
           "Satıcı bəyanatı: sübut kimi silinmir. Onun IP ünvanı və təsdiq edənin adı ilə əlaqəsi mağazanın son bəyanatından və əməkdaşlığın bitməsindən (hansı gecdirsə) 7 il sonra psevdonimləşdirilir: IP silinir, ad və əlaqə geri qaytarıla bilməyən açarlı heşlə əvəz olunur.",
           "Audit jurnalı: 7 il; bəyanatla bağlı qeydlərdə ad və IP eyni qaydada psevdonimləşdirilir.",
           "Şikayətlər: qərardan sonra 3 il. Hesab silinəndə şikayətlə hesab arasındakı əlaqə dərhal silinir.",
+          "Satıcının satış və xərc qeydləri: özü silənə və ya mağaza silinənə qədər.",
           "Promo kodu istifadə olunmuş nömrənin açarlı heşi: hesab silinəndən sonra 3 il. İstifadə olunmamış kodun nömrəsindən heç nə qalmır.",
           "Şifrələnmiş ehtiyat nüsxələr: 14 gün.",
           "Sui-istifadə sayğacları: öz müddəti qədər, ən çox 30 gün.",
