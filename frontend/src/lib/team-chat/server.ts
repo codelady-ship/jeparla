@@ -32,13 +32,15 @@ export async function teamCall<T>(
 ): Promise<T> {
   const jar = await cookies();
   const locale = requestLocale(request);
-  const relay = await visitorHeaders();
+  const key = jar.get(GUEST_COOKIE)?.value;
+  // For a signed-in writer the backend only says whether this browser also has a guest's conversation.
+  const headers = { ...(await visitorHeaders()), ...(key && { "X-Team-Chat-Key": key }) };
   if (jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE)) {
     try {
       return await userFetch<T>(`/team-chat${path}`, {
         ...options,
         locale,
-        headers: relay,
+        headers,
         canRefresh: true,
       });
     } catch (e) {
@@ -46,12 +48,7 @@ export async function teamCall<T>(
       if (!(e instanceof ApiError && e.status === 401)) throw e;
     }
   }
-  const key = jar.get(GUEST_COOKIE)?.value;
-  return apiFetch<T>(`/team-chat${path}`, {
-    ...options,
-    locale,
-    headers: { ...relay, ...(key && { "X-Team-Chat-Key": key }) },
-  });
+  return apiFetch<T>(`/team-chat${path}`, { ...options, locale, headers });
 }
 
 export async function keepGuestKey(key: string) {

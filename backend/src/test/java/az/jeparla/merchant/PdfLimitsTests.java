@@ -27,6 +27,8 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.common.PDStream;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
@@ -78,7 +80,7 @@ class PdfLimitsTests {
 
     private static void refusedByBoth(byte[] pdf) {
         assertThat(pdf.length).isLessThan(2 * 1024 * 1024);
-        assertThatThrownBy(() -> CatalogPdf.photos(pdf))
+        assertThatThrownBy(() -> CatalogPdf.read(pdf))
                 .isInstanceOf(CatalogPdf.Refused.class).hasMessage("merchant.pdf_invalid");
         assertThatThrownBy(() -> CatalogPages.read(pdf)).isInstanceOf(ApiException.class);
     }
@@ -171,20 +173,48 @@ class PdfLimitsTests {
 
     /** One page with one JPEG that says it is 900x900. */
     private static byte[] withJpeg(byte[] jpeg) throws IOException {
+        return withPicture(jpeg, COSName.DCT_DECODE, 900, false);
+    }
+
+    /** One page with one square picture as it is packed, and if {@code drawn} a red ring in lines and a text. */
+    private static byte[] withPicture(byte[] packed, COSName filter, int side, boolean drawn) throws IOException {
         try (PDDocument document = new PDDocument()) {
-            COSStream stream = stream(document, jpeg);
+            COSStream stream = stream(document, packed);
             stream.setItem(COSName.TYPE, COSName.XOBJECT);
             stream.setItem(COSName.SUBTYPE, COSName.IMAGE);
-            stream.setItem(COSName.FILTER, COSName.DCT_DECODE);
+            stream.setItem(COSName.FILTER, filter);
             stream.setItem(COSName.COLORSPACE, COSName.DEVICERGB);
             stream.setInt(COSName.BITS_PER_COMPONENT, 8);
-            stream.setInt(COSName.WIDTH, 900);
-            stream.setInt(COSName.HEIGHT, 900);
+            stream.setInt(COSName.WIDTH, side);
+            stream.setInt(COSName.HEIGHT, side);
             PDPage page = new PDPage(PDRectangle.A4);
+            // By hand: PDFBox does not even make the object of a format it cannot read.
+            COSDictionary pictures = new COSDictionary();
+            pictures.setItem(COSName.getPDFName("Im1"), stream);
+            page.setResources(new PDResources());
+            page.getResources().getCOSObject().setItem(COSName.XOBJECT, pictures);
             document.addPage(page);
-            try (PDPageContentStream content = new PDPageContentStream(document, page)) {
-                content.drawImage(new PDImageXObject(new PDStream(stream), null), 50, 50, 300, 300);
+            try (PDPageContentStream content = new PDPageContentStream(document, page,
+                    PDPageContentStream.AppendMode.APPEND, false)) {
+                if (drawn) {
+                    content.setStrokingColor(Color.RED);
+                    content.addRect(100, 400, 200, 200);
+                    content.stroke();
+                    content.beginText();
+                    content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 14);
+                    content.newLineAtOffset(50, 30);
+                    content.showText("Ring 585 3.2 g 1250 AZN");
+                    content.endText();
+                }
             }
+            COSArray contents = new COSArray();
+            COSStream draw = document.getDocument().createCOSStream();
+            try (OutputStream out = draw.createOutputStream()) {
+                out.write("q 300 0 0 300 50 50 cm /Im1 Do Q ".getBytes());
+            }
+            contents.add(draw);
+            contents.add(page.getCOSObject().getDictionaryObject(COSName.CONTENTS));
+            page.getCOSObject().setItem(COSName.CONTENTS, contents);
             return saved(document);
         }
     }
@@ -221,7 +251,7 @@ class PdfLimitsTests {
         System.arraycopy(plain, 0, fed, 1, plain.length);
         for (byte[] jpeg : List.of(plain, withProfile(plain, 200_000), withProfile(plain, 560_000), fed)) {
             byte[] pdf = withJpeg(jpeg);
-            assertThat(CatalogPdf.photos(pdf)).singleElement()
+            assertThat(CatalogPdf.read(pdf).photos()).singleElement()
                     .satisfies(p -> assertThat(List.of(p.width(), p.height())).containsExactly(900, 900));
             assertThat(CatalogPages.read(pdf).pages().getFirst().photos()).singleElement()
                     .satisfies(p -> assertThat(List.of(p.width(), p.height())).containsExactly(900, 900));
@@ -232,8 +262,25 @@ class PdfLimitsTests {
     void aPageWithoutItsOnlyPictureIsNoDraft() throws Exception {
         for (byte[] jpeg : List.of(jpeg(7000, 6000), withProfile(jpeg(7000, 6000), 560_000), new byte[] {1, 2, 3})) {
             byte[] pdf = withJpeg(jpeg);
-            assertThat(CatalogPdf.photos(pdf)).isEmpty();
+            assertThat(CatalogPdf.read(pdf)).isEqualTo(new CatalogPdf.Found(List.of(), 1));
             assertThat(CatalogPages.read(pdf).pages().getFirst().photos()).isEmpty();
+        }
+    }
+
+    @Test
+    void aPageWhosePictureCannotBeReadIsSkippedAndCountedAlsoWithAText() throws Exception {
+        for (COSName filter : List.of(COSName.JPX_DECODE, COSName.JBIG2_DECODE, COSName.DCT_DECODE)) {
+            byte[] pdf = withPicture(new byte[] {1, 2, 3, 4, 5, 6, 7, 8}, filter, 900, true);
+            assertThat(CatalogPdf.read(pdf)).as(filter.getName()).isEqualTo(new CatalogPdf.Found(List.of(), 1));
+        }
+    }
+
+    @Test
+    void anIconThatCannotBeReadDoesNotCostTheDrawnProduct() throws Exception {
+        for (COSName filter : List.of(COSName.JPX_DECODE, COSName.JBIG2_DECODE, COSName.DCT_DECODE)) {
+            CatalogPdf.Found found = CatalogPdf.read(withPicture(new byte[] {1, 2, 3}, filter, 40, true));
+            assertThat(found.photos()).as(filter.getName()).hasSize(1);
+            assertThat(found.skippedPages()).isZero();
         }
     }
 
@@ -256,7 +303,7 @@ class PdfLimitsTests {
             try (PDPageContentStream content = new PDPageContentStream(document, page)) {
                 content.drawImage(LosslessFactory.createFromImage(document, photo), 50, 50, 300, 360);
             }
-            List<CatalogPdf.Photo> photos = CatalogPdf.photos(saved(document));
+            List<CatalogPdf.Photo> photos = CatalogPdf.read(saved(document)).photos();
             assertThat(photos).hasSize(1);
             assertThat(photos.getFirst().height()).isEqualTo(CatalogPdf.MAX_OUTPUT_SIDE);
         }

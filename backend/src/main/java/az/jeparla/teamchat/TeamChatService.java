@@ -20,12 +20,14 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -42,6 +44,8 @@ public class TeamChatService {
     static final ZoneId BAKU = ZoneId.of("Asia/Baku");
     static final int LAST_DAY_MAX = 200;
     static final int PAGE = 50;
+    /** So long a guest's first message sent again finds the conversation it started. */
+    private static final Duration SENT_AGAIN = Duration.ofHours(1);
     private static final int MAX_KEY = 128;
     private static final Pattern FOREIGN_PHONE = Pattern.compile("\\+[1-9]\\d{7,14}");
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]{1,64}@[^@\\s.]+(\\.[^@\\s.]+)+");
@@ -62,10 +66,13 @@ public class TeamChatService {
         this.clock = clock;
     }
 
-    /** The last day of the conversation; without one, who the writer would be. */
+    /** The last day of the conversation and what was not seen before it; without one, who the writer would be. */
     @Transactional(readOnly = true)
     public TeamChatDto open(String key) {
-        return own(key).map(this::lastDay).orElseGet(() -> answer(null, List.of(), false));
+        TeamChatDto own = own(key).map(this::lastDay).orElseGet(() -> answer(null, List.of(), false));
+        Integer guestUnread = account().flatMap(user -> guest(key)).map(chats::unread).orElse(null);
+        return new TeamChatDto(own.writer(), own.name(), own.status(), own.messages(), own.hasOlder(), own.unread(),
+                guestUnread);
     }
 
     /** Messages before {@code seq}. */
@@ -105,7 +112,10 @@ public class TeamChatService {
         return lastDay(chats.lock(chat.id()).orElseThrow());
     }
 
-    /** A guest's first message. */
+    /**
+     * A guest's first message. Sent again because the answer with the key was lost, it goes on with the same conversation
+     * under a new key; a text corrected in between is a message of its own.
+     */
     @Transactional
     public TeamChatStartDto start(TeamChatStartRequest request) {
         if (account().isPresent()) {
@@ -116,8 +126,23 @@ public class TeamChatService {
         String key = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         Instant now = clock.instant();
         String name = TeamChatText.clean(request.name()).replaceAll("\\s+", " ");
-        long id = chats.addGuest(hash(key), name, contact(request.contact()), now);
-        add(chats.lock(id).orElseThrow(), request.message(), now);
+        String contact = contact(request.contact());
+        TeamMessageRequest message = request.message();
+        Optional<Long> started = chats.startedWith(message.id(), now.minus(SENT_AGAIN));
+        long id;
+        if (started.isPresent()) {
+            id = started.get();
+            chats.startAgain(id, hash(key), name, contact);
+            String text = TeamChatText.kept(message.text());
+            if (chats.saysOtherwise(id, message.id(), text)) {
+                message = new TeamMessageRequest(
+                        UUID.nameUUIDFromBytes((message.id() + text).getBytes(StandardCharsets.UTF_8)), message.text(),
+                        message.product());
+            }
+        } else {
+            id = chats.addGuest(hash(key), name, contact, now);
+        }
+        add(chats.lock(id).orElseThrow(), message, now);
         return new TeamChatStartDto(key, lastDay(chats.lock(id).orElseThrow()));
     }
 
@@ -136,7 +161,7 @@ public class TeamChatService {
     private TeamChatDto lastDay(Chat chat) {
         List<TeamMessageDto> newest = chats.lastAt(chat.id())
                 .map(last -> last.atZone(BAKU).toLocalDate().atStartOfDay(BAKU).toInstant())
-                .map(day -> chats.since(chat.id(), day, LAST_DAY_MAX)).orElse(List.of());
+                .map(day -> chats.latest(chat, day, LAST_DAY_MAX)).orElse(List.of());
         return older(chat, newest);
     }
 
@@ -149,7 +174,7 @@ public class TeamChatService {
         TeamChatWriter writer = CurrentUser.idIfPresent().map(id -> stores.findByOwnerId(id).isPresent()
                 ? TeamChatWriter.STORE : TeamChatWriter.CUSTOMER).orElse(TeamChatWriter.GUEST);
         return new TeamChatDto(writer, chat == null ? null : chat.guestName(), chat == null ? null : chat.status(),
-                messages, hasOlder, chat == null ? 0 : chats.unread(chat));
+                messages, hasOlder, chat == null ? 0 : chats.unread(chat), null);
     }
 
     private Optional<Chat> own(String key) {

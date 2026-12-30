@@ -26,13 +26,16 @@ class Server {
   name: string | null = null;
   seen = 0;
   messages: Message[] = [];
+  /** Signed in, with a guest's conversation in the same browser: its unread answers. */
+  guestUnread: number | null = null;
   add(from: Message["from"], text: string, id: string = crypto.randomUUID()) {
     const seq = this.messages.length + 1;
     this.messages.push({ seq, id, at: new Date().toISOString(), from, text, product: null });
   }
   private unread = () => this.messages.filter((m) => m.from === "TEAM" && m.seq > this.seen).length;
   private chat = (messages = this.messages) => ({
-    writer: "GUEST",
+    writer: this.guestUnread === null ? "GUEST" : "CUSTOMER",
+    guestUnread: this.guestUnread,
     name: this.name,
     status: this.messages.length > 0 ? "OPEN" : null,
     messages,
@@ -124,6 +127,16 @@ test.describe("chat with the Jeparla team", () => {
       await fits(page);
     });
 
+  test("a signed-in writer is told where the guest's conversation is", async ({ page }) => {
+    const server = new Server();
+    server.guestUnread = 1;
+    await server.listen(page);
+    await page.goto("/az/contact/chat");
+    await expect(page.getByText("Orada 1 oxunmamış cavab var.")).toBeVisible();
+    await expectNoA11yViolations(page);
+    await fits(page);
+  });
+
   test("the admin sees who wrote and reads a conversation", async ({ page }) => {
     if (isPhone(page)) await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/az/login?next=/admin/chats");
@@ -137,6 +150,8 @@ test.describe("chat with the Jeparla team", () => {
       .click();
     await page.waitForURL("**/az/admin/chats");
     await expect(page.getByText("1 söhbət cavab gözləyir.")).toBeVisible();
+    // What was written is read only in the conversation, where it is audited (#707).
+    await expect(page.getByText(/filial əlavə etmək/)).toHaveCount(0);
     await expectNoA11yViolations(page);
     await fits(page);
 

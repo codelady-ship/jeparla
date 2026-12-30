@@ -2529,6 +2529,7 @@
       "photosDone": "{count, plural, =0 {Qaralama yaradılmadı.} other {# qaralama yaradıldı.}}",
       "pdfDone": "{count, plural, =0 {PDF-də məhsul şəkli tapılmadı.} other {PDF-dən # qaralama yaradıldı.}}",
       "pdfLimited": "Gündəlik və ya fayl limiti səbəbindən hamısı götürülmədi.",
+      "pdfSkipped": "{count, plural, other {# səhifənin şəkli oxunmadı, ondan qaralama yaranmadı. Həmin məhsulun şəklini ayrıca yükləyin.}}",
       "draftsListTitle": "Qaralamalar",
       "draftsListIntro": "Qaralama yalnız sizə görünür. Məhsul formasında şəkli və məlumatları əlavə edib saxlayın, sonra qaralamanı silin.",
       "photoTooSmall": "Şəkil çox kiçikdir ({width} x {height} piksel) və məhsula əlavə olunmayacaq. Məhsulun yeni, daha böyük şəklini çəkin; ən azı 600 x 300 piksel lazımdır.",
@@ -3405,7 +3406,8 @@
       "TEAM_CHAT_ANSWERED": "Komanda söhbətində cavab yazıldı",
       "TEAM_CHAT_CLOSED": "Komanda söhbəti bağlandı",
       "TEAM_CHAT_REOPENED": "Komanda söhbəti yenidən açıldı",
-      "TEAM_CHAT_DELETED": "Komanda söhbəti silindi"
+      "TEAM_CHAT_DELETED": "Komanda söhbəti silindi",
+      "TEAM_CHAT_SEARCHED": "Komanda söhbətlərində axtarış edildi"
     },
     "catalog": {
       "title": "Kataloq",
@@ -3697,7 +3699,8 @@
       "TEAM_CHAT_ANSWERED": "Komanda yazışmaya cavab verdi",
       "TEAM_CHAT_CLOSED": "Komanda ilə yazışma bağlandı",
       "TEAM_CHAT_REOPENED": "Komanda ilə yazışma yenidən açıldı",
-      "TEAM_CHAT_DELETED": "Komanda ilə yazışma silindi"
+      "TEAM_CHAT_DELETED": "Komanda ilə yazışma silindi",
+      "TEAM_CHAT_SEARCHED": "Komanda ilə yazışmalarda axtarış edildi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -4161,7 +4164,6 @@
         "empty": "Hələ heç kim yazmayıb.",
         "unanswered": "Cavab gözləyir",
         "closed": "Bağlanıb",
-        "we": "Biz:",
         "open": "Aç",
         "openNamed": "{name}: söhbəti aç",
         "unconfirmed": "(əlaqə təsdiqlənməyib)",
@@ -5024,8 +5026,9 @@
       "answered": "Əlavə sualınız varsa, aşağıda yazın.",
       "closed": "Komanda bu söhbəti bağlayıb. Yazsanız, yenidən açılacaq."
     },
+    "guestToo": "Bu brauzerdən hesabsız da yazılıb. {count, plural, =0 {} other {Orada # oxunmamış cavab var. }}Həmin yazışmanı görmək üçün hesabdan çıxıb bu səhifəni yenidən açın.",
     "guest": {
-      "text": "Adınızı və sizə çatmaq üçün bir əlaqə yazın. Cavabı bu brauzerdə görəcəksiniz.",
+      "text": "Adınızı və sizə çatmaq üçün bir əlaqə yazın. Cavabı bu brauzerdə, hesaba daxil olmadan görəcəksiniz.",
       "name": "Adınız",
       "contact": "Telefon və ya e-poçt",
       "message": "Mesajınız",
