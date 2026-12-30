@@ -182,6 +182,13 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   (`promo_used_phones`, #441). Limitlər: `promo-customer-account`, `promo-enter-account`.
 - Testlər: `PromoApiTests`, `PromoCodeTextTests`.
 
+### Satış və mənfəət (#362)
+
+- `/api/v1/merchant/crm` (`MERCHANT`): mağaza token sahibininkidir, hər SQL `store_id` ilə məhdudlaşır; başqa mağazanın
+  qeydi 404 `crm.not_found`. `BLOCKED` mağaza oxuyur, yazmır (403). Admin üçün endpoint yoxdur.
+- Müştəri məlumatı üçün sahə yoxdur. Qeydlər mağaza ilə birlikdə silinir. Limit: `crm-change-account`.
+- Testlər: `CrmApiTests`.
+
 ### Mağaza paylaşımları (#349)
 
 - `/api/v1/merchant/store/posts/**` (`MERCHANT`): mağaza URL-də yoxdur, həmişə token sahibinin mağazasıdır
@@ -405,6 +412,7 @@ Redis-də deyil (#151).
 | `product-bulk-account` | 60 / saat | hər toplu status və toplu qiymət sorğusu (hərəsi 100 məhsula qədər) | user id (#388): `POST /merchant/products/bulk-status`, `/bulk-pricing`, sayğac ortaqdır |
 | `sample-page-ip` | 600 / dəq. | qoşulmamış mağaza səhifələrinin hər oxunuşu | IP: `GET /sample-stores`, `GET /sample-stores/{slug}` (#657) |
 | `store-change-account` | 60 / 10 dəq. | öz mağazasının hər dəyişikliyi | user id (#413): `PUT /merchant/store`, `/store/code-acceptance`, `PUT /merchant/promo`, `PUT /merchant/ai/store-models`, mağaza paylaşımı yaratma, sıralama, silmə, `POST /merchant/documents`; sayğac ortaqdır. Presign sorğuları öz limitləri ilə sayılır |
+| `crm-change-account` | 300 / saat | satış, xərc və hədəf qeydləri | user id (#362): `/merchant/crm/*` yazma sorğuları |
 | `plan-request-account` | 10 / saat | hər premium plan sorğusu, təkrarı da | user id: `POST /merchant/store/plan-request` (#397) |
 
 Mağazanın və ya məhsulun sətri başqa əməliyyatla kilidlidirsə, sorğu ən çox 5 saniyə gözləyir, sonra `409`,

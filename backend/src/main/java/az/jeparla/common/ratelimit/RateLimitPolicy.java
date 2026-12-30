@@ -157,6 +157,8 @@ public enum RateLimitPolicy {
      * connection while the files are checked, and each change writes an audit row, which is kept.
      */
     STORE_CHANGE_ACCOUNT("store-change-account", 60, Duration.ofMinutes(10)),
+    /** Rows a seller writes in the own books (#362); a month written in one go fits, a script does not. */
+    CRM_CHANGE_ACCOUNT("crm-change-account", 300, Duration.ofHours(1)),
     /**
      * Requests for the PREMIUM plan by one seller account (#397): each waits for the store's row lock with a pool
      * connection, also when a request is already open. A seller needs one.

@@ -35,6 +35,7 @@
           "Product photos and PDF catalogs uploaded by sellers: photos are kept as drafts or product photos; a PDF is read once and deleted.",
           "The chat in which a seller adds products on Jeparla: the texts written, the photos sent, the bot's answers and the unfinished products. Purpose: to keep the chat after a sign-out and on another device, and to help the seller. The seller and the Jeparla team can read it; every chat the team opens is written to the audit log (the list and the search are not). Long numbers such as phone, tax ID and card numbers are hidden before the chat is saved, and we never ask for a password in this chat.",
           "Chat with the Jeparla team: your messages, the product link if you attach one, the team's answers; without an account also your name and the phone number or email address you give. Purpose: to answer you. Only you and the Jeparla team can read it; every time the team opens it is written to the audit log. Text recognised as a password, a one-time code or a card number is replaced by stars before it is stored.",
+          "The seller's sales and expense records (the \"Sales and profit\" section): the sales, costs, expenses and monthly goal you write. Purpose: to show you the result of the month. Other stores and buyers do not see them.",
           "Promo code: the first and last name and mobile number you enter, only when you ask for a code, and in which store and when the code was used. Purpose: to give each customer one code and to count the customers who come to a store from Jeparla. The store does not see your name or number. When you delete your account the name and number are deleted; the sale record stays without a name. If the code was used, only a keyed hash of the number, which cannot be turned back, is kept for 3 years so that the same number does not get a second code."
         ]
       },
@@ -94,6 +95,7 @@
           "Seller declaration: never deleted, as it is evidence. Its IP address and the name and contact of the person who confirmed it are pseudonymised 7 years after the later of the store's last declaration and the end of the cooperation: the IP is deleted and the name and contact are replaced by a keyed hash that cannot be turned back.",
           "Audit log: 7 years; in entries about a declaration the name and IP are pseudonymised in the same way.",
           "Reports: 3 years after the decision. When an account is deleted, the link between its reports and the account is removed at once.",
+          "The seller's sales and expense records: until the seller deletes them or the store is deleted.",
           "Keyed hash of the number of a used promo code: 3 years after the account is deleted. Nothing stays of the number of an unused code.",
           "Encrypted backups: 14 days.",
           "Abuse counters: for their own period, at most 30 days.",
