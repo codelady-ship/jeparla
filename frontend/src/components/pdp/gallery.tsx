@@ -16,10 +16,13 @@ import { Button } from "@/components/ui/button";
 import { preload, useChunk } from "@/lib/use-chunk";
 import { cn } from "cn";
 import { VideoSlide, type GalleryVideo, type VideoLabels } from "./video-slide";
+import type { SkinToneLabels } from "./skin-tone";
 import { SHOW_AI_IMAGE_LABEL } from "@/lib/ai-label";
 
 // The full view is not in the first load of the product page (script budget).
 const loadZoom = () => import("./zoom-dialog");
+// Only a page with a model photo asks for it, after the page itself has loaded.
+const loadTone = () => import("./skin-tone");
 
 /** `badge` names a hallmark or label shot (#106); otherwise AI images carry the AI label. */
 export type GalleryImage = {
@@ -29,6 +32,8 @@ export type GalleryImage = {
   badge?: string;
   /** The product on an AI model (an approved try-on, V68): the only target of "Modeldə bax". */
   onModel?: boolean;
+  /** Where the model's skin is (#672); used only on an AI-made photo. */
+  skinMask?: string;
 };
 
 type Labels = {
@@ -43,6 +48,8 @@ type Labels = {
   video?: VideoLabels | false | null;
   /** "On a model" jump (#315): only read when the photos include an AI on-model image. */
   onModel?: { show: string; back: string };
+  /** Skin tone slider (#672): only read when a photo has a skin mask. */
+  skinTone?: SkinToneLabels | false;
 };
 
 /** A frame of the gallery: a photo (with its number among the photos) or a video. */
@@ -74,6 +81,9 @@ const roundButton =
  * (owner decision 2026-12-21, #512; the second frame when there is one photo): the cover is its
  * poster and nothing of the video loads before the buyer presses play. The
  * full view stays photos only. Without a video the gallery is exactly the photo gallery.
+ *
+ * On a photo of an AI model a slider at the right side makes her skin lighter or darker (#672); one choice for the
+ * whole gallery, the full view included. The photo itself is never changed.
  */
 export function Gallery({
   productId,
@@ -160,6 +170,34 @@ export function Gallery({
     window.addEventListener("load", load, { once: true });
     return () => window.removeEventListener("load", load);
   }, []);
+
+  // Skin tone of the AI model (#672). A photo that is not AI-made may show a real person: never there.
+  const [tone, setTone] = useState(0);
+  const { chunk: toneChunk, request: requestTone } = useChunk(loadTone);
+  const toneLabels = labels.skinTone;
+  const skinOf = (img: GalleryImage) => (toneLabels && img.aiGenerated && img.skinMask) || null;
+  const hasSkin = images.some((img) => skinOf(img));
+  useEffect(() => {
+    if (rest && hasSkin) void requestTone();
+  }, [rest, hasSkin, requestTone]);
+  /** The chosen tone over a photo; goes right after its `Image`, in the same box. */
+  const toned = (img: GalleryImage, className: string) => {
+    const mask = skinOf(img);
+    return (
+      mask && toneChunk && <toneChunk.SkinToneLayer mask={mask} tone={tone} className={className} />
+    );
+  };
+  const toneSlider = (img: GalleryImage, className: string) =>
+    toneLabels &&
+    skinOf(img) &&
+    toneChunk && (
+      <toneChunk.SkinToneSlider
+        tone={tone}
+        onChange={setTone}
+        labels={toneLabels}
+        className={cn("absolute z-20", className)}
+      />
+    );
 
   function onPointerDown(e: PointerEvent) {
     // A touch on the playing video is for its controls (the timeline), not a swipe.
@@ -259,6 +297,7 @@ export function Gallery({
           return (
             <div key={img.url + n} aria-hidden={i !== index} className={layer}>
               {n === 0 ? morph(image) : image}
+              {toned(img, "object-cover")}
             </div>
           );
         })}
@@ -275,6 +314,8 @@ export function Gallery({
             >
               <Expand aria-hidden className="size-4" />
             </button>
+            {/* Between the button at the top and the enlarge button; beside the arrow of wider screens. */}
+            {toneSlider(current.img, "top-15 right-2.5 bottom-16 sm:right-16")}
           </>
         )}
         {frames > 1 && (
@@ -407,8 +448,11 @@ export function Gallery({
                 className="group/lens relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 {n === 0 ? morph(image) : image}
+                {toned(img, "gallery-lens object-cover")}
                 {aiBadge(img)}
               </button>
+              {/* Beside (not inside) the zoom button of the photo. */}
+              {toneSlider(img, "top-15 right-3 bottom-3")}
               {/* Over the cover photo, beside (not inside) its zoom button. */}
               {n === 0 &&
                 hasModel &&
@@ -437,6 +481,8 @@ export function Gallery({
               unoptimized={svg(zoomed.url)}
               className="object-contain"
             />
+            {toned(zoomed, "object-contain")}
+            {toneSlider(zoomed, "top-3 right-2 bottom-3")}
             {aiBadge(zoomed)}
           </div>
           {total > 1 && (
