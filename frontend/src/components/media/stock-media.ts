@@ -41,3 +41,13 @@ export const VITRINE_STORES = {
   desktop: cut("vitrine", "desktop", "/media/showroom/counter.avif"),
   mobile: cut("vitrine", "small", "/media/showroom/counter-small.avif"),
 };
+
+/**
+ * Jewellery worn on the hand, neck and ear, in cards that move slowly up (18 s, the end
+ * meets the start): beside the new arrivals. The desktop cut is 9:16, so a tall column
+ * trims it at the top and bottom and keeps the margins of the cards.
+ */
+export const WORN_VIDEO = {
+  desktop: cut("editorial/film", "desktop"),
+  mobile: cut("editorial/film", "mobile"),
+};
