@@ -351,6 +351,13 @@ class SampleApiTests extends MerchantApiTestBase {
                 + " WHERE sample_store_id = ?", id);
         mvc.perform(get("/api/v1/search/samples").param("q", "bijuteriya"))
                 .andExpect(jsonPath(ours, contains("01")));
+        // The words of the material, though the name has none (#700); a coating is not gold.
+        jdbc.update("UPDATE sample_products SET material = 'PEARL' WHERE sample_store_id = ?", id);
+        for (String q : List.of("mirvari", "pearl", "жемчуг")) {
+            mvc.perform(get("/api/v1/search/samples").param("q", q)).andExpect(jsonPath(ours, contains("01")));
+        }
+        jdbc.update("UPDATE sample_products SET material = 'GOLD_PLATED' WHERE sample_store_id = ?", id);
+        mvc.perform(get("/api/v1/search/samples").param("q", "qızıl")).andExpect(jsonPath(ours, hasSize(0)));
 
         jdbc.update("UPDATE sample_products SET hidden_by = 'ADMIN' WHERE sample_store_id = ?", id);
         mvc.perform(get("/api/v1/search/samples").param("q", "kulonlu")).andExpect(jsonPath(ours, hasSize(0)));

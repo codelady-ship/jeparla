@@ -58,6 +58,16 @@ export async function Catalog({
     ...parsed,
     ...(category && { category: undefined }),
     ...(madeOf && { kind: undefined, metal: undefined, material: undefined }),
+    // A bijouterie material has none of these (#701).
+    ...(madeOf?.material && {
+      fineness: undefined,
+      shape: undefined,
+      color: undefined,
+      clarity: undefined,
+      minCarat: undefined,
+      maxCarat: undefined,
+      hallmarkPhoto: undefined,
+    }),
   };
   const [t, tc, locale, real, stores, finenesses, listed, prepared] = await Promise.all([
     getTranslations("Catalog"),
@@ -86,7 +96,7 @@ export async function Catalog({
   const data: FilterData = {
     categories,
     stores: [...stores, ...prepared],
-    finenesses,
+    finenesses: madeOf?.metal ? finenesses.filter((f) => f.metal === madeOf.metal) : finenesses,
     // Without the real counts (#640) the filter is left out rather than half true.
     materials: listed ? countSampleMaterials(listed, prepared) : [],
     cities: [...new Set([...stores, ...prepared].flatMap((s) => s.city ?? []))].sort((a, b) =>
@@ -132,6 +142,7 @@ export async function Catalog({
                 data={data}
                 hideCategory={Boolean(category)}
                 hideMaterial={Boolean(madeOf)}
+                bijouterie={Boolean(madeOf?.material)}
               />
             </FilterSlot>
           )}

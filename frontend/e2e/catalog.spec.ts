@@ -175,7 +175,17 @@ test.describe("catalog filter -> product page -> WhatsApp", () => {
       .locator("xpath=following-sibling::ul[1]");
     await expect(cards.getByText("Paslanmayan polad").first()).toBeVisible();
     await expect(cards.getByText(/^(Qızıl|Gümüş) \d+/)).toHaveCount(0);
+    // No filter that could only find nothing (#701), nor one from the address.
+    const filterFields = "input[name=fineness], input[name=shape], input[name=hallmarkPhoto]";
+    await expect(page.locator("input[name=verified]")).toHaveCount(1);
+    await expect(page.locator(filterFields)).toHaveCount(0);
     await expectNoA11yViolations(page);
+    await page.goto("/az/materials/polad?fineness=585");
+    await expect(cards.getByText("Paslanmayan polad").first()).toBeVisible();
+    // A metal's page offers only its own finenesses.
+    await page.goto("/az/materials/qizil");
+    await expect(page.locator("input[name=fineness][value='585']")).toHaveCount(1);
+    await expect(page.locator("input[name=fineness][value='925']")).toHaveCount(0);
 
     allowNotFound();
     for (const slug of ["volfram", "yoxdur"])

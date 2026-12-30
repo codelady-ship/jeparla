@@ -33,7 +33,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
  * only when its declared size is at most {@value #MAX_PIXELS} pixels, images under {@value #MIN_SIDE} px on a
  * side (icons, logos, decorations) are skipped, the same image object is taken once (a logo on every page),
  * and at most {@value #MAX_IMAGES} images per file. A page without a usable embedded image (a scanned or
- * vector page) is rendered at {@value #RENDER_DPI} DPI instead. Every result is a JPEG at most
+ * vector page) is rendered at {@value #RENDER_DPI} DPI instead, unless a picture of it had to be left out. Every result is a JPEG at most
  * {@value #MAX_OUTPUT_SIDE} px on its longest side. Memory and time are limited by {@link PdfLimits}.
  */
 final class CatalogPdf {
@@ -105,8 +105,10 @@ final class CatalogPdf {
                 List<Image> images = new ArrayList<>();
                 collect(page.getResources(), seen, images, 0, limits);
                 if (images.isEmpty()) {
+                    limits.leftOut();
                     BufferedImage rendered = render(renderer, page, i);
-                    if (rendered != null) {
+                    // Without its picture, or empty, the page shows no product (#698).
+                    if (rendered != null && !limits.leftOut() && !blank(rendered)) {
                         images.add(Image.of(rendered));
                     }
                 }
@@ -169,6 +171,21 @@ final class CatalogPdf {
             return null;
         }
         return renderer.renderImageWithDPI(index, RENDER_DPI, ImageType.RGB);
+    }
+
+    /** Whether every pixel has the same colour. */
+    private static boolean blank(BufferedImage image) {
+        int[] row = new int[image.getWidth()];
+        int first = image.getRGB(0, 0);
+        for (int y = 0; y < image.getHeight(); y++) {
+            image.getRGB(0, y, row.length, 1, row, 0, row.length);
+            for (int pixel : row) {
+                if (pixel != first) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** An RGB copy at most {@link #MAX_OUTPUT_SIDE} px on its longest side (JPEG has no alpha). */
