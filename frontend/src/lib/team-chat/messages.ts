@@ -18,6 +18,13 @@ export function stoppedAt(messages: TeamMessage[]) {
   };
 }
 
+/**
+ * The message up to which everything was on the screen, or 0 while an unread answer is still above the shown messages
+ * (these are the newest ones without a gap): it must not count as read.
+ */
+export const seenUpTo = (messages: TeamMessage[], unread: number) =>
+  messages.filter((m) => m.from === "TEAM").length >= unread ? (messages.at(-1)?.seq ?? 0) : 0;
+
 /** Set once somebody wrote from this browser: only then do pages ask for unread answers. */
 export const MARKER = "jeparla-team-chat";
 export const TEXT_MAX = 2000;

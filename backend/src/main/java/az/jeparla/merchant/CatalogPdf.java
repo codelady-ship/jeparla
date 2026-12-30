@@ -33,8 +33,9 @@ import org.apache.pdfbox.text.PDFTextStripper;
  * only when its declared size is at most {@value #MAX_PIXELS} pixels, images under {@value #MIN_SIDE} px on a
  * side (icons, logos, decorations) are skipped, the same image object is taken once (a logo on every page),
  * and at most {@value #MAX_IMAGES} images per file. A page without a usable embedded image (a scanned or
- * vector page) is rendered at {@value #RENDER_DPI} DPI instead, unless a picture of it had to be left out. Every result is a JPEG at most
- * {@value #MAX_OUTPUT_SIDE} px on its longest side. Memory and time are limited by {@link PdfLimits}.
+ * vector page) is rendered at {@value #RENDER_DPI} DPI instead, unless a picture of it could not be read: such a
+ * page is skipped and counted. Every result is a JPEG at most {@value #MAX_OUTPUT_SIDE} px on its longest side.
+ * Memory and time are limited by {@link PdfLimits}.
  */
 final class CatalogPdf {
 
@@ -48,6 +49,10 @@ final class CatalogPdf {
 
     /** One photo: JPEG bytes, its size, the 1-based page and the text of that page. */
     record Photo(byte[] jpeg, int width, int height, int page, String pageText, boolean onlyOneOnPage) {
+    }
+
+    /** @param skippedPages pages that gave nothing because their picture could not be read (#709) */
+    record Found(List<Photo> photos, int skippedPages) {
     }
 
     /** A picture as it is kept: packed at once, because many decoded ones do not fit into memory. */
@@ -77,7 +82,7 @@ final class CatalogPdf {
     private CatalogPdf() {
     }
 
-    static List<Photo> photos(byte[] pdf) throws Refused {
+    static Found read(byte[] pdf) throws Refused {
         PdfLimits limits = new PdfLimits();
         try {
             limits.check(pdf);
@@ -97,6 +102,7 @@ final class CatalogPdf {
             PDFRenderer renderer = limits.renderer(document);
             Map<COSBase, Boolean> seen = new IdentityHashMap<>();
             List<Photo> photos = new ArrayList<>();
+            int skipped = 0;
             for (int i = 0; i < pages && photos.size() < MAX_IMAGES; i++) {
                 PDPage page = document.getPage(i);
                 text.setStartPage(i + 1);
@@ -108,7 +114,9 @@ final class CatalogPdf {
                     limits.leftOut();
                     BufferedImage rendered = render(renderer, page, i);
                     // Without its picture, or empty, the page shows no product (#698).
-                    if (rendered != null && !limits.leftOut() && !blank(rendered)) {
+                    if (rendered == null || limits.leftOut()) {
+                        skipped++;
+                    } else if (!blank(rendered)) {
                         images.add(Image.of(rendered));
                     }
                 }
@@ -120,7 +128,7 @@ final class CatalogPdf {
                             images.size() == 1));
                 }
             }
-            return photos;
+            return new Found(photos, skipped);
         } catch (IOException | RuntimeException e) {
             throw new Refused("merchant.pdf_invalid", e);
         }

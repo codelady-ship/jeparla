@@ -71,7 +71,7 @@ class CatalogPdfTests {
 
     @Test
     void embeddedPhotosAreTakenAndAPageWithoutOneIsRendered() throws Exception {
-        List<CatalogPdf.Photo> photos = CatalogPdf.photos(catalog(2));
+        List<CatalogPdf.Photo> photos = CatalogPdf.read(catalog(2)).photos();
         assertThat(photos).hasSize(2);
         CatalogPdf.Photo first = photos.get(0);
         assertThat(first.page()).isEqualTo(1);
@@ -125,7 +125,7 @@ class CatalogPdfTests {
 
     @Test
     void aTwentyPageCatalogGivesOneDraftPhotoPerPageWithItsSuggestions() throws Exception {
-        List<CatalogPdf.Photo> photos = CatalogPdf.photos(twentyPageCatalog());
+        List<CatalogPdf.Photo> photos = CatalogPdf.read(twentyPageCatalog()).photos();
 
         assertThat(photos).hasSize(20);
         for (int i = 0; i < 20; i++) {
@@ -164,7 +164,7 @@ class CatalogPdfTests {
         }
 
         // PDFBox has no JavaScript engine: the actions are plain data that CatalogPdf never reads.
-        List<CatalogPdf.Photo> photos = CatalogPdf.photos(withScripts);
+        List<CatalogPdf.Photo> photos = CatalogPdf.read(withScripts).photos();
         assertThat(photos).hasSize(1);
         assertThat(photos.get(0).width()).isEqualTo(600);
     }
@@ -181,15 +181,15 @@ class CatalogPdfTests {
             document.save(out);
             encrypted = out.toByteArray();
         }
-        assertThatThrownBy(() -> CatalogPdf.photos(encrypted))
+        assertThatThrownBy(() -> CatalogPdf.read(encrypted))
                 .isInstanceOf(CatalogPdf.Refused.class).hasMessage("merchant.pdf_encrypted");
     }
 
     @Test
     void tooManyPagesAndNonPdfFilesAreRefused() throws Exception {
-        assertThatThrownBy(() -> CatalogPdf.photos(catalog(CatalogPdf.MAX_PAGES + 1)))
+        assertThatThrownBy(() -> CatalogPdf.read(catalog(CatalogPdf.MAX_PAGES + 1)))
                 .isInstanceOf(CatalogPdf.Refused.class).hasMessage("merchant.pdf_pages");
-        assertThatThrownBy(() -> CatalogPdf.photos("%PDF-1.7 not really".getBytes()))
+        assertThatThrownBy(() -> CatalogPdf.read("%PDF-1.7 not really".getBytes()))
                 .isInstanceOf(CatalogPdf.Refused.class).hasMessage("merchant.pdf_invalid");
     }
 

@@ -15,7 +15,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 const SIDES = ["", "stores", "customers"] as const;
 
-/** Conversations with the team (#641), those without an answer first. */
+/** Conversations with the team (#641), those without an answer first. Their texts only when opened, audited (#707). */
 export async function TeamChats({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [{ api }, sp, t, tc] = await Promise.all([
     adminContext(),
@@ -86,13 +86,8 @@ export async function TeamChats({ searchParams }: { searchParams: Promise<Search
                   {c.status === "CLOSED" && <Badge variant="outline">{t("closed")}</Badge>}
                 </div>
                 <p className="text-sm text-muted-foreground tabular-nums">
-                  {tc("last", { at: bakuDateTime(c.lastAt) })}
-                </p>
-                <p className="line-clamp-2 break-words">
-                  {c.lastFrom === "TEAM" && (
-                    <span className="text-muted-foreground">{t("we")} </span>
-                  )}
-                  {c.lastText}
+                  {tc("last", { at: bakuDateTime(c.lastAt) })},{" "}
+                  {tc("messages", { count: c.messages })}
                 </p>
               </div>
               {/* Not prefetched: every opened conversation is written to the audit log. */}

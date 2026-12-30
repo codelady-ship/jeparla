@@ -39,7 +39,7 @@ public class AdminTeamChatController {
 
     @GetMapping
     @Operation(summary = "Conversations, unanswered ones first",
-            description = "stores=true only stores, false only customers and guests; q searches names and texts.")
+            description = "stores=true only stores, false only customers and guests; q searches names and texts and is audited.")
     public AdminTeamChatListDto list(@RequestParam(required = false) Boolean stores,
             @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {

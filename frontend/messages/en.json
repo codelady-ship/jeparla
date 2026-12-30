@@ -2528,6 +2528,7 @@
       "photosDone": "{count, plural, =0 {No draft was created.} one {# draft created.} other {# drafts created.}}",
       "pdfDone": "{count, plural, =0 {No product photo was found in the PDF.} one {# draft created from the PDF.} other {# drafts created from the PDF.}}",
       "pdfLimited": "Not all were taken because of the daily or file limit.",
+      "pdfSkipped": "{count, plural, one {The picture on # page could not be read, so it gave no draft.} other {The pictures on # pages could not be read, so they gave no drafts.}} Upload the photos of those pieces separately.",
       "draftsListTitle": "Drafts",
       "draftsListIntro": "Only you see drafts. Add the photo and details in the product form and save it, then delete the draft.",
       "photoTooSmall": "The photo is too small ({width} x {height} pixels) and cannot be added to a product. Take a new, larger photo of the item; at least 600 x 300 pixels are needed.",
@@ -3404,7 +3405,8 @@
       "TEAM_CHAT_ANSWERED": "Answered in a team chat",
       "TEAM_CHAT_CLOSED": "Team chat closed",
       "TEAM_CHAT_REOPENED": "Team chat opened again",
-      "TEAM_CHAT_DELETED": "Team chat deleted"
+      "TEAM_CHAT_DELETED": "Team chat deleted",
+      "TEAM_CHAT_SEARCHED": "Team chats searched"
     },
     "catalog": {
       "title": "Catalog",
@@ -3696,7 +3698,8 @@
       "TEAM_CHAT_ANSWERED": "The team answered a chat",
       "TEAM_CHAT_CLOSED": "Chat with the team was closed",
       "TEAM_CHAT_REOPENED": "Chat with the team was opened again",
-      "TEAM_CHAT_DELETED": "Chat with the team was deleted"
+      "TEAM_CHAT_DELETED": "Chat with the team was deleted",
+      "TEAM_CHAT_SEARCHED": "Chats with the team were searched"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -4160,7 +4163,6 @@
         "empty": "Nobody has written yet.",
         "unanswered": "Waiting for an answer",
         "closed": "Closed",
-        "we": "We:",
         "open": "Open",
         "openNamed": "{name}: open the chat",
         "unconfirmed": "(contact not confirmed)",
@@ -5023,8 +5025,9 @@
       "answered": "If you have another question, write it below.",
       "closed": "The team closed this chat. It opens again when you write."
     },
+    "guestToo": "Somebody also wrote from this browser without an account. {count, plural, =0 {} one {There is # unread answer there. } other {There are # unread answers there. }}To see that chat, sign out and open this page again.",
     "guest": {
-      "text": "Give your name and one way to reach you. You will see the answer in this browser.",
+      "text": "Give your name and one way to reach you. You will see the answer in this browser while you are signed out.",
       "name": "Your name",
       "contact": "Phone or email",
       "message": "Your message",

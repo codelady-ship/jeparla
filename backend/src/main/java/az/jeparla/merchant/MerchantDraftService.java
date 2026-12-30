@@ -182,14 +182,15 @@ public class MerchantDraftService {
         if (bytes.length < PDF_MAGIC.length || !startsWith(bytes, PDF_MAGIC)) {
             throw invalid("merchant.pdf_invalid", "key");
         }
-        List<CatalogPdf.Photo> photos = PdfLimits.alone(() -> {
+        CatalogPdf.Found found = PdfLimits.alone(() -> {
             try {
-                return CatalogPdf.photos(bytes);
+                return CatalogPdf.read(bytes);
             } catch (CatalogPdf.Refused e) {
                 ApiException error = invalid(e.code(), "key");
                 throw e.code().equals("merchant.pdf_pages") ? error.withArgs(CatalogPdf.MAX_PAGES) : error;
             }
         });
+        List<CatalogPdf.Photo> photos = found.photos();
         long room = DAILY_DRAFTS - tx.execute(status -> drafts.countByStoreIdAndCreatedAtAfter(storeId,
                 clock.instant().minus(DAY)));
         boolean limited = photos.size() >= CatalogPdf.MAX_IMAGES || photos.size() > room;
@@ -202,8 +203,9 @@ public class MerchantDraftService {
                     "image/jpeg", photo.width(), photo.height(), photo.page(), suggestions, now)));
         }
         tx.executeWithoutResult(status -> audit.record("CATALOG_PDF_IMPORTED", AuditTargetType.STORE, storeId,
-                "catalog PDF", null, "{\"drafts\":" + created.size() + ",\"limited\":" + limited + "}"));
-        return new PdfResultDto(created, limited);
+                "catalog PDF", null, "{\"drafts\":" + created.size() + ",\"limited\":" + limited
+                        + ",\"skippedPages\":" + found.skippedPages() + "}"));
+        return new PdfResultDto(created, limited, found.skippedPages());
     }
 
     /**

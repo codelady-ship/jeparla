@@ -14,7 +14,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** The SQL of the team chat (#641, V109). Every statement about messages names the conversation. */
+/** The SQL of the team chat (#641, V113). Every statement about messages names the conversation. */
 @Repository
 public class TeamChatStore {
 
@@ -31,7 +31,7 @@ public class TeamChatStore {
                        AS writer,
                    coalesce(s.name, u.display_name, c.guest_name) AS name,
                    coalesce(s.whatsapp, u.phone, u.email, c.guest_contact) AS contact,
-                   l.text AS last_text, l.sender AS last_from,
+                   l.sender AS last_from,
                    (SELECT count(*) FROM team_messages n WHERE n.chat_id = c.id) AS messages
             """;
 
@@ -42,7 +42,7 @@ public class TeamChatStore {
             """;
 
     private static final String LAST = """
-            JOIN LATERAL (SELECT t.text, t.sender FROM team_messages t WHERE t.chat_id = c.id
+            JOIN LATERAL (SELECT t.sender FROM team_messages t WHERE t.chat_id = c.id
                           ORDER BY t.id DESC LIMIT 1) l ON TRUE
             """;
 
@@ -89,6 +89,32 @@ public class TeamChatStore {
                 """, Long.class, hash, name, contact, Timestamp.from(now));
     }
 
+    /**
+     * The conversation a guest started since {@code since} with this very message, whose answer was lost: the id is
+     * random and only the browser that made it knows it. Two such requests at once wait for each other.
+     */
+    public Optional<Long> startedWith(UUID clientId, Instant since) {
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "team-chat:" + clientId);
+        return jdbc.queryForList("""
+                SELECT c.id FROM team_chats c JOIN team_messages m ON m.chat_id = c.id
+                WHERE c.user_id IS NULL AND c.created_at > ? AND m.client_id = ? AND m.sender = 'WRITER'
+                ORDER BY c.id LIMIT 1
+                """, Long.class, Timestamp.from(since), clientId).stream().findFirst();
+    }
+
+    /** A new key for the guest, with the name and contact as typed the last time; the old key opens nothing. */
+    public void startAgain(long chatId, String hash, String name, String contact) {
+        jdbc.update("UPDATE team_chats SET guest_hash = ?, guest_name = ?, guest_contact = ? WHERE id = ?", hash, name,
+                contact, chatId);
+    }
+
+    /** Whether the conversation has a message with this id and another text. */
+    public boolean saysOtherwise(long chatId, UUID clientId, String text) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM team_messages WHERE chat_id = ? AND client_id = ? AND text <> ?", Integer.class,
+                chatId, clientId, text) > 0;
+    }
+
     /** False when the conversation has a message with this id. */
     public boolean add(long chatId, UUID clientId, TeamChatSender sender, String text, String productSlug, Long adminId,
             Instant now) {
@@ -107,8 +133,13 @@ public class TeamChatStore {
                 sender == TeamChatSender.WRITER, Timestamp.from(now), chatId);
     }
 
+    /** A closed conversation waits for nobody; opened again it waits when the writer still has the last word. */
     public void setStatus(long chatId, TeamChatStatus status) {
-        jdbc.update("UPDATE team_chats SET status = ?, waiting = FALSE WHERE id = ?", status.name(), chatId);
+        jdbc.update("""
+                UPDATE team_chats SET status = ?, waiting = ? AND coalesce((SELECT m.sender = 'WRITER'
+                    FROM team_messages m WHERE m.chat_id = team_chats.id ORDER BY m.id DESC LIMIT 1), FALSE)
+                WHERE id = ?
+                """, status.name(), status == TeamChatStatus.OPEN, chatId);
     }
 
     public void delete(long chatId) {
@@ -136,10 +167,19 @@ public class TeamChatStore {
                 Timestamp.class, chatId)).map(Timestamp::toInstant);
     }
 
-    /** The newest {@code limit} messages since {@code from}, newest first. */
-    public List<TeamMessageDto> since(long chatId, Instant from, int limit) {
-        return jdbc.query(MESSAGE + "WHERE m.chat_id = ? AND m.created_at >= ? ORDER BY m.id DESC LIMIT ?",
-                TeamChatStore::message, chatId, Timestamp.from(from), limit);
+    /**
+     * The newest {@code limit} messages, newest first, without a gap: those since {@code from}, and before them as far
+     * back as the first answer the writer has not seen and the writer's own last message (#706).
+     */
+    public List<TeamMessageDto> latest(Chat chat, Instant from, int limit) {
+        return jdbc.query(MESSAGE + """
+                WHERE m.chat_id = ? AND m.id >= least(
+                    (SELECT min(id) FROM team_messages WHERE chat_id = ? AND created_at >= ?),
+                    (SELECT min(id) FROM team_messages WHERE chat_id = ? AND sender = 'TEAM' AND id > ?),
+                    (SELECT max(id) FROM team_messages WHERE chat_id = ? AND sender = 'WRITER'))
+                ORDER BY m.id DESC LIMIT ?
+                """, TeamChatStore::message, chat.id(), chat.id(), Timestamp.from(from), chat.id(), chat.writerRead(),
+                chat.id(), limit);
     }
 
     /** The {@code limit} messages before {@code seq}, newest first. */
@@ -197,7 +237,7 @@ public class TeamChatStore {
         return new AdminTeamChatDto(row.getLong("id"), TeamChatWriter.valueOf(row.getString("writer")),
                 row.getString("name"), row.getString("contact"), row.getObject("store_id", Long.class),
                 TeamChatStatus.valueOf(row.getString("status")), row.getBoolean("waiting"),
-                row.getTimestamp("last_at").toInstant(), row.getString("last_text"),
+                row.getTimestamp("last_at").toInstant(),
                 TeamChatSender.valueOf(row.getString("last_from")), row.getLong("messages"));
     }
 }
