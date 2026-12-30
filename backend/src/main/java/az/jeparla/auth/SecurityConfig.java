@@ -93,6 +93,8 @@ public class SecurityConfig {
             // Sample store pages (#646): requests from the page and the start of a take-over link.
             AccessRule.of(HttpMethod.POST, Access.PUBLIC, "/api/v1/sample-stores/{slug}/requests",
                     "/api/v1/sample-stores/invite"),
+            // The own conversation with the team (#641): of the token, or of a guest's unguessable key. No ids in it.
+            AccessRule.anyMethod(Access.PUBLIC, "/api/v1/team-chat", "/api/v1/team-chat/**"),
             // The public catalog, listed path by path: a new private GET is never public by accident.
             AccessRule.of(HttpMethod.GET, Access.PUBLIC,
                     "/api/v1/products", "/api/v1/products/**", "/api/v1/variants",

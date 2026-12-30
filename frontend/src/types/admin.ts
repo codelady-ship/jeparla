@@ -236,7 +236,8 @@ export type AuditTarget =
   | "CATALOG"
   | "PRICE"
   | "REPORT"
-  | "SAMPLE_STORE";
+  | "SAMPLE_STORE"
+  | "TEAM_CHAT";
 
 export type AuditEntry = {
   id: number;

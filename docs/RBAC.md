@@ -91,6 +91,10 @@ gizli məlumat açmır; issue #34-ün "ikinci istifadəçi" testi 403 gözləyir
   Bütün yazışmaları (`/api/v1/admin/chats/**`) yalnız `ADMIN` oxuyur, heç nə dəyişə bilmir, hər açılış `CHAT_VIEWED` kimi
   audit jurnalına yazılır. Uzun nömrələr gizlədilir, şifrə olan qeydiyyat yazışması serverə göndərilmir. Test:
   `ChatApiTests`.
+- Jeparla komandası ilə yazışma (V109, #641): `/api/v1/team-chat/**` yalnız öz söhbətini verir; sahib access token-dən,
+  qonaq üçün isə saytın HttpOnly cookie-də saxladığı 256 bitlik təsadüfi açardan tapılır (bazada yalnız heşi var), sorğuda
+  id yoxdur. `/api/v1/admin/team-chats/**` yalnız `ADMIN` üçündür; oxumaq, cavab, bağlamaq və silmək audit jurnalındadır.
+  Şifrə, kod və kart nömrəsinə oxşayan yazılar saxlanılmazdan əvvəl ulduzla əvəz olunur.
 - Admin bildirişləri (#633, `AdminNotices`): hər aktiv admin öz sətrini alır və yalnız özü üçün oxunmuş edir
   (`/api/v1/notifications/**` yalnız token sahibinindir, başqasınınkı `404`). Test: `AdminNoticesApiTests`.
 - Məhsulu yoxlamaya yalnız `APPROVED` mağaza və `VERIFIED` satıcı göndərir (`409 merchant.seller_not_verified`);

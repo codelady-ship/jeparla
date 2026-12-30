@@ -717,7 +717,8 @@
       "text": "Choose, and a ready message opens in WhatsApp. You do not have to answer everything.",
       "sizeGuide": "How do I find my size?",
       "send": "Open in WhatsApp"
-    }
+    },
+    "teamChat": "Write to Jeparla"
   },
   "Stores": {
     "title": "Stores",
@@ -1684,7 +1685,8 @@
       "share": "Share",
       "posts": "Posts",
       "interest": "Interest",
-      "promo": "Promo codes"
+      "promo": "Promo codes",
+      "jeparla": "Write to Jeparla"
     },
     "demoNote": "Demo mode: statistics are sample data and changes are not saved on the server. Drafts stay in this browser.",
     "status": {
@@ -3379,7 +3381,8 @@
       "PRICE": "Metal price",
       "REPORT": "Complaint",
       "DOCUMENT": "Document",
-      "SAMPLE_STORE": "Sample store"
+      "SAMPLE_STORE": "Sample store",
+      "TEAM_CHAT": "Team chat"
     },
     "auditAction": {
       "approve": "Approved",
@@ -3396,7 +3399,12 @@
       "dismiss": "Dismissed",
       "accept": "Price applied",
       "discard": "Price discarded",
-      "override": "Price set by hand"
+      "override": "Price set by hand",
+      "TEAM_CHAT_VIEWED": "Team chat read",
+      "TEAM_CHAT_ANSWERED": "Answered in a team chat",
+      "TEAM_CHAT_CLOSED": "Team chat closed",
+      "TEAM_CHAT_REOPENED": "Team chat opened again",
+      "TEAM_CHAT_DELETED": "Team chat deleted"
     },
     "catalog": {
       "title": "Catalog",
@@ -3683,7 +3691,12 @@
       "SAMPLE_LINK_REVOKED": "Link of a sample page revoked",
       "SAMPLE_REQUEST_CLOSED": "Request about a sample page closed",
       "SAMPLE_STORE_CLAIMED": "A store took over its sample page",
-      "CHAT_VIEWED": "Chat was read"
+      "CHAT_VIEWED": "Chat was read",
+      "TEAM_CHAT_VIEWED": "Chat with the team was read",
+      "TEAM_CHAT_ANSWERED": "The team answered a chat",
+      "TEAM_CHAT_CLOSED": "Chat with the team was closed",
+      "TEAM_CHAT_REOPENED": "Chat with the team was opened again",
+      "TEAM_CHAT_DELETED": "Chat with the team was deleted"
     },
     "suspensions": {
       "title": "Suspension requests",
@@ -4105,7 +4118,7 @@
     },
     "chats": {
       "title": "Chats",
-      "intro": "Sellers who add products by chat. Every chat you open is written to the audit log.",
+      "intro": "People who write to us, and sellers who add products by chat. Every chat you open is written to the audit log.",
       "stores": "Stores",
       "search": "Store, seller or a word they wrote",
       "find": "Search",
@@ -4125,7 +4138,42 @@
       "page": "Page {page} / {total}",
       "prev": "Previous",
       "next": "Next",
-      "pick": "Choose a conversation on the left to read it."
+      "pick": "Choose a conversation on the left to read it.",
+      "tabs": "Kinds of chats",
+      "productsTab": "Product chats",
+      "team": {
+        "tab": "Wrote to us",
+        "title": "Wrote to us",
+        "waiting": "{count, plural, =0 {Nobody is waiting for an answer.} one {# chat is waiting for an answer.} other {# chats are waiting for an answer.}}",
+        "filter": "Who wrote",
+        "from": {
+          "all": "All",
+          "stores": "Stores",
+          "customers": "Customers"
+        },
+        "writer": {
+          "STORE": "Store",
+          "CUSTOMER": "Customer",
+          "GUEST": "Guest"
+        },
+        "search": "Name or a word written",
+        "empty": "Nobody has written yet.",
+        "unanswered": "Waiting for an answer",
+        "closed": "Closed",
+        "we": "We:",
+        "open": "Open",
+        "openNamed": "{name}: open the chat",
+        "unconfirmed": "(contact not confirmed)",
+        "answer": "Answer",
+        "hint": "The answer appears on the writer's page, and they get a notification on the site.",
+        "hintGuest": "A guest sees the answer only in the browser they wrote from. If it matters, also use the contact above.",
+        "send": "Send the answer",
+        "close": "Close the chat",
+        "reopen": "Open again",
+        "delete": "Delete",
+        "deleteTitle": "Delete this chat?",
+        "deleteText": "All messages will be deleted for good. Do this when the writer asks for it."
+      }
     }
   },
   "MetalPrices": {
@@ -4946,5 +4994,42 @@
     },
     "sourceOwn": "The store has not confirmed this page yet.",
     "priceOwn": "Check the price with the store."
+  },
+  "TeamChat": {
+    "title": "Jeparla team",
+    "description": "Write to the Jeparla team: questions about the site, your account or your store.",
+    "write": "Write to us",
+    "unread": "Unread answers",
+    "contactText": "Ask about the site, your account or your store here. The answer will appear in the same chat.",
+    "back": "Back",
+    "log": "Chat with the Jeparla team",
+    "you": "You",
+    "team": "Jeparla team",
+    "intro": "You are writing to the Jeparla team, and a member of the team answers. For the price, size or delivery of a piece, write to the store with the WhatsApp button on the product page. Do not send passwords, SMS codes or card numbers.",
+    "older": "Earlier messages",
+    "loading": "Opening the chat",
+    "reload": "Try again",
+    "sent": "Sent",
+    "sending": "Sending",
+    "again": "Send again",
+    "received": "Automatic notice: your message reached the team. The answer will appear on this page.",
+    "aboutProduct": "Product: {name}",
+    "removeProduct": "Remove the product",
+    "stop": {
+      "title": "This is where we stopped",
+      "mine": "Your last message:",
+      "team": "The team's last answer:",
+      "waits": "There is no answer yet.",
+      "answered": "If you have another question, write it below.",
+      "closed": "The team closed this chat. It opens again when you write."
+    },
+    "guest": {
+      "text": "Give your name and one way to reach you. You will see the answer in this browser.",
+      "name": "Your name",
+      "contact": "Phone or email",
+      "message": "Your message",
+      "send": "Send",
+      "required": "Fill in this field."
+    }
   }
 }

@@ -35,7 +35,11 @@ export function SiteHeader() {
       </a>
       <div className="container-page flex h-16 items-center gap-1 min-[22.5rem]:gap-2">
         <MobileNav
-          items={[...items, { href: "/cart", label: t("Nav.cart") }]}
+          items={[
+            ...items,
+            { href: "/cart", label: t("Nav.cart") },
+            { href: "/contact/chat", label: t("TeamChat.write") },
+          ]}
           groups={groups}
           labels={{
             menu: t("Nav.menu"),

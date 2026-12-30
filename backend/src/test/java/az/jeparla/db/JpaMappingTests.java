@@ -47,6 +47,7 @@ class JpaMappingTests {
             "promo_used_phones",
             "store_try_on_models", "store_news_queue", "sample_stores", "sample_products", "sample_images",
             "sample_requests", "sample_videos", "sample_file_deletions", "chat_messages", "chat_states",
+            "team_chats", "team_messages",
             "contact_prompts", "contact_prompt_options", "contact_answer_clicks", "store_replies");
 
     @Autowired
@@ -80,7 +81,8 @@ class JpaMappingTests {
                   AND table_name NOT IN ('flyway_schema_history', 'shedlock')
                 """, String.class);
         // shedlock (V12) is the job lock table of ShedLock, used through JDBC only (no entity).
-        assertThat(tables).hasSize(81); // +the 4 of V115, +holidays (V114), +promo_used_phones (V110), +sample_file_deletions (V111)
+        // +promo_used_phones (V110), +sample_file_deletions (V111), +team_* (V113), +holidays (V114), +the 4 of V115
+        assertThat(tables).hasSize(83);
         assertThat(tables).containsAll(JDBC_ONLY);
         assertThat(mapped).containsExactlyInAnyOrderElementsOf(
                 tables.stream().filter(table -> !JDBC_ONLY.contains(table)).toList());

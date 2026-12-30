@@ -10,6 +10,7 @@ const texts = {
     "Mağaza qaytarılan məhsulu düzəldib yenidən göndərib.",
   ],
   document: ["Yeni sənəd", "Mağazanın sənədi yoxlanılmağı gözləyir."],
+  team: ["Bizə yazıb", "Mağaza Jeparla komandasına yazıb və cavab gözləyir."],
   store: ["Yeni mağaza müraciəti", "Mağaza təsdiq gözləyir."],
 };
 
@@ -37,6 +38,7 @@ export function demoNotices(): Page<Notification> {
     ...rest,
   });
   const content = [
+    row(6, "ADMIN_TEAM_CHAT", texts.team, "/admin/chats/team/1", 0.5, { count: 2 }),
     row(5, "ADMIN_PRODUCTS_SENT", texts.products, "/admin/products", 1, { count: 4 }),
     row(4, "ADMIN_CHAT_WRITTEN", texts.chat, `/admin/chats/${DEMO_STORE.id}`, 3, { handled: null }),
     row(3, "ADMIN_PRODUCTS_RESENT", texts.resent, "/admin/products", 6),
