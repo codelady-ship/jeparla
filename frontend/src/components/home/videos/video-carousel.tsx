@@ -264,7 +264,8 @@ export function VideoCarousel({ videos }: { videos: ChannelVideo[] }) {
           >
             <ChevronLeft aria-hidden className="size-5" />
           </button>
-          <ul className="flex flex-wrap justify-center">
+          {/* On a phone the dots wrap; rows that touch share the pixel between them. */}
+          <ul className="flex flex-wrap justify-center gap-y-1">
             {videos.map((v, i) => (
               <li key={v.id}>
                 <button
