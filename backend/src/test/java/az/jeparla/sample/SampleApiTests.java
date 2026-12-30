@@ -413,6 +413,7 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.products[0].price.amount").value("185.00"))
                 .andExpect(jsonPath("$.products[1].name.az").value("Hamar üzük"))
                 .andExpect(jsonPath("$.products[1].fineness").value(585))
+                .andExpect(jsonPath("$.products[1].categorySlug").isEmpty())
                 .andExpect(jsonPath("$.products[1].weightGrams").isEmpty())
                 .andExpect(jsonPath("$.products[1].image").isEmpty())
                 .andExpect(jsonPath("$.products[1].ownPhoto").value(false));
@@ -424,7 +425,24 @@ class SampleApiTests extends MerchantApiTestBase {
         mvc.perform(json(post("/api/v1/merchant/stores"), claimJson(token)).with(merchant(owner)))
                 .andExpect(status().isCreated());
         mvc.perform(get("/api/v1/merchant/drafts").with(merchant(owner)))
-                .andExpect(jsonPath("$[*].suggestedName", hasItem("Hamar üzük")));
+                .andExpect(jsonPath("$[*].suggestedName", hasItem("Hamar üzük")))
+                .andExpect(jsonPath("$[*].pageText", hasItem("Hamar üzük\nKateqoriya: uzukler\nMetal: Qızıl 585")));
+    }
+
+    /** #738: the photo of an import that was undone does not stay with a product that waits for one. */
+    @Test
+    void anUndoneImportTakesItsPhotoFromAWaitingProduct() throws Exception {
+        String bare = packageJson(false, "").strip().replaceAll("\"images\": \\[.*", Matcher.quoteReplacement(
+                "\"images\": []}], \"waiting\": [\"01\"]}]}"));
+        runImport(bare);
+        upload(runImport(packageJson(false, "")));
+        long id = sampleId();
+        assertThat(storage.publicKeys("samples/" + id + "/")).hasSize(2);
+        runImport(bare.replace("\"dryRun\"", "\"undo\": true, \"dryRun\""));
+        assertThat(storage.publicKeys("samples/" + id + "/")).isEmpty();
+        mvc.perform(json(post(ADMIN + "/intake/match"), "{\"slug\": \"" + slug + "\"}").with(admin()))
+                .andExpect(jsonPath("$.page.waiting", contains("01")))
+                .andExpect(jsonPath("$.page.products[0].images", hasSize(0)));
     }
 
     /** Better photos of a page that is already on the site: the page and its take-over link stay as they are. */

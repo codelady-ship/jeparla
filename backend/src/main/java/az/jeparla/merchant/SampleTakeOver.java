@@ -17,8 +17,10 @@ import az.jeparla.store.StoreRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,9 +45,11 @@ class SampleTakeOver {
     private final ProductDraftRepository drafts;
     private final IntakeService intake;
     private final AuditService audit;
+    private final MessageSource messages;
 
     SampleTakeOver(SampleLinks links, SampleStores samples, SampleService sampleService, StoreRepository stores,
-            ProductDraftRepository drafts, IntakeService intake, AuditService audit) {
+            ProductDraftRepository drafts, IntakeService intake, AuditService audit,
+            MessageSource messages) {
         this.links = links;
         this.samples = samples;
         this.sampleService = sampleService;
@@ -53,6 +57,7 @@ class SampleTakeOver {
         this.drafts = drafts;
         this.intake = intake;
         this.audit = audit;
+        this.messages = messages;
     }
 
     /**
@@ -86,7 +91,7 @@ class SampleTakeOver {
                 .collect(Collectors.groupingBy(ImageRow::productId));
         for (ProductRow product : samples.products(page.id())) {
             // One draft per product: the chat makes a product of each.
-            DraftSuggestions values = MerchantDraftService.suggestions(text(product.data()));
+            DraftSuggestions values = MerchantDraftService.suggestions(text(product));
             if (samples.draftOf(product.id(), store.getId()).isPresent()) {
                 continue;
             }
@@ -106,11 +111,22 @@ class SampleTakeOver {
         sampleService.tellAdmins(NotificationKind.SAMPLE_STORE_CLAIMED, page.data().name());
     }
 
-    /** The product as a seller would write it to the chat; the values nobody knows are simply not there. */
-    static String text(ProductData d) {
+    /**
+     * The product as a seller would write it to the chat; the values nobody knows are simply not there. The chat knows
+     * the text by its second line and takes the category, metal and material from their lines only (#737).
+     */
+    String text(ProductRow product) {
+        ProductData d = product.data();
         StringBuilder text = new StringBuilder(d.nameAz());
+        if (product.categorySlug() != null) {
+            text.append("\nKateqoriya: ").append(product.categorySlug());
+        }
+        if (d.material() != null) {
+            text.append("\nMaterial: ").append(messages.getMessage("import.material." + d.material(), null,
+                    Locale.of("az")).split("\\|")[0]);
+        }
         if (d.metal() != null) {
-            text.append('\n').append(METALS.get(d.metal()));
+            text.append("\nMetal: ").append(METALS.get(d.metal()));
             if (d.fineness() != null) {
                 text.append(' ').append(d.fineness());
             }

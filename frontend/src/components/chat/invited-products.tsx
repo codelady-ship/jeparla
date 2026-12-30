@@ -17,6 +17,7 @@ export function missingOf(p: InvitedProduct, kind: SellerKind) {
   const fashion = p.material !== null || (kind === "FASHION" && !p.metal);
   return [
     ...(p.ownPhoto ? [] : (["photo"] as const)),
+    ...(p.categorySlug ? [] : (["category"] as const)),
     ...(p.metal || p.material ? [] : [fashion ? ("material" as const) : ("metal" as const)]),
     ...(fashion || p.fineness ? [] : (["fineness"] as const)),
     ...(fashion || p.weightGrams ? [] : (["weight"] as const)),
