@@ -7,7 +7,7 @@ import { cart, cartMirror, writeCartPrices } from "@/lib/cart/cart";
 import { tellSignedOut } from "./tabs";
 import { syncCart } from "@/lib/cart/sync";
 import { favoritesMirror } from "@/lib/saved/account";
-import { syncFavorites } from "@/lib/saved/account-sync";
+import { stopSyncs, syncFavorites } from "@/lib/saved/account-sync";
 import { favorites } from "@/lib/saved-list";
 import { writeSavedPrices } from "@/lib/saved-prices";
 import { clearSeen } from "@/lib/price-seen";
@@ -71,6 +71,7 @@ function clearLists() {
  * whole list is merged once, like a guest's, and nothing is deleted from the account (#547).
  */
 function forgetAccountLists() {
+  stopSyncs();
   favoritesMirror.forget();
   cartMirror.forget();
 }

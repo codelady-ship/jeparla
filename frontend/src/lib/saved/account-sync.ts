@@ -42,6 +42,28 @@ export function mergeAccount(
   return { ids, prices };
 }
 
+let session = new AbortController();
+
+/** At sign-in and sign-out: a sync still on its way belongs to the last account, so its answer is not used. */
+export function stopSyncs(): void {
+  session.abort();
+  session = new AbortController();
+}
+
+/** One sync of a list at a time; one that was stopped does not hold up the next account's. */
+export function oneAtATime(sync: () => Promise<void>): () => Promise<void> {
+  let running: { done: Promise<void>; signal: AbortSignal } | null = null;
+  return () => {
+    if (!signedIn()) return Promise.resolve();
+    if (running && !running.signal.aborted) return running.done;
+    const mine = { done: sync(), signal: session.signal };
+    running = mine;
+    return mine.done.finally(() => {
+      if (running === mine) running = null;
+    });
+  };
+}
+
 /** The import endpoint takes at most this many ids per call. */
 const CHUNK = 100;
 
@@ -67,6 +89,7 @@ export async function syncList({
   /** The account's answer, newest first; null when it holds no list. */
   toRows: (answer: unknown) => AccountFavorite[] | null;
 }): Promise<void> {
+  const { signal } = session;
   try {
     // Removals the account has not confirmed go first, or it would hand the items back.
     await Promise.all(mirror.read().removed.map((id) => mirror.push(id, false)));
@@ -81,14 +104,15 @@ export async function syncList({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(importBody(unsent.slice(i, i + CHUNK), readPrices())),
+        signal,
       });
       if (!res.ok) return;
       rows = toRows(await res.json());
       if (!rows) return;
     }
 
-    // Signed out meanwhile: this browser has let go of the lists (#463).
-    if (!signedIn()) return;
+    // Signed out meanwhile: this browser has let go of the lists (#463), also when somebody else is signed in now.
+    if (signal.aborted || !signedIn()) return;
 
     // The buyer may have changed the list while the calls ran: those changes stay.
     const now = list.get();
@@ -119,26 +143,20 @@ export async function syncList({
   }
 }
 
-let running: Promise<void> | null = null;
-
 /**
  * Syncs the favourites with their saved prices (the backend keeps the first saved price).
  * Called after sign-in and when a signed-in buyer opens /favorites.
  */
-export function syncFavorites(): Promise<void> {
-  if (!signedIn()) return Promise.resolve();
-  running ??= syncList({
+export const syncFavorites = oneAtATime(() =>
+  syncList({
     path: "/api/favorites",
     list: favorites,
     mirror: favoritesMirror,
     readPrices: readSavedPrices,
     writePrices: writeSavedPrices,
     toRows: (answer) => (Array.isArray(answer) ? (answer as AccountFavorite[]) : null),
-  }).finally(() => {
-    running = null;
-  });
-  return running;
-}
+  }),
+);
 
 /** Products no longer on sale leave this browser only: an account shows them again if they return. */
 export function dropFavorites(ids: readonly number[]): void {

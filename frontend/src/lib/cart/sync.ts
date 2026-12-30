@@ -1,5 +1,4 @@
-import { signedIn } from "@/lib/saved/account";
-import { mergeAccount, syncList } from "@/lib/saved/account-sync";
+import { mergeAccount, oneAtATime, syncList } from "@/lib/saved/account-sync";
 import type { SavedPrice } from "@/lib/saved-prices";
 import { cartMirror, readCartPrices, writeCartPrices, type AccountCartItem } from "./cart";
 import { cart } from "./list";
@@ -20,15 +19,12 @@ export function mergeCart(rows: readonly AccountCartItem[], local: Record<string
   return mergeAccount(rows.map(toFavoriteRow), local);
 }
 
-let running: Promise<void> | null = null;
-
 /**
  * Syncs the cart with the prices of the moment each item was added (the backend keeps the first
  * price). Called after sign-in and when a signed-in buyer opens /cart; see syncList.
  */
-export function syncCart(): Promise<void> {
-  if (!signedIn()) return Promise.resolve();
-  running ??= syncList({
+export const syncCart = oneAtATime(() =>
+  syncList({
     path: "/api/cart",
     list: cart,
     mirror: cartMirror,
@@ -36,8 +32,5 @@ export function syncCart(): Promise<void> {
     writePrices: writeCartPrices,
     toRows: (answer) =>
       Array.isArray(answer) ? (answer as AccountCartItem[]).map(toFavoriteRow) : null,
-  }).finally(() => {
-    running = null;
-  });
-  return running;
-}
+  }),
+);
