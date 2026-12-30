@@ -350,6 +350,20 @@ API token. `deploy/.env`-də `COMPOSE_PROFILES=` (boş) və `.env.example`-dakı
 | API `unhealthy` | `docker compose -f deploy/docker-compose.prod.yml logs --tail 200 api` |
 | Yaddaş azdır | `docker stats --no-stream`; limitlər compose faylında `mem_limit` |
 
+### Kataloq PDF-i oxuyan proses (#695)
+
+Hər PDF API konteynerinin içində ayrıca Java prosesində oxunur (`PdfProcess`, `-Xmx768m`, 55 saniyə, eyni anda bir
+fayl). Yaddaşı və ya vaxtı bitsə yalnız o proses dayanır, göndərən "PDF oxunmadı" cavabını görür.
+
+Serverdə ölçmə (2026-12-30, canlı image, ayrıca konteyner), prosesin ən çox tutduğu yaddaş:
+
+| Fayl | Yaddaş | Müddət |
+|---|---|---|
+| 30 səhifə, 30 şəkil 2400x3000, 18 MB | 850 MB | 14 s |
+| 1 səhifə, 1 şəkil 7600x5200, 4 MB | 722 MB | 3 s |
+
+API özü həmin gün 916 MB tuturdu, konteynerin həddi 3 GB-dır, VM-də 8.8 GB boş idi. Pullu resurs lazım deyil.
+
 ## 16. v1 qəbul nəticələri (#47, #62)
 
 | Tarix | Yoxlama | Nəticə |
