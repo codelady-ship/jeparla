@@ -23,9 +23,11 @@ export const kindOf = (f: File) =>
 
 /** Folders that hold what was put aside. */
 const ASIDE = /^[_.]|qebul[-_ ]?olunma|rejected|^old$|kohne/u;
+/** Folders named after what is in them. */
+const KIND =
+  /^(?:s(?:h)?ekil|image|img|photo|foto|video|ai(?!\p{L})|kataloq|catalog|yukleme|orijinal|original|studi|model|mehsul|product)/u;
 /** Folders that are parts of one store, not stores. */
-const PART =
-  /^(?:s(?:h)?ekil|image|img|photo|foto|video|ai(?!\p{L})|kataloq|catalog|yukleme|orijinal|original|studi|model|mehsul|product|\d{1,3}$)/u;
+const PART = { test: (name: string) => KIND.test(name) || /^\d{1,3}$/.test(name) };
 
 export type FolderPart = { name: string; files: File[] };
 
@@ -80,7 +82,11 @@ export function spotOf(path: string) {
     )
     .replace(/^[\s-]+|[\s-]+$/g, "");
   // In a folder of its own ("02/1.jpg") the folder is the product, and the file's number only its place (#684).
-  const own = /^\d{1,3}$/.test(folder) ? folder : null;
+  // "02/foto/1.jpg" too (#702), but not when the chosen folder itself, the store, has a number for a name.
+  let at = parts.length - 1;
+  while (at > 1 && KIND.test(fold(parts[at]))) at--;
+  const product = fold(parts[at] ?? "");
+  const own = /^\d{1,3}$/.test(product) ? product : null;
   const number = (own && NUMBER.exec(own)?.[1]) ?? NUMBER.exec(core)?.[1] ?? own;
   return {
     key: number ? number.padStart(2, "0") : core || words,

@@ -325,6 +325,13 @@ describe("photos in numbered folders (#684)", () => {
     ["gul/01-model.jpg", "01"],
     ["gul/585/3.jpg", "03"],
     ["gul/02/1.txt", "02"],
+    // A folder of a kind inside the product's own (#702).
+    ["gul/01/foto/1.jpg", "01"],
+    ["gul/02/foto/1.jpg", "02"],
+    ["gul/02/foto/2.jpg", "02"],
+    ["gul/02/ai/model/1.jpg", "02"],
+    ["gul/585/1.jpg", "01"],
+    ["12/foto/3.jpg", "03"],
   ])("%s is of %s", (path, key) => {
     expect(spotOf(path)).toMatchObject({ key, numbered: true });
   });

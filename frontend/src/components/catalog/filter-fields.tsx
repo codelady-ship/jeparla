@@ -122,6 +122,7 @@ export function FilterFields({
   data,
   hideCategory = false,
   hideMaterial = false,
+  bijouterie = false,
 }: {
   /** Prefix for element ids. */
   id: string;
@@ -131,6 +132,8 @@ export function FilterFields({
   hideCategory?: boolean;
   /** The page of one metal or material fixes what the pieces are made of (#640). */
   hideMaterial?: boolean;
+  /** The page of a bijouterie material: such pieces have no fineness, diamond data or hallmark (#701). */
+  bijouterie?: boolean;
 }) {
   const t = useTranslations("Catalog");
   const tp = useTranslations("Product");
@@ -280,23 +283,25 @@ export function FilterFields({
         </Group>
       )}
 
-      <Group legend={t("fineness")}>
-        {/* Plain words next to the term (#176): static text, no script. */}
-        <p className="text-xs text-muted-foreground">{t("finenessHint")}</p>
-        <div className="grid grid-cols-2 gap-1.5">
-          {data.finenesses.map((fi) => (
-            <Check
-              key={fi.id}
-              id={`${id}-fin-${fi.id}`}
-              name="fineness"
-              value={String(fi.value)}
-              checked={f.fineness?.includes(fi.value) ?? false}
-            >
-              {fi.label}
-            </Check>
-          ))}
-        </div>
-      </Group>
+      {!bijouterie && (
+        <Group legend={t("fineness")}>
+          {/* Plain words next to the term (#176): static text, no script. */}
+          <p className="text-xs text-muted-foreground">{t("finenessHint")}</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {data.finenesses.map((fi) => (
+              <Check
+                key={fi.id}
+                id={`${id}-fin-${fi.id}`}
+                name="fineness"
+                value={String(fi.value)}
+                checked={f.fineness?.includes(fi.value) ?? false}
+              >
+                {fi.label}
+              </Check>
+            ))}
+          </div>
+        </Group>
+      )}
 
       <Group legend={t("price")}>
         <Range
@@ -318,73 +323,77 @@ export function FilterFields({
         />
       </Group>
 
-      <Group legend={t("diamond")} open={diamondActive}>
-        <p className="text-xs text-muted-foreground">{t("shape")}</p>
-        <div className="grid grid-cols-2 gap-1.5">
-          {SHAPES.map((s) => (
-            <Check
-              key={s}
-              id={`${id}-shape-${s}`}
-              name="shape"
-              value={s}
-              checked={f.shape?.includes(s) ?? false}
-            >
-              {t(`shapes.${s}`)}
-            </Check>
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {t("carat")}: {t("caratHint")}
-        </p>
-        <Range
-          id={`${id}-carat`}
-          label={minMax}
-          names={["minCarat", "maxCarat"]}
-          values={[f.minCarat, f.maxCarat]}
-          unit={t("caratUnit")}
-        />
-        <p className="mt-2 text-xs text-muted-foreground">{t("color")}</p>
-        <div className="grid grid-cols-4 gap-1.5">
-          {COLORS.map((c) => (
-            <Check
-              key={c}
-              id={`${id}-color-${c}`}
-              name="color"
-              value={c}
-              checked={f.color?.includes(c) ?? false}
-            >
-              {c}
-            </Check>
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">{t("clarity")}</p>
-        <div className="grid grid-cols-3 gap-1.5">
-          {CLARITIES.map((c) => (
-            <Check
-              key={c}
-              id={`${id}-clarity-${c}`}
-              name="clarity"
-              value={c}
-              checked={f.clarity?.includes(c) ?? false}
-            >
-              {c}
-            </Check>
-          ))}
-        </div>
-      </Group>
+      {!bijouterie && (
+        <Group legend={t("diamond")} open={diamondActive}>
+          <p className="text-xs text-muted-foreground">{t("shape")}</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {SHAPES.map((s) => (
+              <Check
+                key={s}
+                id={`${id}-shape-${s}`}
+                name="shape"
+                value={s}
+                checked={f.shape?.includes(s) ?? false}
+              >
+                {t(`shapes.${s}`)}
+              </Check>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {t("carat")}: {t("caratHint")}
+          </p>
+          <Range
+            id={`${id}-carat`}
+            label={minMax}
+            names={["minCarat", "maxCarat"]}
+            values={[f.minCarat, f.maxCarat]}
+            unit={t("caratUnit")}
+          />
+          <p className="mt-2 text-xs text-muted-foreground">{t("color")}</p>
+          <div className="grid grid-cols-4 gap-1.5">
+            {COLORS.map((c) => (
+              <Check
+                key={c}
+                id={`${id}-color-${c}`}
+                name="color"
+                value={c}
+                checked={f.color?.includes(c) ?? false}
+              >
+                {c}
+              </Check>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{t("clarity")}</p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {CLARITIES.map((c) => (
+              <Check
+                key={c}
+                id={`${id}-clarity-${c}`}
+                name="clarity"
+                value={c}
+                checked={f.clarity?.includes(c) ?? false}
+              >
+                {c}
+              </Check>
+            ))}
+          </div>
+        </Group>
+      )}
 
       <Group legend={t("more")}>
         <Check id={`${id}-verified`} name="verified" value="true" checked={f.verified ?? false}>
           {t("verifiedOnly")}
         </Check>
-        <Check
-          id={`${id}-hallmark`}
-          name="hallmarkPhoto"
-          value="true"
-          checked={f.hallmarkPhoto ?? false}
-        >
-          {t("hallmarkOnly")}
-        </Check>
+        {!bijouterie && (
+          <Check
+            id={`${id}-hallmark`}
+            name="hallmarkPhoto"
+            value="true"
+            checked={f.hallmarkPhoto ?? false}
+          >
+            {t("hallmarkOnly")}
+          </Check>
+        )}
         <Check id={`${id}-instock`} name="inStock" value="true" checked={f.inStock ?? false}>
           {t("inStockOnly")}
         </Check>
