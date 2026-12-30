@@ -91,3 +91,19 @@ test("no horizontal overflow on the film sections", async ({ page }) => {
     expect(overflow, `horizontal overflow near ${id}`).toBeLessThanOrEqual(0);
   }
 });
+
+test("the home page ends with the footer, no film below it (#725)", async ({ page }) => {
+  // A tall screen: the last section and the footer together are shorter than it.
+  const { width } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: 1600 });
+  await page.goto("/az");
+  const gap = () =>
+    page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      const footers = document.querySelectorAll("footer");
+      const bottom = footers[footers.length - 1].getBoundingClientRect().bottom + window.scrollY;
+      return Math.round(document.documentElement.scrollHeight - bottom);
+    });
+  // Sections take their real height as they come near, so ask until it settles.
+  await expect.poll(gap).toBeLessThanOrEqual(1);
+});

@@ -888,6 +888,9 @@
    page. The placeholder height is about one band; the measured height replaces it
    once seen. Content stays in the DOM and the accessibility tree. */
 .home-below {
+  /* A pinned film reaches one screen under the sections after it: cut it where the last
+     one ends, not below the footer (#725). `clip` makes no scroll box, so sticky works. */
+  overflow-y: clip;
   > * {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 50rem;
