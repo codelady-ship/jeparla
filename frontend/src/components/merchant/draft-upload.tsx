@@ -189,7 +189,13 @@ export function DraftUpload() {
     if (typeof res === "string") return setErrors([text(res)]);
     if (res) {
       setNote(
-        `${t("pdfDone", { count: res.drafts.length })}${res.limited ? ` ${t("pdfLimited")}` : ""}`,
+        [
+          t("pdfDone", { count: res.drafts.length }),
+          res.limited && t("pdfLimited"),
+          res.skippedPages && t("pdfSkipped", { count: res.skippedPages }),
+        ]
+          .filter(Boolean)
+          .join(" "),
       );
       if (res.drafts.length > 0) router.refresh();
     }

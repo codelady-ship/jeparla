@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/routing";
 import { sendJson } from "@/lib/merchant/client";
-import { MARKER, merge, stoppedAt, TEXT_MAX } from "@/lib/team-chat/messages";
+import { MARKER, merge, seenUpTo, stoppedAt, TEXT_MAX } from "@/lib/team-chat/messages";
 import type { TeamChat as Chat, TeamMessage } from "@/types/team-chat";
 import { TeamBubble } from "./team-bubble";
 
@@ -45,6 +45,7 @@ export function TeamChat({ backHref, product }: { backHref: string; product?: Pr
   const [about, setAbout] = useState(product ?? null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [sentNow, setSentNow] = useState(false);
+  const [guestUnread, setGuestUnread] = useState<number | null>(null);
   const seen = useRef(0);
 
   const take = useCallback((next: Chat, where: "end" | "top" = "end") => {
@@ -65,6 +66,7 @@ export function TeamChat({ backHref, product }: { backHref: string; product?: Pr
       localStorage.setItem(MARKER, "1");
       setStop({ at: found.messages.at(-1)!.seq, card: stoppedAt(found.messages) });
     }
+    setGuestUnread(found.guestUnread ?? null);
     setChat(found);
   }, []);
 
@@ -90,18 +92,18 @@ export function TeamChat({ backHref, product }: { backHref: string; product?: Pr
   }, [last, take]);
 
   // An answer counts as read when it is on a visible screen.
-  const unread = chat?.unread ?? 0;
+  const shown = chat && chat.unread > 0 ? seenUpTo(chat.messages, chat.unread) : 0;
   useEffect(() => {
-    if (unread === 0 || last <= seen.current) return;
+    if (shown <= seen.current) return;
     const tell = () => {
-      if (document.visibilityState !== "visible" || last <= seen.current) return;
-      seen.current = last;
-      void sendJson("POST", `${API}/read`, { seq: last });
+      if (document.visibilityState !== "visible" || shown <= seen.current) return;
+      seen.current = shown;
+      void sendJson("POST", `${API}/read`, { seq: shown });
     };
     tell();
     document.addEventListener("visibilitychange", tell);
     return () => document.removeEventListener("visibilitychange", tell);
-  }, [unread, last]);
+  }, [shown]);
 
   async function send(message: Outgoing) {
     setOutgoing((all) => [
@@ -170,6 +172,11 @@ export function TeamChat({ backHref, product }: { backHref: string; product?: Pr
       <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
         {t("intro")}
       </p>
+      {guestUnread !== null && (
+        <p className="rounded-lg border border-gold/70 bg-card px-4 py-3 text-sm">
+          {t("guestToo", { count: guestUnread })}
+        </p>
+      )}
       {chat?.hasOlder && (
         <Button
           type="button"
@@ -337,7 +344,7 @@ function GuestForm({
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  /** The same message sent twice is written once. */
+  /** The same message sent again goes on with the conversation it started, also when the answer was lost. */
   const messageId = useRef("");
 
   async function submit(form: FormData) {

@@ -582,11 +582,14 @@ const mockAdminApi: AdminApi = {
     return samplePage(demoWithoutStore(), query, (u) => u.name);
   },
   async teamChats({ stores, ...query }) {
-    const all = demoTeamChats().map((d) => d.chat);
+    const demo = demoTeamChats();
+    const all = demo.map((d) => d.chat);
+    const said = (id: number) =>
+      demo.find((d) => d.chat.id === id)!.messages.content.map((m) => m.text);
     const side = all.filter((c) => stores === undefined || (c.writer === "STORE") === stores);
     return {
       waiting: all.filter((c) => c.waiting).length,
-      chats: samplePage(side, query, (c) => `${c.name} ${c.lastText}`),
+      chats: samplePage(side, query, (c) => [c.name, ...said(c.id)].join(" ")),
     };
   },
   async teamChat(id) {

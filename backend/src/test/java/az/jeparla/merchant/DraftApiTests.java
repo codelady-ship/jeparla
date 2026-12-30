@@ -112,6 +112,7 @@ class DraftApiTests extends MerchantApiTestBase {
         mvc.perform(json(post(DRAFTS + "/pdf"), "{\"key\": \"%s\"}".formatted(key)).with(seller.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.limited").value(false))
+                .andExpect(jsonPath("$.skippedPages").value(0))
                 .andExpect(jsonPath("$.drafts.length()").value(2))
                 .andExpect(jsonPath("$.drafts[0].pdfPage").value(1))
                 .andExpect(jsonPath("$.drafts[0].suggestedName").value("Lale ring"))
