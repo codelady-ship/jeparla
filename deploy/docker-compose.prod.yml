@@ -215,6 +215,7 @@ services:
       # One 15 second clip per approved product: free, on this VM's CPU, one at a time. On by default; the depth model
       # (99 MB) works outside the Java heap, hence the memory limit and heap share below (1.5 GB heap, as before).
       JEPARLA_CLIPS_ENABLED: ${JEPARLA_CLIPS_ENABLED:-true}
+      JEPARLA_INTAKE_HOURS: ${JEPARLA_INTAKE_HOURS:-24}
       JEPARLA_CLIPS_THREADS: ${JEPARLA_CLIPS_THREADS:-1}
       # Skin masks of AI model photos for the skin tone slider (#672): free, on this VM's CPU, one photo at a time, a few
       # seconds each. On by default; two small models (21 MB), in memory only while photos wait.
@@ -258,6 +259,7 @@ services:
         NEXT_PUBLIC_SUPPORT_EMAIL: ${JEPARLA_SUPPORT_EMAIL:-}
         NEXT_PUBLIC_SUPPORT_URL: ${JEPARLA_SUPPORT_URL:-}
         NEXT_PUBLIC_INTAKE_PROMISE: ${JEPARLA_INTAKE_PROMISE:-true}
+        NEXT_PUBLIC_INTAKE_HOURS: ${JEPARLA_INTAKE_HOURS:-24}
         NEXT_PUBLIC_OPERATOR_NAME: ${JEPARLA_OPERATOR_NAME:-}
         NEXT_PUBLIC_OPERATOR_TAX_ID: ${JEPARLA_OPERATOR_TAX_ID:-}
         NEXT_PUBLIC_OPERATOR_ADDRESS: ${JEPARLA_OPERATOR_ADDRESS:-}

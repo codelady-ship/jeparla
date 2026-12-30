@@ -1720,13 +1720,13 @@
       }
     },
     "intake": {
-      "title": "Kataloqunuz 24 saat ərzində hazır olacaq",
+      "title": "Kataloqunuz {hours} saat ərzində hazır olacaq",
       "titleNoTime": "Yükləmələriniz bizə çatdı",
       "textNoTime": "Şəkilləri və məlumatları yoxlayıb kataloqa hazırlayırıq. Yenidən göndərmək lazım deyil.",
       "overdueTitle": "Kataloqunuz gecikir",
       "received": "Gözləyən şəkil: {photos}. İlk yükləmə: {since}.",
       "readyBy": "Şəkilləri və məlumatları {until} tarixinə qədər yoxlayıb kataloqa hazırlayırıq.",
-      "overdueText": "24 saat {until} tarixində bitib. Yükləmələriniz hələ növbədədir, yenidən göndərmək lazım deyil.",
+      "overdueText": "{hours} saat {until} tarixində bitib. Yükləmələriniz hələ növbədədir, yenidən göndərmək lazım deyil.",
       "private": "Mağaza və məhsul təsdiqlənənə qədər heç nə kataloqda görünmür.",
       "speedUp": "30 şəkil bizdədir. Prosesi sürətləndirmək istəyirsinizsə, {phone} nömrəsinə WhatsApp ilə yalnız bunu yazın: “{text}”.",
       "write": "WhatsApp ilə yaz"
@@ -1901,8 +1901,8 @@
       "mm": "{value} mm",
       "state": {
         "inReview": "Məhsul yoxlamadadır.",
-        "waiting": "Göndərilib: {since}. 24 saat ərzində, {until} tarixinə qədər hazır olacaq.",
-        "overdue": "Göndərilib: {since}. 24 saat {until} tarixində bitib, məhsul hələ növbədədir.",
+        "waiting": "Göndərilib: {since}. {hours} saat ərzində, {until} tarixinə qədər hazır olacaq.",
+        "overdue": "Göndərilib: {since}. {hours} saat {until} tarixində bitib, məhsul hələ növbədədir.",
         "requested": "Göndərilib: {since}. Mağazanız yoxlanılır; təsdiqlənəndən sonra məhsul özü yoxlamaya keçəcək.",
         "draft": "Qaralamadır: yoxlamaya göndərənə qədər onu yalnız siz görürsünüz.",
         "draftChecking": "Qaralamadır. Mağazanız yoxlanılır, yüklədiyiniz şəkilləri Jeparla komandası görür. Məlumatları tamamlayıb yoxlamaya göndərin.",
@@ -2047,7 +2047,7 @@
       },
       "review": {
         "title": "Göndərməzdən əvvəl",
-        "ready": "Məhsulu 24 saat ərzində yoxlayırıq, təsdiqdən sonra kataloqda görünəcək.",
+        "ready": "Məhsulu {hours} saat ərzində yoxlayırıq, təsdiqdən sonra kataloqda görünəcək.",
         "readyNoTime": "Məhsulu yoxlayırıq, təsdiqdən sonra kataloqda görünəcək.",
         "checking": "Mağazanız hələ yoxlanılır. Məhsulu indi göndərin: mağaza təsdiqlənəndən sonra özü yoxlamaya keçəcək, o vaxta qədər kataloqda görünmür.",
         "docsNeeded": "Yoxlamaya göndərmək üçün ən azı bir sənəd lazımdır. Sənəd olmadan qaralama kimi saxlaya bilərsiniz."
@@ -2059,7 +2059,7 @@
         },
         "IN_REVIEW": {
           "title": "Məhsul yoxlamaya göndərildi",
-          "text": "24 saat ərzində yoxlayırıq. Təsdiqdən sonra məhsul kataloqda görünəcək; nəticəni məhsul siyahısında izləyin.",
+          "text": "{hours} saat ərzində yoxlayırıq. Təsdiqdən sonra məhsul kataloqda görünəcək; nəticəni məhsul siyahısında izləyin.",
           "textNoTime": "Məhsulu yoxlayırıq. Təsdiqdən sonra kataloqda görünəcək; nəticəni məhsul siyahısında izləyin."
         },
         "REQUESTED": {
@@ -3120,7 +3120,7 @@
     },
     "intake": {
       "title": "Yükləmələr",
-      "intro": "Şəkil və məhsul yükləyən mağazalar. Hər yükləmə 24 saat ərzində hazırlanmalıdır.",
+      "intro": "Şəkil və məhsul yükləyən mağazalar. Hər yükləmə {hours} saat ərzində hazırlanmalıdır.",
       "empty": "Gözləyən yükləmə yoxdur.",
       "nothing": "Bu mağazadan gözləyən yükləmə yoxdur.",
       "count": "{count, plural, one {# mağaza gözləyir} other {# mağaza gözləyir}}",
@@ -3148,6 +3148,14 @@
       "firstOnly": "İlk {shown} göstərilir, cəmi {total}.",
       "photosDone": "Bu şəkillər hazırdır",
       "photosDoneHint": "Şəkillər növbədən çıxır. Satıcıda qalır və heç nə dərc olunmur.",
+      "studio": {
+        "add": "Studiya şəkli əlavə et",
+        "named": "Studiya şəkli əlavə et: {name}",
+        "ai": "Şəkil AI ilə hazırlanıb və ya dəyişdirilib",
+        "hint": "Şəkil satıcının şəkillərindən əvvəl görünür. Məhsul adi yoxlamadan sonra saytda açılır.",
+        "done": "Şəkil əlavə olundu.",
+        "failed": "Şəkil əlavə olunmadı. JPEG, PNG və ya WebP, 15 MB-a qədər olmalıdır; məhsulda ən çoxu 8 şəkil ola bilər."
+      },
       "pagination": "Səhifələr",
       "page": "Səhifə {page} / {total}",
       "prev": "Əvvəlki",

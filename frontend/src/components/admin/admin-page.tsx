@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { INTAKE_HOURS } from "@/lib/merchant/intake";
 import type { AdminPage as AdminPageKey } from "./admin-shell";
 
 /** First value of a search param. */
@@ -16,7 +17,7 @@ export async function AdminPage({ page, children }: { page: AdminPageKey; childr
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
+        <p className="text-muted-foreground">{t("intro", { hours: INTAKE_HOURS })}</p>
       </div>
       <Suspense
         fallback={

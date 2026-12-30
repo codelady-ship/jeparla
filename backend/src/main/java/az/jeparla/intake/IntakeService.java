@@ -31,9 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class IntakeService {
 
-    /** A store's uploads are prepared within this time. */
-    public static final Duration DEADLINE = Duration.ofHours(24);
-
     /** Original photos after which the seller gets the notice. */
     public static final int PHOTO_GOAL = 30;
 
@@ -51,9 +48,12 @@ public class IntakeService {
     private final MessageSource messages;
     private final EntityManager entityManager;
     private final CatalogLocks locks;
+    private final IntakeProperties properties;
 
     public IntakeService(IntakeStore intake, UserRepository users, NotificationService notifications,
-            SupportProperties support, MessageSource messages, EntityManager entityManager, CatalogLocks locks) {
+            SupportProperties support, MessageSource messages, EntityManager entityManager, CatalogLocks locks,
+            IntakeProperties properties) {
+        this.properties = properties;
         this.locks = locks;
         this.intake = intake;
         this.users = users;
@@ -113,7 +113,7 @@ public class IntakeService {
         }
         for (User admin : users.findActiveAdmins()) {
             notifications.notify(admin, NotificationKind.STORE_UPLOADS_ARRIVED,
-                    locale -> new Object[] {store.getName()}, null, "/admin/intake/" + store.getId());
+                    locale -> new Object[] {store.getName(), String.valueOf(properties.hours())}, null, "/admin/intake/" + store.getId());
         }
         return true;
     }

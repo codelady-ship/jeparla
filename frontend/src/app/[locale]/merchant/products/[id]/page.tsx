@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { api as publicApi } from "@/lib/api";
 import {
   bakuDateTime,
+  INTAKE_HOURS,
   intakePromised,
   isStoreChecking,
   readyBy,
@@ -34,7 +35,11 @@ async function State({ product, checking }: { product: MerchantProduct; checking
   if (status === "IN_REVIEW") {
     if (!submittedAt || !intakePromised()) return <p>{t("inReview")}</p>;
     const until = readyBy(submittedAt);
-    const times = { since: bakuDateTime(submittedAt), until: bakuDateTime(until) };
+    const times = {
+      since: bakuDateTime(submittedAt),
+      until: bakuDateTime(until),
+      hours: INTAKE_HOURS,
+    };
     const { overdue } = timeLeft(until, new Date());
     return <p>{overdue ? t("overdue", times) : t("waiting", times)}</p>;
   }

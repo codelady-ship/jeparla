@@ -47,7 +47,7 @@ export async function StoreList({
     getMessages(),
     api.listStores(),
     api.listStores({ q, city, near, service: filter }),
-    repairPage ? [] : preparedStores(),
+    repairPage ? [] : preparedStores("request"),
   ]);
   // Checked here as well: an API without this filter yet would answer with every store.
   const offering = filter ? every.filter((s) => offersService(s, filter)) : every;

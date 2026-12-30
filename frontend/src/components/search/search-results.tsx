@@ -62,7 +62,7 @@ export async function SearchResults({
   // the catalog's word-start filter found fewer products than "Products N" promised).
   const page = tab === "products" ? (parseFilters(sp).page ?? 0) : 0;
   const sampleMatches = q ? api.searchSamples(q) : null;
-  const listed = Promise.all([api.listCategories(), preparedStores()]);
+  const listed = Promise.all([api.listCategories(), preparedStores("request")]);
   const [t, answer, [tree, prepared]] = await Promise.all([
     getTranslations("SearchPage"),
     q

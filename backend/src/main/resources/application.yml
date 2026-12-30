@@ -97,6 +97,9 @@ server:
     include-message: never
 
 jeparla:
+  # Within how many hours the uploads of a store are prepared (#646); the web image is built with the same value.
+  intake:
+    hours: ${JEPARLA_INTAKE_HOURS:24}
   models:
     # Local ONNX model files (#119, #163): downloaded once from a pinned URL, SHA-256 checked, never committed.
     # A Docker volume in production (deploy/docker-compose.prod.yml). Nothing is downloaded while every local
