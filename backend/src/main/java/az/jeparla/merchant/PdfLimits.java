@@ -1,9 +1,10 @@
 package az.jeparla.merchant;
 
 import az.jeparla.common.error.RateLimitExceededException;
-import az.jeparla.common.storage.ImageProbe;
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -73,6 +74,7 @@ final class PdfLimits {
     private final long deadline;
     private long all;
     private int glyphs;
+    private boolean leftOut;
 
     PdfLimits() {
         this(MAX_TIME);
@@ -270,9 +272,68 @@ final class PdfLimits {
         }
         try (InputStream in = image.createInputStream(
                 List.of(COSName.DCT_DECODE.getName(), COSName.DCT_DECODE_ABBREVIATION.getName()))) {
-            return ImageProbe.probe(in.readNBytes(ImageProbe.HEADER_BYTES))
-                    .filter(info -> (long) info.width() * info.height() <= CatalogPdf.MAX_PIXELS).isPresent();
+            long pixels = jpegPixels(new BufferedInputStream(in));
+            return pixels > 0 && pixels <= CatalogPdf.MAX_PIXELS;
         }
+    }
+
+    /**
+     * Width times height in the frame header of a JPEG, or 0 without one. Read as the decoder does it: after one line
+     * feed, past bytes that belong to nothing, and however much stands before it (a print colour profile is larger than
+     * half a megabyte, #698).
+     */
+    static long jpegPixels(InputStream in) throws IOException {
+        int first = in.read();
+        if (first == '\n') {
+            first = in.read();
+        }
+        if (first != 0xFF || in.read() != 0xD8) {
+            return 0;
+        }
+        while (true) {
+            int marker = in.read();
+            while (marker >= 0 && marker != 0xFF) {
+                marker = in.read();
+            }
+            while (marker == 0xFF) {
+                marker = in.read();
+            }
+            if (marker < 0 || marker == 0xD9 || marker == 0xDA) {
+                return 0;
+            }
+            if (marker <= 0x01 || marker >= 0xD0 && marker <= 0xD8) {
+                continue; // No length follows.
+            }
+            int length = two(in);
+            if (length < 2) {
+                return 0;
+            }
+            if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC) {
+                in.read(); // Bits of a sample.
+                long height = two(in);
+                long width = two(in);
+                return height < 0 || width < 0 ? 0 : width * height;
+            }
+            try {
+                in.skipNBytes(length - 2);
+            } catch (EOFException e) {
+                return 0;
+            }
+        }
+    }
+
+    /** The next two bytes as a number, or -1 at the end. */
+    private static int two(InputStream in) throws IOException {
+        int high = in.read();
+        int low = in.read();
+        return high < 0 || low < 0 ? -1 : high << 8 | low;
+    }
+
+    /** Whether a picture was left out of a page drawn by {@link #renderer} since the last call. */
+    boolean leftOut() {
+        boolean was = leftOut;
+        leftOut = false;
+        return was;
     }
 
     /** Reads text within the limits. */
@@ -309,6 +370,8 @@ final class PdfLimits {
                     public void drawImage(PDImage image) throws IOException {
                         if (decodable(image)) {
                             super.drawImage(image);
+                        } else {
+                            leftOut = true;
                         }
                     }
                 };
