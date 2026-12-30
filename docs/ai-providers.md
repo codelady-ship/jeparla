@@ -218,7 +218,12 @@ yoxlamasıdır (#282). Tapşırıq asinxrondur (`attempt-timeout` 5 dəq.), sat�
   Fayl repoya düşmür: prosessor seçiləndə tətbiq başlayandan sonra fonda `JEPARLA_MODELS_DIR`-ə (prod-da
   `models-data` volume) bir dəfə endirilir; hash uyğun gəlməsə yüklənmir, prosessor "qoşulmayıb" qalır.
   CI heç nə endirmir (testlər saxta seqmentator ilə).
-- ONNX Runtime (MIT) Java heap-dən kənar yaddaş işlədir. Prosessoru açanda `deploy/.env`-də:
+- Canlı serverdə 2026-12-30-dan açıqdır. Ölçmə (ARM VM, 2 thread, 3 real mağaza şəkli): 6.3-6.5 s / şəkil, yaddaş
+  ən çox ~1 GB. Rəng, forma və daşlar dəyişmədi. Əldə çəkilmiş boyunbağıda barmağın ucu qaldı: satıcı nəticəni
+  təsdiqləməzdən əvvəl belə hissələrə baxmalıdır.
+- Hazırda serverdə `JEPARLA_API_MEM_LIMIT=5g` və `-XX:MaxRAMPercentage=30` (heap 1.5 GB) var: şəkillə axtarış, studiya
+  görünüşü, şəkil videosu və PDF prosesi eyni anda işləyə bilər.
+- ONNX Runtime (MIT) Java heap-dən kənar yaddaş işlədir. Prosessoru təkbaşına açanda `deploy/.env`-də:
   `JEPARLA_API_MEM_LIMIT=4g` və `JEPARLA_API_JAVA_OPTS=-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError`
   (heap 2 GB, model üçün ~2 GB yer). VM-də 12 GB var; pullu resurs lazım deyil.
 - Bir anda bir şəkil emal olunur (növbə), `JEPARLA_AI_STUDIO_THREADS=2`.
