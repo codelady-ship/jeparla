@@ -2,6 +2,7 @@ package az.jeparla.store.dto;
 
 import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.product.FashionMaterial;
+import az.jeparla.product.Metal;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import az.jeparla.verification.dto.VerificationDto;
 import az.jeparla.store.LegalType;
@@ -64,7 +65,10 @@ public record StoreDto(
         @JsonInclude(JsonInclude.Include.NON_EMPTY) List<StoreBranchDto> branches,
         @Schema(description = "Materials of the listed bijouterie, for the store's label (#639); left out when "
                 + "there is none", nullable = true)
-        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials) {
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials,
+        @Schema(description = "Metals of the listed products of a PRECIOUS store, for its label (#741); left out when "
+                + "there is none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Metal> metals) {
 
     /** Who sells: the registered name the seller wrote, the legal form and the VOEN of the store (V3, V59). */
     @Schema(name = "SellerIdentity", requiredProperties = {"legalName", "legalType", "taxId"})

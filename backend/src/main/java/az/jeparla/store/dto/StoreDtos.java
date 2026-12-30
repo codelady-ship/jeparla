@@ -3,6 +3,7 @@ package az.jeparla.store.dto;
 import az.jeparla.common.dto.Decimal;
 import az.jeparla.common.dto.LocalizedTextDto;
 import az.jeparla.product.FashionMaterial;
+import az.jeparla.product.Metal;
 import az.jeparla.store.SellerCode;
 import az.jeparla.store.Store;
 import az.jeparla.verification.CheckStatus;
@@ -21,33 +22,37 @@ public final class StoreDtos {
     private StoreDtos() {
     }
 
+    /** What the store's listed products are made of: bijouterie materials (#639) or, in a PRECIOUS store, metals (#741). */
+    public record MadeOf(List<FashionMaterial> materials, List<Metal> metals) {
+    }
+
     /** Store checks: seller and documents; expertise is a product check, so NONE on a store. */
     public static VerificationDto verification(Store store) {
         return new VerificationDto(store.getSellerStatus(), store.getDocumentsStatus(), CheckStatus.NONE);
     }
 
     public static StoreSummaryDto summary(Store store, String logoUrl, long productCount,
-            List<FashionMaterial> materials) {
-        return summary(store, logoUrl, productCount, materials, null);
+            MadeOf made) {
+        return summary(store, logoUrl, productCount, made, null);
     }
 
     /** A store card with its distance from the buyer ({@code ?near=}, #116); null distance leaves the key out. */
     public static StoreSummaryDto summary(Store store, String logoUrl, long productCount,
-            List<FashionMaterial> materials, BigDecimal distanceKm) {
+            MadeOf made, BigDecimal distanceKm) {
         return new StoreSummaryDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, store.getSellerKind(), orEmpty(store.getOpeningHours()), geo(store),
-                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store), materials,
-                store.getBranchCities());
+                distanceKm == null ? null : distanceKm.toPlainString(), JewelerServicesDto.of(store), made.materials(),
+                made.metals(), store.getBranchCities());
     }
 
-    public static StoreDto detail(Store store, String logoUrl, long productCount, List<FashionMaterial> materials) {
+    public static StoreDto detail(Store store, String logoUrl, long productCount, MadeOf made) {
         return new StoreDto(store.getId(), store.getSlug(), store.getName(), store.getCity(), logoUrl,
                 verification(store), productCount, store.getSellerKind(), LocalizedTextDto.of(store.getDescription()), store.getAddress(),
                 store.getWhatsapp(), orEmpty(store.getPhone()), orEmpty(store.getOpeningHours()), geo(store),
                 store.getCreatedAt().toString(), codeAcceptedOn(store), store.getServices(),
                 store.getReturnPolicy(), MadeToOrderDto.of(store), seller(store), store.getInstagram(),
                 JewelerServicesDto.of(store), store.getContactName(),
-                store.getBranches().stream().map(StoreBranchDto::of).toList(), materials);
+                store.getBranches().stream().map(StoreBranchDto::of).toList(), made.materials(), made.metals());
     }
 
     /** The seller's legal identity (ET 5.3, #249), only when the seller gave the registered name. */

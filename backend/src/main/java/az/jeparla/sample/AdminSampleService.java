@@ -76,7 +76,8 @@ public class AdminSampleService {
             }
         }
         long id = samples.insert(new StoreData(slug, request.name().strip(), instagram, whatsapp,
-                blankToNull(request.city()), blankToNull(request.address()), request.kind(), null, null, null));
+                blankToNull(request.city()), blankToNull(request.address()), request.kind(), null, null, null,
+                null));
         audit.record("SAMPLE_STORE_CREATED", AuditTargetType.SAMPLE_STORE, id, request.name().strip(), null, null);
         return views.admin(locked(id));
     }

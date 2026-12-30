@@ -28,7 +28,8 @@ class SqlConcatenationTests {
             "SearchSql.java", "joins column names and parameter names; every word goes through param()",
             "SearchTermsQuery.java", "joins column names and parameter names; every word is a parameter",
             "InterestQueries.java", "storeFilter is one of two fixed texts; the id is :storeId",
-            "StorePlanNotices.java", "column is one of two fixed names");
+            "StorePlanNotices.java", "column is one of two fixed names",
+            "SkinMaskQueue.java", "table, folder and filter are fixed texts of the enum Source; values are parameters");
 
     private static final Pattern USES_SQL = Pattern.compile(
             "JdbcTemplate|JdbcClient|createNativeQuery|createQuery\\(|prepareStatement|@Query|\\bSELECT\\b"

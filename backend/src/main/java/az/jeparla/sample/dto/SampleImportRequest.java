@@ -34,11 +34,12 @@ public record SampleImportRequest(boolean dryRun, Boolean ownFiles, Boolean undo
      * @param waiting numbers of the products that wait for a photo: one that is on the page already is hidden. A line of
      *                {@code products} with such a number may come without photos: its values are kept off the page, for
      *                the store itself (#735)
+     * @param openingHours as the store announces them; null keeps what the page has
      */
     public record Store(String slug, String name, String instagram, String whatsapp, String city, String address,
             String kind, String descriptionAz, String descriptionEn, String descriptionRu,
             @NotNull @Size(max = 60) List<@NotNull @Valid Product> products,
-            @Size(max = 60) List<@NotNull @Size(max = 20) String> waiting) {
+            @Size(max = 60) List<@NotNull @Size(max = 20) String> waiting, String openingHours) {
 
         public Set<String> waitingRefs() {
             return waiting == null ? Set.of() : waiting.stream().map(String::strip).collect(Collectors.toSet());

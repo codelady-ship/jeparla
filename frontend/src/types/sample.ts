@@ -9,7 +9,13 @@ import type {
 
 /** Sample store pages (#646): backend `az.jeparla.sample.dto`. */
 
-export type SampleImage = { url: string; width: number; height: number };
+export type SampleImage = {
+  url: string;
+  width: number;
+  height: number;
+  /** Where the AI model's skin is (#742), for the skin tone slider; absent without one. */
+  skinMask?: string;
+};
 
 /** A value the store has not given is null: the page says so, nothing is estimated. */
 export type SampleProduct = {
@@ -43,6 +49,8 @@ export type SampleStore = {
   description: LocalizedText;
   /** An approved store took the page over: `products` are those it has not finished yet (#662). */
   joined?: boolean;
+  /** As the store announces them: "Mo-Sa 10:00-18:00", or only the time; absent when not known. */
+  openingHours?: string;
   products: SampleProduct[];
 };
 
@@ -151,6 +159,7 @@ export type SampleStoreCells = Cells<
   | "descriptionAz"
   | "descriptionEn"
   | "descriptionRu"
+  | "openingHours"
 > & {
   /** Numbers of the products hidden until they have a photo. */
   waiting?: string[];

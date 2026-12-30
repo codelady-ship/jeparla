@@ -77,6 +77,7 @@ class SkinMaskWorkerTests extends MerchantApiTestBase {
     @BeforeEach
     void onlyThisProductWaits() throws Exception {
         jdbc.update("UPDATE product_images SET skin_next_at = now() + interval '1 year' WHERE skin_checked_at IS NULL");
+        jdbc.update("UPDATE sample_images SET skin_next_at = now() + interval '1 year' WHERE skin_checked_at IS NULL");
         worker = worker(storage);
         seller = seller(SellerKind.FASHION, true);
         productId = createProduct(seller, beadsProduct(category(), "Mirvari boyunbağı"));
@@ -179,6 +180,40 @@ class SkinMaskWorkerTests extends MerchantApiTestBase {
                 .andExpect(status().isNoContent());
 
         assertThat(files()).isEmpty();
+    }
+
+    /** #742: a prepared page has the slider too, on its AI photo only. */
+    @Test
+    void anAiPhotoOfAPreparedPageGetsAMask() throws Exception {
+        worker.run();
+        long page = jdbc.queryForObject("INSERT INTO sample_stores (slug, name, instagram, seller_kind, status)"
+                + " VALUES ('maska-sinagi', 'Maska', 'maska.sinagi', 'PRECIOUS', 'OPEN') RETURNING id", Long.class);
+        try {
+            long product = jdbc.queryForObject("INSERT INTO sample_products (sample_store_id, ref, name_az)"
+                    + " VALUES (?, '01', 'Sep') RETURNING id", Long.class, page);
+            for (boolean ai : new boolean[] {true, false}) {
+                String key = "samples/" + page + "/" + ai + ".png";
+                storage.putPrivate(key, MASK, "image/png");
+                storage.publishPrivate(key, key);
+                jdbc.update("INSERT INTO sample_images (sample_product_id, position, sha256, storage_key, content_type,"
+                        + " width, height, ai_generated) VALUES (?, 0, ?, ?, 'image/png', 10, 10, ?)", product,
+                        String.valueOf(ai), key, ai);
+            }
+            jdbc.update("UPDATE sample_products SET hidden_by = 'ADMIN' WHERE id = ?", product);
+            assertThat(worker.run()).as("a hidden product waits").isZero();
+            jdbc.update("UPDATE sample_products SET hidden_by = NULL WHERE id = ?", product);
+            assertThat(worker.run()).isEqualTo(1);
+            assertThat(worker.run()).isZero();
+
+            List<String> masks = storage.publicKeys("samples/" + page + "/skin/");
+            assertThat(masks).hasSize(1);
+            mvc.perform(get("/api/v1/sample-stores/maska-sinagi")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.products[0].images[0].skinMask")
+                            .value(org.hamcrest.Matchers.endsWith(masks.getFirst())))
+                    .andExpect(jsonPath("$.products[0].images[1].skinMask").doesNotExist());
+        } finally {
+            jdbc.update("DELETE FROM sample_stores WHERE id = ?", page);
+        }
     }
 
     @Test

@@ -1,6 +1,7 @@
 package az.jeparla.store.dto;
 
 import az.jeparla.product.FashionMaterial;
+import az.jeparla.product.Metal;
 import az.jeparla.verification.dto.VerificationDto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import az.jeparla.store.SellerKind;
@@ -38,6 +39,9 @@ public record StoreSummaryDto(
         @Schema(description = "Materials of the listed bijouterie, for the store's label (#639); left out when "
                 + "there is none", nullable = true)
         @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FashionMaterial> materials,
+        @Schema(description = "Metals of the listed products of a PRECIOUS store, for its label (#741); left out when "
+                + "there is none", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Metal> metals,
         @Schema(description = "Other cities where the store has a branch (#485), for the city filter; left out when "
                 + "there is none", nullable = true)
         @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> branchCities) {

@@ -9,6 +9,7 @@ import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
 import { buttonVariants } from "@/components/ui/button";
 import { SITE_URL } from "@/i18n/alternates";
+import { OpeningHours } from "@/components/stores/opening-hours";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { clipLength } from "@/lib/merchant/video";
@@ -120,7 +121,9 @@ export async function SampleProductPage({
           images={p.images.map((img, i) => ({
             url: img.url,
             alt: i === 0 ? name : ts("photo", { name, number: i + 1 }),
-            aiGenerated: false,
+            // Only an AI photo has a mask; the slider asks for both.
+            aiGenerated: Boolean(img.skinMask),
+            skinMask: img.skinMask,
           }))}
           video={p.video && { ...p.video, length: clipLength(p.video.durationMs) }}
           labels={{
@@ -130,6 +133,13 @@ export async function SampleProductPage({
             close: tc("close"),
             ai: tp("aiImage"),
             position: t.raw("imagePosition") as string,
+            skinTone: p.images.some((img) => img.skinMask) && {
+              label: t("skinTone.label"),
+              reset: t("skinTone.reset"),
+              original: t("skinTone.original"),
+              lighter: t.raw("skinTone.lighter") as string,
+              darker: t.raw("skinTone.darker") as string,
+            },
             video: p.video && {
               badge: t("video.badge"),
               ai: t("video.ai"),
@@ -267,6 +277,7 @@ export async function SampleProductPage({
               {store.address ?? store.city}
             </p>
           )}
+          {store.openingHours && <OpeningHours value={store.openingHours} locale={locale} />}
           {store.description[locale] && (
             <p className="text-sm text-muted-foreground">{store.description[locale]}</p>
           )}

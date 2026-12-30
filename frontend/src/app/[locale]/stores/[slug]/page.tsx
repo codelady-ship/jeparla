@@ -1,4 +1,4 @@
-import { Clock, FileCheck2, User } from "lucide-react";
+import { FileCheck2, User } from "lucide-react";
 import { StoreBranches } from "@/components/stores/store-branches";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -17,6 +17,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
 import { StoreFacts } from "@/components/stores/store-facts";
+import { OpeningHours } from "@/components/stores/opening-hours";
 import { StoreKindBadge, StoreKindNote } from "@/components/stores/store-kind";
 import { StoreSectionsSuspense } from "@/components/stores/store-sections";
 import { SellerIdentity } from "@/components/stores/seller-identity";
@@ -33,7 +34,6 @@ import { api } from "@/lib/api";
 import { preparedStores } from "@/lib/samples/server";
 import { slugParams } from "@/lib/api/static-params";
 import { mapHref } from "@/lib/geo/map-link";
-import { formatOpeningHours } from "@/lib/opening-hours";
 import { serviceLines } from "@/lib/stores/services";
 import { breadcrumbs, jewelryStore } from "@/lib/seo/json-ld";
 
@@ -147,7 +147,11 @@ export default async function StorePage({
         marks={
           <>
             {isVerified(store.verification) && <Badge variant="gold">{tp("verified")}</Badge>}
-            <StoreKindBadge kind={store.sellerKind} materials={store.materials} />
+            <StoreKindBadge
+              kind={store.sellerKind}
+              materials={store.materials}
+              metals={store.metals}
+            />
             {checks.length > 0 && !isVerified(store.verification) && (
               <span className="text-muted-foreground">{t("sellerVerified")}</span>
             )}
@@ -172,16 +176,7 @@ export default async function StorePage({
             ) : (
               <StoreAddress address={store.address} map={map} />
             )}
-            {store.openingHours && (
-              <div className="flex items-start gap-2 text-sm">
-                <Clock aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />
-                <ul>
-                  {formatOpeningHours(store.openingHours, locale).map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            {store.openingHours && <OpeningHours value={store.openingHours} locale={locale} />}
             {store.contactName && !store.branches?.length && (
               <p className="flex items-start gap-2 text-sm">
                 <User aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-text" />

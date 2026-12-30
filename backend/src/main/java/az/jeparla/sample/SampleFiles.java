@@ -19,6 +19,7 @@ import az.jeparla.sample.SampleRows.VideoRow;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
@@ -203,6 +204,9 @@ class SampleFiles {
         // A handed over AI photo is the same file as the store's product photo; an own one was copied.
         images.stream().filter(image -> !image.aiGenerated() || !image.handedOver())
                 .forEach(image -> deleteAfterCommit(image.storageKey(), !image.aiGenerated() && !image.handedOver()));
+        // The mask is this page's own file; the store's product gets another one.
+        images.stream().map(ImageRow::skinMaskKey).filter(Objects::nonNull)
+                .forEach(key -> deleteAfterCommit(key, false));
     }
 
     private void deleteAfterCommit(String key, boolean privateToo) {

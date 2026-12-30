@@ -16,7 +16,7 @@ public final class SampleRows {
 
     /** What an import may set of a store. */
     public record StoreData(String slug, String name, String instagram, String whatsapp, String city, String address,
-            SellerKind kind, String descriptionAz, String descriptionEn, String descriptionRu) {
+            SellerKind kind, String descriptionAz, String descriptionEn, String descriptionRu, String openingHours) {
 
         public LocalizedText description() {
             return descriptionAz == null ? null : LocalizedText.of(descriptionAz, descriptionEn, descriptionRu);
@@ -47,7 +47,7 @@ public final class SampleRows {
     }
 
     public record ImageRow(long id, long productId, int position, String sha256, String storageKey,
-            String contentType, int width, int height, boolean aiGenerated, boolean handedOver) {
+            String contentType, int width, int height, boolean aiGenerated, boolean handedOver, String skinMaskKey) {
     }
 
     public record VideoRow(long id, long productId, String sha256, String storageKey, String contentType,

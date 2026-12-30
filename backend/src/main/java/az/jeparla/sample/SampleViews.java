@@ -53,7 +53,7 @@ class SampleViews {
         StoreData d = row.data();
         return new SampleStoreDto(d.slug(), d.name(), d.city(), d.address(), d.instagram(),
                 d.instagram() == null ? null : InstagramHandle.url(d.instagram()), whatsapp, d.kind(), LocalizedTextDto.of(d.description()), joined,
-                products);
+                products, d.openingHours());
     }
 
     private List<SampleStoreDto.Product> products(StoreRow row, Predicate<ProductRow> wanted) {
@@ -97,7 +97,8 @@ class SampleViews {
     }
 
     private SampleStoreDto.Image image(ImageRow i) {
-        return new SampleStoreDto.Image(urls.url(i.storageKey()), i.width(), i.height());
+        return new SampleStoreDto.Image(urls.url(i.storageKey()), i.width(), i.height(),
+                i.aiGenerated() && i.skinMaskKey() != null ? urls.url(i.skinMaskKey()) : null);
     }
 
     private SampleStoreDto.Product product(String category, ProductData d, List<ImageRow> images,

@@ -3,6 +3,7 @@ import { IntlProvider } from "@/components/i18n/intl-provider";
 import { ProductGrid } from "@/components/product/product-grid";
 import { ShareButton } from "@/components/share/share-button";
 import { shareLabels } from "@/components/share/share-labels";
+import { OpeningHours } from "@/components/stores/opening-hours";
 import {
   StoreAddress,
   StoreHeader,
@@ -21,7 +22,7 @@ import { SampleRequests } from "./sample-requests";
 
 /**
  * A store page prepared before the store joins (#646): the page of a joined store without what only the store or a
- * check can say (check marks, hours, facts, terms), and with one line that says where it comes from. No structured data.
+ * check can say (check marks, facts, terms), and with one line that says where it comes from. No structured data.
  */
 export async function SampleStorePage({
   store,
@@ -49,7 +50,11 @@ export async function SampleStorePage({
         city={store.city}
         marks={
           <>
-            <StoreKindBadge kind={store.sellerKind} materials={card.materials} />
+            <StoreKindBadge
+              kind={store.sellerKind}
+              materials={card.materials}
+              metals={card.metals}
+            />
             <span className="text-muted-foreground">
               {ts("productCount", { count: card.productCount })}
             </span>
@@ -60,6 +65,7 @@ export async function SampleStorePage({
             {store.address && (
               <StoreAddress address={store.address} map={mapHref(null, store.address)} />
             )}
+            {store.openingHours && <OpeningHours value={store.openingHours} locale={locale} />}
             {store.instagram && <StoreInstagram handle={store.instagram} />}
           </StoreVisitCard>
         }

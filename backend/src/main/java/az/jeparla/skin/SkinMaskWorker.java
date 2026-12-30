@@ -17,7 +17,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Looks at every AI photo of an approved product once (#672), one at a time, on a low-priority thread of its own. A
+ * Looks at every AI photo of an approved product (#672) or a prepared page (#742) once, one at a time, on a low-priority thread of its own. A
  * photo without a mask only has no skin tone slider, so a failure is logged and nobody is told.
  */
 @Component
@@ -107,14 +107,14 @@ public class SkinMaskWorker {
             Optional<byte[]> mask = maker.make(photo(job));
             if (mask.isPresent()) {
                 String name = UUID.randomUUID() + ".png";
-                key = "products/" + job.storeId() + "/" + job.productId() + "/skin/" + name;
+                key = job.folder() + "/" + name;
                 publish(key, "skin/" + name, mask.get());
             }
             if (!queue.done(job, key)) {
                 discard(key);
                 return false;
             }
-            log.info("Skin of photo {}: {} in {} ms", job.imageId(), key == null ? "none" : "found",
+            log.info("Skin of {} photo {}: {} in {} ms", job.source(), job.imageId(), key == null ? "none" : "found",
                     (System.nanoTime() - started) / 1_000_000);
             return key != null;
         } catch (StorageDownException e) {
@@ -122,7 +122,7 @@ public class SkinMaskWorker {
             throw e;
         } catch (IOException | RuntimeException e) {
             discard(key);
-            log.warn("Skin mask of photo {} failed: {}", job.imageId(), e.toString());
+            log.warn("Skin mask of {} photo {} failed: {}", job.source(), job.imageId(), e.toString());
             return false;
         }
     }

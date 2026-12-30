@@ -166,6 +166,16 @@ class StoreCatalogApiTests {
                 .executeUpdate();
         em.clear();
         mvc.perform(get(store)).andExpect(jsonPath("$.materials").doesNotExist());
+
+        // A store of precious jewelry is labelled with its metals (#741).
+        em.createNativeQuery("UPDATE stores SET seller_kind = 'PRECIOUS' WHERE id = (SELECT p.store_id FROM products p"
+                + " WHERE p.name_az = 'Qizilsinagi')").executeUpdate();
+        em.clear();
+        Object gold = em.createNativeQuery("SELECT s.slug FROM products p JOIN stores s ON s.id = p.store_id"
+                + " WHERE p.name_az = 'Qizilsinagi'").getSingleResult();
+        mvc.perform(get("/api/v1/stores/" + gold)).andExpect(jsonPath("$.metals", hasItem("GOLD")));
+        mvc.perform(get("/api/v1/stores"))
+                .andExpect(jsonPath("$[?(@.slug == '" + gold + "')].metals[*]", hasItem("GOLD")));
     }
 
     private void voen(Object storeId, String taxId) {

@@ -193,6 +193,18 @@ public class ProductCatalogService {
                         Collectors.mapping(row -> (FashionMaterial) row[1], Collectors.toList())));
     }
 
+    /** The metals of the listed products of these stores (#741), gold first; no key without any. */
+    public Map<Long, List<Metal>> listedMetalsByStore(Collection<Long> storeIds) {
+        Set<Long> visible = storeIds.isEmpty() ? Set.of() : categoryTree().visibleIds();
+        if (visible.isEmpty()) {
+            return Map.of();
+        }
+        return products.listedMetalsOfStores(storeIds, visible).stream()
+                .sorted(Comparator.comparing((Object[] row) -> (Metal) row[1]))
+                .collect(Collectors.groupingBy(row -> (Long) row[0],
+                        Collectors.mapping(row -> (Metal) row[1], Collectors.toList())));
+    }
+
     /** Ids of the visible categories (active, with active ancestors): listed products are in one of them. */
     public Set<Long> visibleCategoryIds() {
         return categoryTree().visibleIds();

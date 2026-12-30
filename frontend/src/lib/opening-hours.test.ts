@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bakuClock, formatOpeningHours, openState } from "./opening-hours";
+import { bakuClock, formatOpeningHours, openState, timeOnly } from "./opening-hours";
 
 describe("formatOpeningHours", () => {
   it("localizes day ranges", () => {
@@ -87,5 +87,18 @@ describe("openState", () => {
 
   it("claims nothing for hours it cannot read", () => {
     expect(openState("by appointment", baku("2026-11-16T12:00:00"))).toBeNull();
+  });
+});
+
+describe("timeOnly", () => {
+  it("reads one time without days, about which nothing is open or closed", () => {
+    expect(timeOnly("10:00-18:00")).toBe("10:00–18:00");
+    expect(formatOpeningHours("10:00-18:00", "az")).toEqual(["10:00–18:00"]);
+    expect(openState("10:00-18:00", new Date())).toBeNull();
+  });
+
+  it("is not for hours with days", () => {
+    expect(timeOnly("Mo-Su 10:00-18:00")).toBeNull();
+    expect(timeOnly("")).toBeNull();
   });
 });

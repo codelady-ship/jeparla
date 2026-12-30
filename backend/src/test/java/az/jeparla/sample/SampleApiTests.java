@@ -445,6 +445,39 @@ class SampleApiTests extends MerchantApiTestBase {
                 .andExpect(jsonPath("$.page.products[0].images", hasSize(0)));
     }
 
+    /** #744: the hours the store announces; a package without them keeps them, an unreadable value is refused. */
+    @Test
+    void aPreparedPageShowsTheHoursOfItsPackage() throws Exception {
+        String with = packageJson(false, "3.2").replace("\"descriptionAz\": \"Qızıl zərgərlik",
+                "\"openingHours\": \"Mo-Su 10:00-18:00\", \"descriptionAz\": \"Qızıl zərgərlik");
+        runImport(with);
+        assertThat(hours()).isEqualTo("Mo-Su 10:00-18:00");
+        runImport(packageJson(false, "3.2"));
+        assertThat(hours()).isEqualTo("Mo-Su 10:00-18:00");
+        runImport(with.replace("Mo-Su 10:00-18:00", "09:00-19:00"));
+        assertThat(hours()).isEqualTo("09:00-19:00");
+        runImport(with.replace("Mo-Su 10:00-18:00", "axşama qədər"));
+        assertThat(hours()).isEqualTo("09:00-19:00");
+    }
+
+    private String hours() {
+        return jdbc.queryForObject("SELECT opening_hours FROM sample_stores WHERE slug = ?", String.class, slug);
+    }
+
+    /** #742: the skin mask of a photo is deleted with it. */
+    @Test
+    void aDeletedPageTakesItsSkinMasksWithIt() throws Exception {
+        long id = openPage();
+        String mask = "samples/" + id + "/skin/mask.png";
+        storage.putPrivate(mask, studio, "image/png");
+        storage.publishPrivate(mask, mask);
+        storage.deletePrivate(mask);
+        jdbc.update("UPDATE sample_images SET skin_mask_key = ?, skin_checked_at = now() WHERE ai_generated"
+                + " AND storage_key LIKE ?", mask, "samples/" + id + "/%");
+        mvc.perform(delete(ADMIN + "/" + id).with(admin())).andExpect(status().isNoContent());
+        assertThat(storage.publicKeys("samples/" + id + "/")).isEmpty();
+    }
+
     /** Better photos of a page that is already on the site: the page and its take-over link stay as they are. */
     @Test
     void aNewPackageReplacesPhotosWhileThePageStaysOpenAndItsLinkWorks() throws Exception {

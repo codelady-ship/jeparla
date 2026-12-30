@@ -26,6 +26,11 @@ import java.util.regex.Pattern;
  */
 final class SampleReader {
 
+    private static final String TIME = "([01]\\d|2[0-3]):[0-5]\\d-([01]\\d|2[0-3]):[0-5]\\d";
+    private static final String DAY = "(Mo|Tu|We|Th|Fr|Sa|Su)";
+    /** "Mo-Fr 10:00-19:00; Sa 11:00-17:00", or one time without days. */
+    private static final Pattern HOURS = Pattern.compile(TIME + "|" + DAY + "(-" + DAY + ")? " + TIME
+            + "(; ?" + DAY + "(-" + DAY + ")? " + TIME + "){0,6}");
     static final Pattern SLUG = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
     private static final Pattern REF = Pattern.compile("[A-Za-z0-9-]{1,20}");
     private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
@@ -77,7 +82,16 @@ final class SampleReader {
                 text("address", s.address(), 200, false), kind,
                 text("description_az", s.descriptionAz(), 1000, false),
                 text("description_en", s.descriptionEn(), 1000, false),
-                text("description_ru", s.descriptionRu(), 1000, false));
+                text("description_ru", s.descriptionRu(), 1000, false), hours(s.openingHours()));
+    }
+
+    /** Only a form that the site can read; anything else is refused, not shown as written. */
+    private String hours(String cell) {
+        String hours = text("opening_hours", cell, 200, false);
+        if (hours != null && !HOURS.matcher(hours).matches()) {
+            wrong("opening_hours", "invalid");
+        }
+        return hours;
     }
 
     List<ProductData> products(SampleImportRequest.Store s) {
