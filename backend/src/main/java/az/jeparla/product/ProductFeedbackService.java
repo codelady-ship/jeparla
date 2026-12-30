@@ -2,6 +2,8 @@ package az.jeparla.product;
 
 import az.jeparla.auth.User;
 import az.jeparla.common.error.ApiException;
+import az.jeparla.contact.ContactPromptStore;
+import az.jeparla.contact.dto.ContactPromptDto;
 import az.jeparla.product.dto.ProductReportRequest;
 import az.jeparla.share.ReferralService;
 import az.jeparla.store.Store;
@@ -11,6 +13,7 @@ import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,17 +34,19 @@ public class ProductFeedbackService {
     private final StoreRepository stores;
     private final EntityManager entityManager;
     private final ReferralService referrals;
+    private final ContactPromptStore prompts;
     private final Clock clock;
 
     public ProductFeedbackService(ProductCatalogService catalog, ProductContactClickRepository clicks,
             ProductReportRepository reports, StoreRepository stores, EntityManager entityManager,
-            ReferralService referrals, Clock clock) {
+            ReferralService referrals, ContactPromptStore prompts, Clock clock) {
         this.catalog = catalog;
         this.clicks = clicks;
         this.reports = reports;
         this.stores = stores;
         this.entityManager = entityManager;
         this.referrals = referrals;
+        this.prompts = prompts;
         this.clock = clock;
     }
 
@@ -51,7 +56,7 @@ public class ProductFeedbackService {
      */
     @Transactional
     public void contactClick(long productId, ReferralService.Hit referral) {
-        contactClick(productId, null, referral);
+        contactClick(productId, null, List.of(), referral);
     }
 
     /**
@@ -59,18 +64,35 @@ public class ProductFeedbackService {
      * (#111) the click is also counted for that question. Nothing about the buyer is stored.
      *
      * @param question the picked question, or null when the client did not say
+     * @param answers  answers chosen in the guided message (#361), counted for the store
      */
     @Transactional
-    public void contactClick(long productId, ContactQuestion question, ReferralService.Hit referral) {
+    public void contactClick(long productId, ContactQuestion question, List<Long> answers,
+            ReferralService.Hit referral) {
         Product product = catalog.requireListed(productId);
         LocalDate today = LocalDate.now(clock.withZone(BAKU));
         clicks.increment(productId, today);
         if (question != null) {
             clicks.incrementQuestion(productId, today, question.name());
         }
+        if (!answers.isEmpty()) {
+            prompts.countAnswers(product.getStore().getId(), answers, today);
+        }
         if (referral != null) {
             referrals.whatsappClick(product.getStore().getId(), referral);
         }
+    }
+
+    /** Questions for the guided WhatsApp message about a listed product (#361); none without at least two answers. */
+    @Transactional(readOnly = true)
+    public List<ContactPromptDto> contactPrompts(long productId) {
+        Product product = catalog.requireListed(productId);
+        boolean precious = product.getMaterialKind() == MaterialKind.PRECIOUS;
+        return prompts.forCategory(product.getCategory().getId()).stream()
+                .filter(prompt -> precious || !prompt.preciousOnly())
+                .filter(prompt -> prompt.options().size() > 1)
+                .map(prompt -> new ContactPromptDto(prompt.id(), prompt.title(), prompt.sizeGuide(), prompt.options()))
+                .toList();
     }
 
     /**

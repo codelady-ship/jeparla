@@ -52,7 +52,8 @@ hidratasiya fərqi yoxdur. Keçid düyməsi: `ThemeToggle`. Hero səhnələri h�
 | Kiçik texniki nişanlar         | sistem monospace  | `font-mono`, az istifadə (tarix, mənbə) |
 
 Cormorant Ə İ Ş Ç Ğ Ö Ü və rus hərflərini dəstəkləyir. Şrift `next/font` ilə öz hostumuzdan,
-`display: swap`; yalnız səhifənin istifadə etdiyi unicode alt-dəstləri endirilir.
+`display: swap`; yalnız səhifənin istifadə etdiyi unicode alt-dəstləri endirilir. Ğ İ Ş Ə ayrıca 3 KB-lıq faylda
+(`frontend/src/fonts/cormorant-az.woff2`, OFL), ona görə az səhifəsi 30 KB-lıq genişlənmiş latını yükləmir.
 **Manat işarəsi (₼) bu şriftlərdə yoxdur:** sistem şriftinə düşür; qiymətlər `tabular-nums`.
 Böyük editorial başlıqlar (hero 56–120px) yalnız `font-heading`; sətir uzunluğu `max-w-prose`.
 

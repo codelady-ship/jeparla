@@ -61,6 +61,30 @@ export const holidaySchema = z.object({
   active: z.boolean(),
 });
 
+/** A question of the guided WhatsApp message (#361); an answer without an id is new. */
+export const promptSchema = z.object({
+  categoryId: z.number().int().positive().nullable(),
+  title: z.object({ az: text(80), en: text(80), ru: text(80) }),
+  reply: z.object({
+    az: z.string().max(1000, "tooLong"),
+    en: z.string().max(1000, "tooLong"),
+    ru: z.string().max(1000, "tooLong"),
+  }),
+  sizeGuide: z.boolean(),
+  preciousOnly: z.boolean(),
+  sortOrder: z.number().int().min(0).max(100_000),
+  active: z.boolean(),
+  options: z
+    .array(
+      z.object({
+        id: z.number().int().positive().nullable(),
+        label: z.object({ az: text(80), en: text(80), ru: text(80) }),
+      }),
+    )
+    .min(2, "promptOptions")
+    .max(20, "promptOptions"),
+});
+
 export const finenessSchema = z.object({
   metal: z.enum(METALS),
   value: z.number("valueRange").int("valueRange").min(1, "valueRange").max(999, "valueRange"),

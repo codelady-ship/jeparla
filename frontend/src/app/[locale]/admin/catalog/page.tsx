@@ -1,6 +1,7 @@
 import { AdminPage, first } from "@/components/admin/admin-page";
 import { AdminIntl, adminMetadata } from "@/components/admin/admin-shell";
 import { CatalogSettings } from "@/components/admin/catalog-settings";
+import { ContactPrompts } from "@/components/admin/contact-prompts";
 import { Holidays } from "@/components/admin/holidays";
 import { pageParam } from "@/components/ui/pager";
 import { searchParam } from "@/lib/admin/filter";
@@ -14,9 +15,10 @@ type SP = PageProps<"/[locale]/admin/catalog">["searchParams"];
 async function Settings({ searchParams }: { searchParams: SP }) {
   const [{ api }, sp] = await Promise.all([adminContext(), searchParams]);
   const q = searchParam(first(sp.q));
-  const [categories, collections, holidays, finenesses, synonyms] = await Promise.all([
+  const [categories, collections, prompts, holidays, finenesses, synonyms] = await Promise.all([
     api.categories(),
     api.collections(),
+    api.contactPrompts(),
     api.holidays(),
     api.finenesses(),
     api.synonyms({ q, page: pageParam(sp.page) }),
@@ -31,6 +33,7 @@ async function Settings({ searchParams }: { searchParams: SP }) {
           synonyms={synonyms}
           synonymQuery={q}
         />
+        <ContactPrompts initial={prompts} categories={categories} />
         <Holidays initial={holidays} />
       </div>
     </AdminIntl>
