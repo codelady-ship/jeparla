@@ -710,7 +710,8 @@
       "message": "Salam! Jeparla-da bu məhsulu bəyəndim: {product}. {url} Oxşarını qızıldan hazırlatmaq istəyirəm. Mümkündürmü? Qiyməti və müddəti necə olar?",
       "note": "Xidməti mağaza özü bəyan edib. Əyarı, çəkini, qiyməti və müddəti əvvəlcədən yazılı razılaşdırın.",
       "all": "Sifarişlə hazırlayan bütün mağazalar"
-    }
+    },
+    "teamChat": "Jeparla-ya yazın"
   },
   "Stores": {
     "title": "Mağazalar",
@@ -1677,7 +1678,8 @@
       "share": "Paylaş",
       "posts": "Paylaşımlar",
       "interest": "Maraq",
-      "promo": "Promo kodlar"
+      "promo": "Promo kodlar",
+      "jeparla": "Jeparla-ya yaz"
     },
     "demoNote": "Demo rejimi: statistika nümunədir və dəyişikliklər serverdə saxlanılmır. Qaralamalar bu brauzerdə qalır.",
     "status": {
@@ -3346,7 +3348,8 @@
       "PRICE": "Metal qiyməti",
       "REPORT": "Şikayət",
       "DOCUMENT": "Sənəd",
-      "SAMPLE_STORE": "Nümunə mağaza"
+      "SAMPLE_STORE": "Nümunə mağaza",
+      "TEAM_CHAT": "Komanda söhbəti"
     },
     "auditAction": {
       "approve": "Təsdiqləndi",
@@ -3363,7 +3366,12 @@
       "dismiss": "Rədd edildi",
       "accept": "Qiymət tətbiq edildi",
       "discard": "Qiymət atıldı",
-      "override": "Qiymət əl ilə dəyişdi"
+      "override": "Qiymət əl ilə dəyişdi",
+      "TEAM_CHAT_VIEWED": "Komanda söhbəti oxundu",
+      "TEAM_CHAT_ANSWERED": "Komanda söhbətində cavab yazıldı",
+      "TEAM_CHAT_CLOSED": "Komanda söhbəti bağlandı",
+      "TEAM_CHAT_REOPENED": "Komanda söhbəti yenidən açıldı",
+      "TEAM_CHAT_DELETED": "Komanda söhbəti silindi"
     },
     "catalog": {
       "title": "Kataloq",
@@ -3618,7 +3626,12 @@
       "SAMPLE_LINK_REVOKED": "Nümunə səhifənin linki ləğv edildi",
       "SAMPLE_REQUEST_CLOSED": "Nümunə səhifə sorğusu bağlandı",
       "SAMPLE_STORE_CLAIMED": "Mağaza nümunə səhifəni öz hesabına keçirdi",
-      "CHAT_VIEWED": "Yazışma oxundu"
+      "CHAT_VIEWED": "Yazışma oxundu",
+      "TEAM_CHAT_VIEWED": "Komanda ilə yazışma oxundu",
+      "TEAM_CHAT_ANSWERED": "Komanda yazışmaya cavab verdi",
+      "TEAM_CHAT_CLOSED": "Komanda ilə yazışma bağlandı",
+      "TEAM_CHAT_REOPENED": "Komanda ilə yazışma yenidən açıldı",
+      "TEAM_CHAT_DELETED": "Komanda ilə yazışma silindi"
     },
     "suspensions": {
       "title": "Dayandırma sorğuları",
@@ -4040,7 +4053,7 @@
     },
     "chats": {
       "title": "Söhbətlər",
-      "intro": "Məhsulları yazışaraq əlavə edən satıcılar. Açdığınız hər yazışma audit jurnalına yazılır.",
+      "intro": "Bizə yazanlar və məhsulları yazışaraq əlavə edən satıcılar. Açdığınız hər yazışma audit jurnalına yazılır.",
       "stores": "Mağazalar",
       "search": "Mağaza, satıcı və ya yazılan söz",
       "find": "Axtar",
@@ -4060,7 +4073,42 @@
       "page": "Səhifə {page} / {total}",
       "prev": "Əvvəlki",
       "next": "Növbəti",
-      "pick": "Oxumaq üçün soldan yazışma seçin."
+      "pick": "Oxumaq üçün soldan yazışma seçin.",
+      "tabs": "Söhbət növləri",
+      "productsTab": "Məhsul söhbətləri",
+      "team": {
+        "tab": "Bizə yazanlar",
+        "title": "Bizə yazanlar",
+        "waiting": "{count, plural, =0 {Cavab gözləyən yoxdur.} other {# söhbət cavab gözləyir.}}",
+        "filter": "Kim yazıb",
+        "from": {
+          "all": "Hamısı",
+          "stores": "Mağazalar",
+          "customers": "Müştərilər"
+        },
+        "writer": {
+          "STORE": "Mağaza",
+          "CUSTOMER": "Müştəri",
+          "GUEST": "Qonaq"
+        },
+        "search": "Ad və ya yazılan söz",
+        "empty": "Hələ heç kim yazmayıb.",
+        "unanswered": "Cavab gözləyir",
+        "closed": "Bağlanıb",
+        "we": "Biz:",
+        "open": "Aç",
+        "openNamed": "{name}: söhbəti aç",
+        "unconfirmed": "(əlaqə təsdiqlənməyib)",
+        "answer": "Cavab",
+        "hint": "Cavab yazanın səhifəsində görünür və ona saytda bildiriş gedir.",
+        "hintGuest": "Qonaq cavabı yalnız yazdığı brauzerdə görür. Vacibdirsə, onunla yuxarıdakı əlaqə ilə də danışın.",
+        "send": "Cavabı göndər",
+        "close": "Söhbəti bağla",
+        "reopen": "Yenidən aç",
+        "delete": "Sil",
+        "deleteTitle": "Söhbət silinsin?",
+        "deleteText": "Bütün mesajlar həmişəlik silinəcək. Bunu yazan silinməsini istəyəndə edin."
+      }
     }
   },
   "MetalPrices": {
@@ -4881,5 +4929,42 @@
     },
     "sourceOwn": "Mağaza hələ təsdiqləməyib.",
     "priceOwn": "Qiyməti mağazadan dəqiqləşdirin."
+  },
+  "TeamChat": {
+    "title": "Jeparla komandası",
+    "description": "Jeparla komandasına yazın: sayt, hesab və mağaza ilə bağlı suallar.",
+    "write": "Bizə yazın",
+    "unread": "Oxunmamış cavab",
+    "contactText": "Sayt, hesab və ya mağazanızla bağlı sualı buradan yazın. Cavab həmin söhbətdə görünəcək.",
+    "back": "Geri",
+    "log": "Jeparla komandası ilə yazışma",
+    "you": "Siz",
+    "team": "Jeparla komandası",
+    "intro": "Burada Jeparla komandasına yazırsınız, cavabı komandanın üzvü verir. Məhsulun qiyməti, ölçüsü və çatdırılması barədə mağazaya məhsul səhifəsindəki WhatsApp düyməsi ilə yazın. Şifrə, SMS kodu və kart nömrəsi göndərməyin.",
+    "older": "Əvvəlki yazışmalar",
+    "loading": "Yazışma açılır",
+    "reload": "Yenidən yoxla",
+    "sent": "Göndərildi",
+    "sending": "Göndərilir",
+    "again": "Yenidən göndər",
+    "received": "Avtomatik bildiriş: mesajınız komandaya çatdı. Cavab bu səhifədə görünəcək.",
+    "aboutProduct": "Məhsul: {name}",
+    "removeProduct": "Məhsulu çıxar",
+    "stop": {
+      "title": "Sonuncu burada qalmışdıq",
+      "mine": "Son mesajınız:",
+      "team": "Komandanın son cavabı:",
+      "waits": "Cavab hələ yazılmayıb.",
+      "answered": "Əlavə sualınız varsa, aşağıda yazın.",
+      "closed": "Komanda bu söhbəti bağlayıb. Yazsanız, yenidən açılacaq."
+    },
+    "guest": {
+      "text": "Adınızı və sizə çatmaq üçün bir əlaqə yazın. Cavabı bu brauzerdə görəcəksiniz.",
+      "name": "Adınız",
+      "contact": "Telefon və ya e-poçt",
+      "message": "Mesajınız",
+      "send": "Göndər",
+      "required": "Bu sahəni doldurun."
+    }
   }
 }

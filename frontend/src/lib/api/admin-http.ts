@@ -34,6 +34,7 @@ import type {
   UserStatus,
   VerificationRequest,
 } from "@/types/admin";
+import type { AdminTeamChatDetail, AdminTeamChatList } from "@/types/team-chat";
 import type { PlanPeriod } from "@/lib/store-plan";
 import type { AdminInterestRow } from "@/types/interest";
 import { toMerchantProduct, type BackendProduct as CabinetProduct } from "@/lib/merchant/backend";
@@ -460,6 +461,12 @@ export const httpAdminApi: AdminApi = {
     userFetch<ApiPage<AdminSellerWithoutStore>>("/admin/chats/without-store", {
       query: { page, size: ADMIN_PAGE_SIZE },
     }),
+  teamChats: ({ q, page = 0, stores }) =>
+    userFetch<AdminTeamChatList>("/admin/team-chats", {
+      query: { page, size: ADMIN_PAGE_SIZE, ...(q ? { q } : {}), stores },
+    }),
+  teamChat: (id, page) =>
+    orNull(userFetch<AdminTeamChatDetail>(`/admin/team-chats/${id}`, { query: { page } })),
   intake: ({ page, size }) =>
     userFetch<ApiPage<AdminIntake>>("/admin/intake", { query: { page, size } }),
   async intakeStore(storeId, categories) {

@@ -31,7 +31,9 @@ import type {
 import { httpAdminApi } from "./admin-http";
 import { ADMIN_PAGE_SIZE } from "./admin-page";
 import { toInput } from "./merchant";
+import type { AdminTeamChatDetail, AdminTeamChatList } from "@/types/team-chat";
 import { demoChat, demoWithoutStore } from "./mock/chat-demo";
+import { demoTeamChats } from "./mock/team-chat-demo";
 import { byInterest, demoInterest } from "./mock/interest";
 import { DEMO_STORE, demoProducts } from "./mock/merchant-demo";
 import { readyBy } from "@/lib/merchant/intake";
@@ -85,6 +87,10 @@ export interface AdminApi {
   chat(storeId: number, page: number): Promise<AdminChatDetail | null>;
   /** GET /admin/chats/without-store: seller accounts that have not opened a store. */
   sellersWithoutStore(query: ListQuery): Promise<Page<AdminSellerWithoutStore>>;
+  /** GET /admin/team-chats (#641): who wrote to the team, unanswered ones first; `stores` narrows to one side. */
+  teamChats(query: ListQuery & { stores?: boolean }): Promise<AdminTeamChatList>;
+  /** GET /admin/team-chats/{id}?page=: 200 messages a page from the first one. Audited. */
+  teamChat(id: number, page: number): Promise<AdminTeamChatDetail | null>;
   /** GET /admin/intake (V79): stores whose uploads wait, the longest waiting first. */
   intake(query: { page: number; size: number }): Promise<Page<AdminIntake>>;
   /** GET /admin/intake/{storeId}; null for an unknown store. */
@@ -567,6 +573,17 @@ const mockAdminApi: AdminApi = {
   },
   async sellersWithoutStore(query) {
     return samplePage(demoWithoutStore(), query, (u) => u.name);
+  },
+  async teamChats({ stores, ...query }) {
+    const all = demoTeamChats().map((d) => d.chat);
+    const side = all.filter((c) => stores === undefined || (c.writer === "STORE") === stores);
+    return {
+      waiting: all.filter((c) => c.waiting).length,
+      chats: samplePage(side, query, (c) => `${c.name} ${c.lastText}`),
+    };
+  },
+  async teamChat(id) {
+    return demoTeamChats().find((d) => d.chat.id === id) ?? null;
   },
   async intake({ page, size }) {
     const all = [await demoIntake()];

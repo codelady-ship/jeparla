@@ -34,6 +34,7 @@
           "Sui-istifadədən qorunma: IP ünvanı və ya hesab üzrə sayğaclar (məsələn, giriş cəhdləri). Hər sayğac öz müddəti bitəndə silinir, ən uzunu 30 gündür.",
           "Satıcının yüklədiyi məhsul şəkilləri və PDF kataloqlar: şəkillər qaralama və ya məhsul şəkli kimi saxlanılır, PDF bir dəfə oxunur və silinir.",
           "Satıcının məhsul əlavə etdiyi yazışma (Jeparla-dakı söhbət): yazılan mətnlər, göndərilən şəkillər, botun cavabları və yarımçıq məhsullar. Məqsəd: yazışmanın çıxışdan sonra və başqa cihazda qalması, satıcıya kömək. Yazışmanı satıcının özü və Jeparla komandası oxuya bilər; komandanın açdığı hər yazışma audit jurnalına yazılır (siyahı və axtarış yazılmır). Telefon, VÖEN və kart nömrəsi kimi uzun nömrələr saxlanmazdan əvvəl gizlədilir, bu söhbətdə şifrəni heç vaxt soruşmuruq.",
+          "Jeparla komandası ilə yazışma: mesajlarınız, istəsəniz əlavə etdiyiniz məhsul linki, komandanın cavabları; hesabsız yazanda adınız və yazdığınız telefon nömrəsi və ya e-poçt. Məqsəd: sualınıza cavab vermək. Yazışmanı yalnız siz və Jeparla komandası oxuya bilər; komandanın hər baxışı audit jurnalına yazılır. Şifrə, birdəfəlik kod və kart nömrəsi kimi tanınan yazılar saxlanılmazdan əvvəl ulduzlarla əvəz olunur.",
           "Promo kod: yalnız siz kod istəyəndə yazdığınız ad, soyad və mobil nömrə, kodun hansı mağazada və nə vaxt istifadə olunduğu. Məqsəd: hər müştəriyə bir kod vermək və Jeparla-dan mağazaya gələn müştəriləri saymaq. Mağaza adınızı və nömrənizi görmür. Hesabı siləndə ad və nömrə silinir, satış qeydi adsız qalır. Kod istifadə olunubsa, eyni nömrəyə ikinci kod verməmək üçün nömrənin yalnız geri qaytarıla bilməyən açarlı heşi 3 il saxlanılır."
         ]
       },
@@ -86,6 +87,7 @@
           "Bildirişlər və məktub növbəsi: hesab silinənə qədər.",
           "Təmir əlaqəsinin və menecerlərin adı, təmir əlaqəsinin və filialların nömrəsi: satıcı profildən silənə və ya mağaza ilə əməkdaşlıq bitənə qədər.",
           "Satıcının məhsul yazışması: mağaza silinənə qədər, mağaza ilə birlikdə silinir.",
+          "Jeparla komandası ilə yazışma: hesabla yazılanda hesab silinənə qədər, hesabsız yazılanda son mesajdan sonra 1 il. Silinməsini istədiyiniz vaxt həmin yazışmada və ya aşağıdakı ünvanda istəyə bilərsiniz.",
           "Qoşulmamış mağaza üçün hazırladığımız səhifə (mağazanın açıq Instagram səhifəsindəki adı, nömrəsi, ünvanı və məhsulları): mağaza silinməsini istəyənə və ya biz silənə qədər. Mağaza səhifəni götürüb təsdiqlənəndən sonra 90 gün. Səhifə haqqında sorğu yazanın nömrəsi sorğuya baxılanda silinir.",
           "Təsdiqlənmiş yoxlama sənədləri: mağaza ilə əməkdaşlıq bitdikdən sonra 3 il.",
           "Rədd edilmiş adi sənəd (oxunmur, müddəti bitib və s.): qərardan sonra 90 gün.",
@@ -348,11 +350,12 @@
       "cookies": {
         "heading": "Cookie-lər",
         "paragraphs": [
-          "Yalnız girişin işləməsi üçün zəruri cookie-lər istifadə olunur. Reklam, analitika və ya üçüncü tərəf cookie-si yoxdur."
+          "Yalnız girişin və hesabsız yazışmanın işləməsi üçün zəruri cookie-lər istifadə olunur. Reklam, analitika və ya üçüncü tərəf cookie-si yoxdur."
         ],
         "items": [
           "jeparla_session: daxil olmuş istifadəçinin sessiyası. Saytın öz cookie-sidir, 7 gün və ya çıxışa qədər.",
-          "jeparla_refresh: sessiyanın yenilənməsi üçün. Yalnız API-yə göndərilir, JavaScript onu oxuya bilmir (httpOnly), 30 gün və ya çıxışa qədər."
+          "jeparla_refresh: sessiyanın yenilənməsi üçün. Yalnız API-yə göndərilir, JavaScript onu oxuya bilmir (httpOnly), 30 gün və ya çıxışa qədər.",
+          "jeparla_team_chat: yalnız hesabsız Jeparla komandasına yazanda. Yazışmanızı bu brauzerdə açmaq üçün təsadüfi açardır, JavaScript onu oxuya bilmir (httpOnly), 1 il."
         ]
       },
       "storage": {
@@ -364,19 +367,20 @@
           "Gecə və ya gündüz teması və valyuta seçimi.",
           "Satıcı formasının yarımçıq qaralaması.",
           "Tətbiqi quraşdırma təklifinin bağlanması.",
-          "Fərdi təkliflərin söndürülməsi."
+          "Fərdi təkliflərin söndürülməsi.",
+          "Bu brauzerdən komandaya yazıldığının qeydi (oxunmamış cavabı göstərmək üçün)."
         ]
       },
       "consent": {
         "heading": "Niyə razılıq banneri yoxdur",
         "paragraphs": [
-          "Yuxarıdakı cookie-lər yalnız sizin istədiyiniz xidməti (hesaba giriş) təmin edir, brauzer yaddaşı isə cihazınızdan çıxmır. Ona görə ayrıca razılıq soruşmuruq. Analitika və ya başqa vacib olmayan cookie əlavə olunsa, o, yalnız sizin razılığınızdan sonra işə düşəcək və bu səhifə əvvəlcədən yenilənəcək."
+          "Yuxarıdakı cookie-lər yalnız sizin istədiyiniz xidməti (hesaba giriş, komanda ilə yazışma) təmin edir, brauzer yaddaşı isə cihazınızdan çıxmır. Ona görə ayrıca razılıq soruşmuruq. Analitika və ya başqa vacib olmayan cookie əlavə olunsa, o, yalnız sizin razılığınızdan sonra işə düşəcək və bu səhifə əvvəlcədən yenilənəcək."
         ]
       },
       "control": {
         "heading": "İdarəetmə",
         "paragraphs": [
-          "Çıxış edəndə hər iki cookie silinir. Cookie-ləri və brauzer yaddaşını brauzerin ayarlarından da silə bilərsiniz; onda yenidən daxil olmalı olacaqsınız və seçilmişlər siyahısı itəcək."
+          "Çıxış edəndə giriş cookie-lərinin hər ikisi silinir. Yazışma cookie-si qalır: başqasının cihazında yazmısınızsa, onu brauzerin ayarlarından silin. Cookie-ləri və brauzer yaddaşını brauzerin ayarlarından da silə bilərsiniz; onda yenidən daxil olmalı olacaqsınız və seçilmişlər siyahısı itəcək."
         ]
       }
     }

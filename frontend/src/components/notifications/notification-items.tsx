@@ -4,6 +4,7 @@ import {
   Bell,
   Check,
   FileText,
+  MessageCircle,
   MessagesSquare,
   PackageCheck,
   PackageX,
@@ -32,6 +33,8 @@ const ICONS: Partial<Record<PriceNotificationKind | (string & {}), typeof Bell>>
   ADMIN_PRODUCTS_RESENT: PackageCheck,
   ADMIN_DOCUMENT_SENT: FileText,
   ADMIN_CHAT_WRITTEN: MessagesSquare,
+  ADMIN_TEAM_CHAT: MessageCircle,
+  TEAM_CHAT_ANSWERED: MessageCircle,
 };
 
 /**

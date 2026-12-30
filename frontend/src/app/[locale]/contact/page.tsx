@@ -4,6 +4,7 @@ import {
   LifeBuoy,
   Mail,
   MessageCircle,
+  MessagesSquare,
   Store,
   type LucideIcon,
 } from "lucide-react";
@@ -11,6 +12,7 @@ import type { Metadata } from "next";
 import { locale as rootLocale } from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { TeamChatCount } from "@/components/team-chat/team-chat-count";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -66,6 +68,7 @@ export default async function ContactPage() {
   const t = await getTranslations({ locale, namespace: "ContactPage" });
   const th = await getTranslations({ locale, namespace: "Help" });
   const tn = await getTranslations({ locale, namespace: "Nav" });
+  const tw = await getTranslations({ locale, namespace: "TeamChat" });
   const contact = supportContact();
 
   return (
@@ -94,7 +97,17 @@ export default async function ContactPage() {
             {t("support.title")}
           </h2>
         </div>
-        {contact.email || contact.url ? (
+        <p className="leading-relaxed text-muted-foreground">{tw("contactText")}</p>
+        <Link
+          href="/contact/chat"
+          prefetch={false}
+          className={buttonVariants({ size: "lg", className: "h-11 self-start" })}
+        >
+          <MessagesSquare aria-hidden />
+          {tw("write")}
+          <TeamChatCount label={tw("unread")} />
+        </Link>
+        {(contact.email || contact.url) && (
           <>
             <p className="leading-relaxed">{th("support.text")}</p>
             <ul className="flex flex-col gap-2">
@@ -122,8 +135,6 @@ export default async function ContactPage() {
               )}
             </ul>
           </>
-        ) : (
-          <p className="leading-relaxed text-muted-foreground">{th("support.none")}</p>
         )}
       </section>
 
