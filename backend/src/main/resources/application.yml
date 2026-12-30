@@ -307,6 +307,10 @@ jeparla:
   # nine loses nothing. JEPARLA_STORE_PLANS_CRON=- turns the schedule off.
   store-plans:
     cron: ${JEPARLA_STORE_PLANS_CRON:0 10 9-20 * * *}
+  # Tells stores about a holiday a week before, and buyers that a discount ends today (#360), each once; hourly in the
+  # day. JEPARLA_CAMPAIGN_NOTICES_CRON=- turns the schedule off.
+  campaign-notices:
+    cron: ${JEPARLA_CAMPAIGN_NOTICES_CRON:0 35 9-20 * * *}
   metal-prices:
     # Daily CBAR bulletin (#43): bank metals XAU/XAG/XPT/XPD in AZN per troy ounce. On weekends and
     # holidays CBAR answers with the last bulletin (its own date), which is already stored.

@@ -139,4 +139,39 @@ describe("PricingManager", () => {
     expect(screen.getByLabelText(/Lowest price, ₼/)).toBeTruthy();
     expect(screen.getByText(/It has no metal value/)).toBeTruthy();
   });
+
+  it("plans a holiday campaign from the notice: a week up to the day, under its name", async () => {
+    answer = () => ({ variants: [] });
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <PricingManager
+          rows={[row(1, 1)]}
+          campaigns={[]}
+          holidays={[
+            { id: 1, name: { az: "Yeni il", en: "New Year", ru: "Новый год" }, date: "2027-01-01" },
+            { id: 2, name: { az: "Novruz", en: "Novruz", ru: "Новруз" }, date: "2026-12-18" },
+          ]}
+          today="2026-12-15"
+          initialProduct={1}
+          initialHoliday={1}
+        />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Show the price of each day" }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].body).toMatchObject({
+      kind: "HOLIDAY",
+      name: "New Year",
+      startsOn: "2026-12-26",
+      endsOn: "2027-01-01",
+    });
+    // A nearer one cannot start in the past.
+    fireEvent.change(screen.getByLabelText("Which holiday?"), { target: { value: "2" } });
+    expect((screen.getByLabelText(/^Start/) as HTMLInputElement).value).toBe("2026-12-15");
+  });
+
+  it("offers no holiday discount when no holiday is near", () => {
+    show([row(1, 1)]);
+    expect(screen.queryByText("Holiday discount")).toBeNull();
+  });
 });
