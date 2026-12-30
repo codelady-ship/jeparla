@@ -132,7 +132,7 @@ public class SampleStores {
             WHERE m.claimed_at IS NOT NULL AND (s.id IS NULL OR s.approved_at IS NOT NULL)
               AND GREATEST(m.claimed_at, s.approved_at) < ?
               AND NOT EXISTS (SELECT 1 FROM sample_products p LEFT JOIN products r ON r.id = p.product_id
-                              WHERE p.sample_store_id = m.id AND p.hidden_by IS NULL AND """ + WAITING + ")";
+                              WHERE p.sample_store_id = m.id AND p.hidden_by IS NULL AND """ + " " + WAITING + ")";
 
     /** Pages that were taken over for good before {@code before} and have nothing left to finish. */
     public List<Long> overSince(Instant before) {

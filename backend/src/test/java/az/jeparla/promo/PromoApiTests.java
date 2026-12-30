@@ -243,7 +243,8 @@ class PromoApiTests extends MerchantApiTestBase {
                 .andExpect(status().isOk()).andReturn()), "$.code");
         assertThat(enter(seller, code)).isEqualTo(200);
         long admin = newBuyer();
-        jdbc.update("UPDATE users SET role = 'ADMIN' WHERE id = ?", admin);
+        jdbc.update("INSERT INTO user_roles (user_id, role_id) SELECT ?, id FROM roles WHERE name = 'ADMIN'",
+                admin);
         String release = "{\"phone\": \"%s\"}".formatted(phone);
 
         mvc.perform(json(post(ADMIN + "/phones/release"), release).with(admin(admin)))
@@ -262,6 +263,8 @@ class PromoApiTests extends MerchantApiTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'PROMO_PHONE_RELEASED' "
                 + "AND actor_id = ? AND target_name IS NULL", Long.class, admin)).isOne();
         assertThat(askForCode(phone)).isEqualTo(200);
+        // Other tests of this database count the active admins.
+        jdbc.update("DELETE FROM user_roles WHERE user_id = ?", admin);
     }
 
     @Test
