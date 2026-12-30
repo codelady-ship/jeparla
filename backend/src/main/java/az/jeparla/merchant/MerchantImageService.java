@@ -549,6 +549,7 @@ public class MerchantImageService {
             throw new ApiException(HttpStatus.CONFLICT, "merchant.last_original");
         }
         String key = image.getStorageKey();
+        String skinMaskKey = image.getSkinMaskKey();
         List<String> clipKeys = clips.keysForRemoval(productId, imageId);
         product.removeImage(image);
         productService.flush();
@@ -560,6 +561,9 @@ public class MerchantImageService {
                 public void afterCommit() {
                     discard(key);
                     clipKeys.forEach(MerchantImageService.this::discard);
+                    if (skinMaskKey != null) {
+                        discard(skinMaskKey);
+                    }
                 }
             });
         }

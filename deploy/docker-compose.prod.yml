@@ -216,6 +216,10 @@ services:
       # (99 MB) works outside the Java heap, hence the memory limit and heap share below (1.5 GB heap, as before).
       JEPARLA_CLIPS_ENABLED: ${JEPARLA_CLIPS_ENABLED:-true}
       JEPARLA_CLIPS_THREADS: ${JEPARLA_CLIPS_THREADS:-1}
+      # Skin masks of AI model photos for the skin tone slider (#672): free, on this VM's CPU, one photo at a time, a few
+      # seconds each. On by default; two small models (21 MB), in memory only while photos wait.
+      JEPARLA_SKIN_TONE_ENABLED: ${JEPARLA_SKIN_TONE_ENABLED:-true}
+      JEPARLA_SKIN_TONE_THREADS: ${JEPARLA_SKIN_TONE_THREADS:-1}
       JAVA_TOOL_OPTIONS: ${JEPARLA_API_JAVA_OPTS:--XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError}
     volumes:
       - models-data:/var/lib/jeparla/models

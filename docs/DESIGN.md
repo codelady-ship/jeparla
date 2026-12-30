@@ -124,6 +124,18 @@ shadcn/ui (`base-nova`, Base UI): Button (`gold` variantı əlavə), Badge (`gol
 Card, Dialog, Sheet. Dialog və Sheet-in bağla düyməsinin adı `closeLabel` prop-u ilə ötürülür
 (tərcümə üçün). İkonlar yalnız `lucide-react`, dekorativ ikonlarda `aria-hidden`.
 
+### Modelin dəri tonu (#672)
+
+AI modelin şəklinin sağ tərəfində dairəvi düyməli şaquli çubuq (`ui/slider`, brauzerin öz range elementi, `pdp/skin-tone.tsx`): yuxarı açıq, aşağı
+tünd, orta şəklin özüdür, altındakı düymə bir toxunuşla ora qaytarır. Ton böyüdülmüş görünüşdə də qalır.
+
+- Yalnız `aiGenerated` və `skinMask` olan şəkildə. Real insanın şəklində heç vaxt.
+- Şəkil dəyişmir: üstünə yalnız dərinin açıq və ya tünd variantı qoyulur (`lib/skin-tone.ts`), çubuq onun
+  şəffaflığını verir. Zinət, daş, saç, göz, dodaq, paltar və fon maskadan kənardadır.
+- Maskanı backend öz CPU-sunda bir dəfə hazırlayır (`az.jeparla.skin`, `JEPARLA_SKIN_TONE_ENABLED`); köhnə şəkillər də
+  növbəyə özü düşür. Yoxlama: `./gradlew skinMask --args="QOVLUQ şəkil.jpg"`.
+- Uclar təbii dəri rənglərinin içində qalır (CIE işıqlılığı +18 / -20, 30-82 arası).
+
 ## Məhsul şəkli standartı (#119)
 
 Kataloq bir premium mağaza kimi görünməlidir: bütün məhsul şəkilləri eyni fonda, eyni kəsimdə və eyni işıqda.
