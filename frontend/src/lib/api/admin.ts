@@ -1,3 +1,5 @@
+import type { AdminPrompt } from "@/types/contact-prompts";
+import { CONTACT_PROMPTS } from "./mock/contact-prompts";
 import type { AdminSampleStore } from "@/types/sample";
 import { ADMIN_SAMPLES } from "./mock/samples";
 import Big from "big.js";
@@ -72,6 +74,8 @@ export interface AdminApi {
   categories(): Promise<AdminCategory[]>;
   /** Occasion collections (#115), hidden ones too, in order. */
   collections(): Promise<AdminCollection[]>;
+  /** Questions of the guided WhatsApp message (#361), hidden ones too. */
+  contactPrompts(): Promise<AdminPrompt[]>;
   /** Holidays stores can plan a campaign for (#360), hidden ones too. */
   holidays(): Promise<AdminHoliday[]>;
   finenesses(): Promise<AdminFineness[]>;
@@ -653,6 +657,9 @@ const mockAdminApi: AdminApi = {
   async collections() {
     // The demo list as V63 creates it; every demo product counts (all are approved).
     return OCCASIONS.map((o, i) => ({ ...o, sortOrder: (i + 1) * 10, active: true }));
+  },
+  async contactPrompts() {
+    return CONTACT_PROMPTS;
   },
   async holidays() {
     return [

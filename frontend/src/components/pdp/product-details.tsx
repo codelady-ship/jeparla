@@ -363,6 +363,7 @@ export async function ProductDetails({
               priceUpdated: t("priceUpdated"),
               whatsapp: t("whatsapp"),
               questionLegend: t("contact.legend"),
+              guided: store ? t("guided.open") : null,
               status: {
                 open: t("contact.open"),
                 closedToday: t.raw("contact.closedToday") as string,
