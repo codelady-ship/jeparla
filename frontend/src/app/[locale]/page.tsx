@@ -8,7 +8,6 @@ import {
   MetalPrices,
   VerifiedExplainer,
 } from "@/components/home/home-sections";
-import { ChannelVideos } from "@/components/home/videos/channel-videos";
 import { NewArrivals } from "@/components/home/new-arrivals";
 import type { Metadata } from "next";
 import { locale as rootLocale } from "next/root-params";
@@ -26,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 // Home page in an editorial rhythm: full-bleed film, then a split band, alternating.
 // Hero (model scenes, film) -> categories (deep green: links + close-ups) -> new
 // arrivals (pieces | hand close-up) -> ring film (checks) -> budgets (deep green:
-// links + tilt ring) -> stores banner and cards -> metal prices -> seller film
-// ("open your store") -> about and FAQ -> videos of our YouTube channel (when it has any).
+// links + videos of our YouTube channel, or a tilt ring) -> stores banner and cards -> metal prices -> seller film
+// ("open your store") -> about and FAQ.
 export default function Home() {
   return (
     <>
@@ -47,7 +46,6 @@ export default function Home() {
         <MetalPrices />
         <BecomeSeller />
         <AboutJeparla />
-        <ChannelVideos />
       </div>
     </>
   );

@@ -17,6 +17,7 @@ import { revealStep } from "@/lib/motion/reveal-step";
 import { cn } from "cn";
 import { GHOST_PILL_DARK } from "./pills";
 import { StickyVideoSection } from "./sticky-video-section";
+import { ChannelVideos } from "./videos/channel-videos";
 
 /*
  * Home sections below the hero. Rhythm: full-bleed film bands alternate with
@@ -158,9 +159,17 @@ export async function BudgetPicks() {
             {t("budget.note")}
           </p>
         </Reveal>
-        {/* Decorative: a drawn ring that turns toward the pointer (our own SVG, #260). */}
-        <Reveal from="right" index={1} className="md:w-full md:max-w-md md:justify-self-end">
-          <TiltRing className="reveal-frame aspect-[16/9] rounded-xl md:aspect-[4/5]" />
+        <Reveal
+          from="right"
+          index={1}
+          className="min-w-0 md:w-full md:max-w-md md:justify-self-end"
+        >
+          {/* Without a video: a drawn ring that turns toward the pointer (our own SVG, #260). */}
+          <ChannelVideos
+            fallback={
+              <TiltRing className="reveal-frame aspect-[16/9] rounded-xl md:aspect-[4/5]" />
+            }
+          />
         </Reveal>
       </div>
     </section>
