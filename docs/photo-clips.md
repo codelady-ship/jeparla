@@ -36,8 +36,19 @@ Bu, 3D model deyil: əşyanın şəkildə görünməyən tərəfi uydurulmur, ka
 Model (99 MB) ilk işdə bir dəfə `JEPARLA_MODELS_DIR`-ə endirilir, SHA-256 ilə yoxlanılır və yalnız növbə boş
 olmayanda yaddaşda qalır. O, Java heap-dən kənarda işlədiyi üçün API konteynerinin limiti 3 GB, heap 50%-dir.
 
-Serverdə (ARM, 2 nüvə) sürət hələ ölçülməyib (#424). Növbə bir-bir getdiyi üçün çox məhsul birdən təsdiqlənəndə
-videolar saatlarla sonra hazır ola bilər.
+Serverdə ölçmə (2026-12-30, ARM, 2 nüvə, #424). Üç demo şəkildən bir video `ProductClipCli` ilə, API-dən ayrı
+konteynerdə, 2 axınla hazırlanıb; bu, production-dakı 1 axından ağır haldır. API-yə ardıcıl 150 kataloq sorğusu
+göndərilib (`/api/v1/products`, server daxilindən):
+
+| | Videosuz | Video hazırlananda |
+| --- | --- | --- |
+| API cavabı, p50 | 50 ms | 63 ms |
+| API cavabı, p95 | 59 ms | 103 ms |
+| CPU | - | 177-183% (200%-dən) |
+| Yaddaş | API 590 MB | API 590 MB + video 757 MB |
+
+Bir video 45 saniyə çəkib (875 KB). Cəmi yaddaş 1.4 GB-a yaxındır, konteynerin həddi 3 GB-dır. Production-da 1 axınla
+müddət uzun ola bilər: real məhsulla ölçülməyib, `Clip of product ... made in ... s` sətri API-nin jurnalındadır.
 
 ## Yoxlama
 

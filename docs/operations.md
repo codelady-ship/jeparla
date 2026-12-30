@@ -79,7 +79,8 @@ sonra backend-i başladın. Bu addımlar ilk real bərpa testindən sonra dəqiq
 
 | Tarix (UTC) | Backup | Yoxlama | Müddət | Nəticə |
 |---|---|---|---|---|
-| _hələ aparılmayıb_ | | | | Canlı VM və R2 hələ qurulmayıb. Qəbul meyarı ("bərpa testi uğurla aparılıb və tarixi yazılıb") ilk testdən sonra ödənir. |
+| 2026-12-30 | `db-20261230T0200Z.dump` (VM-dəki gündəlik surət, kənar backup deyil) | Müvəqqəti `postgres:16-alpine`-a bərpa əl ilə edildi: Flyway V107, 25 məhsul; üzərinə V108-V117 də xətasız tətbiq olundu | ölçülməyib | Uğurlu |
+| _kənar backup_ | | `pg-restore-test.sh` | | Hələ aparılmayıb: bucket və açar qurulmayıb (#356) |
 
 ## 5. Hüquqi səhifələr
 
