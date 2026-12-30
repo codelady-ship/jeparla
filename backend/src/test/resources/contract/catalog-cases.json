@@ -12788,7 +12788,10 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          }
+          },
+          "branchCities": [
+            "Gəncə"
+          ]
         },
         {
           "id": 6,
@@ -12891,7 +12894,10 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          }
+          },
+          "branchCities": [
+            "Gəncə"
+          ]
         }
       ]
     },
@@ -12948,7 +12954,10 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          }
+          },
+          "branchCities": [
+            "Gəncə"
+          ]
         }
       ]
     },
@@ -13016,7 +13025,10 @@
               "name": "Nümunə Usta",
               "phone": "+994500000011"
             }
-          }
+          },
+          "branchCities": [
+            "Gəncə"
+          ]
         }
       ]
     },
@@ -15509,7 +15521,10 @@
                 "name": "Nümunə Usta",
                 "phone": "+994500000011"
               }
-            }
+            },
+            "branchCities": [
+              "Gəncə"
+            ]
           }
         ],
         "categories": []
@@ -17127,7 +17142,10 @@
                 "name": "Nümunə Usta",
                 "phone": "+994500000011"
               }
-            }
+            },
+            "branchCities": [
+              "Gəncə"
+            ]
           },
           {
             "id": 6,
