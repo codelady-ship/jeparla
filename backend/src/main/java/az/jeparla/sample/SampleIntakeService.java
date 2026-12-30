@@ -3,6 +3,7 @@ package az.jeparla.sample;
 import az.jeparla.auth.PhoneNumbers;
 import az.jeparla.common.error.ApiException;
 import az.jeparla.merchant.CatalogPages;
+import az.jeparla.merchant.PdfProcess;
 import az.jeparla.merchant.Slugs;
 import az.jeparla.merchant.XlsxTable;
 import az.jeparla.merchant.dto.ImageUploadDto;
@@ -59,7 +60,7 @@ public class SampleIntakeService {
     }
 
     public SamplePdfDto readPdf(String key) {
-        CatalogPages.Catalog catalog = CatalogPages.read(files.takePdf(key));
+        CatalogPages.Catalog catalog = PdfProcess.pages(files.takePdf(key));
         return new SamplePdfDto(catalog.title(), catalog.pages().stream()
                 .map(page -> new SamplePdfDto.Page(page.number(), page.text(),
                         page.photos().stream().map(this::photo).toList()))

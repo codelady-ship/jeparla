@@ -1,0 +1,4 @@
+<!-- PdfWorker writes its answer to the standard output, so nothing is logged there. -->
+<configuration>
+    <root level="OFF"/>
+</configuration>

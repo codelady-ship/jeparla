@@ -84,12 +84,12 @@ public final class CatalogPages {
     private CatalogPages() {
     }
 
-    /** @throws ApiException 400 when the file cannot be read, is encrypted or has too many pages */
-    public static Catalog read(byte[] pdf) {
-        return PdfLimits.alone(() -> readAlone(pdf));
-    }
-
-    private static Catalog readAlone(byte[] pdf) {
+    /**
+     * In this process: callers go through {@link PdfProcess}.
+     *
+     * @throws ApiException 400 when the file cannot be read, is encrypted or has too many pages
+     */
+    static Catalog read(byte[] pdf) {
         PdfLimits limits = new PdfLimits();
         try {
             limits.check(pdf);
