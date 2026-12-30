@@ -94,7 +94,7 @@ public class SampleImportService {
                     0, gaps, errors, List.of(), List.of());
         }
 
-        boolean changed = found.isPresent() && !found.get().data().equals(data);
+        boolean changed = found.isPresent() && !found.get().data().equals(data.keepingHoursOf(found.get().data()));
         long id = found.map(StoreRow::id).orElse(0L);
         if (!dryRun) {
             if (found.isEmpty()) {
