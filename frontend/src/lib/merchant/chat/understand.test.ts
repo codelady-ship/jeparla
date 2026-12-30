@@ -286,8 +286,23 @@ describe("what the store tests of #611 found", () => {
       "Золотое кольцо 585, 3,2 г, 17 размера, 450 azn",
       "Qızıl üzük 585, 3,2 q, 17 ölçülü, 450 azn",
       "kod 12 ölçü 17 450 azn",
+      "Üzük kod 12 ölçü 17 karat 14",
+      "Üzük model 12 ölçü 17 ədəd 1, 450 azn",
+      "Золотое кольцо 585, 17 размер 14 карат",
+      "Золотое кольцо 585, 3,2 г, 17 размера 2 штуки 450 azn",
+      "Qızıl üzük 585, 17 ölçü 2 dənə 450 azn",
+      "Qızıl üzük 585, 17 ölçü 5 brilyant, 450 azn",
     ])
       expect(size(text), text).toBe("17");
+    for (const [after, price] of [
+      ["ölçü 12 500 azn", "12500"],
+      ["ölçü 1 250,50 azn", "1250.50"],
+      ["ölçülü 1 250 azn", "1250"],
+    ])
+      expect(readMessage(`Qızıl üzük 585, 3,2 q, 17 ${after}`, options)).toMatchObject({
+        size: "17",
+        price,
+      });
     expect(readMessage("Qızıl üzük 585, 3,2 q, 17 ölçü 1 250 azn", options).price).toBe("1250");
     expect(size("16,5 ölçü")).toBe("16.5");
     expect(readMessage("Qızıl üzük 585, 3,2 q, 17 ölçü, 450 azn", options)).toMatchObject({

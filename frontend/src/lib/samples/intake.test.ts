@@ -294,6 +294,28 @@ describe("prices and sources of an import (#683, #685)", () => {
     expect(sourced(piece({ nameAz: "Yeni" }), page([piece({})])).postDate).toBe("2026-03-01");
   });
 
+  it("shows a waiting product with its new photos only (#738)", () => {
+    const read = (sha256: string) => ({
+      facts: NO_FACTS,
+      products: [
+        {
+          ...NO_CELLS,
+          ref: "01",
+          nameAz: "Üzük",
+          images: [{ sha256, aiGenerated: false }],
+        } as never,
+      ],
+    });
+    const images = (waiting: string[]) =>
+      mergeStore(
+        read("y"),
+        "gul",
+        page([piece({ nameAz: "Üzük" })], waiting),
+      ).store.products[0].images.map((i) => i.sha256);
+    expect(images(["01"])).toEqual(["y"]);
+    expect(images([])).toEqual(["a", "y"]);
+  });
+
   it("puts back all products of a large page and leaves a waiting one hidden (#686)", () => {
     const many = Array.from({ length: 61 }, (_, i) => piece({ ref: String(i + 1) }));
     const parts = undoParts(page(many, ["2", "3"]), page([piece({ ref: "3" })]));
