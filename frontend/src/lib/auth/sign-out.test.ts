@@ -112,3 +112,31 @@ it("signs out and clears the lists although the account does not answer", async 
   vi.useRealTimers();
   expect(browser()).toEqual([[], [], [], [], {}, {}]);
 });
+
+it("a late answer about the last account's lists does not reach the next one", async () => {
+  await postAuth("/api/auth/login", {});
+  await settled();
+  // The first account has items of another device; the answer that names them is slow.
+  const late: (() => void)[] = [];
+  vi.mocked(fetch).mockImplementation((path, init) => {
+    const answer = api(String(path), init);
+    return /^\/api\/(favorites|cart)$/.test(String(path))
+      ? new Promise((done) => late.push(() => done(answer)))
+      : answer;
+  });
+  account = { favorites: [5], cart: [6] };
+  vi.useFakeTimers();
+  const out = signOut();
+  await vi.advanceTimersByTimeAsync(3100);
+  await out;
+  vi.useRealTimers();
+
+  vi.mocked(fetch).mockImplementation((path, init) => api(String(path), init));
+  account = { favorites: [9], cart: [] };
+  await postAuth("/api/auth/login", {});
+  await settled();
+  late.forEach((answer) => answer());
+  await settled();
+  expect([favorites.get(), cart.get()]).toEqual([[9], []]);
+  expect(account).toEqual({ favorites: [9], cart: [] });
+});
