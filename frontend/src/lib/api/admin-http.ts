@@ -1,3 +1,4 @@
+import type { AdminPrompt } from "@/types/contact-prompts";
 import type { AdminSampleStore } from "@/types/sample";
 import { userFetch } from "@/lib/auth/backend";
 import type { Role } from "@/lib/auth/session";
@@ -432,6 +433,9 @@ export const httpAdminApi: AdminApi = {
   },
   async collections() {
     return userFetch<AdminCollection[]>("/admin/collections");
+  },
+  async contactPrompts() {
+    return userFetch<AdminPrompt[]>("/admin/contact-prompts");
   },
   async holidays() {
     return userFetch<AdminHoliday[]>("/admin/holidays");

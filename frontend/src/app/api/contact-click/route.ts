@@ -19,7 +19,11 @@ export async function POST(request: Request) {
     try {
       await apiFetch(`/products/${click.productId}/contact-click`, {
         method: "POST",
-        query: { question: click.question, ref: click.ref ?? undefined },
+        query: {
+          question: click.question,
+          ref: click.ref ?? undefined,
+          answers: click.answers?.join(","),
+        },
         headers: {
           ...(await visitorHeaders()),
           // The backend leaves bots out of the shared-link statistics by their user agent (#100).

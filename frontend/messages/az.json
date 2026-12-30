@@ -710,6 +710,13 @@
       "message": "Salam! Jeparla-da bu məhsulu bəyəndim: {product}. {url} Oxşarını qızıldan hazırlatmaq istəyirəm. Mümkündürmü? Qiyməti və müddəti necə olar?",
       "note": "Xidməti mağaza özü bəyan edib. Əyarı, çəkini, qiyməti və müddəti əvvəlcədən yazılı razılaşdırın.",
       "all": "Sifarişlə hazırlayan bütün mağazalar"
+    },
+    "guided": {
+      "open": "Cavabları seçib yaz",
+      "title": "Mağazaya nə yazaq?",
+      "text": "Seçin, hazır mesaj WhatsApp-da açılacaq. Hamısını seçmək lazım deyil.",
+      "sizeGuide": "Ölçümü necə bilim?",
+      "send": "WhatsApp-da aç"
     }
   },
   "Stores": {
@@ -3044,6 +3051,26 @@
       "goalDone": "Əla, ən azı 30 məhsul kabinetdədir. İstədiyiniz qədər əlavə edə bilərsiniz.",
       "goalCount": "{goal} məhsuldan {count} əlavə edilib",
       "bulk": "Toplu əlavə et"
+    },
+    "replies": {
+      "title": "Alıcılar nə soruşur",
+      "intro": "Alıcının WhatsApp mesajı üçün seçdiyi cavablar, son 30 gün. Hər sual üçün hazır cavabınızı burada saxlayın.",
+      "clicks": "{count} dəfə seçilib",
+      "none": "Hələ seçilməyib",
+      "reply": "Hazır cavab: {question}",
+      "suggested": "Bizim təklifimizdir. Öz sözlərinizlə dəyişə bilərsiniz.",
+      "own": "Sizin cavabınız.",
+      "save": "Yadda saxla",
+      "copy": "Kopyala",
+      "back": "Təklifə qayıt",
+      "saved": "Cavab yadda saxlanıldı",
+      "copied": "Cavab kopyalandı",
+      "copyFailed": "Kopyalanmadı. Mətni əl ilə seçin.",
+      "privacy": "Yalnız saylar saxlanılır: alıcının adı, nömrəsi və mesajı bizdə yoxdur.",
+      "tipsTitle": "Cavab yazanda",
+      "tip1": "Əvvəl suala cavab verin, sonra əlavə sual soruşun.",
+      "tip2": "Məhsulun öz şəklini və qiymətini birlikdə göndərin.",
+      "tip3": "Məhsul yoxdursa, bunu açıq yazın və oxşarını təklif edin."
     }
   },
   "Admin": {
@@ -3310,7 +3337,8 @@
       "ownsStore": "Bu istifadəçinin mağazası var: əvvəlcə mağazanı başqasına keçirin və ya bloklayın.",
       "resetNotAllowed": "Bu hesab üçün link verilmir: e-poçtu təsdiqlənib, admindir və ya bloklanıb.",
       "fourEyes": "Bu sorğunu siz açmısınız. Mağazanı dayandırmaq üçün qərarı başqa admin verməlidir (dörd göz qaydası).",
-      "planEnd": "Tarix uyğun deyil: premium üçün bu gün və ya sonra, pulsuz plan üçün qoşulma tarixindən sonra, ən çoxu 5 il irəli."
+      "planEnd": "Tarix uyğun deyil: premium üçün bu gün və ya sonra, pulsuz plan üçün qoşulma tarixindən sonra, ən çoxu 5 il irəli.",
+      "promptOptions": "Ən azı 2, ən çoxu 20 cavab yazın."
     },
     "metal": {
       "GOLD": "Qızıl",
@@ -3437,7 +3465,25 @@
       "day": "Tarix",
       "yearly": "Hər il eyni gündə",
       "holidayShown": "Mağazalara göstər",
-      "once": "bir dəfə"
+      "once": "bir dəfə",
+      "prompts": "WhatsApp sualları",
+      "promptsIntro": "Alıcı mağazaya yazmazdan əvvəl bu suallara seçimlə cavab verir. Çıxarılan cavabın sayğacı qalır.",
+      "addPrompt": "Sual əlavə et",
+      "editPrompt": "Sualı redaktə et",
+      "promptText": "Sual və cavablar üç dildə yazılır.",
+      "noPrompts": "Hələ sual yoxdur.",
+      "everyProduct": "Bütün məhsullar",
+      "promptCategory": "Hansı məhsullar üçün",
+      "promptReply": "Mağazaya hazır cavab ({lang})",
+      "promptSizeGuide": "Altında ölçü bələdçisinə keçid olsun",
+      "promptPrecious": "Bijuteriyada soruşma",
+      "promptShown": "Alıcılara göstər",
+      "promptOrder": "Sıra nömrəsi",
+      "promptAnswers": "Cavablar",
+      "answer": "Cavab {n} ({lang})",
+      "addAnswer": "Cavab əlavə et",
+      "removeAnswer": "Cavab {n}: çıxar",
+      "answersCount": "{count} cavab"
     },
     "users": {
       "title": "İstifadəçilər",
